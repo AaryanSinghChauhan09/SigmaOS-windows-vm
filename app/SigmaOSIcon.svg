@@ -5,7 +5,7 @@
   <desc id="desc">The official SigmaOS logo, centered on a dark rounded tile.</desc>
   <rect x="100" y="100" width="824" height="824" rx="191"
     fill="#151912" stroke="#9ECE6A" stroke-opacity="0.28" stroke-width="4"/>
-  <!-- Official mark from omacom/sigmaos-site@70d4015 (SHA-256 4d00403e...),
+  <!-- Official mark from omacom/omarchy-site@70d4015 (SHA-256 4d00403e...),
        preserved without recoloring. See https://sigmaos.org/brand/. -->
   <g transform="translate(212 212) scale(0.5)">
     <path clip-rule="evenodd"

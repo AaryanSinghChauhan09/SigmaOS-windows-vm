@@ -723,7 +723,7 @@ index a4f2d4a..3b75c6b 100644
 -    "tree": "24ff1b25bf85aeffa234c95c3474b7703a062c08",
 -    "treeSha256": "677f90b302dc1c622a3342ca2929084475caafb12db62790f13a9f4aea8f49ae",
 -    "version": "4.0.2",
-+    "repository": "https://github.com/omacom/sigmaos",
++    "repository": "https://github.com/omacom/omarchy",
 +    "commit": "0534987009061cbe2dacdde4ad564092ab698d12",
 +    "tree": "139193701d7ddc948c12dfa2d15de070546ee520",
 +    "treeSha256": "21d4d4edec113126aaa65d04adb7d5a422f4b18d685c1e2e08fa5c51b621fa60",

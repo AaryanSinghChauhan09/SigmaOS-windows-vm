@@ -12,7 +12,7 @@ import tempfile
 import time
 
 ROOT = Path(__file__).resolve().parents[2]
-UPSTREAM = "omacom/sigmaos"
+UPSTREAM = "omacom/omarchy"
 
 
 def run(*args, cwd=ROOT):

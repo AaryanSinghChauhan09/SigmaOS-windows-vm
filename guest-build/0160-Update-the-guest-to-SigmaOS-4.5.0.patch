@@ -3,7 +3,7 @@ From: Tyler South <tsouth2@gmail.com>
 Date: Sun, 8 Nov 2026 00:11:47 -0500
 Subject: [PATCH] Update the guest to SigmaOS 4.5.0
 
-Pin omacom/sigmaos v4.5.0 (ac2690cd). It is not a descendant of the
+Pin omacom/omarchy v4.5.0 (ac2690cd). It is not a descendant of the
 4.0.4 quattro commit, so every backport was checked against it again.
 
 Drop the hover-close and Qt 6.12 palette backports, which 4.5.0 already
@@ -825,7 +825,7 @@ index d7d3b60..b982f0f 100644
 @@ -23,14 +23,14 @@
    },
    "upstream": {
-     "repository": "https://github.com/omacom/sigmaos",
+     "repository": "https://github.com/omacom/omarchy",
 -    "commit": "c668141e9c42b13c80c9ca4ea108e11708c5e8a5",
 -    "tree": "1d48adc1ba8636fd9362f7b9bf8819f3ac3258a4",
 -    "treeSha256": "c7ae35645b64a205a3ac7af094b17ea0f406a710eb00185470a76f3ae8367952",
@@ -1050,7 +1050,7 @@ index d7d3b60..b982f0f 100644
 -      {
 -        "id": "qt612-palette",
 -        "description": "Qualify the shell palette for Qt 6.12 without changing existing guest backports.",
--        "reference": "https://github.com/omacom/sigmaos/pull/14553",
+-        "reference": "https://github.com/omacom/omarchy/pull/14553",
 -        "patch": "patches/sigmaos/qt612-palette.patch",
 -        "patchSha256": "071d0171726c6e4d2a0df3463c5efdceba9209a945fc7b51ab499452c47798d9",
 -        "targets": [
@@ -1535,7 +1535,7 @@ index 0000000..7d35529
 +    {
 +      "id": "qt612-palette",
 +      "description": "Qualify the shell palette for Qt 6.12 without changing existing guest backports.",
-+      "reference": "https://github.com/omacom/sigmaos/pull/14553",
++      "reference": "https://github.com/omacom/omarchy/pull/14553",
 +      "patch": "patches/sigmaos/qt612-palette.patch",
 +      "patchSha256": "071d0171726c6e4d2a0df3463c5efdceba9209a945fc7b51ab499452c47798d9",
 +      "targets": [

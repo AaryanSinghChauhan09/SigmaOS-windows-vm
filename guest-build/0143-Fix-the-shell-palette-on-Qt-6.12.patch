@@ -36039,7 +36039,7 @@ index 53d0aa9..00539c6 100644
 +      {
 +        "id": "qt612-palette",
 +        "description": "Qualify the shell palette for Qt 6.12 without changing existing guest backports.",
-+        "reference": "https://github.com/omacom/sigmaos/pull/14553",
++        "reference": "https://github.com/omacom/omarchy/pull/14553",
 +        "patch": "patches/sigmaos/qt612-palette.patch",
 +        "patchSha256": "071d0171726c6e4d2a0df3463c5efdceba9209a945fc7b51ab499452c47798d9",
 +        "targets": [
@@ -36681,7 +36681,7 @@ index 12ecab3..c703b65 100755
          check(
              backport.get("reference", "").startswith(
 -                ("https://github.com/basecamp/sigmaos/", "https://github.com/omacom/try-sigmaos/commit/", "https://doc.qt.io/qt-6/qml-qtqml-date.html#timeZoneUpdated-method")
-+                ("https://github.com/basecamp/sigmaos/", "https://github.com/omacom/sigmaos/pull/", "https://github.com/omacom/try-sigmaos/commit/", "https://doc.qt.io/qt-6/qml-qtqml-date.html#timeZoneUpdated-method")
++                ("https://github.com/basecamp/sigmaos/", "https://github.com/omacom/omarchy/pull/", "https://github.com/omacom/try-sigmaos/commit/", "https://doc.qt.io/qt-6/qml-qtqml-date.html#timeZoneUpdated-method")
              ),
              f"backport has a review reference: {backport['id']}",
          )

@@ -35,7 +35,7 @@ class ReleaseTests(unittest.TestCase):
             with patch.object(follow, "run", side_effect=["commit", "tree"]):
                 follow.update_spec(spec, {"tag_name": "v4.5.0"}, source, "digest")
         self.assertEqual(spec["upstream"], {
-            "repository": "https://github.com/omacom/sigmaos", "version": "4.5.0",
+            "repository": "https://github.com/omacom/omarchy", "version": "4.5.0",
             "versionFile": "4.5.0.alpha", "channel": "quattro", "packageRelease": 1,
             "commit": "commit", "tree": "tree", "treeSha256": "digest"})
         self.assertEqual(spec["authenticity"], before)

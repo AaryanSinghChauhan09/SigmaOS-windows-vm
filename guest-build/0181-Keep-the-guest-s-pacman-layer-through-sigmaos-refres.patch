@@ -1518,8 +1518,8 @@ index 9f4d36a..c4fd126 100755
          )
          check(
              backport.get("reference", "").startswith(
--                ("https://github.com/basecamp/sigmaos/", "https://github.com/omacom/sigmaos/pull/", "https://github.com/omacom/try-sigmaos/commit/", "https://doc.qt.io/qt-6/qml-qtqml-date.html#timeZoneUpdated-method")
-+                ("https://github.com/basecamp/sigmaos/", "https://github.com/omacom/sigmaos/pull/", "https://github.com/omacom/try-sigmaos/commit/", "https://github.com/omacom/try-sigmaos-windows/issues/", "https://doc.qt.io/qt-6/qml-qtqml-date.html#timeZoneUpdated-method")
+-                ("https://github.com/basecamp/sigmaos/", "https://github.com/omacom/omarchy/pull/", "https://github.com/omacom/try-sigmaos/commit/", "https://doc.qt.io/qt-6/qml-qtqml-date.html#timeZoneUpdated-method")
++                ("https://github.com/basecamp/sigmaos/", "https://github.com/omacom/omarchy/pull/", "https://github.com/omacom/try-sigmaos/commit/", "https://github.com/omacom/try-sigmaos-windows/issues/", "https://doc.qt.io/qt-6/qml-qtqml-date.html#timeZoneUpdated-method")
              ),
              f"backport has a review reference: {backport['id']}",
          )

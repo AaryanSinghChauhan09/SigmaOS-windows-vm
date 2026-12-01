@@ -140,7 +140,7 @@ func verifyBridge(data, signature []byte, version string, key ed25519.PublicKey)
 		!validSHA256(manifest.ManifestSHA256) || !validSHA256(manifest.Launcher.SHA256) {
 		return fmt.Errorf("invalid bridge metadata")
 	}
-	for _, repo := range []string{"tsouth89/try-sigmaos-windows", "omacom/try-sigmaos-windows", "omacom/sigmaos-win"} {
+	for _, repo := range []string{"tsouth89/try-sigmaos-windows", "omacom/try-sigmaos-windows", "omacom/omarchy-win"} {
 		if manifest.Release == "https://github.com/"+repo+"/releases/download/"+version {
 			return nil
 		}

@@ -107,7 +107,7 @@ On September 29, the live Windows setup steps and shared-account FAQ were
 checked against v0.6.2: the account choice comes before the download, your own
 account is the default, and quick-start SSH accepts only keys. The separate
 trysigmaos.com deployment is live; the upstream
-[SigmaOS site PR #461](https://github.com/omacom/sigmaos-site/pull/461)
+[SigmaOS site PR #461](https://github.com/omacom/omarchy-site/pull/461)
 remains open.
 The site's macOS link and the README now point to
 `https://github.com/omacom/try-sigmaos`; the live support answer points to the

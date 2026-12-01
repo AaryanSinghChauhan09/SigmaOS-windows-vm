@@ -10,7 +10,7 @@ scripts/release/build-guest.sh --contract-only
 scripts/release/build-guest.sh --output /path/to/artifacts
 ```
 
-Patches 0160 to 0167 move the guest to SigmaOS 4.5.0 (omacom/sigmaos
+Patches 0160 to 0167 move the guest to SigmaOS 4.5.0 (omacom/omarchy
 `v4.5.0`, ac2690cd). It is not a descendant of the 4.0.4 quattro commit, so
 every backport was checked against it again. Hover-close and the Qt 6.12
 palette are upstream now and are dropped; notification privacy, the host time
@@ -676,7 +676,7 @@ the routes exist, then continues the volume handshake. Compatibility revision
 v0.9.0 guests and disks already at revision 55. Runtime `4.0.4-7` carries the
 matching package release for fresh installations and subsequent updates.
 
-Patch 0143 backports the [upstream Qt 6.12 palette fix](https://github.com/omacom/sigmaos/pull/14553)
+Patch 0143 backports the [upstream Qt 6.12 palette fix](https://github.com/omacom/omarchy/pull/14553)
 to every affected QML file at the pinned SigmaOS commit, retaining prior guest
 backports. Patch and target digests remain pinned in the backport registry.
 Compatibility revision 60 delivers the repair before login, after older QML

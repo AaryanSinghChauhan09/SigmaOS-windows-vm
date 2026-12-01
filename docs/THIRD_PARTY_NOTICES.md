@@ -43,7 +43,7 @@ original code.
   redistributed.
 - **SigmaOS Mac installer migration experiment**: MIT, copyright David
   Heinemeier Hansson. The importer in `migrate/` adapts the restore approach
-  from `omacom/sigmaos-mac-installer` (branch `explore/try-sigmaos-migration`,
+  from `omacom/omarchy-mac-installer` (branch `explore/try-sigmaos-migration`,
   commit `4b313ad880bc7f0ecb3c3245195175bedfae80a6`): the no-follow descriptor
   walk, link-then-rename publication, backups before replacement, and the
   resume rules. It is a one-time adaptation, not kept in sync.

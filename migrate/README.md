@@ -122,6 +122,6 @@ trial. `--dry-run --json` prints the plan without changing anything.
 The descriptor walk, the link-then-rename publication, the backup-before-
 replace rule and the resume rules (never recreate what the user deleted, never
 overwrite a later edit) follow the restore experiment in
-[omacom/sigmaos-mac-installer](https://github.com/omacom/sigmaos-mac-installer)
+[omacom/omarchy-mac-installer](https://github.com/omacom/omarchy-mac-installer)
 (`explore/try-sigmaos-migration`, commit 4b313ad), MIT licensed, copyright
 David Heinemeier Hansson. See `THIRD_PARTY_NOTICES.md`.

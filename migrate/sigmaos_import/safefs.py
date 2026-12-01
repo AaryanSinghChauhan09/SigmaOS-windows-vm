@@ -10,7 +10,7 @@ was made.
 
 The descriptor walk, link-then-unlink publication and "never replace what
 changed after planning" checks follow the restore experiment in
-omacom/sigmaos-mac-installer (explore/try-sigmaos-migration, 4b313ad, MIT).
+omacom/omarchy-mac-installer (explore/try-sigmaos-migration, 4b313ad, MIT).
 """
 
 import contextlib

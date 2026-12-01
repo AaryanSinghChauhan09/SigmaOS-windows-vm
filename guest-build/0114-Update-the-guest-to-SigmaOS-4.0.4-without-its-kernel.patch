@@ -44,7 +44,7 @@ index 015c78d..1e44e42 100644
 @@ -23,14 +23,14 @@
    },
    "upstream": {
-     "repository": "https://github.com/omacom/sigmaos",
+     "repository": "https://github.com/omacom/omarchy",
 -    "commit": "0534987009061cbe2dacdde4ad564092ab698d12",
 -    "tree": "139193701d7ddc948c12dfa2d15de070546ee520",
 -    "treeSha256": "21d4d4edec113126aaa65d04adb7d5a422f4b18d685c1e2e08fa5c51b621fa60",
