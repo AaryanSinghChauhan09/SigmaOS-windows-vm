@@ -21,14 +21,14 @@ import (
 	"time"
 )
 
-// Try Omarchy for Windows - the native app shell. One exe replacing
-// launch-omarchy.ps1 + winkey-forwarder.ps1 + clipboard-bridge.ps1:
+// Try SigmaOS for Windows - the native app shell. One exe replacing
+// launch-sigmaos.ps1 + winkey-forwarder.ps1 + clipboard-bridge.ps1:
 // launches QEMU (WINQ-EMU GPU stack when installed, stock CPU fallback),
 // supervises it through WHPX's rough edges, scopes the Windows key to the VM
 // window, keeps the window branded, and bridges the clipboard. The native
 // launcher edits settings before handing off to the SDL guest window.
 
-const appTitle = "Try Omarchy"
+const appTitle = "Try SigmaOS"
 
 type config struct {
 	desktop                     desktopPreferences
@@ -149,9 +149,9 @@ func main() {
 	cfg := &config{}
 	removeDataOnCancel := false
 	defaultDir := filepath.Join(os.Getenv("LOCALAPPDATA"), defaultDataDirectoryName)
-	flag.StringVar(&cfg.dir, "dir", defaultDir, "Try Omarchy data directory (virtual machine, runtime, and settings)")
+	flag.StringVar(&cfg.dir, "dir", defaultDir, "Try SigmaOS data directory (virtual machine, runtime, and settings)")
 	flag.StringVar(&cfg.winqEmu, "winq", `C:\WINQ-EMU`, "WINQ-EMU install path (GPU mode)")
-	flag.StringVar(&cfg.share, "share", "", "Windows folder shared into Omarchy at /mnt/host and as ~/<folder name>")
+	flag.StringVar(&cfg.share, "share", "", "Windows folder shared into SigmaOS at /mnt/host and as ~/<folder name>")
 	flag.BoolVar(&cfg.fresh, "fresh", false, "start over and retain the previous writable disk for recovery")
 	flag.IntVar(&cfg.displays, "displays", 1, "number of guest displays (1 to 16)")
 	flag.BoolVar(&cfg.fullscreen, "fullscreen", false, "start fullscreen (Immersive)")
@@ -168,27 +168,27 @@ func main() {
 	flag.BoolVar(&cfg.hostCursor, "host-cursor", false, "force the legacy Windows cursor over the guest")
 	flag.BoolVar(&cfg.experimentalPinch, "experimental-pinch", false, "force Precision Touchpad pinch on for a guest configured by hand")
 	flag.BoolVar(&cfg.disablePinch, "disable-pinch", false, "keep ordinary Windows two-finger input instead of forwarding touchpad pinch")
-	flag.BoolVar(&cfg.instant, "instant", false, "skip first-boot questions and use the quick-start account (omarchy / omarchy)")
+	flag.BoolVar(&cfg.instant, "instant", false, "skip first-boot questions and use the quick-start account (sigmaos / sigmaos)")
 	flag.BoolVar(&cfg.portable, "portable", false, "run entirely from data and payload folders beside the executable")
 	var forwards forwardList
-	flag.Var(&forwards, "forward", "forward a Windows port into Omarchy: tcp:2222:22 (local), tcp:192.168.1.5:8080:80 (LAN); repeatable")
+	flag.Var(&forwards, "forward", "forward a Windows port into SigmaOS: tcp:2222:22 (local), tcp:192.168.1.5:8080:80 (LAN); repeatable")
 	firewallPlan := flag.String("firewall-plan", "", "internal: apply owned LAN firewall rules")
 	flag.BoolVar(&cfg.lanPublic, "lan-public", false, "allow explicitly selected LAN forwards on public networks")
-	sshPort := flag.Int("ssh", 0, "forward this Windows loopback port to Omarchy's sshd and start sshd for the session")
+	sshPort := flag.Int("ssh", 0, "forward this Windows loopback port to SigmaOS's sshd and start sshd for the session")
 	openAbout := flag.Bool("about", false, "show version information and check for updates")
 	usbSelection := flag.Bool("usb-selection", false, "internal: edit startup USB selection for an explicit data folder")
 	openDevices := flag.Bool("devices", false, "manage USB devices in the running VM")
-	recoveryAction := flag.String("recovery", "", "open backup, restore, snapshots, portable-create, reset, move, uninstall, or install-omarchy controls")
-	uninstall := flag.Bool("uninstall", false, "remove this Try Omarchy installation: shortcuts, the Apps & features entry, and the data folder")
+	recoveryAction := flag.String("recovery", "", "open backup, restore, snapshots, portable-create, reset, move, uninstall, or install-sigmaos controls")
+	uninstall := flag.Bool("uninstall", false, "remove this Try SigmaOS installation: shortcuts, the Apps & features entry, and the data folder")
 	uninstallFinish := flag.Bool("uninstall-finish", false, "internal: delete the data folder after the launcher inside it exits")
-	reclaim := flag.Bool("reclaim", false, "ask the running Omarchy to zero its free space so the disk file shrinks after shutdown, then exit")
+	reclaim := flag.Bool("reclaim", false, "ask the running SigmaOS to zero its free space so the disk file shrinks after shutdown, then exit")
 	backupPath := flag.String("backup", "", "back up a stopped standard VM to a new ZIP file, then exit")
 	restorePath := flag.String("restore", "", "restore a trusted backup into a new folder selected with -dir, then exit")
 	openSettings := flag.Bool("settings", false, "open the settings window, then exit")
-	openLauncher := flag.Bool("launcher", false, "open the launcher before starting Omarchy")
-	startImmediately := flag.Bool("start", false, "start Omarchy immediately without the launcher window")
+	openLauncher := flag.Bool("launcher", false, "open the launcher before starting SigmaOS")
+	startImmediately := flag.Bool("start", false, "start SigmaOS immediately without the launcher window")
 	diagnostics := flag.Bool("diagnostics", false, "write a zip of logs, settings, and machine facts for a bug report, then exit")
-	sshKeyPath := flag.String("ssh-key", "", "public key to authorize for the Omarchy account (default: your ~/.ssh/id_*.pub when -ssh is used)")
+	sshKeyPath := flag.String("ssh-key", "", "public key to authorize for the SigmaOS account (default: your ~/.ssh/id_*.pub when -ssh is used)")
 	noUpdate := flag.Bool("no-update", false, "do not check the feed for newer releases")
 	updateURL := flag.String("update-url", defaultUpdateURL, "authenticated update manifest URL")
 	release := flag.String("release", defaultReleaseURL,
@@ -200,7 +200,7 @@ func main() {
 	runtimeSumsSHA256 := flag.String("runtime-sums-sha256", defaultRuntimeSumsSHA256,
 		"trusted SHA256 digest of the runtime release's SHA256SUMS file")
 	enableWhp := flag.Bool("enable-whp", false, "internal: elevated helper that enables the Windows Hypervisor Platform")
-	disableFastStartupFlag := flag.Bool("disable-fast-startup", false, "internal: elevated helper that turns off Windows Fast Startup before installing Omarchy next to Windows")
+	disableFastStartupFlag := flag.Bool("disable-fast-startup", false, "internal: elevated helper that turns off Windows Fast Startup before installing SigmaOS next to Windows")
 	applyLauncherUpdateFlag := flag.Bool("apply-launcher-update", false, "internal: apply a staged launcher update")
 	applyLauncherRollbackFlag := flag.Bool("apply-launcher-rollback", false, "internal: restore the previous launcher")
 	restartWaitPID := flag.Int("restart-update-wait-pid", 0, "internal: wait for the stopped guest launcher before restarting")
@@ -228,9 +228,9 @@ func main() {
 		*recoveryAction = "uninstall"
 	}
 	maintenance := *backupPath != "" || *restorePath != "" || *recoveryAction != ""
-	installWalkthrough := *recoveryAction == "install-omarchy"
-	if *recoveryAction != "" && (*recoveryAction != "backup" && *recoveryAction != "restore" && *recoveryAction != "reset" && *recoveryAction != "uninstall" && *recoveryAction != "move" && *recoveryAction != "move-cleanup" && *recoveryAction != "snapshots" && *recoveryAction != "portable-create" && *recoveryAction != "install-omarchy" || *backupPath != "" || *restorePath != "") {
-		fatal(uiTextWith("fatal.cli.recovery_action", map[string]string{"actions": "backup, restore, snapshots, portable-create, reset, move, uninstall, install-omarchy"}))
+	installWalkthrough := *recoveryAction == "install-sigmaos"
+	if *recoveryAction != "" && (*recoveryAction != "backup" && *recoveryAction != "restore" && *recoveryAction != "reset" && *recoveryAction != "uninstall" && *recoveryAction != "move" && *recoveryAction != "move-cleanup" && *recoveryAction != "snapshots" && *recoveryAction != "portable-create" && *recoveryAction != "install-sigmaos" || *backupPath != "" || *restorePath != "") {
+		fatal(uiTextWith("fatal.cli.recovery_action", map[string]string{"actions": "backup, restore, snapshots, portable-create, reset, move, uninstall, install-sigmaos"}))
 	}
 	if maintenance && (*backupPath != "" && *restorePath != "" || cfg.portable && !portableRecoveryAllowed(*recoveryAction, *backupPath, *restorePath) || cfg.fresh || *openSettings || *diagnostics || *enableWhp || *disableFastStartupFlag || *applyLauncherUpdateFlag || *applyLauncherRollbackFlag) {
 		fatal(uiText("fatal.cli.one_action"))
@@ -351,7 +351,7 @@ func main() {
 		}
 		// WHP is a property of this Windows host, so its restart marker must
 		// not travel to another PC with the USB.
-		cfg.hostDir = filepath.Join(os.Getenv("LOCALAPPDATA"), "TryOmarchy", "portable-host")
+		cfg.hostDir = filepath.Join(os.Getenv("LOCALAPPDATA"), "TrySigmaOS", "portable-host")
 	} else {
 		promptForLocation := !maintenance && !*diagnostics && !*applyLauncherUpdateFlag && !*applyLauncherRollbackFlag
 		selected, proceed, err := resolveStandardDataDirectory(
@@ -617,7 +617,7 @@ func main() {
 	logf("---- %s starting ----", appTitle)
 
 	// The splash IS the launch experience: it appears here and stays on screen
-	// through every phase until the Omarchy window itself is visible (the
+	// through every phase until the SigmaOS window itself is visible (the
 	// title enforcer closes it). Setup must never look like nothing happened.
 	getUI().setStatus("%s", uiText("status.starting_launcher"))
 	if err := configureRecommendedSharedFolder(cfg, &userSettings, settingsFile, home, explicitFlags["share"]); err != nil {
@@ -882,7 +882,7 @@ func main() {
 	// asks the BIOS about disks, which a virtio disk does not need.
 	cmdline += " edd=off"
 	if cfg.instant {
-		cmdline += " tryomarchy.instant=1"
+		cmdline += " trysigmaos.instant=1"
 	}
 	cmdline += sshCmdline(cfg.forwards, cfg.sshKey)
 	plan := &bootPlan{
@@ -924,7 +924,7 @@ func main() {
 		fatal(uiTextWith("fatal.resources", map[string]string{"error": err.Error()}))
 	}
 	bootLine := bootCmdline(cfg, plan)
-	getUI().setStatus("%s", uiText("status.starting_omarchy"))
+	getUI().setStatus("%s", uiText("status.starting_sigmaos"))
 	stopTray := startTray(cfg)
 	defer stopTray()
 	if len(pausedLANForwards) > 0 {
@@ -1048,7 +1048,7 @@ func loadLaunchAudioPreferences(dir string) (audioPreferences, error) {
 // supervise runs one guest lifetime: launch with the wedge watchdog, watch it
 // until the guest goes down, reap a wedged QEMU. Returns true when the guest
 // rebooted (with -no-reboot a guest reset exits QEMU; relaunching IS the
-// reboot). The two hard-won subtleties from launch-omarchy.ps1 are preserved:
+// reboot). The two hard-won subtleties from launch-sigmaos.ps1 are preserved:
 // liveness is probed (a QEMU wedged at guest poweroff cannot deliver its
 // SHUTDOWN event), and a read stays permanently pending so a fast exit after
 // guest-reset cannot discard the event (see docs/FINDINGS.md).
@@ -1111,7 +1111,7 @@ func supervise(cfg *config, cmdline string) bool {
 			if err := publishAudioRoutes(routeDir, cfg.audioDevices, cfg.desktop.MicrophoneDisabled); err != nil {
 				logf("live audio controls are unavailable for this boot: %v", err)
 			} else {
-				proc.Env = append(proc.Env, "OMARCHY_SDL_AUDIO_CONTROL_DIRECTORY="+routeDir)
+				proc.Env = append(proc.Env, "SIGMAOS_SDL_AUDIO_CONTROL_DIRECTORY="+routeDir)
 			}
 		}
 		pinch := pinchEnabled(cfg)
@@ -1397,7 +1397,7 @@ func watch(cfg *config, qmp *qmpConn, exited <-chan error) bool {
 		}()
 	}
 	// GPU rendering is recorded as working only once Windows has shown the
-	// desktop in the Omarchy window; blankOffered asks once per boot.
+	// desktop in the SigmaOS window; blankOffered asks once per boot.
 	gpuRecordPending, blankOffered := false, false
 	tick := 0
 	ticker := time.NewTicker(time.Second)
@@ -1405,9 +1405,9 @@ func watch(cfg *config, qmp *qmpConn, exited <-chan error) bool {
 	procDown := false
 	movedBootPending := false
 	diskPauseNotified := false
-	// Cancel in the setup window, which stays up while Omarchy boots, shuts
+	// Cancel in the setup window, which stays up while SigmaOS boots, shuts
 	// the guest down. Early in its boot the guest misses the power button, so
-	// it is pressed again once Omarchy reports that it is up; stopping it
+	// it is pressed again once SigmaOS reports that it is up; stopping it
 	// outright could interrupt a first boot's account setup. A guest that
 	// still has not shut down is stopped.
 	var stopDeadline <-chan time.Time
@@ -1559,7 +1559,7 @@ func watch(cfg *config, qmp *qmpConn, exited <-chan error) bool {
 				hostCapture.usable() && curtainTimes().blankDesktopDue(now, desktopLooks.Load(), hostCapture.blindTime(now)) {
 				blankOffered = true
 				if probe, _ := loadRenderProbe(cfg.dir); !gpuDesktopConfirmed(probe, cfg.runtimeID, cfg.displayDriver) {
-					logf("display health: GPU rendering has not shown the desktop in the Omarchy window")
+					logf("display health: GPU rendering has not shown the desktop in the SigmaOS window")
 					offerRecovery("blank")
 				}
 			}
@@ -1651,7 +1651,7 @@ var (
 )
 
 // runLifecycleListener receives the guest's shutdown intent: the image's
-// try-omarchy-reboot-notify unit connects to 10.0.2.2:4450 (this listener via
+// try-sigmaos-reboot-notify unit connects to 10.0.2.2:4450 (this listener via
 // user-net) and says "reboot" when the guest is rebooting rather than
 // powering off.
 func runLifecycleListener() {
@@ -1840,7 +1840,7 @@ func compactAfterShutdown(cfg *config) {
 }
 
 // sendOpenURL hands a link to the running launcher, which forwards it to
-// Omarchy. It never starts Omarchy, and sends the link only to a listener of
+// SigmaOS. It never starts SigmaOS, and sends the link only to a listener of
 // this Windows user in this session.
 func sendOpenURL(dir, url string) int {
 	prefs, err := loadApprovedURLSchemes(dir)

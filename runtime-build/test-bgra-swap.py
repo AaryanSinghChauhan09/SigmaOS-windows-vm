@@ -11,7 +11,7 @@ args = parser.parse_args()
 renderer = (args.source / 'src/vrend/vrend_renderer.c').read_text(encoding='utf-8')
 
 # The switch is read once at init, next to the pitch copy decision.
-init_start = renderer.index('const char *bgra_swap = getenv("TRYOMARCHY_BGRA_SWAP");')
+init_start = renderer.index('const char *bgra_swap = getenv("TRYSIGMAOS_BGRA_SWAP");')
 init = renderer[init_start:renderer.index(';', renderer.index('vrend_state.memobj_bgra_swap =', init_start)) + 1]
 
 # The swap in vrend_create_sampler_view, up to the separate sRGB branch that
@@ -48,7 +48,7 @@ struct vrend_sampler_view { struct vrend_resource *texture; enum virgl_formats f
 static struct { bool memobj_bgra_swap; } vrend_state;
 static const char *env_value;
 static const char *test_getenv(const char *name) {
-    assert(!strcmp(name, "TRYOMARCHY_BGRA_SWAP")); return env_value;
+    assert(!strcmp(name, "TRYSIGMAOS_BGRA_SWAP")); return env_value;
 }
 #define getenv(name) test_getenv(name)
 static void read_switch(void) {
@@ -112,7 +112,7 @@ int main(void) {
     return 0;
 }
 '''
-with tempfile.TemporaryDirectory(prefix='tryomarchy-bgra-swap-') as temporary:
+with tempfile.TemporaryDirectory(prefix='trysigmaos-bgra-swap-') as temporary:
     test = Path(temporary)
     (test / 'test.c').write_text(harness, encoding='utf-8')
     binary = test / 'test.exe'

@@ -1,17 +1,17 @@
 From cd096b4ae0dbd1b331a3a05624cd60617eb7de9f Mon Sep 17 00:00:00 2001
-From: Try Omarchy Release <actions@users.noreply.github.com>
+From: Try SigmaOS Release <actions@users.noreply.github.com>
 Date: Wed, 16 Sep 2026 01:47:23 -0400
 Subject: [PATCH] Deliver direct drops before showing the transfer window
 
 Carry the drop point on the download ticket. file-transfer-window uses it to
-try try-omarchy-drop after the files arrive, staying hidden until delivery
+try try-sigmaos-drop after the files arrive, staying hidden until delivery
 either succeeds (it quits) or fails (it appears). The root agent no longer
 handles drops, since the user session owns the compositor and clipboard. Ships
 through compatibility revision 26.
 ---
  .../usr/local/bin/file-transfer               | 18 +++++-
  .../usr/local/bin/file-transfer-window        | 60 ++++++++++++++++---
- .../usr/local/lib/try-omarchy/agent           |  7 ---
+ .../usr/local/lib/try-sigmaos/agent           |  7 ---
  guest/scripts/finalize-rootfs.sh              |  5 +-
  guest/tests/test_file_transfer.py             | 11 ++++
  guest/tests/verify.py                         |  5 +-
@@ -65,9 +65,9 @@ index 4af1016..cc069eb 100755
          self.pending = []
 +        self.drop_point = None
 +        self.received_paths = []
-         self.state = Path(os.environ.get('XDG_RUNTIME_DIR', '/run/user/' + str(os.getuid()))) / 'try-omarchy-clipboard'
+         self.state = Path(os.environ.get('XDG_RUNTIME_DIR', '/run/user/' + str(os.getuid()))) / 'try-sigmaos-clipboard'
          self.state.mkdir(mode=0o700, parents=True, exist_ok=True)
-         self.cache = Path(os.environ.get('XDG_CACHE_HOME', str(Path.home() / '.cache'))) / 'try-omarchy-transfers'
+         self.cache = Path(os.environ.get('XDG_CACHE_HOME', str(Path.home() / '.cache'))) / 'try-sigmaos-transfers'
          self.cache.mkdir(mode=0o700, parents=True, exist_ok=True)
  
      def do_command_line(self, command):
@@ -120,7 +120,7 @@ index 4af1016..cc069eb 100755
 +        })
 +        try:
 +            result = subprocess.run(
-+                ['try-omarchy-drop', '--json', request],
++                ['try-sigmaos-drop', '--json', request],
 +                capture_output=True, timeout=20, close_fds=True,
 +            )
 +        except (OSError, subprocess.SubprocessError):
@@ -159,16 +159,16 @@ index 4af1016..cc069eb 100755
          file = Gio.File.new_for_path(path)
          row = Gtk.ListBoxRow(child=Gtk.Label(label=Path(path).name, xalign=0, margin_top=8, margin_bottom=8))
          drag = Gtk.DragSource(actions=Gdk.DragAction.COPY)
-diff --git a/guest/factory-overlay/usr/local/lib/try-omarchy/agent b/guest/factory-overlay/usr/local/lib/try-omarchy/agent
+diff --git a/guest/factory-overlay/usr/local/lib/try-sigmaos/agent b/guest/factory-overlay/usr/local/lib/try-sigmaos/agent
 index a637d83..9e6b10b 100755
---- a/guest/factory-overlay/usr/local/lib/try-omarchy/agent
-+++ b/guest/factory-overlay/usr/local/lib/try-omarchy/agent
+--- a/guest/factory-overlay/usr/local/lib/try-sigmaos/agent
++++ b/guest/factory-overlay/usr/local/lib/try-sigmaos/agent
 @@ -62,13 +62,6 @@ handle() {
      zero-fill\ *)
        zero_fill "${line#zero-fill }"
        ;;
 -    drop\ *)
--      if timeout 20 /usr/local/bin/try-omarchy-drop --json "${line#drop }" >/dev/null 2>&1; then
+-      if timeout 20 /usr/local/bin/try-sigmaos-drop --json "${line#drop }" >/dev/null 2>&1; then
 -        reply "drop delivered"
 -      else
 -        reply "drop failed"
@@ -190,7 +190,7 @@ index 79e7572..af3440b 100755
 +# file-drop helper. Revision 26 delivers dropped files straight into the
 +# window under the drop point, falling back to the transfer window.
 +compat_revision=26
- printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-omarchy/compat-version
+ printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-sigmaos/compat-version
  
  # Never let the container host's hardware autodetection remove the virtual
 diff --git a/guest/tests/test_file_transfer.py b/guest/tests/test_file_transfer.py
@@ -225,17 +225,17 @@ index 995629b..2a6a8bd 100755
      check(
 -        "compat_revision=25" in finalize_rootfs
 +        "compat_revision=26" in finalize_rootfs
-         and "usr/local/lib/try-omarchy/catch-up" in compat_paths
-         and "usr/share/try-omarchy/skel-fragments/hypr-monitors-qemu.append.lua" in compat_paths
+         and "usr/local/lib/try-sigmaos/catch-up" in compat_paths
+         and "usr/share/try-sigmaos/skel-fragments/hypr-monitors-qemu.append.lua" in compat_paths
          and "etc/skel/.config/nvim/lua/plugins/theme.lua" in compat_paths
 @@ -298,7 +298,8 @@ def main() -> None:
      )
      check(
-         "usr/local/bin/try-omarchy-drop" in compat_paths
--        and '"drop' in read(GUEST / "factory-overlay/usr/local/lib/try-omarchy/agent")
+         "usr/local/bin/try-sigmaos-drop" in compat_paths
+-        and '"drop' in read(GUEST / "factory-overlay/usr/local/lib/try-sigmaos/agent")
 +        and "valid_drop_point" in read(GUEST / "factory-overlay/usr/local/bin/file-transfer")
 +        and "'--point'" in read(GUEST / "factory-overlay/usr/local/bin/file-transfer")
-         and (GUEST / "factory-overlay/usr/local/bin/try-omarchy-drop").stat().st_mode & stat.S_IXUSR != 0,
+         and (GUEST / "factory-overlay/usr/local/bin/try-sigmaos-drop").stat().st_mode & stat.S_IXUSR != 0,
          "direct file-drop delivery reaches persistent disks",
      )
 -- 

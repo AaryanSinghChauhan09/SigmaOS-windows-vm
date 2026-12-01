@@ -1,12 +1,12 @@
 import re
 import unittest
 
-from omarchy_import import report, selection
-from omarchy_import.apply import Report
-from omarchy_import.plan import Action, Group, Inventory, Plan
+from sigmaos_import import report, selection
+from sigmaos_import.apply import Report
+from sigmaos_import.plan import Action, Group, Inventory, Plan
 
 # What a count of one must never read as.
-WRONG_SINGULAR = re.compile(r"\b1 (files|items|are|of Omarchy's defaults will be replaced with your "
+WRONG_SINGULAR = re.compile(r"\b1 (files|items|are|of SigmaOS's defaults will be replaced with your "
                             r"versions)\b|\b1 file[^.]*\bwere\b")
 
 
@@ -25,14 +25,14 @@ class SummaryWordingTests(unittest.TestCase):
                 self.assertNotRegex(line, WRONG_SINGULAR)
             self.assertIn("1 new file or link will be copied", lines)
             self.assertIn("1 file will combine your changes with this computer's", lines)
-            self.assertIn("1 file is still Omarchy's default, so this computer's newer one stays",
+            self.assertIn("1 file is still SigmaOS's default, so this computer's newer one stays",
                           lines)
             self.assertIn("1 Try-only, cache or unsafe item stays behind", lines)
 
     def test_two_of_each_reads_in_the_plural(self):
         lines = report.plan_summary(plan_with(2))
         self.assertIn("2 new files and links will be copied", lines)
-        self.assertIn("2 of Omarchy's defaults will be replaced with your versions", lines)
+        self.assertIn("2 of SigmaOS's defaults will be replaced with your versions", lines)
         self.assertIn("2 are already the same here", lines)
         self.assertIn("2 files you already changed on this computer will be replaced by the "
                       "trial's (this computer's copies go to the backup)", lines)

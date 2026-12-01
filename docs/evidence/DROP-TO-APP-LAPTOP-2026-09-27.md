@@ -4,7 +4,7 @@ The AMD Windows 11 laptop ran a launcher built from the drop-to-app branch
 (SHA-256 `a0882bdaad012a8fd4543b1dd7619cd9dcd5edd41b14a28376fb15b9854d9797`)
 with a guest image built from the same patches (through `0100`, compatibility
 revision 38). It upgraded the disposable v0.5.0 `fresh` test install; the
-guest then had `/usr/local/lib/try-omarchy/drop-drag`.
+guest then had `/usr/local/lib/try-sigmaos/drop-drag`.
 
 Drops were native `WM_DROPFILES` messages posted to the QEMU window from an
 interactive task, with the Windows pointer placed at the drop point. The guest

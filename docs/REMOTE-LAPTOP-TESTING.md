@@ -8,7 +8,7 @@ sign-in and physical observation, not the main command interface.
 
 On the maintainer's Linux workstation, start with:
 
-`~/.local/share/try-omarchy-laptop-control/README.md`
+`~/.local/share/try-sigmaos-laptop-control/README.md`
 
 That machine-local runbook contains the verified connection details, host-key
 fingerprint, installation/recovery map, exact commands, screenshot procedure and

@@ -20,13 +20,13 @@ PY
 source_url=${source_fields[0]}
 source_commit=${source_fields[1]}
 
-work=$(mktemp -d "${RUNNER_TEMP:-/tmp}/try-omarchy-lock-refresh.XXXXXX")
+work=$(mktemp -d "${RUNNER_TEMP:-/tmp}/try-sigmaos-lock-refresh.XXXXXX")
 trap 'rm -rf -- "$work"' EXIT
 git -C "$work" init --quiet
 git -C "$work" remote add origin "$source_url"
 git -C "$work" fetch --quiet --depth=1 origin "$source_commit"
 git -C "$work" checkout --quiet --detach FETCH_HEAD
-git -C "$work" config user.name "Try Omarchy Release"
+git -C "$work" config user.name "Try SigmaOS Release"
 git -C "$work" config user.email "actions@users.noreply.github.com"
 git -C "$work" am --quiet "$repo_root"/guest-build/*.patch
 
@@ -60,8 +60,8 @@ last=$(ls "$repo_root"/guest-build/*.patch | sed 's/.*\/\([0-9]*\)-.*/\1/' | sor
 next=$(printf '%04d' $((10#$last + 1)))
 git -C "$work" format-patch --quiet -1 --start-number "$((10#$next))" -o "$repo_root/guest-build/"
 python3 "$repo_root/migrate/build.py" --version "${RELEASE_TAG:-dev}" --output "$work/importer" >/dev/null
-install -Dm0755 "$work/importer/try-omarchy-import.pyz" \
-  "$work/guest/factory-overlay/usr/local/lib/try-omarchy/try-omarchy-import.pyz"
+install -Dm0755 "$work/importer/try-sigmaos-import.pyz" \
+  "$work/guest/factory-overlay/usr/local/lib/try-sigmaos/try-sigmaos-import.pyz"
 "$work/guest/test"
 echo "wrote guest-build/$next-Refresh-the-guest-package-lock.patch"
 printf '%s\n' "$summary"

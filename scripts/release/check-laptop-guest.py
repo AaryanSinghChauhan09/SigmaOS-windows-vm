@@ -28,8 +28,8 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 home = pathlib.Path.home()
-root = home / ".local/state/try-omarchy-release-test" / config["run_id"]
-prefs = home / ".config/try-omarchy-release-test" / config["run_id"]
+root = home / ".local/state/try-sigmaos-release-test" / config["run_id"]
+prefs = home / ".config/try-sigmaos-release-test" / config["run_id"]
 if config["seed"]:
     root.mkdir(parents=True, exist_ok=False)
     prefs.mkdir(parents=True, exist_ok=False)
@@ -61,7 +61,7 @@ def check(name, action):
 
 def active_services():
     services = ["pipewire", "pipewire-pulse", "wireplumber", "clipboard-bridge",
-                "omarchy-windows-audio-bridge", "omarchy-windows-camera-bridge"]
+                "sigmaos-windows-audio-bridge", "sigmaos-windows-camera-bridge"]
     for service in services:
         if run("systemctl", "--user", "is-active", service) != "active":
             raise RuntimeError(service + " not active")
@@ -81,7 +81,7 @@ check("desktop_output", desktop)
 def audio():
     sinks = json.loads(run("pactl", "--format=json", "list", "sinks"))
     transport = [s for s in sinks if s.get("properties", {}).get("alsa.card_name") == "VirtIO SoundCard"]
-    virtual = [s for s in sinks if s.get("name", "").startswith("omarchy_windows_output_")]
+    virtual = [s for s in sinks if s.get("name", "").startswith("sigmaos_windows_output_")]
     if len(transport) != 1 or not virtual:
         raise RuntimeError("missing unique VirtIO transport or playable Windows routes")
     volumes = [c["value"] for c in transport[0]["volume"].values()]
@@ -97,11 +97,11 @@ check("audio_routes", audio)
 def network():
     # Real HTTPS, no credentials or remote writes. Bound the request.
     return run("curl", "--fail", "--silent", "--show-error", "--max-time", "10",
-               "--output", "/dev/null", "--write-out", "%{http_code}", "https://tryomarchy.com")
+               "--output", "/dev/null", "--write-out", "%{http_code}", "https://trysigmaos.com")
 check("guest_https", network)
-check("compat_version", lambda: pathlib.Path("/usr/share/try-omarchy/compat-version").read_text().strip())
-check("battery_module_version", lambda: pathlib.Path("/sys/module/try_omarchy_battery/version").read_text().strip())
-check("audio_bridge_sha256", lambda: digest(pathlib.Path("/usr/local/bin/omarchy-windows-audio-bridge")))
+check("compat_version", lambda: pathlib.Path("/usr/share/try-sigmaos/compat-version").read_text().strip())
+check("battery_module_version", lambda: pathlib.Path("/sys/module/try_sigmaos_battery/version").read_text().strip())
+check("audio_bridge_sha256", lambda: digest(pathlib.Path("/usr/local/bin/sigmaos-windows-audio-bridge")))
 facts["kernel"] = run("uname", "-r")
 facts["failed_user_units"] = run("systemctl", "--user", "--failed", "--no-legend", "--no-pager").splitlines()
 facts["root_free_bytes"] = os.statvfs("/").f_bavail * os.statvfs("/").f_frsize
@@ -133,7 +133,7 @@ def evaluate(report, baseline=None, expected=None):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("phase", choices=("seed", "verify"))
-    p.add_argument("--host", required=True, help="SSH destination, e.g. omarchy@127.0.0.1")
+    p.add_argument("--host", required=True, help="SSH destination, e.g. sigmaos@127.0.0.1")
     p.add_argument("--port", type=int, required=True)
     p.add_argument("--key", type=Path, required=True)
     p.add_argument("--known-hosts", type=Path, required=True)

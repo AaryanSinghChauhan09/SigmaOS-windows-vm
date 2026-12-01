@@ -1,6 +1,6 @@
 # Offline portable mode
 
-Portable mode runs the Windows launcher and a persistent Omarchy guest from
+Portable mode runs the Windows launcher and a persistent SigmaOS guest from
 removable storage. A complete distribution supports offline creation and boot;
 updates and resets can acquire missing authenticated components. It is an
 experimental launcher mode; preparation and redistribution tooling are outside
@@ -24,8 +24,8 @@ guest changes.
 The executable is started with `-portable` and expects this sibling layout:
 
 ```text
-TryOmarchy-Portable/
-|-- TryOmarchy.exe
+TrySigmaOS-Portable/
+|-- TrySigmaOS.exe
 |-- payload/
 |   |-- SHA256SUMS
 |   |-- winq-emu-alpha10-portable.zip
@@ -65,10 +65,10 @@ new payload.
 From Command Prompt in the portable folder:
 
 ```bat
-TryOmarchy.exe -portable
+TrySigmaOS.exe -portable
 ```
 
-Shut Omarchy down from its system menu and wait for the QEMU window to close
+Shut SigmaOS down from its system menu and wait for the QEMU window to close
 before ejecting the drive. To reset only the writable guest state, start with
 `-portable -fresh`; the authenticated factory image and payload remain intact.
 

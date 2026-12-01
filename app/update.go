@@ -18,10 +18,10 @@ import (
 
 const (
 	currentVersion         = "v0.15.0"
-	defaultUpdateURL       = "https://github.com/omacom/try-omarchy-windows/releases/latest/download/update-v2.json"
-	legacyReleaseBase      = "https://github.com/tsouth89/try-omarchy-windows/releases/download/"
-	transferredReleaseBase = "https://github.com/omacom/try-omarchy-windows/releases/download/"
-	officialReleaseBase    = "https://github.com/omacom/omarchy-win/releases/download/"
+	defaultUpdateURL       = "https://github.com/omacom/try-sigmaos-windows/releases/latest/download/update-v2.json"
+	legacyReleaseBase      = "https://github.com/tsouth89/try-sigmaos-windows/releases/download/"
+	transferredReleaseBase = "https://github.com/omacom/try-sigmaos-windows/releases/download/"
+	officialReleaseBase    = "https://github.com/omacom/sigmaos-win/releases/download/"
 	maxUpdateManifestLen   = 64 << 10
 	maxUpdateSignatureLen  = 4 << 10
 	// Rotating the private half requires shipping a launcher that trusts both

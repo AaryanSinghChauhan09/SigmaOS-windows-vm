@@ -2,7 +2,7 @@
 
 An unsigned candidate built from PR #158 plus its review fixes was tested on
 the signed-in Windows 11 laptop in an isolated temporary installation. The
-existing Omarchy installation and guest were not started or changed.
+existing SigmaOS installation and guest were not started or changed.
 
 - Interactive Settings test enabled **Open fullscreen (Immersive)** and
   **Launch when I sign in to Windows**. Both preferences persisted.

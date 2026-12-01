@@ -20,7 +20,7 @@ qemu-system-x86_64 -accel whpx -machine q35 -cpu qemu64 -smp 4 -m 4096
 - `-cpu qemu64`, not `-cpu host`: upstream QEMU's WHPX backend rejects host passthrough (WINQ-EMU patches this). qemu64 is a 2006-era feature set — no AVX2, which hurts llvmpipe badly. Testing richer named models / feature flags is an open task.
 - QEMU 11 matters: Chainfire documented WHPX interrupt fixes landing in QEMU 11 (and a startup regression on Hyper-V-host setups that WINQ-EMU Alpha 10 + his patch work around). Stock QEMU 11.1.0 from winget works fine under WHPX-on-KVM-nested and should work on bare-metal Windows.
 - Nested virtualization refusal (issue #19): with the kernel irqchip, `whpx_accel_init` requests `WHvPartitionPropertyCodeNestedVirtualization` whenever the processor feature banks advertise it. Meteor Lake laptops (Core Ultra 9 185H, Win11 23H2) and hosts with the full Hyper-V feature set advertise it and then refuse with `hr=80370302`, and alpha 10 treats that as fatal. Two fixes stack: the source-built runtime carries `runtime-build/patches/qemu/0001-*` which downgrades it to a warning, and the launcher retries the attempt with `kernel-irqchip=off` when it sees the fatal message, so the old runtime still boots (slower interrupts, same guest).
-- Direct kernel boot (no bootloader) + raw ext4 rootfs on virtio-blk, from the try-omarchy build system.
+- Direct kernel boot (no bootloader) + raw ext4 rootfs on virtio-blk, from the try-sigmaos build system.
 - Writable disk on NTFS: copy rootfs.ext4 to disk.raw, `fsutil sparse setflag`, then extend to the spec's expanded size via SetLength. Allocate-on-write; hosts without 24 GiB spare still boot. (Credit: jorge-huxley.)
 
 ## THE display trap: default VGA + virtio-gpu (cost us an hour)
@@ -33,20 +33,20 @@ Any embedded/headless display client in the app must account for this.
 
 ## First-boot provisioning
 
-The factory image arms upstream Omarchy's `omarchy-provision-owner.service`: an interactive gum form on tty1 (keyboard, username, password, optional name/email, hostname, timezone), run before display-manager. Completing it creates the user and hands off to SDDM → Hyprland.
+The factory image arms upstream SigmaOS's `sigmaos-provision-owner.service`: an interactive gum form on tty1 (keyboard, username, password, optional name/email, hostname, timezone), run before display-manager. Completing it creates the user and hands off to SDDM → Hyprland.
 
 The entire form is drivable over QMP `send-key` (see `scripts/qmp.ps1` — `type`/`key`/`shot` ops). This is the basis for an app-driven setup UX, or a "just try it" mode that provisions a default account with no questions.
 
 ## Guest image build
 
-Built with the containerized x86_64 builder from jorge-huxley/try-omarchy-win (`guest/build-container.sh`, Docker on Linux, ~10 min). Two operational notes:
+Built with the containerized x86_64 builder from jorge-huxley/try-sigmaos-win (`guest/build-container.sh`, Docker on Linux, ~10 min). Two operational notes:
 
 - The build enforces `packages.lock.json` against live Arch repos and refuses on drift. Refresh with `guest/build-container.sh --refresh-package-lock guest/packages.lock.json`, review the diff, rebuild. Expect this routinely — Arch moves fast.
 - The build spec self-documents the graphics state: `guestRenderer: llvmpipe, hostRenderer: none`. The trimmed 79-package guest has no sshd; all in-guest automation goes through QMP keystrokes. A dev-image variant with openssh (+ QEMU `hostfwd`) would make benchmarking much nicer.
 
 ## Dev environment: nested virtualization under dockur/windows
 
-Development runs inside a dockur/windows Win11 VM on a Linux/KVM host (so: Linux → KVM → Windows 11 → WHPX → Omarchy). Findings:
+Development runs inside a dockur/windows Win11 VM on a Linux/KVM host (so: Linux → KVM → Windows 11 → WHPX → SigmaOS). Findings:
 
 - dockur **masks VMX by default for Windows guests** (`-cpu ...,-vmx`, guarding an old Windows-update crash). Set the `VMX: "Y"` env on the container to expose nested virt; current Win11 builds run fine with it.
 - After exposing VMX, enable the `HypervisorPlatform` optional feature in the Windows guest + reboot; then `-accel whpx` initializes. ("WHPX: No accelerator found" = the hypervisor isn't launching — check VMX exposure first.)
@@ -67,7 +67,7 @@ Skylake-Client-v3, Haswell-v4, and `qemu64,+avx,...` all pass validation and the
 panic the guest.
 
 - Safe proven ceiling: `qemu64,+ssse3,+sse4.1,+sse4.2,+popcnt,+aes` — boots the full
-  Omarchy image cleanly, flags visible in-guest. llvmpipe benefits from SSE4.1/4.2,
+  SigmaOS image cleanly, flags visible in-guest. llvmpipe benefits from SSE4.1/4.2,
   so ship this as the fallback-tier CPU model instead of bare qemu64.
 - AVX2-accelerated llvmpipe therefore REQUIRES WINQ-EMU's patched WHPX (their
   "full -cpu host passthrough" claim is exactly this fix). WINQ-EMU matters for the
@@ -77,7 +77,7 @@ panic the guest.
   kills the session's process tree on disconnect, so QEMU must not outlive the ssh
   session that started it (hold the session or use a scheduled task); (3) Alpine's
   `virt` kernel has no virtio-gpu driver — use `-device VGA` for Alpine-based text
-  harnesses; the Omarchy image has virtio-gpu and is fine.
+  harnesses; the SigmaOS image has virtio-gpu and is fine.
 
 ## WHPX needs the hypervisor, not the feature (2026-08-28, empirical)
 
@@ -89,7 +89,7 @@ reports the hypervisor present and QEMU boots the guest normally — because
 WinHvPlatform.dll ships with the OS. Consequences:
 
 - On machines with Memory Integrity on — the DEFAULT on new Windows 11
-  machines — Try Omarchy needs **no setup at all**: no feature enable, no UAC,
+  machines — Try SigmaOS needs **no setup at all**: no feature enable, no UAC,
   no restart. Download, open, desktop. The WHP-enable flow is a fallback for
   machines with VBS off and no WSL2/Hyper-V.
 - The app's functional probe (WHvGetCapability, not feature state) is the
@@ -132,7 +132,7 @@ via QMP match what the window shows; no SDL-specific issues observed).
   (`input-send-event` with abs coords, 0–32767 scale).
 - **Window resize works:** virtio-gpu propagates SDL window resizes; Hyprland adapts
   its resolution live. Transient cropping can appear until the next resize event.
-- **Windows key collision:** Super is Omarchy's main modifier, but the host swallows
+- **Windows key collision:** Super is SigmaOS's main modifier, but the host swallows
   it (Start menu opens) unless QEMU has grabbed input. Ctrl+Alt+G (SDL grab) makes
   SDL install the low-level keyboard hook that swallows Win-key on the host;
   fullscreen also helps. **And the reverse trap:** with the grab active, the bundled
@@ -164,13 +164,13 @@ launch froze at ~1.4s into kernel boot (possibly leaked WHPX partition state);
 killing that one and launching again booted clean in ~20s.
 
 Mitigation: launch with `-no-reboot` so a guest-initiated reset exits QEMU instead of
-wedging it (now in launch-omarchy.ps1). The app shell must treat guest reboot as
+wedging it (now in launch-sigmaos.ps1). The app shell must treat guest reboot as
 "QEMU exits → relaunch", e.g. via `-action reboot=shutdown` + QMP RESET/SHUTDOWN
 events if it needs to distinguish reboot from poweroff.
 
 ## VENUS MILESTONE HIT (2026-08-27, bare-metal laptop, WINQ-EMU Alpha 10)
 
-`scripts/launch-omarchy-gpu.ps1` = our direct-kernel-boot recipe + WINQ-EMU's
+`scripts/launch-sigmaos-gpu.ps1` = our direct-kernel-boot recipe + WINQ-EMU's
 graphics stack (binary at `C:\WINQ-EMU\bin\qemu-system-x86_64.exe`, QEMU 11.0 +
 their patch series, virglrenderer 1.3.0). Verified on the Ryzen 5 5625U / Radeon
 iGPU:
@@ -205,7 +205,7 @@ to every guest-initiated reset/poweroff on stock QEMU 11.1.0.
 With `-no-reboot`, QEMU exits almost immediately after a guest reset; the abortive
 socket close (RST) throws away unread data in the peer's receive buffer, so a
 supervisor that sleeps-then-reads sometimes never sees the SHUTDOWN event and
-cannot tell reboot from poweroff. Fix in launch-omarchy.ps1: keep an async
+cannot tell reboot from poweroff. Fix in launch-sigmaos.ps1: keep an async
 ReadLine permanently pending on the QMP socket - the event is consumed the moment
 it arrives, before the RST can eat it.
 
@@ -220,7 +220,7 @@ no wedge observed there.)
 
 ## Boot profile (nested dev VM, SSE4.2 pack)
 
-`systemd-analyze` in the Omarchy guest: **5.06s kernel + 3.97s userspace = 9.03s to
+`systemd-analyze` in the SigmaOS guest: **5.06s kernel + 3.97s userspace = 9.03s to
 graphical.target**, then SDDM. Top blame: dev-vda.device 1.66s,
 systemd-tmpfiles-setup-dev-early 1.14s, user-runtime-dir 1.10s, systemd-userdbd 1.06s.
 Bare metal will be faster (this carries KVM-nesting overhead). Note: after first-boot
@@ -252,10 +252,10 @@ Two more shell-era findings the same night:
   `virtio-sound-pci,audiodev=snd`. On machines with no DirectSound device at
   all (VMs, some remote sessions) QEMU then exits at startup - the shell
   detects that and relaunches with `-audiodev none` so the app still works,
-  just silent. (The unified launch-omarchy.ps1 shipped this bug; real laptops
+  just silent. (The unified launch-sigmaos.ps1 shipped this bug; real laptops
   masked it because QEMU's default backend happened to work there.)
 - **A reboot-wedged QEMU also loses the serial file's final flush**, so the
   kernel's "reboot: Restarting system" line cannot be sniffed to tell reboot
   from poweroff after the fact. The image now closes this properly: a shutdown
-  unit (try-omarchy-reboot-notify, guest-build patch 0004) reports reboot
+  unit (try-sigmaos-reboot-notify, guest-build patch 0004) reports reboot
   intent to the shell on lifecycle port 4450 while the network is still up.

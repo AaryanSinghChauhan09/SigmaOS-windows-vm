@@ -1,13 +1,13 @@
 # Release completion, September 12
 
-Baseline: v0.0.14-preview on master, Omarchy 4.0.2 factory image, WINQ-EMU
-Alpha 10. Draft PR #93 combines installation moves, Omarchy 4.0.3 and persistent guest
+Baseline: v0.0.14-preview on master, SigmaOS 4.0.2 factory image, WINQ-EMU
+Alpha 10. Draft PR #93 combines installation moves, SigmaOS 4.0.3 and persistent guest
 upgrades. This branch does
 not change the public payload pin or publish a release.
 
 ## Current implementation
 
-- Pin the factory desktop to Omarchy 4.0.3, including the normalized source
+- Pin the factory desktop to SigmaOS 4.0.3, including the normalized source
   digest and the refreshed Arch package transaction. Retain the notification
   fixes, correcting misplaced QML blocks and rebasing the patch with context.
   The builder now parses every backported QML file before packaging.
@@ -26,7 +26,7 @@ not change the public payload pin or publish a release.
 - Make package-refresh automation create drafts and retain a reviewable branch
   with a run-summary link if repository policy rejects automatic PR creation.
   Explicit CI dispatch covers the workflow-token event restriction.
-  Package refresh does not update the Omarchy source pin itself.
+  Package refresh does not update the SigmaOS source pin itself.
 
 ## Upstream configuration review
 
@@ -68,7 +68,7 @@ acceptance, not a claim of complete bare-metal parity:
    normal UI only after its physical checks pass.
 7. Sleep/resume, mixed DPI, audio changes, microphone activity, remote input,
    long sessions and measured idle CPU. Restore configuration to a fresh
-   physical Omarchy installation.
+   physical SigmaOS installation.
 8. Reconcile GitHub #77, Linear SBS-1101 and user documentation; prepare stable
    distribution and verify public downloads only after release authorization.
 

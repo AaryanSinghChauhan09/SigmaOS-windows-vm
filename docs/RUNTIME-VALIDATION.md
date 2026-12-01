@@ -28,7 +28,7 @@ failures.
 
 - `qemu-system-x86_64.exe --version` reports QEMU 11.0.0.
 - `qemu-system-x86_64.exe -accel help` lists WHPX.
-- Try Omarchy reaches the desktop using the rebuilt ZIP.
+- Try SigmaOS reaches the desktop using the rebuilt ZIP.
 - Venus Vulkan starts on a supported GPU, including the existing GPU probe.
 - CPU rendering still takes over when the GPU probe is forced to fail.
 - Keyboard input, scoped Windows key handling, clipboard, audio, and sharing work.
@@ -52,7 +52,7 @@ available; this broader matrix is not a prerequisite for publication.
 
 For the unpublished v1.0.0 candidate, the exact r18 runtime was available for
 physical acceptance on the AMD Windows 11 laptop; the Intel/NVIDIA PC remained
-booted into Omarchy. The [r18 laptop record](evidence/PINCH-R18-PHYSICAL-2026-09-22.md)
+booted into SigmaOS. The [r18 laptop record](evidence/PINCH-R18-PHYSICAL-2026-09-22.md)
 records its package hashes, GPU boot, and touchpad test. The earlier
 [Intel/NVIDIA test](evidence/RESOURCE-PROFILES-INTEL-NVIDIA-2026-09-20.md)
 used the v0.0.20-preview runtime: VirGL OpenGL worked, while Venus Vulkan

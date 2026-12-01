@@ -28,12 +28,12 @@ func pinchEnvironment(env []string, enabled bool) []string {
 	result := make([]string, 0, len(env)+1)
 	for _, value := range env {
 		key, _, _ := strings.Cut(value, "=")
-		if !strings.EqualFold(key, "OMARCHY_EXPERIMENTAL_PINCH") {
+		if !strings.EqualFold(key, "SIGMAOS_EXPERIMENTAL_PINCH") {
 			result = append(result, value)
 		}
 	}
 	if enabled {
-		result = append(result, "OMARCHY_EXPERIMENTAL_PINCH=1")
+		result = append(result, "SIGMAOS_EXPERIMENTAL_PINCH=1")
 	}
 	return result
 }

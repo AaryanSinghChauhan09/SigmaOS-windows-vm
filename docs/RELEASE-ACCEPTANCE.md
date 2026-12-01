@@ -56,7 +56,7 @@ check but do not replace it.
   a user takes and what they should see. When a feature mirrors Windows, compare
   both sides: change it on each side and confirm the other shows the same
   value. For example, volume sync means moving the Windows volume slider and
-  reading Omarchy's Audio menu, then the reverse, plus mute and a playback
+  reading SigmaOS's Audio menu, then the reverse, plus mute and a playback
   device change.
 - Before the release leaves draft, list every entry of the new CHANGELOG
   section with its check, the result and a screenshot or recording. A check
@@ -75,13 +75,13 @@ public repository.
 
 ```bash
 python3 scripts/release/check-laptop-guest.py seed \
-  --host omarchy@127.0.0.1 --port GUEST_PORT \
+  --host sigmaos@127.0.0.1 --port GUEST_PORT \
   --key PRIVATE_KEY_PATH --known-hosts PINNED_GUEST_HOSTS \
   --run-id RELEASE_RUN --output PRIVATE_EVIDENCE/baseline.json \
   --preserve .config/hypr/input.lua --preserve .config/fcitx5/profile
 
 python3 scripts/release/check-laptop-guest.py verify \
-  --host omarchy@127.0.0.1 --port GUEST_PORT \
+  --host sigmaos@127.0.0.1 --port GUEST_PORT \
   --key PRIVATE_KEY_PATH --known-hosts PINNED_GUEST_HOSTS \
   --run-id RELEASE_RUN --baseline PRIVATE_EVIDENCE/baseline.json \
   --output PRIVATE_EVIDENCE/upgraded.json \
@@ -109,7 +109,7 @@ path to the candidate runtime. Run through an Interactive scheduled task, as
 described in [REMOTE-LAPTOP-TESTING.md](REMOTE-LAPTOP-TESTING.md).
 
 ```powershell
-$env:TRYOMARCHY_AUDIO_TEST_QEMU = 'C:\candidate\runtime\bin\qemu-system-x86_64w.exe'
+$env:TRYSIGMAOS_AUDIO_TEST_QEMU = 'C:\candidate\runtime\bin\qemu-system-x86_64w.exe'
 & 'C:\candidate\native-tests.exe' '-test.v' '-test.timeout=120s' `
   '-test.run=^(TestNativeSignedStableUpdateAndRollback|TestPortableLauncherReplacementUsesBundleRoot|TestNativeAudioDeviceEnumeration|TestNativeStableAudioEndpointEnumeration|Test.*Battery.*|TestPayload.*|TestDirectoryUpdate.*)$'
 if ($LASTEXITCODE -ne 0) { throw 'Native acceptance tests failed' }

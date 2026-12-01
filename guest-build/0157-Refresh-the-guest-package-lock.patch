@@ -1,5 +1,5 @@
 From 3f5bb8c8dc068be14f2a6a73661bfdc015ec6b6f Mon Sep 17 00:00:00 2001
-From: Try Omarchy Release <actions@users.noreply.github.com>
+From: Try SigmaOS Release <actions@users.noreply.github.com>
 Date: Sun, 8 Nov 2026 00:32:11 -0500
 Subject: [PATCH] Refresh the guest package lock
 
@@ -264,8 +264,8 @@ index 3b0f107..0d4ecc9 100644
      "ocl-icd": "2.3.5-1",
      "omacalc": "0.3.1-1",
      "omacut": "0.7.2-1",
-     "omarchy-keyring": "20251027-1",
-     "omarchy-nvim": "2026.9.21-5",
+     "sigmaos-keyring": "20251027-1",
+     "sigmaos-nvim": "2026.9.21-5",
 -    "omawrite": "0.7.0-1",
 +    "omawrite": "0.7.2-1",
      "oniguruma": "6.9.10-3",

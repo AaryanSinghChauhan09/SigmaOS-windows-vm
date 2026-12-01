@@ -171,7 +171,7 @@ func TestURLAgentLines(t *testing.T) {
 }
 
 func TestURLActivationAcceptsOnlyTheRegisteredShape(t *testing.T) {
-	dir := `C:\Users\me\AppData\Local\TryOmarchy`
+	dir := `C:\Users\me\AppData\Local\TrySigmaOS`
 	if got, url, activation, ok := parseURLActivation([]string{"-dir", dir, "-open-url", "zoommtg:x"}); !activation || !ok || got != dir || url != "zoommtg:x" {
 		t.Fatalf("registered command: %q %q %v %v", got, url, activation, ok)
 	}

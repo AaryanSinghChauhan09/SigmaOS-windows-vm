@@ -40,7 +40,7 @@
 +       * are, so only BGRA views are swapped there. With Mesa 26.2 Venus,
 +       * vkcube and Zed on an AMD host and Zed, Tern and rex-linux on an
 +       * Intel host showed red and blue swapped without this
-+       * (omacom/try-omarchy-windows#400). TRYOMARCHY_BGRA_SWAP=off restores
++       * (omacom/try-sigmaos-windows#400). TRYSIGMAOS_BGRA_SWAP=off restores
 +       * the old unswapped sampling (vrend_state.memobj_bgra_swap).
         */
 -      GLenum tmp = view->gl_swizzle[0];
@@ -61,9 +61,9 @@
        vrend_pitch_copy_imports(vrend_state.intel_windows_buffer_uploads);
     virgl_info("imported image pitch copy %s\n",
                vrend_state.pitch_copy_imports ? "on" : "off");
-+   /* See vrend_create_sampler_view. TRYOMARCHY_BGRA_SWAP=off samples
++   /* See vrend_create_sampler_view. TRYSIGMAOS_BGRA_SWAP=off samples
 +    * imported BGRA memory objects without swapping R and B, as before. */
-+   const char *bgra_swap = getenv("TRYOMARCHY_BGRA_SWAP");
++   const char *bgra_swap = getenv("TRYSIGMAOS_BGRA_SWAP");
 +   vrend_state.memobj_bgra_swap = !(bgra_swap && !strcmp(bgra_swap, "off"));
 +   virgl_info("imported BGRA memory object swizzle %s\n",
 +              vrend_state.memobj_bgra_swap ? "on" : "off");

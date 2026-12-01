@@ -101,7 +101,7 @@ int main(void) {
     return 0;
 }
 '''
-with tempfile.TemporaryDirectory(prefix='tryomarchy-sdl-endpoint-') as temporary:
+with tempfile.TemporaryDirectory(prefix='trysigmaos-sdl-endpoint-') as temporary:
     test = Path(temporary)
     (test / 'test.c').write_text(harness, encoding='utf-8')
     subprocess.run(['gcc', '-std=gnu11', '-O2', '-Wall', '-Wextra',

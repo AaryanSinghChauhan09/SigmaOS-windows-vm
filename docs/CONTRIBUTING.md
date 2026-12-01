@@ -1,14 +1,14 @@
 # Contributing
 
-For a bug, describe what happened, how to reproduce it, and your Windows version, CPU, GPU, and Try Omarchy version. The [bug form](https://github.com/omacom/try-omarchy-windows/issues/new?template=bug_report.yml) and [testing guide](docs/TESTING.md) list useful details. Review diagnostics before uploading them; do not attach guest disks or backups.
+For a bug, describe what happened, how to reproduce it, and your Windows version, CPU, GPU, and Try SigmaOS version. The [bug form](https://github.com/omacom/try-sigmaos-windows/issues/new?template=bug_report.yml) and [testing guide](docs/TESTING.md) list useful details. Review diagnostics before uploading them; do not attach guest disks or backups.
 
-For larger features, check the [open issues](https://github.com/omacom/try-omarchy-windows/issues) and [Mac parity tracker](docs/MAC-PARITY.md) first. Keep changes focused and explain what users will notice.
+For larger features, check the [open issues](https://github.com/omacom/try-sigmaos-windows/issues) and [Mac parity tracker](docs/MAC-PARITY.md) first. Keep changes focused and explain what users will notice.
 
 ## Repository layout
 
 - `app/`: Go launcher, Windows integration, and unit tests
 - `guest-build/`: pinned Linux guest source and patch series
-- `migrate/`: the importer that brings a trial into an installed Omarchy
+- `migrate/`: the importer that brings a trial into an installed SigmaOS
 - `runtime-build/`: QEMU and graphics runtime build and patch series
 - `scripts/release/`: artifact validation, signing helpers, and guest build checks
 - `docs/`: user guides, acceptance instructions, and evidence
@@ -21,7 +21,7 @@ Use the Go version declared in `app/go.mod`. From `app/`:
 go test -race ./...
 go vet ./...
 GOOS=windows GOARCH=amd64 go vet -unsafeptr=false ./...
-GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-H windowsgui -s -w" -o ../TryOmarchy.exe .
+GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-H windowsgui -s -w" -o ../TrySigmaOS.exe .
 ```
 
 The race check requires a C compiler. Cross-compiling checks the Windows build; it does not run Windows tests. On Windows, run `go test ./...` from `app/` and verify the native behavior affected by your change.

@@ -5,32 +5,32 @@ Subject: [PATCH] Add opt-in Windows Hello sudo guest broker
 
 A root-only virtio port and broker let an opted-in guest approve sudo with Windows Hello. Windows answers as a WebAuthn platform authenticator: enrollment creates one ES256 credential per guest, and the broker pins its credential ID and P-256 key from the authenticator data. Each sudo request sends a fresh challenge bound to the guest, user, requesting user and TTY; Windows shows one Hello prompt and signs the client data. The broker checks the relying party hash, the user-present and user-verified flags and the signature with openssl before PAM succeeds. Anything else falls through to the guest password.
 
-sudo try-omarchy-windows-hello enable|disable adds or removes the single PAM rule; enabling first requires the guest password. Revision 36 delivers the broker, command and port rule to existing guests without enabling anything.
+sudo try-sigmaos-windows-hello enable|disable adds or removes the single PAM rule; enabling first requires the guest password. Revision 36 delivers the broker, command and port rule to existing guests without enabling anything.
 ---
- .../70-try-omarchy-authentication.rules       |   1 +
- .../lib/try-omarchy/windows-hello-broker      | 431 ++++++++++++++++++
- .../usr/local/sbin/try-omarchy-windows-hello  |  60 +++
+ .../70-try-sigmaos-authentication.rules       |   1 +
+ .../lib/try-sigmaos/windows-hello-broker      | 431 ++++++++++++++++++
+ .../usr/local/sbin/try-sigmaos-windows-hello  |  60 +++
  guest/scripts/finalize-rootfs.sh              |   6 +-
  guest/tests/test_windows_hello_broker.py      | 169 +++++++
  guest/tests/verify.py                         |   8 +-
  6 files changed, 673 insertions(+), 2 deletions(-)
- create mode 100644 guest/factory-overlay/etc/udev/rules.d/70-try-omarchy-authentication.rules
- create mode 100755 guest/factory-overlay/usr/local/lib/try-omarchy/windows-hello-broker
- create mode 100755 guest/factory-overlay/usr/local/sbin/try-omarchy-windows-hello
+ create mode 100644 guest/factory-overlay/etc/udev/rules.d/70-try-sigmaos-authentication.rules
+ create mode 100755 guest/factory-overlay/usr/local/lib/try-sigmaos/windows-hello-broker
+ create mode 100755 guest/factory-overlay/usr/local/sbin/try-sigmaos-windows-hello
  create mode 100644 guest/tests/test_windows_hello_broker.py
 
-diff --git a/guest/factory-overlay/etc/udev/rules.d/70-try-omarchy-authentication.rules b/guest/factory-overlay/etc/udev/rules.d/70-try-omarchy-authentication.rules
+diff --git a/guest/factory-overlay/etc/udev/rules.d/70-try-sigmaos-authentication.rules b/guest/factory-overlay/etc/udev/rules.d/70-try-sigmaos-authentication.rules
 new file mode 100644
 index 0000000..fe656dc
 --- /dev/null
-+++ b/guest/factory-overlay/etc/udev/rules.d/70-try-omarchy-authentication.rules
++++ b/guest/factory-overlay/etc/udev/rules.d/70-try-sigmaos-authentication.rules
 @@ -0,0 +1 @@
-+SUBSYSTEM=="virtio-ports", ATTR{name}=="dev.tryomarchy.authentication", OWNER="root", GROUP="root", MODE="0600"
-diff --git a/guest/factory-overlay/usr/local/lib/try-omarchy/windows-hello-broker b/guest/factory-overlay/usr/local/lib/try-omarchy/windows-hello-broker
++SUBSYSTEM=="virtio-ports", ATTR{name}=="dev.trysigmaos.authentication", OWNER="root", GROUP="root", MODE="0600"
+diff --git a/guest/factory-overlay/usr/local/lib/try-sigmaos/windows-hello-broker b/guest/factory-overlay/usr/local/lib/try-sigmaos/windows-hello-broker
 new file mode 100755
 index 0000000..4096453
 --- /dev/null
-+++ b/guest/factory-overlay/usr/local/lib/try-omarchy/windows-hello-broker
++++ b/guest/factory-overlay/usr/local/lib/try-sigmaos/windows-hello-broker
 @@ -0,0 +1,431 @@
 +#!/usr/bin/python3 -I
 +"""Root-only Windows Hello approval broker for interactive guest sudo."""
@@ -55,14 +55,14 @@ index 0000000..4096453
 +import uuid
 +
 +
-+PORT = Path("/dev/virtio-ports/dev.tryomarchy.authentication")
-+STATE = Path("/var/lib/try-omarchy/windows-hello/enrollment.json")
++PORT = Path("/dev/virtio-ports/dev.trysigmaos.authentication")
++STATE = Path("/var/lib/try-sigmaos/windows-hello/enrollment.json")
 +MAX_LINE = 4096
 +VERSION = 2
 +# Windows Hello answers as a WebAuthn platform authenticator. These must match
 +# helloRelyingPartyID and helloClientDataType in the Windows launcher.
-+RP_ID = "try-omarchy.invalid"
-+CLIENT_TYPE = "try-omarchy.windows-hello.sudo"
++RP_ID = "try-sigmaos.invalid"
++CLIENT_TYPE = "try-sigmaos.windows-hello.sudo"
 +FLAG_USER_PRESENT = 0x01
 +FLAG_USER_VERIFIED = 0x04
 +FLAG_ATTESTED = 0x40
@@ -247,7 +247,7 @@ index 0000000..4096453
 +
 +def verify_signature(public_key: bytes, signature: bytes, signed: bytes) -> bool:
 +    runtime_dir = "/run" if os.access("/run", os.W_OK) else None
-+    with tempfile.TemporaryDirectory(prefix="try-omarchy-hello-", dir=runtime_dir) as directory:
++    with tempfile.TemporaryDirectory(prefix="try-sigmaos-hello-", dir=runtime_dir) as directory:
 +        key = Path(directory) / "key.der"
 +        sig = Path(directory) / "signature.bin"
 +        key.write_bytes(public_key)
@@ -463,23 +463,23 @@ index 0000000..4096453
 +
 +if __name__ == "__main__":
 +    sys.exit(main())
-diff --git a/guest/factory-overlay/usr/local/sbin/try-omarchy-windows-hello b/guest/factory-overlay/usr/local/sbin/try-omarchy-windows-hello
+diff --git a/guest/factory-overlay/usr/local/sbin/try-sigmaos-windows-hello b/guest/factory-overlay/usr/local/sbin/try-sigmaos-windows-hello
 new file mode 100755
 index 0000000..7315802
 --- /dev/null
-+++ b/guest/factory-overlay/usr/local/sbin/try-omarchy-windows-hello
++++ b/guest/factory-overlay/usr/local/sbin/try-sigmaos-windows-hello
 @@ -0,0 +1,60 @@
 +#!/bin/bash
 +
 +set -euo pipefail
 +
-+broker=/usr/local/lib/try-omarchy/windows-hello-broker
++broker=/usr/local/lib/try-sigmaos/windows-hello-broker
 +policy=/etc/pam.d/sudo
-+rule=$'auth\t\tsufficient\tpam_exec.so quiet seteuid stdout /usr/local/lib/try-omarchy/windows-hello-broker pam'
++rule=$'auth\t\tsufficient\tpam_exec.so quiet seteuid stdout /usr/local/lib/try-sigmaos/windows-hello-broker pam'
 +
 +(( EUID == 0 )) || { echo 'Run with sudo to confirm your guest password.' >&2; exit 1; }
 +[[ $# == 1 && $1 =~ ^(enable|disable)$ ]] || {
-+  echo 'Usage: sudo try-omarchy-windows-hello enable|disable' >&2
++  echo 'Usage: sudo try-sigmaos-windows-hello enable|disable' >&2
 +  exit 2
 +}
 +[[ -x $broker && ! -L $broker ]] || { echo 'Windows Hello broker is missing.' >&2; exit 1; }
@@ -487,7 +487,7 @@ index 0000000..7315802
 +  echo 'Unexpected sudo PAM policy.' >&2
 +  exit 1
 +}
-+if grep -F '/usr/local/lib/try-omarchy/windows-hello-broker' "$policy" | grep -Fvx "$rule" >/dev/null; then
++if grep -F '/usr/local/lib/try-sigmaos/windows-hello-broker' "$policy" | grep -Fvx "$rule" >/dev/null; then
 +  echo 'Unexpected Windows Hello PAM rule.' >&2
 +  exit 1
 +fi
@@ -534,23 +534,23 @@ index a0f471c..4397ec0 100755
 --- a/guest/scripts/finalize-rootfs.sh
 +++ b/guest/scripts/finalize-rootfs.sh
 @@ -99,6 +99,9 @@ compat_paths=(
-   usr/local/bin/omarchy-windows-camera-bridge
-   usr/local/bin/omarchy-windows-audio-bridge
-   etc/udev/rules.d/70-try-omarchy-audio.rules
-+  usr/local/lib/try-omarchy/windows-hello-broker
-+  usr/local/sbin/try-omarchy-windows-hello
-+  etc/udev/rules.d/70-try-omarchy-authentication.rules
-   usr/lib/systemd/user/omarchy-windows-audio-bridge.service
-   etc/systemd/user/graphical-session.target.wants/omarchy-windows-audio-bridge.service
-   usr/lib/systemd/user/omarchy-windows-camera-bridge.service
-@@ -185,7 +188,8 @@ tar -C / -cf /usr/share/try-omarchy/compat-overlay.tar "${compat_paths[@]}"
+   usr/local/bin/sigmaos-windows-camera-bridge
+   usr/local/bin/sigmaos-windows-audio-bridge
+   etc/udev/rules.d/70-try-sigmaos-audio.rules
++  usr/local/lib/try-sigmaos/windows-hello-broker
++  usr/local/sbin/try-sigmaos-windows-hello
++  etc/udev/rules.d/70-try-sigmaos-authentication.rules
+   usr/lib/systemd/user/sigmaos-windows-audio-bridge.service
+   etc/systemd/user/graphical-session.target.wants/sigmaos-windows-audio-bridge.service
+   usr/lib/systemd/user/sigmaos-windows-camera-bridge.service
+@@ -185,7 +188,8 @@ tar -C / -cf /usr/share/try-sigmaos/compat-overlay.tar "${compat_paths[@]}"
  # Revision 34 loads the pinch touchpad's device rules for existing users and
  # keeps the device ignored until every user's Hyprland config applies them.
  # Revision 35 keeps the synced display mode across Hyprland config reloads.
 -compat_revision=35
 +# Revision 36 stages the opt-in Windows Hello sudo broker and its port rule.
 +compat_revision=36
- printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-omarchy/compat-version
+ printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-sigmaos/compat-version
  
  # Fail the build if DKMS or networking modules were not packaged for this kernel.
 diff --git a/guest/tests/test_windows_hello_broker.py b/guest/tests/test_windows_hello_broker.py
@@ -573,7 +573,7 @@ index 0000000..d52967f
 +import unittest
 +
 +
-+BROKER_PATH = Path(__file__).resolve().parents[1] / "factory-overlay/usr/local/lib/try-omarchy/windows-hello-broker"
++BROKER_PATH = Path(__file__).resolve().parents[1] / "factory-overlay/usr/local/lib/try-sigmaos/windows-hello-broker"
 +broker = importlib.machinery.SourceFileLoader("windows_hello_broker", str(BROKER_PATH)).load_module()
 +GUEST = "a" * 64
 +CREDENTIAL = bytes(range(32))
@@ -628,7 +628,7 @@ index 0000000..d52967f
 +        return request, response
 +
 +    def sudo(self, flags: int = 0x05) -> tuple[dict[str, object], dict[str, object]]:
-+        request = broker.make_request("sudo", GUEST, credential_id=b64(CREDENTIAL), user="root", requesting_user="omarchy", tty="/dev/pts/3")
++        request = broker.make_request("sudo", GUEST, credential_id=b64(CREDENTIAL), user="root", requesting_user="sigmaos", tty="/dev/pts/3")
 +        data = auth_data(flags, 7)
 +        signature = self.sign(data + hashlib.sha256(broker.client_data(request)).digest())
 +        response = {**request, "type": "authorization-result", "approved": True,
@@ -639,11 +639,11 @@ index 0000000..d52967f
 +        return broker.parse_response(json.dumps(response).encode("ascii"), request)
 +
 +    def test_client_data_matches_the_launcher(self) -> None:
-+        request = broker.make_request("sudo", GUEST, credential_id=b64(CREDENTIAL), user="root", requesting_user="omarchy", tty="/dev/pts/3")
++        request = broker.make_request("sudo", GUEST, credential_id=b64(CREDENTIAL), user="root", requesting_user="sigmaos", tty="/dev/pts/3")
 +        expected = (
-+            '{"type":"try-omarchy.windows-hello.sudo","version":2,"operation":"sudo","guestId":"' + GUEST
++            '{"type":"try-sigmaos.windows-hello.sudo","version":2,"operation":"sudo","guestId":"' + GUEST
 +            + '","requestId":"' + request["requestId"] + '","challenge":"' + request["challenge"]
-+            + '","user":"root","requestingUser":"omarchy","service":"sudo","tty":"/dev/pts/3","credentialId":"'
++            + '","user":"root","requestingUser":"sigmaos","service":"sudo","tty":"/dev/pts/3","credentialId":"'
 +            + b64(CREDENTIAL) + '"}'
 +        )
 +        self.assertEqual(broker.client_data(request), expected.encode("ascii"))
@@ -667,7 +667,7 @@ index 0000000..d52967f
 +        for field, value in (
 +            ("requestId", "c1d0243d-705e-4b64-a5c3-458d4e2b1f9d"),
 +            ("challenge", "b" * 64),
-+            ("user", "omarchy"),
++            ("user", "sigmaos"),
 +            ("requestingUser", "root"),
 +            ("tty", "/dev/pts/4"),
 +            ("credentialId", b64(bytes(32))),
@@ -714,14 +714,14 @@ index 0000000..d52967f
 +
 +    def test_invalid_pam_scope_never_makes_request(self) -> None:
 +        for context in (
-+            {"user": "root", "requesting_user": "omarchy", "tty": "/dev/ttyUSB0"},
-+            {"user": "root", "requesting_user": "omarchy;id", "tty": "/dev/pts/3"},
-+            {"user": "root", "requesting_user": "omarchy", "tty": ""},
++            {"user": "root", "requesting_user": "sigmaos", "tty": "/dev/ttyUSB0"},
++            {"user": "root", "requesting_user": "sigmaos;id", "tty": "/dev/pts/3"},
++            {"user": "root", "requesting_user": "sigmaos", "tty": ""},
 +        ):
 +            with self.subTest(context=context), self.assertRaises(broker.ApprovalError):
 +                broker.make_request("sudo", GUEST, credential_id=b64(CREDENTIAL), **context)
 +        with self.assertRaises(broker.ApprovalError):
-+            broker.make_request("sudo", GUEST, credential_id="", user="root", requesting_user="omarchy", tty="/dev/pts/3")
++            broker.make_request("sudo", GUEST, credential_id="", user="root", requesting_user="sigmaos", tty="/dev/pts/3")
 +        with self.assertRaises(broker.ApprovalError):
 +            broker.make_request("enroll", GUEST, credential_id=b64(CREDENTIAL))
 +
@@ -738,19 +738,19 @@ index c344a0d..10d587a 100755
      check(
 -        "compat_revision=35" in finalize_rootfs
 +        "compat_revision=36" in finalize_rootfs
-         and "usr/local/lib/try-omarchy/catch-up" in compat_paths
-         and "usr/local/bin/omarchy-native-display-sync" in compat_paths
-         and "usr/local/bin/omarchy-windows-audio-bridge" in compat_paths
-         and "etc/udev/rules.d/70-try-omarchy-audio.rules" in compat_paths
-+        and "usr/local/lib/try-omarchy/windows-hello-broker" in compat_paths
-+        and "usr/local/sbin/try-omarchy-windows-hello" in compat_paths
-+        and "etc/udev/rules.d/70-try-omarchy-authentication.rules" in compat_paths
-+        and 'OWNER="root", GROUP="root", MODE="0600"' in read(GUEST / "factory-overlay/etc/udev/rules.d/70-try-omarchy-authentication.rules")
-+        and (GUEST / "factory-overlay/usr/local/lib/try-omarchy/windows-hello-broker").stat().st_mode & stat.S_IXUSR != 0
-+        and (GUEST / "factory-overlay/usr/local/sbin/try-omarchy-windows-hello").stat().st_mode & stat.S_IXUSR != 0
-         and 'ATTR{name}=="dev.tryomarchy.audio"' in read(GUEST / "factory-overlay/etc/udev/rules.d/70-try-omarchy-audio.rules")
-         and "usr/lib/systemd/user/omarchy-windows-audio-bridge.service" in compat_paths
-         and "etc/systemd/user/graphical-session.target.wants/omarchy-windows-audio-bridge.service" in compat_paths
+         and "usr/local/lib/try-sigmaos/catch-up" in compat_paths
+         and "usr/local/bin/sigmaos-native-display-sync" in compat_paths
+         and "usr/local/bin/sigmaos-windows-audio-bridge" in compat_paths
+         and "etc/udev/rules.d/70-try-sigmaos-audio.rules" in compat_paths
++        and "usr/local/lib/try-sigmaos/windows-hello-broker" in compat_paths
++        and "usr/local/sbin/try-sigmaos-windows-hello" in compat_paths
++        and "etc/udev/rules.d/70-try-sigmaos-authentication.rules" in compat_paths
++        and 'OWNER="root", GROUP="root", MODE="0600"' in read(GUEST / "factory-overlay/etc/udev/rules.d/70-try-sigmaos-authentication.rules")
++        and (GUEST / "factory-overlay/usr/local/lib/try-sigmaos/windows-hello-broker").stat().st_mode & stat.S_IXUSR != 0
++        and (GUEST / "factory-overlay/usr/local/sbin/try-sigmaos-windows-hello").stat().st_mode & stat.S_IXUSR != 0
+         and 'ATTR{name}=="dev.trysigmaos.audio"' in read(GUEST / "factory-overlay/etc/udev/rules.d/70-try-sigmaos-audio.rules")
+         and "usr/lib/systemd/user/sigmaos-windows-audio-bridge.service" in compat_paths
+         and "etc/systemd/user/graphical-session.target.wants/sigmaos-windows-audio-bridge.service" in compat_paths
 -- 
 2.55.0
 

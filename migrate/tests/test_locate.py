@@ -5,11 +5,11 @@ import struct
 import tempfile
 import unittest
 
-from omarchy_import import locate
+from sigmaos_import import locate
 from tests import fixtures
 
 
-def ext4_image(path, recover=False, clean=True, label=b"omarchy-factory", blocks=2):
+def ext4_image(path, recover=False, clean=True, label=b"sigmaos-factory", blocks=2):
     block = bytearray(2048)
     struct.pack_into("<I", block, 1024 + 0x04, blocks)
     struct.pack_into("<H", block, 1024 + 0x38, locate.EXT4_MAGIC)
@@ -31,7 +31,7 @@ class SuperblockTests(unittest.TestCase):
     def test_clean_and_unclean_disks(self):
         ext4_image(self.base / "a.raw")
         superblock = locate.read_superblock(self.base / "a.raw")
-        self.assertEqual(superblock.label, "omarchy-factory")
+        self.assertEqual(superblock.label, "sigmaos-factory")
         self.assertTrue(superblock.clean)
         self.assertFalse(superblock.needs_recovery)
         self.assertEqual(superblock.uuid, "00010203-0405-0607-0809-0a0b0c0d0e0f")
@@ -39,7 +39,7 @@ class SuperblockTests(unittest.TestCase):
         self.assertTrue(locate.read_superblock(self.base / "b.raw").needs_recovery)
 
     def test_cut_short_disk_is_explained(self):
-        data = self.base / "Users/Ada/AppData/Local/TryOmarchy"
+        data = self.base / "Users/Ada/AppData/Local/TrySigmaOS"
         ext4_image(data / "vm/disk.raw", blocks=4096)
         install = locate.describe(data)
         self.assertIn("incomplete", install.problems[0])
@@ -68,7 +68,7 @@ class FindTests(unittest.TestCase):
                         self.d: locate.Volume("/dev/sda1", "ntfs", "Data", 0)}
 
     def test_default_folder_and_share(self):
-        data = self.c / "Users/Ada/AppData/Local/TryOmarchy"
+        data = self.c / "Users/Ada/AppData/Local/TrySigmaOS"
         ext4_image(data / "vm/disk.raw")
         (data / "settings.json").write_text(json.dumps({"share": "C:\\Users\\Ada\\Work"}))
         installs = locate.find_installs(self.volumes)
@@ -79,8 +79,8 @@ class FindTests(unittest.TestCase):
         self.assertEqual(installs[0].problems, [])
 
     def test_template_free_standard_install_locates_and_attaches(self):
-        from omarchy_import import attach
-        data = self.c / "Users/Ada/AppData/Local/TryOmarchy"
+        from sigmaos_import import attach
+        data = self.c / "Users/Ada/AppData/Local/TrySigmaOS"
         ext4_image(data / "vm/disk.raw")
         self.assertFalse((data / "guest/rootfs.ext4").exists())
         installs = locate.find_installs(self.volumes)
@@ -95,17 +95,17 @@ class FindTests(unittest.TestCase):
         self.assertTrue(any("disk.raw" in command for command in runner.commands()))
 
     def test_moved_install_on_another_drive_with_different_case(self):
-        default = self.c / "users/ada/appdata/local/tryomarchy"
+        default = self.c / "users/ada/appdata/local/trysigmaos"
         default.mkdir(parents=True)
         (default / "data-location.json").write_text(
-            json.dumps({"version": 1, "path": "D:\\Omarchy\\TryOmarchy"}))
-        ext4_image(self.d / "omarchy/TryOmarchy/VM/disk.raw")
+            json.dumps({"version": 1, "path": "D:\\SigmaOS\\TrySigmaOS"}))
+        ext4_image(self.d / "sigmaos/TrySigmaOS/VM/disk.raw")
         installs = locate.find_installs(self.volumes)
         self.assertEqual(len(installs), 1)
         self.assertEqual(installs[0].volume.label, "Data")
 
     def test_portable_disk_is_explained(self):
-        data = self.c / "Users/Ada/AppData/Local/TryOmarchy/vm"
+        data = self.c / "Users/Ada/AppData/Local/TrySigmaOS/vm"
         data.mkdir(parents=True)
         (data / "disk.qcow2").write_bytes(b"QFI\xfb")
         installs = locate.find_installs(self.volumes)
@@ -115,7 +115,7 @@ class FindTests(unittest.TestCase):
         self.assertEqual(locate.find_installs(self.volumes), [])
 
     def test_windows_paths(self):
-        self.assertEqual(locate.windows_relative("D:\\Omarchy\\Try"), "Omarchy/Try")
+        self.assertEqual(locate.windows_relative("D:\\SigmaOS\\Try"), "SigmaOS/Try")
         self.assertIsNone(locate.windows_relative("\\\\server\\share\\x"))
         self.assertIsNone(locate.windows_relative("relative\\x"))
         self.assertIsNone(locate.windows_relative("C:\\"))

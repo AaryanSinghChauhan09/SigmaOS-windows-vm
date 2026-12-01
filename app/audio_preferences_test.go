@@ -37,14 +37,14 @@ func TestAudioPreferencesRoundTripAndRollback(t *testing.T) {
 }
 
 func TestAudioEnvironmentSeparatesDirectionsAndPrivacy(t *testing.T) {
-	env := []string{"Path=example", "sdl_audio_device_name=wrong", "OMARCHY_SDL_OUTPUT_DEVICE_NAME=inherited", "omarchy_sdl_input_device_name=inherited", "OMARCHY_SDL_AUDIO_CONTROL_DIRECTORY=inherited"}
+	env := []string{"Path=example", "sdl_audio_device_name=wrong", "SIGMAOS_SDL_OUTPUT_DEVICE_NAME=inherited", "sigmaos_sdl_input_device_name=inherited", "SIGMAOS_SDL_AUDIO_CONTROL_DIRECTORY=inherited"}
 	p := audioPreferences{1, "Speakers, 世界", "Mic=USB"}
 	for _, tc := range []struct {
 		enabled, muted bool
 		want           []string
 	}{
-		{true, false, []string{"Path=example", "OMARCHY_SDL_OUTPUT_DEVICE_NAME=Speakers, 世界", "OMARCHY_SDL_INPUT_DEVICE_NAME=Mic=USB"}},
-		{true, true, []string{"Path=example", "OMARCHY_SDL_OUTPUT_DEVICE_NAME=Speakers, 世界"}},
+		{true, false, []string{"Path=example", "SIGMAOS_SDL_OUTPUT_DEVICE_NAME=Speakers, 世界", "SIGMAOS_SDL_INPUT_DEVICE_NAME=Mic=USB"}},
+		{true, true, []string{"Path=example", "SIGMAOS_SDL_OUTPUT_DEVICE_NAME=Speakers, 世界"}},
 		{false, false, []string{"Path=example"}},
 	} {
 		if got := audioEnvironment(env, p, tc.enabled, tc.muted); !reflect.DeepEqual(got, tc.want) {

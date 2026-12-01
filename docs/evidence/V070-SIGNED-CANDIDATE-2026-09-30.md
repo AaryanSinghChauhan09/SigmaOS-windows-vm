@@ -7,7 +7,7 @@ through `0113`, compatibility revision 44. The GPU runtime remains r20c.
 
 ## Candidate
 
-- [Prepare run 36798233073](https://github.com/omacom/try-omarchy-windows/actions/runs/36798233073)
+- [Prepare run 36798233073](https://github.com/omacom/try-sigmaos-windows/actions/runs/36798233073)
   built the guest and importer, passed the guest contract and importer tests,
   authenticated the assets and booted the instant account headlessly. The
   package refresh in #247 resolved six Arch package version changes.
@@ -19,7 +19,7 @@ through `0113`, compatibility revision 44. The GPU runtime remains r20c.
   open while the trial owned the lifecycle port. Commit `3f553ca` lets this
   inspection open without taking lifecycle or recovery ownership. A native
   regression also checks that a pending checkpoint journal is unchanged.
-- [Signing check 36799709678](https://github.com/omacom/try-omarchy-windows/actions/runs/36799709678)
+- [Signing check 36799709678](https://github.com/omacom/try-sigmaos-windows/actions/runs/36799709678)
   built that exact commit. Candidate SHA-256:
   `a3ecbe05c2948227e1684dd9ae1d768624390a0e08432d042e9017a285ab461c`.
   Authenticode was Valid with publisher Brandon South. Defender returned no
@@ -43,7 +43,7 @@ loopback with the exact manifest pin. The original trial was preserved.
   identical. The installed importer matched the release asset and reported
   v0.7.0. The audio sink was present.
 - Guest reboot and launch after poweroff passed. Neither repeated the upgrade.
-- Settings > Recovery > Install Omarchy opened while the trial was running.
+- Settings > Recovery > Install SigmaOS opened while the trial was running.
   Its shutdown button powered off the guest and advanced to the install steps.
   The short import command and uninstall warning fit on the page.
 - A separate fresh writable disk passed the share, account and shortcut
@@ -75,7 +75,7 @@ limits and chose to preserve the existing Linux installation.
 
 ## Publication
 
-[Publish run 36801309267](https://github.com/omacom/try-omarchy-windows/actions/runs/36801309267)
+[Publish run 36801309267](https://github.com/omacom/try-sigmaos-windows/actions/runs/36801309267)
 passed, published v0.7.0 and promoted it to Latest. The tag points to the tested
 commit `3f553ca31b86e699125949dbac5b7ab3add3ed55`. Current and legacy repository
 download routes and both update feeds passed the workflow's public checks.
@@ -106,5 +106,5 @@ Windows C: had 28.4 GiB free after cleanup. The existing native Linux installati
 was preserved.
 
 Private logs and screenshots are retained locally under
-`/data/try-omarchy-v070-release-20260930/`. The social video uses clean demo
+`/data/try-sigmaos-v070-release-20260930/`. The social video uses clean demo
 data and does not show a native Linux installation.

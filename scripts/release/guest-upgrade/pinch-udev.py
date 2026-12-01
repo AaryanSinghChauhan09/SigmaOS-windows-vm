@@ -2,7 +2,7 @@
 """Check that udev hides the pinch touchpad from libinput until the guest is ready.
 
 Creates a uinput device with the pinch touchpad's kernel name, then checks its
-LIBINPUT_IGNORE_DEVICE property with and without /run/try-omarchy/pinch-ready.
+LIBINPUT_IGNORE_DEVICE property with and without /run/try-sigmaos/pinch-ready.
 Run as root inside the guest.
 """
 import fcntl
@@ -13,7 +13,7 @@ import subprocess
 import time
 
 NAME = 'QEMU Virtio Pinch Touchpad'
-MARKER = Path('/run/try-omarchy/pinch-ready')
+MARKER = Path('/run/try-sigmaos/pinch-ready')
 UI_SET_EVBIT = 0x40045564
 UI_SET_KEYBIT = 0x40045565
 UI_DEV_SETUP = 0x405C5503
@@ -47,13 +47,13 @@ def main():
         fcntl.ioctl(fd, UI_DEV_SETUP, struct.pack('HHHH80sI', 0x06, 0x0627, 0x0004, 1, NAME.encode(), 0))
         fcntl.ioctl(fd, UI_DEV_CREATE)
         device, node = event_node()
-        subprocess.run(['/usr/local/lib/try-omarchy/pinch-ready'], check=True)
+        subprocess.run(['/usr/local/lib/try-sigmaos/pinch-ready'], check=True)
         assert MARKER.exists(), 'the upgraded guest should be ready for pinch'
         assert not ignored(node), 'a ready guest must expose the pinch device'
         MARKER.unlink()
         subprocess.run(['udevadm', 'trigger', '--action=change', f'--parent-match={device}'], check=True)
         assert ignored(node), 'without the marker the pinch device must be ignored'
-        subprocess.run(['/usr/local/lib/try-omarchy/pinch-ready'], check=True)
+        subprocess.run(['/usr/local/lib/try-sigmaos/pinch-ready'], check=True)
         assert not ignored(node), 'the gate must expose the device again once ready'
     finally:
         fcntl.ioctl(fd, UI_DEV_DESTROY)

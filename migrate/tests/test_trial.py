@@ -8,9 +8,9 @@ import tempfile
 import unittest
 from unittest import mock
 
-from omarchy_import import safefs
-from omarchy_import import trial as trial_module
-from omarchy_import.trial import Trial, TrialError
+from sigmaos_import import safefs
+from sigmaos_import import trial as trial_module
+from sigmaos_import.trial import Trial, TrialError
 from tests import fixtures
 
 
@@ -26,9 +26,9 @@ class TrialTests(unittest.TestCase):
         self.assertEqual(trial.account.name, "ada")
         self.assertEqual(trial.account.home, "/home/ada")
         self.assertIn("docker", trial.account.groups)
-        self.assertEqual(trial.omarchy_version(), "4.0.3")
+        self.assertEqual(trial.sigmaos_version(), "4.0.3")
         self.assertEqual(trial.theme(), "gruvbox")
-        marker = (self.home / ".local/state/omarchy/done/finalize-user").stat()
+        marker = (self.home / ".local/state/sigmaos/done/finalize-user").stat()
         self.assertEqual(trial.baseline_ns(), max(marker.st_ctime_ns, marker.st_mtime_ns))
         self.assertTrue(trial.is_try)
         self.assertEqual(trial.share_names(), {"Windows"})
@@ -48,8 +48,8 @@ class TrialTests(unittest.TestCase):
         self.assertEqual(Trial(self.root).enabled_services(), [])
         fixtures.link(self.root / "etc/systemd/system/multi-user.target.wants/libvirtd.service",
                       "/usr/lib/systemd/system/libvirtd.service")
-        fixtures.link(self.root / "etc/systemd/system/multi-user.target.wants/try-omarchy-x.service",
-                      "/etc/systemd/system/try-omarchy-x.service")
+        fixtures.link(self.root / "etc/systemd/system/multi-user.target.wants/try-sigmaos-x.service",
+                      "/etc/systemd/system/try-sigmaos-x.service")
         self.assertEqual(Trial(self.root).enabled_services(), ["libvirtd.service"])
 
     def test_disk_without_an_account(self):
@@ -61,7 +61,7 @@ class TrialTests(unittest.TestCase):
         with self.assertRaisesRegex(TrialError, "no account named bob"):
             Trial(self.root, "bob")
 
-    def test_not_an_omarchy_disk(self):
+    def test_not_an_sigmaos_disk(self):
         with self.assertRaises(TrialError):
             Trial(self.base / "missing")
 
@@ -82,7 +82,7 @@ class TrialTests(unittest.TestCase):
         self.assertEqual(Trial(self.root).enabled_services(), ["libvirtd.service"])
 
     def test_a_theme_name_that_is_not_a_theme_is_ignored(self):
-        fixtures.write(self.home / ".local/state/omarchy/current/theme.name", b"--help\n",
+        fixtures.write(self.home / ".local/state/sigmaos/current/theme.name", b"--help\n",
                        fixtures.TRIAL_EDIT)
         self.assertIsNone(Trial(self.root).theme())
 
@@ -169,7 +169,7 @@ class ContainmentTests(unittest.TestCase):
         os.symlink(str(self.outside / "local/htop-1-1/desc"), local / "evil-1/desc")
         self.assertEqual(Trial(self.root).packages().added, [])
 
-        state = self.home / ".local/state/omarchy/current"
+        state = self.home / ".local/state/sigmaos/current"
         shutil.rmtree(state)
         fixtures.write(self.outside / "current/theme.name", b"outside\n", fixtures.TRIAL_EDIT)
         os.symlink(str(self.outside / "current"), state)
@@ -190,14 +190,14 @@ class ContainmentTests(unittest.TestCase):
         self.assertIsNone(safefs.Source(trial.skel).read(".config/secret"))
 
     def test_an_extracted_export_is_read_like_a_disk(self):
-        from omarchy_import import export
+        from sigmaos_import import export
         destination = self.base / "dest"
         destination.mkdir()
         with mock.patch.object(export, "running_programs", return_value=set()), \
                 contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(export.main(["--root", str(self.root), "--yes", "--select",
                                           "defaults", str(destination)]), 0)
-        archive = next(destination.glob("omarchy-export-*.tar.gz"))
+        archive = next(destination.glob("sigmaos-export-*.tar.gz"))
         with tarfile.open(archive) as tar:
             tar.extractall(self.base / "extracted", filter="fully_trusted")
         root = next((self.base / "extracted").iterdir()) / "trial-root"

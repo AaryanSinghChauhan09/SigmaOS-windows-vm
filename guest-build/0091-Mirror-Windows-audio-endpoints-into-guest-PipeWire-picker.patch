@@ -4,61 +4,61 @@ Date: Wed, 23 Sep 2026 17:36:27 -0400
 Subject: [PATCH] Mirror Windows audio endpoints into guest PipeWire picker
 
 ---
- .../omarchy-windows-audio-bridge.service      |   1 +
- .../udev/rules.d/70-try-omarchy-audio.rules   |   1 +
- .../user/omarchy-windows-audio-bridge.service |  12 +
- .../local/bin/omarchy-windows-audio-bridge    | 318 ++++++++++++++++++
+ .../sigmaos-windows-audio-bridge.service      |   1 +
+ .../udev/rules.d/70-try-sigmaos-audio.rules   |   1 +
+ .../user/sigmaos-windows-audio-bridge.service |  12 +
+ .../local/bin/sigmaos-windows-audio-bridge    | 318 ++++++++++++++++++
  guest/scripts/finalize-rootfs.sh              |   7 +-
  guest/tests/test_windows_audio_bridge.py      | 311 +++++++++++++++++
  guest/tests/verify.py                         |   8 +-
  7 files changed, 656 insertions(+), 2 deletions(-)
- create mode 120000 guest/factory-overlay/etc/systemd/user/graphical-session.target.wants/omarchy-windows-audio-bridge.service
- create mode 100644 guest/factory-overlay/etc/udev/rules.d/70-try-omarchy-audio.rules
- create mode 100644 guest/factory-overlay/usr/lib/systemd/user/omarchy-windows-audio-bridge.service
- create mode 100755 guest/factory-overlay/usr/local/bin/omarchy-windows-audio-bridge
+ create mode 120000 guest/factory-overlay/etc/systemd/user/graphical-session.target.wants/sigmaos-windows-audio-bridge.service
+ create mode 100644 guest/factory-overlay/etc/udev/rules.d/70-try-sigmaos-audio.rules
+ create mode 100644 guest/factory-overlay/usr/lib/systemd/user/sigmaos-windows-audio-bridge.service
+ create mode 100755 guest/factory-overlay/usr/local/bin/sigmaos-windows-audio-bridge
  create mode 100644 guest/tests/test_windows_audio_bridge.py
 
-diff --git a/guest/factory-overlay/etc/systemd/user/graphical-session.target.wants/omarchy-windows-audio-bridge.service b/guest/factory-overlay/etc/systemd/user/graphical-session.target.wants/omarchy-windows-audio-bridge.service
+diff --git a/guest/factory-overlay/etc/systemd/user/graphical-session.target.wants/sigmaos-windows-audio-bridge.service b/guest/factory-overlay/etc/systemd/user/graphical-session.target.wants/sigmaos-windows-audio-bridge.service
 new file mode 120000
 index 0000000..104151d
 --- /dev/null
-+++ b/guest/factory-overlay/etc/systemd/user/graphical-session.target.wants/omarchy-windows-audio-bridge.service
++++ b/guest/factory-overlay/etc/systemd/user/graphical-session.target.wants/sigmaos-windows-audio-bridge.service
 @@ -0,0 +1 @@
-+/usr/lib/systemd/user/omarchy-windows-audio-bridge.service
++/usr/lib/systemd/user/sigmaos-windows-audio-bridge.service
 \ No newline at end of file
-diff --git a/guest/factory-overlay/etc/udev/rules.d/70-try-omarchy-audio.rules b/guest/factory-overlay/etc/udev/rules.d/70-try-omarchy-audio.rules
+diff --git a/guest/factory-overlay/etc/udev/rules.d/70-try-sigmaos-audio.rules b/guest/factory-overlay/etc/udev/rules.d/70-try-sigmaos-audio.rules
 new file mode 100644
 index 0000000..d443f78
 --- /dev/null
-+++ b/guest/factory-overlay/etc/udev/rules.d/70-try-omarchy-audio.rules
++++ b/guest/factory-overlay/etc/udev/rules.d/70-try-sigmaos-audio.rules
 @@ -0,0 +1 @@
-+SUBSYSTEM=="virtio-ports", ATTR{name}=="dev.tryomarchy.audio", GROUP="audio", MODE="0660", TAG+="uaccess", TAG+="seat"
-diff --git a/guest/factory-overlay/usr/lib/systemd/user/omarchy-windows-audio-bridge.service b/guest/factory-overlay/usr/lib/systemd/user/omarchy-windows-audio-bridge.service
++SUBSYSTEM=="virtio-ports", ATTR{name}=="dev.trysigmaos.audio", GROUP="audio", MODE="0660", TAG+="uaccess", TAG+="seat"
+diff --git a/guest/factory-overlay/usr/lib/systemd/user/sigmaos-windows-audio-bridge.service b/guest/factory-overlay/usr/lib/systemd/user/sigmaos-windows-audio-bridge.service
 new file mode 100644
 index 0000000..20c1b1d
 --- /dev/null
-+++ b/guest/factory-overlay/usr/lib/systemd/user/omarchy-windows-audio-bridge.service
++++ b/guest/factory-overlay/usr/lib/systemd/user/sigmaos-windows-audio-bridge.service
 @@ -0,0 +1,12 @@
 +[Unit]
-+Description=Expose Windows audio devices to Omarchy over the virtio audio port
++Description=Expose Windows audio devices to SigmaOS over the virtio audio port
 +PartOf=graphical-session.target
 +After=graphical-session-pre.target
 +
 +[Service]
-+ExecStart=/usr/local/bin/omarchy-windows-audio-bridge
++ExecStart=/usr/local/bin/sigmaos-windows-audio-bridge
 +Restart=always
 +RestartSec=1
 +
 +[Install]
 +WantedBy=graphical-session.target
-diff --git a/guest/factory-overlay/usr/local/bin/omarchy-windows-audio-bridge b/guest/factory-overlay/usr/local/bin/omarchy-windows-audio-bridge
+diff --git a/guest/factory-overlay/usr/local/bin/sigmaos-windows-audio-bridge b/guest/factory-overlay/usr/local/bin/sigmaos-windows-audio-bridge
 new file mode 100755
 index 0000000..55e9833
 --- /dev/null
-+++ b/guest/factory-overlay/usr/local/bin/omarchy-windows-audio-bridge
++++ b/guest/factory-overlay/usr/local/bin/sigmaos-windows-audio-bridge
 @@ -0,0 +1,318 @@
 +#!/usr/bin/python3
-+"""Mirror Windows audio endpoints into the Omarchy PipeWire graph."""
++"""Mirror Windows audio endpoints into the SigmaOS PipeWire graph."""
 +
 +from __future__ import annotations
 +
@@ -73,12 +73,12 @@ index 0000000..55e9833
 +from typing import Any
 +
 +
-+PORT = Path("/dev/virtio-ports/dev.tryomarchy.audio")
-+PREFIX = "omarchy_windows_"
++PORT = Path("/dev/virtio-ports/dev.trysigmaos.audio")
++PREFIX = "sigmaos_windows_"
 +
 +
 +def log(message: str) -> None:
-+    print(f"omarchy-windows-audio-bridge: {message}", file=sys.stderr, flush=True)
++    print(f"sigmaos-windows-audio-bridge: {message}", file=sys.stderr, flush=True)
 +
 +
 +def run_pactl(*arguments: str, check: bool = True) -> str:
@@ -380,24 +380,24 @@ index 2dc9d63..df29d42 100755
 --- a/guest/scripts/finalize-rootfs.sh
 +++ b/guest/scripts/finalize-rootfs.sh
 @@ -97,6 +97,10 @@ compat_paths=(
-   etc/systemd/system/try-omarchy-pacman-lock.service
-   etc/systemd/system/sysinit.target.wants/try-omarchy-pacman-lock.service
-   usr/local/bin/omarchy-windows-camera-bridge
-+  usr/local/bin/omarchy-windows-audio-bridge
-+  etc/udev/rules.d/70-try-omarchy-audio.rules
-+  usr/lib/systemd/user/omarchy-windows-audio-bridge.service
-+  etc/systemd/user/graphical-session.target.wants/omarchy-windows-audio-bridge.service
-   usr/lib/systemd/user/omarchy-windows-camera-bridge.service
-   etc/systemd/user/graphical-session.target.wants/omarchy-windows-camera-bridge.service
-   etc/udev/rules.d/70-try-omarchy-camera.rules
-@@ -170,7 +174,8 @@ tar -C / -cf /usr/share/try-omarchy/compat-overlay.tar "${compat_paths[@]}"
+   etc/systemd/system/try-sigmaos-pacman-lock.service
+   etc/systemd/system/sysinit.target.wants/try-sigmaos-pacman-lock.service
+   usr/local/bin/sigmaos-windows-camera-bridge
++  usr/local/bin/sigmaos-windows-audio-bridge
++  etc/udev/rules.d/70-try-sigmaos-audio.rules
++  usr/lib/systemd/user/sigmaos-windows-audio-bridge.service
++  etc/systemd/user/graphical-session.target.wants/sigmaos-windows-audio-bridge.service
+   usr/lib/systemd/user/sigmaos-windows-camera-bridge.service
+   etc/systemd/user/graphical-session.target.wants/sigmaos-windows-camera-bridge.service
+   etc/udev/rules.d/70-try-sigmaos-camera.rules
+@@ -170,7 +174,8 @@ tar -C / -cf /usr/share/try-sigmaos/compat-overlay.tar "${compat_paths[@]}"
  # Revision 30 adds the in-guest launcher for native Windows settings.
  # Revision 31 delivers the host battery device and its guest agent.
  # Revision 32 adds approved Windows app launcher entries and the guest request.
 -compat_revision=32
 +# Revision 33 exposes Windows audio endpoints in the guest PipeWire picker.
 +compat_revision=33
- printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-omarchy/compat-version
+ printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-sigmaos/compat-version
  
  # Fail the build if DKMS or networking modules were not packaged for this kernel.
 diff --git a/guest/tests/test_windows_audio_bridge.py b/guest/tests/test_windows_audio_bridge.py
@@ -420,9 +420,9 @@ index 0000000..99c8faf
 +
 +BRIDGE_PATH = (
 +    Path(__file__).resolve().parents[1]
-+    / "factory-overlay/usr/local/bin/omarchy-windows-audio-bridge"
++    / "factory-overlay/usr/local/bin/sigmaos-windows-audio-bridge"
 +)
-+LOADER = SourceFileLoader("omarchy_windows_audio_bridge", str(BRIDGE_PATH))
++LOADER = SourceFileLoader("sigmaos_windows_audio_bridge", str(BRIDGE_PATH))
 +SPEC = importlib.util.spec_from_loader(LOADER.name, LOADER)
 +if SPEC is None or SPEC.loader is None:
 +    raise RuntimeError(f"cannot import {BRIDGE_PATH}")
@@ -578,7 +578,7 @@ index 0000000..99c8faf
 +        self.assertFalse(any(call[1] in {"module-null-sink", "module-loopback"} for call in loads))
 +        for call in output_loads:
 +            self.assertIn(f"master={pactl.transport_sink}", call)
-+            self.assertTrue(any(argument.startswith("sink_name=omarchy_windows_output_") for argument in call))
++            self.assertTrue(any(argument.startswith("sink_name=sigmaos_windows_output_") for argument in call))
 +
 +        studio_endpoint = bridge.endpoint_name("output", "studio-output")
 +        self.assertEqual(pactl.default_sink, studio_endpoint)
@@ -727,16 +727,16 @@ index 1e373a8..4bf91f2 100755
      check(
 -        "compat_revision=32" in finalize_rootfs
 +        "compat_revision=33" in finalize_rootfs
-         and "usr/local/lib/try-omarchy/catch-up" in compat_paths
-+        and "usr/local/bin/omarchy-windows-audio-bridge" in compat_paths
-+        and "etc/udev/rules.d/70-try-omarchy-audio.rules" in compat_paths
-+        and 'ATTR{name}=="dev.tryomarchy.audio"' in read(GUEST / "factory-overlay/etc/udev/rules.d/70-try-omarchy-audio.rules")
-+        and "usr/lib/systemd/user/omarchy-windows-audio-bridge.service" in compat_paths
-+        and "etc/systemd/user/graphical-session.target.wants/omarchy-windows-audio-bridge.service" in compat_paths
-+        and (GUEST / "factory-overlay/etc/systemd/user/graphical-session.target.wants/omarchy-windows-audio-bridge.service").is_symlink()
-         and "usr/local/bin/try-omarchy-windows-app" in compat_paths
-         and "usr/local/lib/try-omarchy/approved-apps-sync" in compat_paths
-         and "usr/share/try-omarchy/skel-fragments/hypr-monitors-qemu.append.lua" in compat_paths
+         and "usr/local/lib/try-sigmaos/catch-up" in compat_paths
++        and "usr/local/bin/sigmaos-windows-audio-bridge" in compat_paths
++        and "etc/udev/rules.d/70-try-sigmaos-audio.rules" in compat_paths
++        and 'ATTR{name}=="dev.trysigmaos.audio"' in read(GUEST / "factory-overlay/etc/udev/rules.d/70-try-sigmaos-audio.rules")
++        and "usr/lib/systemd/user/sigmaos-windows-audio-bridge.service" in compat_paths
++        and "etc/systemd/user/graphical-session.target.wants/sigmaos-windows-audio-bridge.service" in compat_paths
++        and (GUEST / "factory-overlay/etc/systemd/user/graphical-session.target.wants/sigmaos-windows-audio-bridge.service").is_symlink()
+         and "usr/local/bin/try-sigmaos-windows-app" in compat_paths
+         and "usr/local/lib/try-sigmaos/approved-apps-sync" in compat_paths
+         and "usr/share/try-sigmaos/skel-fragments/hypr-monitors-qemu.append.lua" in compat_paths
 -- 
 2.55.0
 

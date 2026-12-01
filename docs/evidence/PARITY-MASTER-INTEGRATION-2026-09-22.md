@@ -30,12 +30,12 @@ still startup-only routing. It does not add live stream switching.
 - The active guest installation was not started or changed. No candidate launcher
   or QEMU process remained after testing.
 
-Final unsigned artifacts retained under `D:\TryOmarchy-Parity-20260921`:
+Final unsigned artifacts retained under `D:\TrySigmaOS-Parity-20260921`:
 
 | Artifact | SHA-256 |
 | --- | --- |
-| `TryOmarchy-parity-master5.exe` | `3c9c4818ac80de0770650a3610383ab21f2d7626300cd6585f3593263f1363a7` |
-| `TryOmarchy-parity-master5-tests.exe` | `fef1403c2947b1a1963fac2f40103cd91c5e396e154aef88efcc7a2e062975d7` |
+| `TrySigmaOS-parity-master5.exe` | `3c9c4818ac80de0770650a3610383ab21f2d7626300cd6585f3593263f1363a7` |
+| `TrySigmaOS-parity-master5-tests.exe` | `fef1403c2947b1a1963fac2f40103cd91c5e396e154aef88efcc7a2e062975d7` |
 | `parity-master5-source.tar.gz` | `1a4e0b687be1271c41167ca65b12642f135c192f4f226eda986b872ad2a0fb14` |
 
 The first diagnostic candidates exposed and then corrected a COM call-signature

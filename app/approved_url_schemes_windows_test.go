@@ -20,7 +20,7 @@ import (
 // the link contains, the split command line is the registered shape with
 // the exact link, or it is refused.
 func TestURLSchemeCommandLineCannotInjectFlags(t *testing.T) {
-	dir := `C:\Users\me\AppData\Local\TryOmarchy`
+	dir := `C:\Users\me\AppData\Local\TrySigmaOS`
 	command := urlSchemeCommand(filepath.Join(dir, stableLauncherName), dir)
 	for _, link := range []string{
 		"zoommtg:join?x=1",
@@ -89,17 +89,17 @@ func TestConnectionFromSameUserAcceptsThisProcess(t *testing.T) {
 }
 
 // The registry tests write HKCU\Software\Classes keys with random names and
-// remove them again. Set TRYOMARCHY_REGISTRY_TEST=1 to run them.
+// remove them again. Set TRYSIGMAOS_REGISTRY_TEST=1 to run them.
 func testURLSchemeNames(t *testing.T, prefixes ...string) []string {
 	t.Helper()
-	if os.Getenv("TRYOMARCHY_REGISTRY_TEST") != "1" {
-		t.Skip("set TRYOMARCHY_REGISTRY_TEST=1 to write test link types for this Windows user")
+	if os.Getenv("TRYSIGMAOS_REGISTRY_TEST") != "1" {
+		t.Skip("set TRYSIGMAOS_REGISTRY_TEST=1 to write test link types for this Windows user")
 	}
 	var random [6]byte
 	rand.Read(random[:])
 	var names []string
 	for _, prefix := range prefixes {
-		name := "tryomarchy-" + prefix + "-" + hex.EncodeToString(random[:])
+		name := "trysigmaos-" + prefix + "-" + hex.EncodeToString(random[:])
 		if !validURLScheme(name) {
 			t.Fatalf("test link type %q is not a valid scheme", name)
 		}
@@ -250,7 +250,7 @@ func writeFirstRegistrationUpTo(t *testing.T, scheme, dir string, steps int) {
 		syscall.RegCloseKey(command)
 	}
 	if steps >= 2 {
-		regSetString(key, "", "URL:"+scheme+" (Try Omarchy)")
+		regSetString(key, "", "URL:"+scheme+" (Try SigmaOS)")
 	}
 	if steps >= 3 {
 		regSetString(key, "URL Protocol", "")
@@ -341,7 +341,7 @@ func TestCommandlessVendorKeysAreNeverTouched(t *testing.T) {
 	regSetString(proto, "URL Protocol", "")
 	syscall.RegCloseKey(proto)
 	text, _ := openURLSchemeKeyForTest(t, names[2])
-	regSetString(text, "", "URL:"+names[2]+" (Try Omarchy)")
+	regSetString(text, "", "URL:"+names[2]+" (Try SigmaOS)")
 	syscall.RegCloseKey(text)
 	snapshot := func() map[string]urlSchemeRegistration {
 		out := map[string]urlSchemeRegistration{}

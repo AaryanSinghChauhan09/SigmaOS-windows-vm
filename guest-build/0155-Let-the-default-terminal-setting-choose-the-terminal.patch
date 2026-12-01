@@ -4,16 +4,16 @@ Date: Fri, 6 Nov 2026 19:20:00 -0500
 Subject: [PATCH] Let the default terminal setting choose the terminal
 
 The image put a Foot-only xdg-terminal-exec in /usr/local/bin, ahead of the
-packaged one on PATH. Super+Return, the Omarchy menu and the default terminal
+packaged one on PATH. Super+Return, the SigmaOS menu and the default terminal
 check mark all went through it, so choosing another terminal never applied
-(#385). The packaged xdg-terminal-exec already follows Omarchy's list, which
-starts with Foot, and Omarchy's foot.desktop carries the app id, title and
+(#385). The packaged xdg-terminal-exec already follows SigmaOS's list, which
+starts with Foot, and SigmaOS's foot.desktop carries the app id, title and
 directory arguments the shim used to translate.
 
 Stop shipping the shim. Catch-up removes it from existing disks when it is
 still the unchanged copy, and compatibility revision 66 delivers that.
 ---
- .../usr/local/lib/try-omarchy/catch-up        | 15 ++++++++++
+ .../usr/local/lib/try-sigmaos/catch-up        | 15 ++++++++++
  guest/scripts/finalize-rootfs.sh              |  4 ++-
  .../fixtures/retired-xdg-terminal-exec}       |  0
  guest/tests/test_aquamarine_contract.py       |  2 +-
@@ -34,10 +34,10 @@ still the unchanged copy, and compatibility revision 66 delivers that.
  rename guest/{factory-overlay/usr/local/bin/xdg-terminal-exec => tests/fixtures/retired-xdg-terminal-exec} (100%)
  mode change 100755 => 100644
 
-diff --git a/guest/factory-overlay/usr/local/lib/try-omarchy/catch-up b/guest/factory-overlay/usr/local/lib/try-omarchy/catch-up
+diff --git a/guest/factory-overlay/usr/local/lib/try-sigmaos/catch-up b/guest/factory-overlay/usr/local/lib/try-sigmaos/catch-up
 index 1ebe48a..efeabe2 100755
---- a/guest/factory-overlay/usr/local/lib/try-omarchy/catch-up
-+++ b/guest/factory-overlay/usr/local/lib/try-omarchy/catch-up
+--- a/guest/factory-overlay/usr/local/lib/try-sigmaos/catch-up
++++ b/guest/factory-overlay/usr/local/lib/try-sigmaos/catch-up
 @@ -12,6 +12,8 @@
  #     once per user, keeping the original file beside it
  #   - make SSH accept only keys for the quick-start account, whose password
@@ -47,11 +47,11 @@ index 1ebe48a..efeabe2 100755
  # Runs once per integration revision, before the display manager.
  set -euo pipefail
  
-@@ -25,6 +27,7 @@ pinch_fragment=${TRY_OMARCHY_PINCH_FRAGMENT:-/usr/share/try-omarchy/skel-fragmen
- homes=${TRY_OMARCHY_HOMES:-/home}
- quick_start_sshd=${TRY_OMARCHY_QUICK_START_SSHD:-/usr/share/try-omarchy/quick-start-sshd.conf}
- sshd_config_dir=${TRY_OMARCHY_SSHD_CONFIG_DIR:-/etc/ssh/sshd_config.d}
-+terminal_shim=${TRY_OMARCHY_TERMINAL_SHIM:-/usr/local/bin/xdg-terminal-exec}
+@@ -25,6 +27,7 @@ pinch_fragment=${TRY_SIGMAOS_PINCH_FRAGMENT:-/usr/share/try-sigmaos/skel-fragmen
+ homes=${TRY_SIGMAOS_HOMES:-/home}
+ quick_start_sshd=${TRY_SIGMAOS_QUICK_START_SSHD:-/usr/share/try-sigmaos/quick-start-sshd.conf}
+ sshd_config_dir=${TRY_SIGMAOS_SSHD_CONFIG_DIR:-/etc/ssh/sshd_config.d}
++terminal_shim=${TRY_SIGMAOS_TERMINAL_SHIM:-/usr/local/bin/xdg-terminal-exec}
  
  revision=$(cut -d: -f1 "$revision_file" 2>/dev/null || echo 0)
  marker="$state_dir/catch-up-revision"
@@ -61,7 +61,7 @@ index 1ebe48a..efeabe2 100755
  
 +remove_terminal_shim() {
 +  # Images before revision 66 shipped a Foot-only xdg-terminal-exec that
-+  # shadowed the packaged one, so Omarchy's default terminal setting never
++  # shadowed the packaged one, so SigmaOS's default terminal setting never
 +  # applied. Remove only our unchanged copy; an edited one is the user's.
 +  local shipped=9c78611e9212023fa6ed3252ccf8fdfbbfe7b6c10ee6c255a237088ad13b8126
 +  [[ -f $terminal_shim && ! -L $terminal_shim ]] || return 0
@@ -70,8 +70,8 @@ index 1ebe48a..efeabe2 100755
 +  echo "removed the Foot-only xdg-terminal-exec so the default terminal setting applies"
 +}
 +
- legacy_pinch_comment="-- Try Omarchy's host pinch device carries gestures only."
- legacy_pinch_load='dofile("/usr/share/try-omarchy/pinch-input.lua")'
+ legacy_pinch_comment="-- Try SigmaOS's host pinch device carries gestures only."
+ legacy_pinch_load='dofile("/usr/share/try-sigmaos/pinch-input.lua")'
  
 @@ -222,5 +236,6 @@ for home in "$homes"/*; do
    load_pinch_rules "$home" || true
@@ -84,7 +84,7 @@ diff --git a/guest/scripts/finalize-rootfs.sh b/guest/scripts/finalize-rootfs.sh
 index 6f01d2f..664d5b9 100755
 --- a/guest/scripts/finalize-rootfs.sh
 +++ b/guest/scripts/finalize-rootfs.sh
-@@ -253,7 +253,9 @@ tar -C / -cf /usr/share/try-omarchy/compat-overlay.tar "${compat_paths[@]}"
+@@ -253,7 +253,9 @@ tar -C / -cf /usr/share/try-sigmaos/compat-overlay.tar "${compat_paths[@]}"
  # Revision 63 reports a slow compositor as busy during package updates.
  # Revision 64 offers alpha dmabuf formats to clients on the QEMU display.
  # Revision 65 offers Hangul in untouched fcitx5 profiles on Korean Windows.
@@ -92,7 +92,7 @@ index 6f01d2f..664d5b9 100755
 +# Revision 66 removes the Foot-only xdg-terminal-exec so the default terminal
 +# setting applies.
 +compat_revision=66
- printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-omarchy/compat-version
+ printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-sigmaos/compat-version
  
  # Fail the build if DKMS or networking modules were not packaged for this kernel.
 diff --git a/guest/factory-overlay/usr/local/bin/xdg-terminal-exec b/guest/tests/fixtures/retired-xdg-terminal-exec
@@ -106,13 +106,13 @@ index 7a23f76..ddd3ed2 100644
 --- a/guest/tests/test_aquamarine_contract.py
 +++ b/guest/tests/test_aquamarine_contract.py
 @@ -76,7 +76,7 @@ class AquamarineContractTests(unittest.TestCase):
-         runtime = (GUEST / 'scripts/register-omarchy-runtime.sh').read_text()
+         runtime = (GUEST / 'scripts/register-sigmaos-runtime.sh').read_text()
          self.assertIn('depend = aquamarine>={version}', runtime)
          finalizer = (GUEST / 'scripts/finalize-rootfs.sh').read_text()
 -        self.assertIn('compat_revision=65', finalizer)
 +        self.assertIn('compat_revision=66', finalizer)
-         self.assertIn('cp /usr/share/try-omarchy/repo/*.pkg.tar.zst', finalizer)
-         self.assertIn('usr/share/try-omarchy/skel-fragments/hypr-monitors-qemu.append.lua', finalizer)
+         self.assertIn('cp /usr/share/try-sigmaos/repo/*.pkg.tar.zst', finalizer)
+         self.assertIn('usr/share/try-sigmaos/skel-fragments/hypr-monitors-qemu.append.lua', finalizer)
          repo = (GUEST / 'scripts/register-local-repository.sh').read_text()
 diff --git a/guest/tests/test_battery_details.py b/guest/tests/test_battery_details.py
 index 67f161f..3fcd41c 100644
@@ -124,8 +124,8 @@ index 67f161f..3fcd41c 100644
          finalize = (GUEST / "scripts/finalize-rootfs.sh").read_text()
 -        self.assertIn("compat_revision=65", finalize)
 +        self.assertIn("compat_revision=66", finalize)
-         self.assertIn("usr/src/try-omarchy-battery-1.1.0", finalize)
-         self.assertIn("usr/local/lib/try-omarchy/update-battery-dkms", finalize)
+         self.assertIn("usr/src/try-sigmaos-battery-1.1.0", finalize)
+         self.assertIn("usr/local/lib/try-sigmaos/update-battery-dkms", finalize)
          self.assertIn('PACKAGE_VERSION="1.1.0"', (MODULE_SOURCE.parent / "dkms.conf").read_text())
 diff --git a/guest/tests/test_clipboard_pull.py b/guest/tests/test_clipboard_pull.py
 index da7cba6..73d7b04 100644
@@ -148,7 +148,7 @@ index 7be07fa..a18115c 100644
 -        self.assertIn('compat_revision=65', finalizer)
 +        self.assertIn('compat_revision=66', finalizer)
          for name in ['agent', 'compositor-health']:
-             self.assertIn('  usr/local/lib/try-omarchy/' + name, finalizer)
+             self.assertIn('  usr/local/lib/try-sigmaos/' + name, finalizer)
          self.assertTrue(HELPER.stat().st_mode & 0o111)
 diff --git a/guest/tests/test_guest_qol.py b/guest/tests/test_guest_qol.py
 index b105329..00f9245 100644
@@ -160,9 +160,9 @@ index b105329..00f9245 100644
          paths = finalize.split("compat_paths=(", 1)[1].split(")", 1)[0]
 -        self.assertIn("compat_revision=65", finalize)
 +        self.assertIn("compat_revision=66", finalize)
-         for path in ("usr/local/bin/omarchy-native-screensaver-text", "usr/local/lib/try-omarchy/install-guest-qol", "usr/share/try-omarchy/guest-qol", "usr/local/bin/omarchy-windows-audio-bridge"):
+         for path in ("usr/local/bin/sigmaos-native-screensaver-text", "usr/local/lib/try-sigmaos/install-guest-qol", "usr/share/try-sigmaos/guest-qol", "usr/local/bin/sigmaos-windows-audio-bridge"):
              self.assertIn(path, paths)
-         self.assertNotIn("etc/fonts/conf.d/30-try-omarchy.conf", paths)
+         self.assertNotIn("etc/fonts/conf.d/30-try-sigmaos.conf", paths)
 diff --git a/guest/tests/test_live_update.py b/guest/tests/test_live_update.py
 index 48e20ec..df50a34 100644
 --- a/guest/tests/test_live_update.py
@@ -173,16 +173,16 @@ index 48e20ec..df50a34 100644
          finalizer = (GUEST / 'scripts/finalize-rootfs.sh').read_text()
 -        self.assertIn('compat_revision=65', finalizer)
 +        self.assertIn('compat_revision=66', finalizer)
-         for path in ['usr/local/lib/try-omarchy/live-update', 'etc/pacman.d/hooks/00-try-omarchy-live-update.hook', 'etc/pacman.d/hooks/zz-try-omarchy-live-update.hook']:
+         for path in ['usr/local/lib/try-sigmaos/live-update', 'etc/pacman.d/hooks/00-try-sigmaos-live-update.hook', 'etc/pacman.d/hooks/zz-try-sigmaos-live-update.hook']:
              self.assertIn(path, finalizer)
-         pre = (GUEST / 'factory-overlay/etc/pacman.d/hooks/00-try-omarchy-live-update.hook').read_text()
+         pre = (GUEST / 'factory-overlay/etc/pacman.d/hooks/00-try-sigmaos-live-update.hook').read_text()
 diff --git a/guest/tests/test_native_nightlight.py b/guest/tests/test_native_nightlight.py
 index a7062b3..484b4e8 100644
 --- a/guest/tests/test_native_nightlight.py
 +++ b/guest/tests/test_native_nightlight.py
 @@ -214,5 +214,5 @@ class PersistentNightlightTests(unittest.TestCase):
-         catch_up = (self.overlay / 'usr/local/lib/try-omarchy/catch-up').read_text()
-         for path in ['usr/local/bin/omarchy-native-nightlight', 'usr/local/share/try-omarchy/nightlight.frag', 'usr/local/lib/try-omarchy/install-nightlight', 'usr/share/try-omarchy/nightlight']:
+         catch_up = (self.overlay / 'usr/local/lib/try-sigmaos/catch-up').read_text()
+         for path in ['usr/local/bin/sigmaos-native-nightlight', 'usr/local/share/try-sigmaos/nightlight.frag', 'usr/local/lib/try-sigmaos/install-nightlight', 'usr/share/try-sigmaos/nightlight']:
              self.assertIn(path, finalizer)
 -        self.assertIn('compat_revision=65', finalizer)
 +        self.assertIn('compat_revision=66', finalizer)
@@ -194,18 +194,18 @@ index ec73334..3628154 100644
 @@ -116,7 +116,7 @@ for (const state of [null, {screensaverStateKnown:false}, {screensaverStateKnown
      def test_compatibility_overlay_and_catch_up_revision(self):
          finalizer = (GUEST / 'scripts/finalize-rootfs.sh').read_text()
-         catch_up = (GUEST / 'factory-overlay/usr/local/lib/try-omarchy/catch-up').read_text()
+         catch_up = (GUEST / 'factory-overlay/usr/local/lib/try-sigmaos/catch-up').read_text()
 -        self.assertIn('compat_revision=65', finalizer)
 +        self.assertIn('compat_revision=66', finalizer)
-         self.assertIn('usr/share/try-omarchy/notifications', finalizer)
-         self.assertIn('usr/local/lib/try-omarchy/install-notifications', finalizer)
+         self.assertIn('usr/share/try-sigmaos/notifications', finalizer)
+         self.assertIn('usr/local/lib/try-sigmaos/install-notifications', finalizer)
          self.assertIn('previous_revision < 52', catch_up)
 diff --git a/guest/tests/test_overlay_scripts.py b/guest/tests/test_overlay_scripts.py
 index 774bfa9..a2922fa 100644
 --- a/guest/tests/test_overlay_scripts.py
 +++ b/guest/tests/test_overlay_scripts.py
-@@ -34,6 +34,7 @@ QUICK_START_SSHD = OVERLAY / "usr/share/try-omarchy/quick-start-sshd.conf"
- EXPORT = OVERLAY / "usr/local/bin/try-omarchy-export"
+@@ -34,6 +34,7 @@ QUICK_START_SSHD = OVERLAY / "usr/share/try-sigmaos/quick-start-sshd.conf"
+ EXPORT = OVERLAY / "usr/local/bin/try-sigmaos-export"
  FCITX5_PROFILE = Path(__file__).resolve().parents[1] / "fragments/fcitx5-profile.ini"
  FCITX5_SAVED_PROFILE = Path(__file__).resolve().parent / "fixtures/fcitx5/profile-saved-by-fcitx5"
 +RETIRED_TERMINAL_SHIM = Path(__file__).resolve().parent / "fixtures/retired-xdg-terminal-exec"
@@ -213,20 +213,20 @@ index 774bfa9..a2922fa 100644
  def generated_key(directory: Path) -> str:
      """A real key: the guest validates the blob with ssh-keygen, so a made-up
 @@ -650,6 +651,7 @@ class CatchUpTests(OverlayCase):
-         self.omarchy_version = self.share / "version"
-         self.omarchy_version.write_text("4.0.3\n")
+         self.sigmaos_version = self.share / "version"
+         self.sigmaos_version.write_text("4.0.3\n")
          self.state = self.root / "state"
 +        self.terminal_shim = self.root / "usr-local-bin/xdg-terminal-exec"
  
      def run_catch_up(self) -> subprocess.CompletedProcess:
-         return self.run_script(CATCH_UP, TRY_OMARCHY_COMPAT_VERSION=str(self.version), TRY_OMARCHY_STATE_DIR=str(self.state),
+         return self.run_script(CATCH_UP, TRY_SIGMAOS_COMPAT_VERSION=str(self.version), TRY_SIGMAOS_STATE_DIR=str(self.state),
 @@ -658,7 +660,8 @@ class CatchUpTests(OverlayCase):
-                                TRY_OMARCHY_OMARCHY_VERSION=str(self.omarchy_version),
-                                TRY_OMARCHY_PINCH_FRAGMENT=str(PINCH_FRAGMENT),
-                                TRY_OMARCHY_QUICK_START_SSHD=str(QUICK_START_SSHD),
--                               TRY_OMARCHY_SSHD_CONFIG_DIR=str(self.root / "sshd_config.d"))
-+                               TRY_OMARCHY_SSHD_CONFIG_DIR=str(self.root / "sshd_config.d"),
-+                               TRY_OMARCHY_TERMINAL_SHIM=str(self.terminal_shim))
+                                TRY_SIGMAOS_SIGMAOS_VERSION=str(self.sigmaos_version),
+                                TRY_SIGMAOS_PINCH_FRAGMENT=str(PINCH_FRAGMENT),
+                                TRY_SIGMAOS_QUICK_START_SSHD=str(QUICK_START_SSHD),
+-                               TRY_SIGMAOS_SSHD_CONFIG_DIR=str(self.root / "sshd_config.d"))
++                               TRY_SIGMAOS_SSHD_CONFIG_DIR=str(self.root / "sshd_config.d"),
++                               TRY_SIGMAOS_TERMINAL_SHIM=str(self.terminal_shim))
  
      def seed_toggles(self) -> None:
          for name in ("flags", "window-no-gaps", "single-window-aspect-ratio"):
@@ -253,12 +253,12 @@ index 774bfa9..a2922fa 100644
 +        self.assertEqual(self.terminal_shim.read_text(), edited)
 +
 +    def test_image_no_longer_ships_the_foot_terminal_shim(self) -> None:
-+        # The packaged xdg-terminal-exec follows Omarchy's default terminal
++        # The packaged xdg-terminal-exec follows SigmaOS's default terminal
 +        # setting; a copy in /usr/local/bin would shadow it.
 +        self.assertFalse((OVERLAY / "usr/local/bin/xdg-terminal-exec").exists())
 +
      def test_quick_start_disk_gets_key_only_ssh_once(self) -> None:
-         dropin = self.root / "sshd_config.d/90-try-omarchy-quick-start.conf"
+         dropin = self.root / "sshd_config.d/90-try-sigmaos-quick-start.conf"
          self.state.mkdir(parents=True)
 diff --git a/guest/tests/test_qt612_palette.py b/guest/tests/test_qt612_palette.py
 index 9a88e2b..0172fef 100644
@@ -270,8 +270,8 @@ index 9a88e2b..0172fef 100644
          paths = finalizer.split('compat_paths=(', 1)[1].split(')', 1)[0]
 -        self.assertIn('compat_revision=65', finalizer)
 +        self.assertIn('compat_revision=66', finalizer)
-         self.assertIn('usr/local/lib/try-omarchy/install-qt612-palette', paths)
-         self.assertIn('usr/share/try-omarchy/qt612-palette', paths)
+         self.assertIn('usr/local/lib/try-sigmaos/install-qt612-palette', paths)
+         self.assertIn('usr/share/try-sigmaos/qt612-palette', paths)
          self.assertEqual(self.build_spec['upstream']['packageRelease'], 11)
 diff --git a/guest/tests/test_snapper_guest.py b/guest/tests/test_snapper_guest.py
 index c354d04..6f25a89 100644
@@ -295,7 +295,7 @@ index 157c8c7..0f9538a 100644
 -        self.assertIn("compat_revision=65", finalizer)
 +        self.assertIn("compat_revision=66", finalizer)
          self.assertIn("# Revision 62 opens links from Windows for approved URL schemes.", finalizer)
-         for path in ("usr/local/lib/try-omarchy/url-schemes", "usr/local/lib/try-omarchy/agent"):
+         for path in ("usr/local/lib/try-sigmaos/url-schemes", "usr/local/lib/try-sigmaos/agent"):
              self.assertIn(path, paths)
 diff --git a/guest/tests/test_windows_volume_sync.py b/guest/tests/test_windows_volume_sync.py
 index f24fe78..e51644a 100644
@@ -307,7 +307,7 @@ index f24fe78..e51644a 100644
          finalize = (Path(__file__).resolve().parents[1] / "scripts/finalize-rootfs.sh").read_text()
 -        self.assertIn("compat_revision=65", finalize)
 +        self.assertIn("compat_revision=66", finalize)
-         self.assertIn("usr/local/bin/omarchy-windows-audio-bridge", finalize)
+         self.assertIn("usr/local/bin/sigmaos-windows-audio-bridge", finalize)
  
  
 diff --git a/guest/tests/verify.py b/guest/tests/verify.py
@@ -321,8 +321,8 @@ index 8fc67ec..0a27d05 100755
 -        "compat_revision=65" in finalize_rootfs
 +        "compat_revision=66" in finalize_rootfs
          and "usr/local/bin/mpv" in compat_paths
-         and "usr/share/dkms/modules_to_force_install/try-omarchy" in compat_paths
-         and "usr/local/lib/try-omarchy/try-omarchy-import.pyz" in compat_paths
+         and "usr/share/dkms/modules_to_force_install/try-sigmaos" in compat_paths
+         and "usr/local/lib/try-sigmaos/try-sigmaos-import.pyz" in compat_paths
 -- 
 2.56.0
 

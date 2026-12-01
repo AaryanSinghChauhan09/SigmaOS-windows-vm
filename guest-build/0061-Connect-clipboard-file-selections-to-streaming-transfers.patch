@@ -113,7 +113,7 @@ index 259c076..eb9dcd3 100755
 +
 +
 +def clipboard_receive(ticket, state, host='10.0.2.2', port=4452):
-+    cache = Path(os.environ.get('XDG_CACHE_HOME', str(Path.home() / '.cache'))) / 'try-omarchy-transfers'
++    cache = Path(os.environ.get('XDG_CACHE_HOME', str(Path.home() / '.cache'))) / 'try-sigmaos-transfers'
 +    plain_path(cache)
 +    cache.mkdir(mode=0o700, parents=True, exist_ok=True)
 +    destination = cache / ('received-' + os.urandom(16).hex())

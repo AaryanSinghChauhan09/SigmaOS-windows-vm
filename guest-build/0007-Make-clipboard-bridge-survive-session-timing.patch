@@ -1,5 +1,5 @@
 From fa3149205a58e52a418463ae259daf0483e3a23d Mon Sep 17 00:00:00 2001
-From: Try Omarchy Release <actions@users.noreply.github.com>
+From: Try SigmaOS Release <actions@users.noreply.github.com>
 Date: Sun, 30 Aug 2026 11:04:43 -0400
 Subject: [PATCH] Make clipboard bridge survive session timing
 
@@ -28,7 +28,7 @@ index a299b12..41bd351 100755
 @@ -1,39 +1,82 @@
  #!/bin/sh
 -# Clipboard bridge (guest side) - syncs the Wayland clipboard with the Windows host.
--# Counterpart: scripts/clipboard-bridge.ps1, started by launch-omarchy.ps1 on the host.
+-# Counterpart: scripts/clipboard-bridge.ps1, started by launch-sigmaos.ps1 on the host.
 -# Requires: wl-clipboard, socat (both tiny). Run inside the Hyprland session
 -# (needs WAYLAND_DISPLAY), e.g. from an autostart/exec-once. Text only (v1).
 -# 10.0.2.2 is the host as seen from QEMU user-mode networking.
@@ -43,7 +43,7 @@ index a299b12..41bd351 100755
 +PULL_PORT=4449
 +
 +XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
-+STATE=$XDG_RUNTIME_DIR/try-omarchy-clipboard
++STATE=$XDG_RUNTIME_DIR/try-sigmaos-clipboard
 +export XDG_RUNTIME_DIR STATE
 +umask 077
  mkdir -p "$STATE"

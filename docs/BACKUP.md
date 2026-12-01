@@ -1,21 +1,21 @@
 # VM backup and restore
 
-Try Omarchy provides backup, restore, and reset controls in Settings for
+Try SigmaOS provides backup, restore, and reset controls in Settings for
 stopped standard installs. Portable installs are not supported yet. These
 operations are separate from
 [configuration export](MIGRATION.md), which transfers your setup to a physical
-Omarchy installation.
+SigmaOS installation.
 
 ## Use Settings
 
 Open Settings and use **Back up**, **Restore**, or **Reset guest** under Backup
-and recovery. Close the Omarchy VM first. Recovery uses the settings already
+and recovery. Close the SigmaOS VM first. Recovery uses the settings already
 saved on disk; edits in the Settings window remain available after the operation.
 
 - **Back up** opens the Windows save dialog. Choose a new ZIP filename outside
   the installation folder.
 - **Restore** asks for a backup and a parent folder, then creates a separate
-  restored installation. It adds **Start Omarchy** and **Settings** shortcuts
+  restored installation. It adds **Start SigmaOS** and **Settings** shortcuts
   inside that new folder. Existing Windows shortcuts are unchanged.
 - **Reset guest** offers a full backup first, then asks for confirmation. A
   failed or cancelled backup stops the reset. The factory disk is prepared
@@ -39,15 +39,15 @@ until you configure them again.
 
 ## Create a backup from PowerShell
 
-Shut down Omarchy and close the launcher first. From PowerShell:
+Shut down SigmaOS and close the launcher first. From PowerShell:
 
 ```powershell
-.\TryOmarchy.exe -backup "D:\Backups\omarchy.zip"
+.\TrySigmaOS.exe -backup "D:\Backups\sigmaos.zip"
 ```
 
 The destination folder must already exist on a drive with enough free space, outside the
-Try Omarchy data folder. Choose a new filename; an existing backup is never
-overwritten. Add `-dir "D:\TryOmarchy"` if you normally use an explicit data path.
+Try SigmaOS data folder. Choose a new filename; an existing backup is never
+overwritten. Add `-dir "D:\TrySigmaOS"` if you normally use an explicit data path.
 
 The ZIP includes the writable disk, an available factory image, matching kernel and initramfs,
 bundled runtime when present, and launcher settings. Shared Windows folders,
@@ -64,25 +64,25 @@ backup finishes.
 
 ## Restore to a separate folder
 
-Close Try Omarchy, then choose a folder that does not exist. Its parent must
+Close Try SigmaOS, then choose a folder that does not exist. Its parent must
 already exist on an NTFS or ReFS drive:
 
 ```powershell
-.\TryOmarchy.exe -restore "D:\Backups\omarchy.zip" -dir "D:\OmarchyRestored"
+.\TrySigmaOS.exe -restore "D:\Backups\sigmaos.zip" -dir "D:\SigmaOSRestored"
 ```
 
 Restore checks and extracts files into a temporary folder before publishing the
 new data folder. An error or cancellation leaves the existing installation and
 backup unchanged. It never replaces an existing data folder.
 
-In the next normal release, command-line restore also adds **Start Omarchy** and
+In the next normal release, command-line restore also adds **Start SigmaOS** and
 **Settings** shortcuts inside the restored folder. They point only to that
 copy; existing Start Menu and desktop shortcuts are unchanged.
 
 Start the restored copy explicitly:
 
 ```powershell
-.\TryOmarchy.exe -dir "D:\OmarchyRestored"
+.\TrySigmaOS.exe -dir "D:\SigmaOSRestored"
 ```
 
 This does not change the default installation location or existing shortcuts.

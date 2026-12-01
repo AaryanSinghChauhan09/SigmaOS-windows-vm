@@ -42,7 +42,7 @@ func displayDevice(cfg *config, hostmem uint64) string {
 	}
 	outputs := make([]map[string]any, guestDisplayCount(cfg.displays))
 	for i := range outputs {
-		outputs[i] = map[string]any{"name": fmt.Sprintf("Omarchy %d", i+1), "xres": width, "yres": height}
+		outputs[i] = map[string]any{"name": fmt.Sprintf("SigmaOS %d", i+1), "xres": width, "yres": height}
 	}
 	device := map[string]any{"driver": "virtio-gpu-pci", "id": guestDisplayDeviceID, "max_outputs": len(outputs), "outputs": outputs}
 	if cfg.useGpu {
@@ -81,7 +81,7 @@ func tabletDevices(cfg *config) []string {
 }
 
 func headTabletSerial(head int) string {
-	return fmt.Sprintf("try-omarchy-head-%d", head)
+	return fmt.Sprintf("try-sigmaos-head-%d", head)
 }
 
 // displayWindowTitle is the title of the window showing guest display index.
@@ -93,10 +93,10 @@ func displayWindowTitle(index int) string {
 }
 
 // isRunningInstanceWindow reports whether a window with this class and title
-// is a running Try Omarchy: its VM window (under our title or QEMU's), or the
-// setup window shown while Omarchy prepares and starts.
+// is a running Try SigmaOS: its VM window (under our title or QEMU's), or the
+// setup window shown while SigmaOS prepares and starts.
 func isRunningInstanceWindow(class, title string) bool {
-	if class == "TryOmarchySetup" {
+	if class == "TrySigmaOSSetup" {
 		return true
 	}
 	if _, ok := displayIndexFromTitle(title); ok {

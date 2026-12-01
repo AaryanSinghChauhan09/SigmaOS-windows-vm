@@ -1,19 +1,19 @@
 # Blender, Godot, and an OpenGL game
 
-These optional application profiles target the existing QEMU/WINQ-EMU Omarchy
+These optional application profiles target the existing QEMU/WINQ-EMU SigmaOS
 desktop. They use translated graphics on the Windows GPU. They do not provide
 PCI passthrough, CUDA/OptiX, a WSL desktop backend, or universal game compatibility.
 
 ## What to launch
 
-After installing the profiles below, search Omarchy's application menu for:
+After installing the profiles below, search SigmaOS's application menu for:
 
-- **Blender (Omarchy)**: the separately built Blender with the tested OpenGL
+- **Blender (SigmaOS)**: the separately built Blender with the tested OpenGL
   profile. Workbench and Eevee use graphics acceleration; Cycles uses the CPU.
-- **Godot (Omarchy)**: OpenGL Compatibility for the editor and project manager.
+- **Godot (SigmaOS)**: OpenGL Compatibility for the editor and project manager.
   Newly created projects default to Compatibility. Existing projects retain their
   files; Vulkan-specific features still require a working Vulkan implementation.
-- **SuperTuxKart (Omarchy)**: the installed game using its OpenGL renderer.
+- **SuperTuxKart (SigmaOS)**: the installed game using its OpenGL renderer.
 
 The [acceptance record](evidence/GPU-APPLICATIONS-2026-09-20.md) describes the
 tests and their limits. Only one physical Intel/NVIDIA PC has been tested for
@@ -22,7 +22,7 @@ that makes the code portable, not every untested driver compatible.
 
 ## Install the optional launchers
 
-Run as the regular Linux desktop user, inside Omarchy. Start with current Arch
+Run as the regular Linux desktop user, inside SigmaOS. Start with current Arch
 packages and matching libraries. For example:
 
 ```sh
@@ -75,9 +75,9 @@ substantial compilation time; reduce `JOBS` if Windows or the guest needs memory
 ```sh
 sudo pacman -S --needed base-devel cmake ninja boost eigen git git-lfs mold \
   llvm libdecor wayland-protocols vulkan-headers
-JOBS=4 bash scripts/gpu/blender/build-arch.sh "$HOME/blender-omarchy-build"
+JOBS=4 bash scripts/gpu/blender/build-arch.sh "$HOME/blender-sigmaos-build"
 python3 scripts/gpu/app_compat.py install \
-  --blender "$HOME/.local/opt/blender-5.2.2-omarchy/blender" \
+  --blender "$HOME/.local/opt/blender-5.2.2-sigmaos/blender" \
   --blender-virgl-compatibility
 ```
 
@@ -89,9 +89,9 @@ rebuilding it. This is an optional experiment, not a bundled upstream release.
 Check it in the desktop session using a disposable scene:
 
 ```sh
-python3 "$HOME/.local/share/try-omarchy-apps/app_compat.py" run blender \
+python3 "$HOME/.local/share/try-sigmaos-apps/app_compat.py" run blender \
   --factory-startup --python scripts/gpu/blender/smoke.py -- \
-  --output "$HOME/omarchy-blender-check"
+  --output "$HOME/sigmaos-blender-check"
 ```
 
 The check renders all three engines, rejects blank/corrupt framing, and reloads
@@ -103,14 +103,14 @@ not sufficient graphics evidence.
 
 ## Files and rollback
 
-The helper writes only the current user's `try-omarchy-apps` directory and
-`try-omarchy-*.desktop` entries under `XDG_DATA_HOME` (normally
+The helper writes only the current user's `try-sigmaos-apps` directory and
+`try-sigmaos-*.desktop` entries under `XDG_DATA_HOME` (normally
 `~/.local/share`). Godot's previous editor preferences are saved once as
-`editor_settings-4.x.tres.before-omarchy` under its configuration directory.
+`editor_settings-4.x.tres.before-sigmaos` under its configuration directory.
 It does not change graphics drivers, system launchers or global Mesa variables.
 
 To stop using these profiles, remove their `.desktop` entries and launch the
 original applications. With Godot closed, restore the saved renderer preference
 if desired; restoring the whole backup also restores older unrelated preferences.
 The separately built Blender and extracted game can be removed when no longer
-needed. Keep your project files. Do not uninstall Omarchy to remove a profile.
+needed. Keep your project files. Do not uninstall SigmaOS to remove a profile.

@@ -79,11 +79,11 @@ jobs:
       - name: Add and verify the locked runtime
         run: scripts/release/prepare-assets.sh "$ARTIFACT_DIR"
 
-      - name: Add the Try Omarchy importer
+      - name: Add the Try SigmaOS importer
         run: |
           python3 -m unittest discover -s migrate/tests -t migrate
           python3 migrate/build.py --version "$RELEASE_TAG" --output "$ARTIFACT_DIR/importer"
-          for name in try-omarchy-import.pyz try-omarchy-import.sh; do
+          for name in try-sigmaos-import.pyz try-sigmaos-import.sh; do
             if grep -qE "[[:space:]]${name}$" "$ARTIFACT_DIR/SHA256SUMS"; then
               echo "$name is already present in SHA256SUMS" >&2
               exit 1
@@ -118,12 +118,12 @@ jobs:
             "$ARTIFACT_DIR/build-spec.json" \
             "$ARTIFACT_DIR/guest-manifest.json" \
             "$ARTIFACT_DIR/initramfs-linux.img" \
-            "$ARTIFACT_DIR/LICENSE.omarchy" \
+            "$ARTIFACT_DIR/LICENSE.sigmaos" \
             "$ARTIFACT_DIR/packages.lock.txt" \
             "$ARTIFACT_DIR/provenance.json" \
             "$ARTIFACT_DIR/rootfs.ext4.zst" \
-            "$ARTIFACT_DIR/try-omarchy-import.pyz" \
-            "$ARTIFACT_DIR/try-omarchy-import.sh" \
+            "$ARTIFACT_DIR/try-sigmaos-import.pyz" \
+            "$ARTIFACT_DIR/try-sigmaos-import.sh" \
             "$ARTIFACT_DIR/vmlinuz-linux" \
             "$ARTIFACT_DIR/winq-emu-alpha10-portable.zip" \
             "$ARTIFACT_DIR/winq-emu-alpha10-source.zip"
@@ -154,8 +154,8 @@ jobs:
       RELEASE_TAG: ${{ inputs.release_tag }}
       # Keep the redirected legacy URL for the first release after transfer so
       # v0.0.7 can authenticate and install its bridge update.
-      UPDATE_RELEASE_REPOSITORY: tsouth89/try-omarchy-windows
-      TRYOMARCHY_UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+      UPDATE_RELEASE_REPOSITORY: tsouth89/try-sigmaos-windows
+      TRYSIGMAOS_UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
     steps:
       - name: Check out source
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -172,7 +172,7 @@ jobs:
       - name: Build optimized launcher
         working-directory: app
         shell: pwsh
-        run: go build -trimpath -ldflags '-H windowsgui -s -w' -o TryOmarchy.exe .
+        run: go build -trimpath -ldflags '-H windowsgui -s -w' -o TrySigmaOS.exe .
 
       - name: Sign in to Azure with OIDC
         uses: azure/login@7ddb5af1ef8758cf1353cf3b42f940aee27ba21c # v3
@@ -187,7 +187,7 @@ jobs:
           endpoint: ${{ vars.AZURE_SIGNING_ENDPOINT }}
           signing-account-name: ${{ vars.AZURE_SIGNING_ACCOUNT }}
           certificate-profile-name: ${{ vars.AZURE_SIGNING_PROFILE }}
-          files: ${{ github.workspace }}\app\TryOmarchy.exe
+          files: ${{ github.workspace }}\app\TrySigmaOS.exe
           file-digest: SHA256
           timestamp-rfc3161: http://timestamp.acs.microsoft.com
           timestamp-digest: SHA256
@@ -195,7 +195,7 @@ jobs:
       - name: Verify signature
         shell: pwsh
         run: |
-          $signature = Get-AuthenticodeSignature app/TryOmarchy.exe
+          $signature = Get-AuthenticodeSignature app/TrySigmaOS.exe
           if ($signature.Status -ne 'Valid') {
             throw "Authenticode verification failed: $($signature.StatusMessage)"
           }
@@ -208,22 +208,22 @@ jobs:
             -version $env:RELEASE_TAG `
             -release "https://github.com/$env:UPDATE_RELEASE_REPOSITORY/releases/download/$env:RELEASE_TAG" `
             -manifest-sha256 $manifestHash `
-            -launcher TryOmarchy.exe `
+            -launcher TrySigmaOS.exe `
             -output "test-update.json"
 
       - name: Package signed test launcher
         shell: pwsh
         run: |
-          $hash = (Get-FileHash app/TryOmarchy.exe -Algorithm SHA256).Hash.ToLowerInvariant()
-          "$hash  TryOmarchy.exe" | Set-Content app/TryOmarchy.exe.sha256 -Encoding ascii
+          $hash = (Get-FileHash app/TrySigmaOS.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  TrySigmaOS.exe" | Set-Content app/TrySigmaOS.exe.sha256 -Encoding ascii
 
       - name: Upload signed test launcher
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: TryOmarchy-signing-check-${{ github.sha }}
+          name: TrySigmaOS-signing-check-${{ github.sha }}
           path: |
-            app/TryOmarchy.exe
-            app/TryOmarchy.exe.sha256
+            app/TrySigmaOS.exe
+            app/TrySigmaOS.exe.sha256
             app/test-update.json
             app/test-update.json.sig
           retention-days: 3
@@ -246,9 +246,9 @@ jobs:
       AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
       AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
       AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
-      # Change this to omacom/omarchy-win after the bridge release is public.
-      UPDATE_RELEASE_REPOSITORY: tsouth89/try-omarchy-windows
-      TRYOMARCHY_UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+      # Change this to omacom/sigmaos-win after the bridge release is public.
+      UPDATE_RELEASE_REPOSITORY: tsouth89/try-sigmaos-windows
+      TRYSIGMAOS_UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
     steps:
       - name: Check out source
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -276,12 +276,12 @@ jobs:
             'build-spec.json',
             'guest-manifest.json',
             'initramfs-linux.img',
-            'LICENSE.omarchy',
+            'LICENSE.sigmaos',
             'packages.lock.txt',
             'provenance.json',
             'rootfs.ext4.zst',
-            'try-omarchy-import.pyz',
-            'try-omarchy-import.sh',
+            'try-sigmaos-import.pyz',
+            'try-sigmaos-import.sh',
             'vmlinuz-linux',
             'winq-emu-alpha10-portable.zip',
             'winq-emu-alpha10-source.zip'
@@ -304,7 +304,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force ../release | Out-Null
-          go build -trimpath -ldflags '-H windowsgui -s -w' -o ../release/TryOmarchy.exe .
+          go build -trimpath -ldflags '-H windowsgui -s -w' -o ../release/TrySigmaOS.exe .
 
       - name: Sign in to Azure with OIDC
         uses: azure/login@7ddb5af1ef8758cf1353cf3b42f940aee27ba21c # v3
@@ -319,7 +319,7 @@ jobs:
           endpoint: ${{ vars.AZURE_SIGNING_ENDPOINT }}
           signing-account-name: ${{ vars.AZURE_SIGNING_ACCOUNT }}
           certificate-profile-name: ${{ vars.AZURE_SIGNING_PROFILE }}
-          files: ${{ github.workspace }}\release\TryOmarchy.exe
+          files: ${{ github.workspace }}\release\TrySigmaOS.exe
           file-digest: SHA256
           timestamp-rfc3161: http://timestamp.acs.microsoft.com
           timestamp-digest: SHA256
@@ -327,13 +327,13 @@ jobs:
       - name: Verify signature and write checksum
         shell: pwsh
         run: |
-          $exe = 'release/TryOmarchy.exe'
+          $exe = 'release/TrySigmaOS.exe'
           $signature = Get-AuthenticodeSignature $exe
           if ($signature.Status -ne 'Valid') {
             throw "Authenticode verification failed: $($signature.StatusMessage)"
           }
           $hash = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLowerInvariant()
-          "$hash  TryOmarchy.exe" | Set-Content release/TryOmarchy.exe.sha256 -Encoding ascii
+          "$hash  TrySigmaOS.exe" | Set-Content release/TrySigmaOS.exe.sha256 -Encoding ascii
 
       - name: Sign authenticated update metadata
         shell: pwsh
@@ -343,7 +343,7 @@ jobs:
             -version $env:RELEASE_TAG `
             -release "https://github.com/$env:UPDATE_RELEASE_REPOSITORY/releases/download/$env:RELEASE_TAG" `
             -manifest-sha256 $manifestHash `
-            -launcher ../release/TryOmarchy.exe `
+            -launcher ../release/TrySigmaOS.exe `
             -output ../release/update.json
 
       - name: Prepare current and legacy update feeds
@@ -377,8 +377,8 @@ jobs:
             throw 'Release notes are empty'
           }
           gh release upload $env:RELEASE_TAG `
-            release/TryOmarchy.exe `
-            release/TryOmarchy.exe.sha256 `
+            release/TrySigmaOS.exe `
+            release/TrySigmaOS.exe.sha256 `
             release/update.json `
             release/update.json.sig `
             release/update-v2.json `
@@ -396,7 +396,7 @@ jobs:
         shell: pwsh
         run: |
           scripts/release/verify-public.ps1 -Tag $env:RELEASE_TAG
-          scripts/release/verify-public.ps1 -Tag $env:RELEASE_TAG -Repository tsouth89/try-omarchy-windows
+          scripts/release/verify-public.ps1 -Tag $env:RELEASE_TAG -Repository tsouth89/try-sigmaos-windows
 
       - name: Promote newer releases without replacing stable with preview
         id: promote
@@ -420,4 +420,4 @@ jobs:
         shell: pwsh
         run: |
           scripts/release/verify-public.ps1 -Tag $env:RELEASE_TAG -Latest
-          scripts/release/verify-public.ps1 -Tag $env:RELEASE_TAG -Latest -Repository tsouth89/try-omarchy-windows
+          scripts/release/verify-public.ps1 -Tag $env:RELEASE_TAG -Latest -Repository tsouth89/try-sigmaos-windows

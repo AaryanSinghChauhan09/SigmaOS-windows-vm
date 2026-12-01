@@ -35,7 +35,7 @@ func TestKeyboardRuntimeCapability(t *testing.T) {
 }
 
 func TestKeyboardEnvironment(t *testing.T) {
-	env := []string{"Path=example", externalKeyboardHookEnv + "=0", "omarchy_sdl_external_keyboard_hook=1"}
+	env := []string{"Path=example", externalKeyboardHookEnv + "=0", "sigmaos_sdl_external_keyboard_hook=1"}
 	for _, enabled := range []bool{false, true} {
 		want := []string{"Path=example"}
 		if enabled {

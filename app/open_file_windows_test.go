@@ -278,8 +278,8 @@ func TestOpenSharedFilePolicyRefusals(t *testing.T) {
 }
 
 func TestFileTypesSettingsNative(t *testing.T) {
-	launcher := os.Getenv("TRYOMARCHY_LAUNCHER_TEST_EXE")
-	if os.Getenv("TRYOMARCHY_UI_TEST") != "1" || launcher == "" {
+	launcher := os.Getenv("TRYSIGMAOS_LAUNCHER_TEST_EXE")
+	if os.Getenv("TRYSIGMAOS_UI_TEST") != "1" || launcher == "" {
 		t.Skip("requires an interactive Windows desktop and a candidate launcher")
 	}
 	dir := t.TempDir()
@@ -297,7 +297,7 @@ func TestFileTypesSettingsNative(t *testing.T) {
 		done := make(chan error, 1)
 		go func() { done <- cmd.Wait() }()
 		defer cmd.Process.Kill()
-		class, _ := syscall.UTF16PtrFromString("TryOmarchySettings")
+		class, _ := syscall.UTF16PtrFromString("TrySigmaOSSettings")
 		var window, list uintptr
 		for deadline := time.Now().Add(15 * time.Second); list == 0 && time.Now().Before(deadline); time.Sleep(25 * time.Millisecond) {
 			window, _, _ = user32.NewProc("FindWindowW").Call(uintptr(unsafe.Pointer(class)), 0)
@@ -363,7 +363,7 @@ func TestFileTypesSettingsNative(t *testing.T) {
 
 // TestOpenSharedFileNative opens real windows, so the caller closes them.
 func TestOpenSharedFileNative(t *testing.T) {
-	if os.Getenv("TRYOMARCHY_UI_TEST") != "1" {
+	if os.Getenv("TRYSIGMAOS_UI_TEST") != "1" {
 		t.Skip("requires an interactive Windows desktop")
 	}
 	dir := t.TempDir()
@@ -389,8 +389,8 @@ func TestOpenSharedFileNative(t *testing.T) {
 }
 
 func TestFileOpenerInsideShareRefusedNative(t *testing.T) {
-	launcher := os.Getenv("TRYOMARCHY_LAUNCHER_TEST_EXE")
-	if os.Getenv("TRYOMARCHY_UI_TEST") != "1" || launcher == "" {
+	launcher := os.Getenv("TRYSIGMAOS_LAUNCHER_TEST_EXE")
+	if os.Getenv("TRYSIGMAOS_UI_TEST") != "1" || launcher == "" {
 		t.Skip("requires an interactive Windows desktop and a candidate launcher")
 	}
 	dir := t.TempDir()
@@ -414,7 +414,7 @@ func TestFileOpenerInsideShareRefusedNative(t *testing.T) {
 		procGetWindowThreadProcessId.Call(window, uintptr(unsafe.Pointer(&owner)))
 		return owner == uint32(cmd.Process.Pid)
 	}
-	class, _ := syscall.UTF16PtrFromString("TryOmarchySettings")
+	class, _ := syscall.UTF16PtrFromString("TrySigmaOSSettings")
 	var window, list uintptr
 	for deadline := time.Now().Add(15 * time.Second); list == 0 && time.Now().Before(deadline); time.Sleep(25 * time.Millisecond) {
 		window, _, _ = user32.NewProc("FindWindowW").Call(uintptr(unsafe.Pointer(class)), 0)

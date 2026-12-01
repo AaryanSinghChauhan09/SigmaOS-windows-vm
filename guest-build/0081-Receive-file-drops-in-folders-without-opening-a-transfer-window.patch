@@ -7,7 +7,7 @@ Subject: [PATCH] Receive file drops in folders without opening a transfer
 ---
  .../usr/local/bin/file-transfer               |  35 ++-
  .../usr/local/bin/file-transfer-window        |  33 +--
- .../usr/local/bin/try-omarchy-drop            | 218 ++++++++++--------
+ .../usr/local/bin/try-sigmaos-drop            | 218 ++++++++++--------
  guest/scripts/finalize-rootfs.sh              |   3 +-
  guest/tests/test_file_drop_target.py          |  33 ++-
  guest/tests/test_file_transfer.py             |  59 +++++
@@ -60,7 +60,7 @@ index 45cc97b..150dc73 100755
              with os.fdopen(fd, 'wb') as output:
                  output.write(data)
 -            command = ['file-transfer-window', '--ticket', name]
-+            command = ['try-omarchy-drop', '--receive', name]
++            command = ['try-sigmaos-drop', '--receive', name]
              point = ticket.get('point')
              if valid_drop_point(point):
 -                command += ['--point', ','.join(map(str, point))]
@@ -76,7 +76,7 @@ index 5f85550..23686d2 100755
 --- a/guest/factory-overlay/usr/local/bin/file-transfer-window
 +++ b/guest/factory-overlay/usr/local/bin/file-transfer-window
 @@ -18,6 +18,7 @@ class Transfers(Gtk.Application):
-         super().__init__(application_id='org.omarchy.FileTransfers', flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE)
+         super().__init__(application_id='org.sigmaos.FileTransfers', flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE)
          self.window = None
          self.worker = None
 +        self.closing = False
@@ -99,7 +99,7 @@ index 5f85550..23686d2 100755
 -        })
 -        try:
 -            result = subprocess.run(
--                ['try-omarchy-drop', '--json', request],
+-                ['try-sigmaos-drop', '--json', request],
 -                capture_output=True, timeout=20, close_fds=True,
 -            )
 -        except (OSError, subprocess.SubprocessError):
@@ -144,13 +144,13 @@ index 5f85550..23686d2 100755
              return True
          for ticket, _point in self.pending:
              ticket.unlink(missing_ok=True)
-diff --git a/guest/factory-overlay/usr/local/bin/try-omarchy-drop b/guest/factory-overlay/usr/local/bin/try-omarchy-drop
+diff --git a/guest/factory-overlay/usr/local/bin/try-sigmaos-drop b/guest/factory-overlay/usr/local/bin/try-sigmaos-drop
 index e0e6a3c..4878d32 100755
---- a/guest/factory-overlay/usr/local/bin/try-omarchy-drop
-+++ b/guest/factory-overlay/usr/local/bin/try-omarchy-drop
+--- a/guest/factory-overlay/usr/local/bin/try-sigmaos-drop
++++ b/guest/factory-overlay/usr/local/bin/try-sigmaos-drop
 @@ -1,33 +1,20 @@
  #!/usr/bin/python3
--"""Deliver dropped files into the Omarchy window under a drop point.
+-"""Deliver dropped files into the SigmaOS window under a drop point.
 -
 -The Windows launcher transfers the files first, then asks the guest (through
 -the agent) to deliver them here. Direct drops only work when the window under
@@ -175,7 +175,7 @@ index e0e6a3c..4878d32 100755
 -# The transfer window is the fallback and must never be the paste target, or a
 -# failed direct drop would just re-open it.
 +# An explicitly opened outgoing-transfer window is not a destination folder.
- TRANSFER_WINDOW_CLASS = "org.omarchy.FileTransfers"
+ TRANSFER_WINDOW_CLASS = "org.sigmaos.FileTransfers"
  
  
  def clients() -> list[dict]:
@@ -216,19 +216,19 @@ index e0e6a3c..4878d32 100755
 -def deliver(x: int, y: int, paths: list[str], run=subprocess.run, target=None) -> int:
 -    for path in paths:
 -        if not Path(path).is_absolute():
--            print("try-omarchy-drop: paths must be absolute", file=sys.stderr)
+-            print("try-sigmaos-drop: paths must be absolute", file=sys.stderr)
 -            return 2
 -    if target is None:
 -        target = candidate(clients(), x, y)
 -    if target is None:
--        print("try-omarchy-drop: no application window under the drop point", file=sys.stderr)
+-        print("try-sigmaos-drop: no application window under the drop point", file=sys.stderr)
 -        return 1
 -    address = target.get("address")
 -    if not address:
--        print("try-omarchy-drop: the target window has no address", file=sys.stderr)
+-        print("try-sigmaos-drop: the target window has no address", file=sys.stderr)
 -        return 1
 -    if shutil.which("wl-copy") is None:
--        print("try-omarchy-drop: wl-copy is unavailable", file=sys.stderr)
+-        print("try-sigmaos-drop: wl-copy is unavailable", file=sys.stderr)
 -        return 1
 +def dbus_call(destination, path, interface, method, signature, values):
 +    from gi.repository import Gio, GLib
@@ -322,7 +322,7 @@ index e0e6a3c..4878d32 100755
 -        try:
 -            request = json.loads(argv[2])
 -        except (ValueError, IndexError):
--            print("try-omarchy-drop: invalid request", file=sys.stderr)
+-            print("try-sigmaos-drop: invalid request", file=sys.stderr)
 -            return 2
 -        if (
 -            not isinstance(request, dict)
@@ -332,7 +332,7 @@ index e0e6a3c..4878d32 100755
 -            or not all(isinstance(path, str) for path in request["paths"])
 -            or not request["paths"]
 -        ):
--            print("try-omarchy-drop: invalid request", file=sys.stderr)
+-            print("try-sigmaos-drop: invalid request", file=sys.stderr)
 -            return 2
 -        try:
 -            result = subprocess.run(["hyprctl", "-j", "monitors"], capture_output=True, text=True, timeout=10, check=True)
@@ -351,14 +351,14 @@ index e0e6a3c..4878d32 100755
 -        except (OSError, subprocess.SubprocessError, ValueError, TypeError, KeyError):
 -            return 1
 -    if len(argv) < 4:
--        print("usage: try-omarchy-drop X Y FILE... | --json '{\"x\":..,\"y\":..,\"paths\":[..]}'", file=sys.stderr)
+-        print("usage: try-sigmaos-drop X Y FILE... | --json '{\"x\":..,\"y\":..,\"paths\":[..]}'", file=sys.stderr)
 -        return 2
 +def receive_ticket(ticket_path, point):
 +    import importlib.machinery
 +    import importlib.util
 +    import os
 +    runtime = Path(os.environ.get('XDG_RUNTIME_DIR', '/run/user/' + str(os.getuid())))
-+    state = runtime / 'try-omarchy-clipboard'
++    state = runtime / 'try-sigmaos-clipboard'
 +    if (ticket_path.parent != state or not ticket_path.name.startswith('incoming-drop-')
 +            or ticket_path.is_symlink()):
 +        raise ValueError('Invalid file-drop request')
@@ -369,7 +369,7 @@ index e0e6a3c..4878d32 100755
      try:
 -        x, y = int(argv[1]), int(argv[2])
 -    except ValueError:
--        print("try-omarchy-drop: X and Y must be integers", file=sys.stderr)
+-        print("try-sigmaos-drop: X and Y must be integers", file=sys.stderr)
 -        return 2
 -    return deliver(x, y, argv[3:])
 +        ticket = transfer.read_metadata(ticket_path)
@@ -423,7 +423,7 @@ index 227bd2f..3fd9342 100755
 -compat_revision=27
 +# Revision 28 receives file drops in the background directly into folders.
 +compat_revision=28
- printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-omarchy/compat-version
+ printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-sigmaos/compat-version
  
  # Fail the build if DKMS or networking modules were not packaged for this kernel.
 diff --git a/guest/tests/test_file_drop_target.py b/guest/tests/test_file_drop_target.py
@@ -435,8 +435,8 @@ index c35045d..f94a31a 100644
          self.assertIsNone(module.candidate(clients, 10, 10))
  
 -    def test_uri_list_is_percent_encoded(self):
--        value = module.uri_list(["/home/omarchy/My File.txt"])
--        self.assertEqual(value, "file:///home/omarchy/My%20File.txt\r\n")
+-        value = module.uri_list(["/home/sigmaos/My File.txt"])
+-        self.assertEqual(value, "file:///home/sigmaos/My%20File.txt\r\n")
 +    def test_resolves_one_window_folder_without_using_its_title(self):
 +        self.assertEqual(module.folder_from_windows({}, {'/window/1': ['file:///home/a/My%20Files']}), Path('/home/a/My Files'))
  
@@ -503,7 +503,7 @@ index bcf5c15..478f56a 100644
 +                 patch.object(transfer.subprocess, 'Popen') as launch:
 +                transfer.main()
 +            args = launch.call_args.args[0]
-+            self.assertEqual(args[0:2], ['try-omarchy-drop', '--receive'])
++            self.assertEqual(args[0:2], ['try-sigmaos-drop', '--receive'])
 +            self.assertEqual(args[3], '300,200,1280,720')
 +            self.assertEqual(json.loads(Path(args[2]).read_text()), ticket)
 +            self.assertTrue(launch.call_args.kwargs['start_new_session'])
@@ -591,16 +591,16 @@ index 23749e2..0d99c0a 100755
      check(
 -        "compat_revision=27" in finalize_rootfs
 +        "compat_revision=28" in finalize_rootfs
-         and "usr/local/lib/try-omarchy/catch-up" in compat_paths
-         and "usr/share/try-omarchy/skel-fragments/hypr-monitors-qemu.append.lua" in compat_paths
+         and "usr/local/lib/try-sigmaos/catch-up" in compat_paths
+         and "usr/share/try-sigmaos/skel-fragments/hypr-monitors-qemu.append.lua" in compat_paths
          and "etc/skel/.config/nvim/lua/plugins/theme.lua" in compat_paths
 @@ -299,7 +299,7 @@ def main() -> None:
      check(
-         "usr/local/bin/try-omarchy-drop" in compat_paths
+         "usr/local/bin/try-sigmaos-drop" in compat_paths
          and "valid_drop_point" in read(GUEST / "factory-overlay/usr/local/bin/file-transfer")
 -        and "'--point'" in read(GUEST / "factory-overlay/usr/local/bin/file-transfer")
 +        and "'--receive'" in read(GUEST / "factory-overlay/usr/local/bin/file-transfer")
-         and (GUEST / "factory-overlay/usr/local/bin/try-omarchy-drop").stat().st_mode & stat.S_IXUSR != 0,
+         and (GUEST / "factory-overlay/usr/local/bin/try-sigmaos-drop").stat().st_mode & stat.S_IXUSR != 0,
          "direct file-drop delivery reaches persistent disks",
      )
 -- 

@@ -94,7 +94,7 @@ static void chime(SDLVoiceOut *sdl, int spacing) {
 int main(void) {
     SDLVoiceOut sdl = {0};
     sdl.reopen_spec = (SDL_AudioSpec){48000, 1, 2, 512, NULL, NULL};
-    g_unsetenv("OMARCHY_SDL_AUDIO_CONTROL_DIRECTORY");
+    g_unsetenv("SIGMAOS_SDL_AUDIO_CONTROL_DIRECTORY");
     host_us = 100 * G_USEC_PER_SEC;
 
     /* Normal sounds open at once, close afterwards and reopen immediately. */
@@ -156,10 +156,10 @@ int main(void) {
     assert(opens == 8 && sdl.devid == 17 && status == SDL_AUDIO_PLAYING);
 
     /* A failed live route change keeps the open device and backs off. */
-    g_autofree char *directory = g_dir_make_tmp("tryomarchy-playback-XXXXXX", NULL);
+    g_autofree char *directory = g_dir_make_tmp("trysigmaos-playback-XXXXXX", NULL);
     assert(directory);
     g_autofree char *output = g_build_filename(directory, "output", NULL);
-    g_setenv("OMARCHY_SDL_AUDIO_CONTROL_DIRECTORY", directory, TRUE);
+    g_setenv("SIGMAOS_SDL_AUDIO_CONTROL_DIRECTORY", directory, TRUE);
     assert(g_file_set_contents(output, "U3BlYWtlcnM=\n", -1, NULL)); /* Speakers */
     fail_open = true;
     failed_open_us = 0;
@@ -177,7 +177,7 @@ int main(void) {
     return 0;
 }
 '''
-with tempfile.TemporaryDirectory(prefix='tryomarchy-sdl-playback-') as temporary:
+with tempfile.TemporaryDirectory(prefix='trysigmaos-sdl-playback-') as temporary:
     test = Path(temporary)
     (test / 'test.c').write_text(harness, encoding='utf-8')
     flags = shlex.split(subprocess.check_output(

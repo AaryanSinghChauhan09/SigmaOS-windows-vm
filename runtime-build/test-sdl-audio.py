@@ -62,18 +62,18 @@ int main(void) {
     bool matched, present;
     char *value;
     gint64 next = 0;
-    g_autofree char *directory = g_dir_make_tmp("tryomarchy-audio-XXXXXX", NULL);
+    g_autofree char *directory = g_dir_make_tmp("trysigmaos-audio-XXXXXX", NULL);
     assert(directory);
     g_autofree char *output = g_build_filename(directory, "output", NULL);
 
-    g_setenv("OMARCHY_SDL_OUTPUT_DEVICE_NAME", "Speakers, USB", TRUE);
+    g_setenv("SIGMAOS_SDL_OUTPUT_DEVICE_NAME", "Speakers, USB", TRUE);
     value = sdl_initial_device_name(0);
     assert(value && !strcmp(value, "Speakers, USB"));
     g_free(value);
-    g_unsetenv("OMARCHY_SDL_INPUT_DEVICE_NAME");
+    g_unsetenv("SIGMAOS_SDL_INPUT_DEVICE_NAME");
     assert(!sdl_initial_device_name(1));
 
-    g_setenv("OMARCHY_SDL_AUDIO_CONTROL_DIRECTORY", directory, TRUE);
+    g_setenv("SIGMAOS_SDL_AUDIO_CONTROL_DIRECTORY", directory, TRUE);
     assert(!sdl_route_file_device_name(0, &present) && !present);
     assert(g_file_set_contents(output, "U3BlYWtlcnMsIFVTQg==\n", -1, NULL));
     value = sdl_route_file_device_name(0, &present);
@@ -172,7 +172,7 @@ int main(void) {
     return 0;
 }
 '''
-with tempfile.TemporaryDirectory(prefix='tryomarchy-sdl-audio-') as temporary:
+with tempfile.TemporaryDirectory(prefix='trysigmaos-sdl-audio-') as temporary:
     root = Path(temporary)
     (root / 'test.c').write_text(harness, encoding='utf-8')
     flags = shlex.split(subprocess.check_output(

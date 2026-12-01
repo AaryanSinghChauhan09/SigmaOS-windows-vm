@@ -1,5 +1,5 @@
 From c864fa6b5af4a11ee2d0ba65df908c54c1a6b1b2 Mon Sep 17 00:00:00 2001
-From: Try Omarchy Release <actions@users.noreply.github.com>
+From: Try SigmaOS Release <actions@users.noreply.github.com>
 Date: Tue, 15 Sep 2026 22:29:09 -0400
 Subject: [PATCH] Expose the Windows camera to the guest as a V4L2 device
 
@@ -11,80 +11,80 @@ The guest asks the host to start capture only while a consumer holds the camera
 open. Adds v4l2loopback-dkms and linux-headers to the guest and carries the
 bridge through compatibility revision 24.
 ---
- .../etc/modprobe.d/90-try-omarchy-camera.conf |   1 +
- .../modules-load.d/90-try-omarchy-camera.conf |   1 +
- .../omarchy-windows-camera-bridge.service     |   1 +
- .../udev/rules.d/94-try-omarchy-camera.rules  |   2 +
- .../omarchy-windows-camera-bridge.service     |  10 +
- .../local/bin/omarchy-windows-camera-bridge   | 326 ++++++++++++++++++
+ .../etc/modprobe.d/90-try-sigmaos-camera.conf |   1 +
+ .../modules-load.d/90-try-sigmaos-camera.conf |   1 +
+ .../sigmaos-windows-camera-bridge.service     |   1 +
+ .../udev/rules.d/94-try-sigmaos-camera.rules  |   2 +
+ .../sigmaos-windows-camera-bridge.service     |  10 +
+ .../local/bin/sigmaos-windows-camera-bridge   | 326 ++++++++++++++++++
  guest/packages.lock.json                      |   6 +-
  guest/packages.txt                            |   2 +
  guest/scripts/finalize-rootfs.sh              |  11 +-
  guest/tests/test_camera_bridge.py             | 150 ++++++++
  guest/tests/verify.py                         |  11 +-
  11 files changed, 517 insertions(+), 4 deletions(-)
- create mode 100644 guest/factory-overlay/etc/modprobe.d/90-try-omarchy-camera.conf
- create mode 100644 guest/factory-overlay/etc/modules-load.d/90-try-omarchy-camera.conf
- create mode 120000 guest/factory-overlay/etc/systemd/user/default.target.wants/omarchy-windows-camera-bridge.service
- create mode 100644 guest/factory-overlay/etc/udev/rules.d/94-try-omarchy-camera.rules
- create mode 100644 guest/factory-overlay/usr/lib/systemd/user/omarchy-windows-camera-bridge.service
- create mode 100755 guest/factory-overlay/usr/local/bin/omarchy-windows-camera-bridge
+ create mode 100644 guest/factory-overlay/etc/modprobe.d/90-try-sigmaos-camera.conf
+ create mode 100644 guest/factory-overlay/etc/modules-load.d/90-try-sigmaos-camera.conf
+ create mode 120000 guest/factory-overlay/etc/systemd/user/default.target.wants/sigmaos-windows-camera-bridge.service
+ create mode 100644 guest/factory-overlay/etc/udev/rules.d/94-try-sigmaos-camera.rules
+ create mode 100644 guest/factory-overlay/usr/lib/systemd/user/sigmaos-windows-camera-bridge.service
+ create mode 100755 guest/factory-overlay/usr/local/bin/sigmaos-windows-camera-bridge
  create mode 100644 guest/tests/test_camera_bridge.py
 
-diff --git a/guest/factory-overlay/etc/modprobe.d/90-try-omarchy-camera.conf b/guest/factory-overlay/etc/modprobe.d/90-try-omarchy-camera.conf
+diff --git a/guest/factory-overlay/etc/modprobe.d/90-try-sigmaos-camera.conf b/guest/factory-overlay/etc/modprobe.d/90-try-sigmaos-camera.conf
 new file mode 100644
 index 0000000..85c5196
 --- /dev/null
-+++ b/guest/factory-overlay/etc/modprobe.d/90-try-omarchy-camera.conf
++++ b/guest/factory-overlay/etc/modprobe.d/90-try-sigmaos-camera.conf
 @@ -0,0 +1 @@
 +options v4l2loopback devices=1 video_nr=42 card_label="Windows Camera" exclusive_caps=1 max_openers=10
-diff --git a/guest/factory-overlay/etc/modules-load.d/90-try-omarchy-camera.conf b/guest/factory-overlay/etc/modules-load.d/90-try-omarchy-camera.conf
+diff --git a/guest/factory-overlay/etc/modules-load.d/90-try-sigmaos-camera.conf b/guest/factory-overlay/etc/modules-load.d/90-try-sigmaos-camera.conf
 new file mode 100644
 index 0000000..d394e47
 --- /dev/null
-+++ b/guest/factory-overlay/etc/modules-load.d/90-try-omarchy-camera.conf
++++ b/guest/factory-overlay/etc/modules-load.d/90-try-sigmaos-camera.conf
 @@ -0,0 +1 @@
 +v4l2loopback
-diff --git a/guest/factory-overlay/etc/systemd/user/default.target.wants/omarchy-windows-camera-bridge.service b/guest/factory-overlay/etc/systemd/user/default.target.wants/omarchy-windows-camera-bridge.service
+diff --git a/guest/factory-overlay/etc/systemd/user/default.target.wants/sigmaos-windows-camera-bridge.service b/guest/factory-overlay/etc/systemd/user/default.target.wants/sigmaos-windows-camera-bridge.service
 new file mode 120000
 index 0000000..381859b
 --- /dev/null
-+++ b/guest/factory-overlay/etc/systemd/user/default.target.wants/omarchy-windows-camera-bridge.service
++++ b/guest/factory-overlay/etc/systemd/user/default.target.wants/sigmaos-windows-camera-bridge.service
 @@ -0,0 +1 @@
-+../omarchy-windows-camera-bridge.service
++../sigmaos-windows-camera-bridge.service
 \ No newline at end of file
-diff --git a/guest/factory-overlay/etc/udev/rules.d/94-try-omarchy-camera.rules b/guest/factory-overlay/etc/udev/rules.d/94-try-omarchy-camera.rules
+diff --git a/guest/factory-overlay/etc/udev/rules.d/94-try-sigmaos-camera.rules b/guest/factory-overlay/etc/udev/rules.d/94-try-sigmaos-camera.rules
 new file mode 100644
 index 0000000..151209a
 --- /dev/null
-+++ b/guest/factory-overlay/etc/udev/rules.d/94-try-omarchy-camera.rules
++++ b/guest/factory-overlay/etc/udev/rules.d/94-try-sigmaos-camera.rules
 @@ -0,0 +1,2 @@
-+SUBSYSTEM=="virtio-ports", ATTR{name}=="dev.tryomarchy.camera", GROUP="video", MODE="0660"
++SUBSYSTEM=="virtio-ports", ATTR{name}=="dev.trysigmaos.camera", GROUP="video", MODE="0660"
 +KERNEL=="video42", SUBSYSTEM=="video4linux", GROUP="video", MODE="0660"
-diff --git a/guest/factory-overlay/usr/lib/systemd/user/omarchy-windows-camera-bridge.service b/guest/factory-overlay/usr/lib/systemd/user/omarchy-windows-camera-bridge.service
+diff --git a/guest/factory-overlay/usr/lib/systemd/user/sigmaos-windows-camera-bridge.service b/guest/factory-overlay/usr/lib/systemd/user/sigmaos-windows-camera-bridge.service
 new file mode 100644
 index 0000000..a17f18e
 --- /dev/null
-+++ b/guest/factory-overlay/usr/lib/systemd/user/omarchy-windows-camera-bridge.service
++++ b/guest/factory-overlay/usr/lib/systemd/user/sigmaos-windows-camera-bridge.service
 @@ -0,0 +1,10 @@
 +[Unit]
-+Description=Expose the Windows camera to Omarchy over the virtio camera port
++Description=Expose the Windows camera to SigmaOS over the virtio camera port
 +
 +[Service]
-+ExecStart=/usr/local/bin/omarchy-windows-camera-bridge
++ExecStart=/usr/local/bin/sigmaos-windows-camera-bridge
 +Restart=always
 +RestartSec=1
 +
 +[Install]
 +WantedBy=default.target
-diff --git a/guest/factory-overlay/usr/local/bin/omarchy-windows-camera-bridge b/guest/factory-overlay/usr/local/bin/omarchy-windows-camera-bridge
+diff --git a/guest/factory-overlay/usr/local/bin/sigmaos-windows-camera-bridge b/guest/factory-overlay/usr/local/bin/sigmaos-windows-camera-bridge
 new file mode 100755
 index 0000000..4c3607a
 --- /dev/null
-+++ b/guest/factory-overlay/usr/local/bin/omarchy-windows-camera-bridge
++++ b/guest/factory-overlay/usr/local/bin/sigmaos-windows-camera-bridge
 @@ -0,0 +1,326 @@
 +#!/usr/bin/python3
-+"""Expose the on-demand Windows camera stream as an Omarchy V4L2 camera."""
++"""Expose the on-demand Windows camera stream as an SigmaOS V4L2 camera."""
 +
 +from __future__ import annotations
 +
@@ -101,7 +101,7 @@ index 0000000..4c3607a
 +from typing import Any
 +
 +
-+PORT = Path("/dev/virtio-ports/dev.tryomarchy.camera")
++PORT = Path("/dev/virtio-ports/dev.trysigmaos.camera")
 +CAMERA = Path("/dev/video42")
 +MAGIC = b"TOCM"
 +VERSION = 1
@@ -128,7 +128,7 @@ index 0000000..4c3607a
 +
 +
 +def log(message: str) -> None:
-+    print(f"omarchy-windows-camera-bridge: {message}", file=sys.stderr, flush=True)
++    print(f"sigmaos-windows-camera-bridge: {message}", file=sys.stderr, flush=True)
 +
 +
 +def fourcc(value: str) -> int:
@@ -478,17 +478,17 @@ index bc4dd7b..d1505a4 100755
 --- a/guest/scripts/finalize-rootfs.sh
 +++ b/guest/scripts/finalize-rootfs.sh
 @@ -96,6 +96,12 @@ compat_paths=(
-   usr/local/lib/try-omarchy/clear-stale-pacman-lock
-   etc/systemd/system/try-omarchy-pacman-lock.service
-   etc/systemd/system/sysinit.target.wants/try-omarchy-pacman-lock.service
-+  usr/local/bin/omarchy-windows-camera-bridge
-+  usr/lib/systemd/user/omarchy-windows-camera-bridge.service
-+  etc/systemd/user/default.target.wants/omarchy-windows-camera-bridge.service
-+  etc/udev/rules.d/94-try-omarchy-camera.rules
-+  etc/modules-load.d/90-try-omarchy-camera.conf
-+  etc/modprobe.d/90-try-omarchy-camera.conf
+   usr/local/lib/try-sigmaos/clear-stale-pacman-lock
+   etc/systemd/system/try-sigmaos-pacman-lock.service
+   etc/systemd/system/sysinit.target.wants/try-sigmaos-pacman-lock.service
++  usr/local/bin/sigmaos-windows-camera-bridge
++  usr/lib/systemd/user/sigmaos-windows-camera-bridge.service
++  etc/systemd/user/default.target.wants/sigmaos-windows-camera-bridge.service
++  etc/udev/rules.d/94-try-sigmaos-camera.rules
++  etc/modules-load.d/90-try-sigmaos-camera.conf
++  etc/modprobe.d/90-try-sigmaos-camera.conf
    etc/systemd/user/clipboard-bridge.service
-   etc/systemd/user/omarchy-fcitx5.service.d/10-try-omarchy.conf
+   etc/systemd/user/sigmaos-fcitx5.service.d/10-try-sigmaos.conf
    etc/systemd/user/graphical-session.target.wants/clipboard-bridge.service
 @@ -139,8 +145,9 @@ kernel_release=$(find /usr/lib/modules -mindepth 1 -maxdepth 1 -type d -printf '
  # applied to persistent disks created by an earlier launcher release. Revision
@@ -499,7 +499,7 @@ index bc4dd7b..d1505a4 100755
 +# by an interrupted package update. Revision 24 carries the Windows camera
 +# bridge and its v4l2loopback wiring.
 +compat_revision=24
- printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-omarchy/compat-version
+ printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-sigmaos/compat-version
  
  # Never let the container host's hardware autodetection remove the virtual
 diff --git a/guest/tests/test_camera_bridge.py b/guest/tests/test_camera_bridge.py
@@ -524,9 +524,9 @@ index 0000000..29e29a3
 +
 +GUEST = Path(__file__).resolve().parents[1]
 +OVERLAY = GUEST / "factory-overlay"
-+BRIDGE_PATH = OVERLAY / "usr/local/bin/omarchy-windows-camera-bridge"
++BRIDGE_PATH = OVERLAY / "usr/local/bin/sigmaos-windows-camera-bridge"
 +
-+loader = importlib.machinery.SourceFileLoader("omarchy_windows_camera_bridge", str(BRIDGE_PATH))
++loader = importlib.machinery.SourceFileLoader("sigmaos_windows_camera_bridge", str(BRIDGE_PATH))
 +spec = importlib.util.spec_from_loader(loader.name, loader)
 +bridge = importlib.util.module_from_spec(spec)
 +loader.exec_module(bridge)
@@ -640,19 +640,19 @@ index 0000000..29e29a3
 +        self.assertEqual(encoded[12:16], b"\x04\x03\x02\x01")
 +
 +    def test_kernel_module_and_device_wiring(self) -> None:
-+        modprobe = (OVERLAY / "etc/modprobe.d/90-try-omarchy-camera.conf").read_text()
++        modprobe = (OVERLAY / "etc/modprobe.d/90-try-sigmaos-camera.conf").read_text()
 +        self.assertIn("video_nr=42", modprobe)
 +        self.assertIn('card_label="Windows Camera"', modprobe)
 +        self.assertIn("exclusive_caps=1", modprobe)
 +        self.assertEqual(
-+            (OVERLAY / "etc/modules-load.d/90-try-omarchy-camera.conf").read_text().strip(),
++            (OVERLAY / "etc/modules-load.d/90-try-sigmaos-camera.conf").read_text().strip(),
 +            "v4l2loopback",
 +        )
-+        rules = (OVERLAY / "etc/udev/rules.d/94-try-omarchy-camera.rules").read_text()
-+        self.assertIn('ATTR{name}=="dev.tryomarchy.camera"', rules)
++        rules = (OVERLAY / "etc/udev/rules.d/94-try-sigmaos-camera.rules").read_text()
++        self.assertIn('ATTR{name}=="dev.trysigmaos.camera"', rules)
 +        self.assertIn('KERNEL=="video42"', rules)
 +        self.assertTrue(
-+            (OVERLAY / "etc/systemd/user/default.target.wants/omarchy-windows-camera-bridge.service").is_symlink()
++            (OVERLAY / "etc/systemd/user/default.target.wants/sigmaos-windows-camera-bridge.service").is_symlink()
 +        )
 +
 +
@@ -668,23 +668,23 @@ index 17730e5..4d9223c 100755
      check(
 -        "compat_revision=23" in finalize_rootfs
 +        "compat_revision=24" in finalize_rootfs
-         and "usr/local/lib/try-omarchy/catch-up" in compat_paths
-         and "usr/share/try-omarchy/skel-fragments/hypr-monitors-qemu.append.lua" in compat_paths
+         and "usr/local/lib/try-sigmaos/catch-up" in compat_paths
+         and "usr/share/try-sigmaos/skel-fragments/hypr-monitors-qemu.append.lua" in compat_paths
          and "etc/skel/.config/nvim/lua/plugins/theme.lua" in compat_paths
 @@ -287,6 +287,15 @@ def main() -> None:
-         and (GUEST / "factory-overlay/usr/local/lib/try-omarchy/clear-stale-pacman-lock").stat().st_mode & stat.S_IXUSR != 0,
+         and (GUEST / "factory-overlay/usr/local/lib/try-sigmaos/clear-stale-pacman-lock").stat().st_mode & stat.S_IXUSR != 0,
          "orphaned pacman lock recovery reaches persistent disks created by older releases",
      )
 +    check(
-+        "usr/local/bin/omarchy-windows-camera-bridge" in compat_paths
-+        and "usr/lib/systemd/user/omarchy-windows-camera-bridge.service" in compat_paths
-+        and "etc/modprobe.d/90-try-omarchy-camera.conf" in compat_paths
-+        and "v4l2loopback" in (GUEST / "factory-overlay/etc/modules-load.d/90-try-omarchy-camera.conf").read_text()
++        "usr/local/bin/sigmaos-windows-camera-bridge" in compat_paths
++        and "usr/lib/systemd/user/sigmaos-windows-camera-bridge.service" in compat_paths
++        and "etc/modprobe.d/90-try-sigmaos-camera.conf" in compat_paths
++        and "v4l2loopback" in (GUEST / "factory-overlay/etc/modules-load.d/90-try-sigmaos-camera.conf").read_text()
 +        and "v4l2loopback-dkms" in (GUEST / "packages.txt").read_text()
-+        and (GUEST / "factory-overlay/usr/local/bin/omarchy-windows-camera-bridge").stat().st_mode & stat.S_IXUSR != 0,
++        and (GUEST / "factory-overlay/usr/local/bin/sigmaos-windows-camera-bridge").stat().st_mode & stat.S_IXUSR != 0,
 +        "Windows camera bridge and its v4l2loopback module reach persistent disks",
 +    )
-     catch_up = read(GUEST / "factory-overlay/usr/local/lib/try-omarchy/catch-up")
+     catch_up = read(GUEST / "factory-overlay/usr/local/lib/try-sigmaos/catch-up")
      check(
          "restore_nvim_theme_link" in catch_up
 -- 

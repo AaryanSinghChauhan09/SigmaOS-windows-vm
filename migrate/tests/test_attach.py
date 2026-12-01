@@ -3,7 +3,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from omarchy_import import attach
+from sigmaos_import import attach
 from tests import fixtures
 
 
@@ -39,9 +39,9 @@ class SessionTests(unittest.TestCase):
         create = next(command for command in commands if command.startswith("dmsetup create"))
         self.assertIn("snapshot /dev/loop7 /dev/loop8 N 8", create)
         self.assertTrue(any(command.startswith("mount -t ext4 -o ro,nodev,nosuid,noexec "
-                                               "/dev/mapper/try-omarchy-import-")
+                                               "/dev/mapper/try-sigmaos-import-")
                             for command in commands))
-        cow = [path for path in Path("/var/tmp").glob(f"try-omarchy-import-*.cow")
+        cow = [path for path in Path("/var/tmp").glob(f"try-sigmaos-import-*.cow")
                if str(path) in " ".join(commands)]
         self.assertEqual(len(cow), 1)
         session.close()
@@ -82,47 +82,47 @@ class SessionTests(unittest.TestCase):
 class LeftoverTests(unittest.TestCase):
     def test_only_our_loop_devices_are_recognised(self):
         self.assertTrue(attach.is_our_loop_backing(
-            "/run/media/ada/Windows/Users/Ada/AppData/Local/TryOmarchy/vm/disk.raw"))
-        self.assertTrue(attach.is_our_loop_backing("/var/tmp/try-omarchy-import-x1y2.cow"))
+            "/run/media/ada/Windows/Users/Ada/AppData/Local/TrySigmaOS/vm/disk.raw"))
+        self.assertTrue(attach.is_our_loop_backing("/var/tmp/try-sigmaos-import-x1y2.cow"))
         self.assertFalse(attach.is_our_loop_backing("/home/ada/vms/win/vm/disk.raw"))
-        self.assertFalse(attach.is_our_loop_backing("/home/ada/try-omarchy-import-x.cow"))
+        self.assertFalse(attach.is_our_loop_backing("/home/ada/try-sigmaos-import-x.cow"))
         self.assertFalse(attach.is_our_loop_backing("/var/tmp/other.cow"))
 
     def test_cleanup_unmounts_windows_drives_last(self):
-        from omarchy_import import cli
-        from omarchy_import.ui import UI
+        from sigmaos_import import cli
+        from sigmaos_import.ui import UI
         import io
         from unittest import mock
         runner = fixtures.FakeRunner({
-            "dmsetup ls": "try-omarchy-import-77-2\t(254:0)\n",
-            "losetup --list": "/dev/loop5 /run/user/1000/try-omarchy-import/x/windows-1/VMs/vm/disk.raw\n",
+            "dmsetup ls": "try-sigmaos-import-77-2\t(254:0)\n",
+            "losetup --list": "/dev/loop5 /run/user/1000/try-sigmaos-import/x/windows-1/VMs/vm/disk.raw\n",
         })
-        mounts = ["/run/user/1000/try-omarchy-import/x/windows-1",
-                  "/run/user/1000/try-omarchy-import/x/trial-2"]
+        mounts = ["/run/user/1000/try-sigmaos-import/x/windows-1",
+                  "/run/user/1000/try-sigmaos-import/x/trial-2"]
         with mock.patch.object(attach, "leftover_mounts", return_value=mounts), \
                 mock.patch.object(attach, "remove_scratch_files", return_value=0):
             cli.cleanup(UI(interactive=False, stream=io.StringIO()), runner)
         commands = runner.commands()
         order = [commands.index(command) for command in (
-            "umount /run/user/1000/try-omarchy-import/x/trial-2",
-            "dmsetup remove try-omarchy-import-77-2",
+            "umount /run/user/1000/try-sigmaos-import/x/trial-2",
+            "dmsetup remove try-sigmaos-import-77-2",
             "losetup --detach /dev/loop5",
-            "umount /run/user/1000/try-omarchy-import/x/windows-1")]
+            "umount /run/user/1000/try-sigmaos-import/x/windows-1")]
         self.assertEqual(order, sorted(order))
 
     def test_cleanup_removes_snapshots_before_loops(self):
-        from omarchy_import import cli
-        from omarchy_import.ui import UI
+        from sigmaos_import import cli
+        from sigmaos_import.ui import UI
         import io
         runner = fixtures.FakeRunner({
-            "dmsetup ls": "try-omarchy-import-77-2\t(254:0)\nluks-root\t(254:1)\n",
-            "losetup --list": "/dev/loop3 /var/tmp/try-omarchy-import-abc.cow\n"
+            "dmsetup ls": "try-sigmaos-import-77-2\t(254:0)\nluks-root\t(254:1)\n",
+            "losetup --list": "/dev/loop3 /var/tmp/try-sigmaos-import-abc.cow\n"
                               "/dev/loop4 /home/ada/other.img\n",
         })
         status = cli.cleanup(UI(interactive=False, stream=io.StringIO()), runner)
         self.assertEqual(status, 0)
         commands = runner.commands()
-        self.assertLess(commands.index("dmsetup remove try-omarchy-import-77-2"),
+        self.assertLess(commands.index("dmsetup remove try-sigmaos-import-77-2"),
                         commands.index("losetup --detach /dev/loop3"))
         self.assertNotIn("dmsetup remove luks-root", commands)
         self.assertNotIn("losetup --detach /dev/loop4", commands)

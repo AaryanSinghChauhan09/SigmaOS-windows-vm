@@ -1,5 +1,5 @@
 From 6c44921e984b49e4d6bd4076f84f7924d97a0914 Mon Sep 17 00:00:00 2001
-From: Try Omarchy Release <actions@users.noreply.github.com>
+From: Try SigmaOS Release <actions@users.noreply.github.com>
 Date: Thu, 8 Oct 2026 23:36:06 -0400
 Subject: [PATCH] Verify final backport digests when patches overlap
 
@@ -13,7 +13,7 @@ diff --git a/guest/README.md b/guest/README.md
 index 973e923..02edab5 100644
 --- a/guest/README.md
 +++ b/guest/README.md
-@@ -32,7 +32,10 @@ The Omarchy shell includes two narrowly scoped fixes reviewed upstream after
+@@ -32,7 +32,10 @@ The SigmaOS shell includes two narrowly scoped fixes reviewed upstream after
  4.0.2: notification cards regain their hover-close control, and notification
  contents stay hidden while the session is locked or showing the screensaver.
  Each backport pins its patch plus the exact before and after file digests in
@@ -30,7 +30,7 @@ index 3a791b8..8320e8e 100755
 --- a/guest/scripts/write-provenance.py
 +++ b/guest/scripts/write-provenance.py
 @@ -86,15 +86,32 @@ def main() -> None:
-     trees["themes"] = digest_path(omarchy / "themes")
+     trees["themes"] = digest_path(sigmaos / "themes")
  
      backports = authenticity.get("backports", [])
 +    final_targets = {}
@@ -40,7 +40,7 @@ index 3a791b8..8320e8e 100755
          if patch_digest != backport["patchSha256"]:
              raise SystemExit(f"backport patch digest mismatch: {backport['id']}")
          for target in backport["targets"]:
--            installed = installed_target_file(root, omarchy, target["path"])
+-            installed = installed_target_file(root, sigmaos, target["path"])
 -            if digest_file(installed) != target["afterSha256"]:
 -                raise SystemExit(f"backport target digest mismatch: {backport['id']} {target['path']}")
 +            relative = target["path"]
@@ -55,11 +55,11 @@ index 3a791b8..8320e8e 100755
 +                previous_target["supersededBy"] = backport["id"]
 +            final_targets[relative] = (backport["id"], target)
 +
-+    # apply-omarchy-backports.py checks each intermediate before/after digest
++    # apply-sigmaos-backports.py checks each intermediate before/after digest
 +    # as it applies the ordered patches. Packaging sees only the final state;
 +    # retain those intermediate digests and identify the next writer above.
 +    for relative, (backport_id, target) in final_targets.items():
-+        installed = installed_target_file(root, omarchy, relative)
++        installed = installed_target_file(root, sigmaos, relative)
 +        if digest_file(installed) != target["afterSha256"]:
 +            raise SystemExit(f"backport target digest mismatch: {backport_id} {relative}")
  
@@ -104,7 +104,7 @@ index 17ab34c..5c4523c 100644
 +
 +    def apply_backports(self, root: Path, spec: Path) -> subprocess.CompletedProcess[str]:
 +        return subprocess.run(
-+            ["python3", str(GUEST / "scripts/apply-omarchy-backports.py"),
++            ["python3", str(GUEST / "scripts/apply-sigmaos-backports.py"),
 +             "--root", str(root), "--spec", str(spec)],
 +            text=True, capture_output=True, check=False,
 +        )

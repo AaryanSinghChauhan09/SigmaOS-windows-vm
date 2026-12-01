@@ -11,18 +11,18 @@ import time
 
 
 FIXTURES = Path(__file__).resolve().parent / 'guest-upgrade'
-# Omarchy 4.5 packages the guest ships, which its migrations or the runtime's
+# SigmaOS 4.5 packages the guest ships, which its migrations or the runtime's
 # dependencies bring to existing disks, and the ones the image leaves out.
 ADDED_PACKAGES = ('omasnap', 'disktree-bin', 'vi', 'xorg-xsetroot', 'qt6-imageformats')
 OMITTED_PACKAGES = ('owe', 'owe-lockfeed', 'monologue', 'hype', 'gliff', 'signed',
-                    'omarchy-hyprland-titlebars', 'fcitx5-mozc', 'fcitx5-chinese-addons',
-                    'fcitx5-table-extra', 'superwhisper-bin', 'omarchy-power-profiles-daemon')
+                    'sigmaos-hyprland-titlebars', 'fcitx5-mozc', 'fcitx5-chinese-addons',
+                    'fcitx5-table-extra', 'superwhisper-bin', 'sigmaos-power-profiles-daemon')
 
 
 def boot(artifacts, disk, phase, log, environment, timeout):
     spec = json.loads((artifacts / 'build-spec.json').read_text())
     cmdline = spec['runtime']['kernelCommandLine'].replace('console=tty0 ', '').replace('console=hvc0', 'console=ttyS0')
-    cmdline += ' tryomarchy.instant=1 systemd.unit=multi-user.target'
+    cmdline += ' trysigmaos.instant=1 systemd.unit=multi-user.target'
     command = [
         'qemu-system-x86_64', '-nodefaults', '-no-reboot', '-accel', 'kvm',
         '-machine', 'q35', '-cpu', 'host', '-smp', '4', '-m', '4096',
@@ -55,12 +55,12 @@ def boot(artifacts, disk, phase, log, environment, timeout):
                     transcript.extend(data)
                     pos = transcript.rfind(b'login:')
                     if not sent and pos > login:
-                        process.stdin.write(b'omarchy\n')
+                        process.stdin.write(b'sigmaos\n')
                         process.stdin.flush()
                         login = pos
                     pos = transcript.rfind(b'Password:')
                     if not sent and pos > password:
-                        process.stdin.write(b'omarchy\n')
+                        process.stdin.write(b'sigmaos\n')
                         process.stdin.flush()
                         password = pos
                         password_at = time.monotonic()

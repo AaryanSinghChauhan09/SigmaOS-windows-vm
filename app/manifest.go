@@ -16,7 +16,7 @@ const maxSumsBytes = 1 << 20
 // Variables so the signed test-launcher workflow can pin an isolated release
 // with -ldflags -X. Normal builds retain these production defaults.
 var (
-	defaultReleaseURL        = "https://github.com/omacom/try-omarchy-windows/releases/download/v0.15.0"
+	defaultReleaseURL        = "https://github.com/omacom/try-sigmaos-windows/releases/download/v0.15.0"
 	defaultSumsSHA256        = "b3ba68944b68545ca67b1b7d8278c6216d9320556b01a4befba8c5e311b76a50"
 	defaultRuntimeReleaseURL = ""
 	defaultRuntimeSumsSHA256 = ""

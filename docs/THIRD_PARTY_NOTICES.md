@@ -1,10 +1,10 @@
 # Third-party notices
 
-Try Omarchy for Windows builds and redistributes third-party components under
+Try SigmaOS for Windows builds and redistributes third-party components under
 their own licenses. The repository's MIT license applies only to this project's
 original code.
 
-- **Omarchy** — pinned from `basecamp/omarchy` at the v4.0.3 release tag; MIT.
+- **SigmaOS** — pinned from `basecamp/sigmaos` at the v4.0.3 release tag; MIT.
   Its license is copied into every guest artifact.
 - **QEMU** — GPL-2.0 and other component licenses. The runtime builds QEMU from
   the WINQ-EMU fork (`cmspam/winq-emu-qemu`) based on upstream v11.0.0. Because
@@ -22,28 +22,28 @@ original code.
   hashes, and licenses.
 - **Arch Linux x86_64 packages** — each package retains its own license. The
   generated package transaction is recorded in the guest build's package lock.
-- **Hyprland** — BSD-3-Clause; pinned by the Omarchy release and shipped through
+- **Hyprland** — BSD-3-Clause; pinned by the SigmaOS release and shipped through
   the guest package transaction.
-- **yay** — GPL-3.0-or-later; shipped from the Omarchy repository with the
+- **yay** — GPL-3.0-or-later; shipped from the SigmaOS repository with the
   `base-devel` toolchain.
-- **ttfx** — MIT; ships the Omarchy screensavers.
-- **Voxtype** — MIT; packaged for Omarchy's optional dictation installer.
-- **fcitx5** — LGPL-2.1-or-later; shipped so Omarchy's input-method unit runs.
+- **ttfx** — MIT; ships the SigmaOS screensavers.
+- **Voxtype** — MIT; packaged for SigmaOS's optional dictation installer.
+- **fcitx5** — LGPL-2.1-or-later; shipped so SigmaOS's input-method unit runs.
 - **klauspost/compress** — BSD-3-Clause; the launcher's only Go dependency,
   used for guest payload compression.
-- **1Password** — proprietary software not redistributed by Try Omarchy. When a
+- **1Password** — proprietary software not redistributed by Try SigmaOS. When a
   user explicitly invokes its optional installer, the guest resolves the current
   vendor release and CLI recipe after the factory build.
-- **Vivaldi** — proprietary software not redistributed by Try Omarchy. When a
+- **Vivaldi** — proprietary software not redistributed by Try SigmaOS. When a
   user explicitly selects Vivaldi, the guest repackages the verified official
   build as a Pacman-owned local package. Vendor terms apply; see the Linux
   distribution integration information at
   <https://vivaldi.com/partners/linux/>.
 - **dockur/windows** — MIT; used only as a development and test environment, not
   redistributed.
-- **Omarchy Mac installer migration experiment**: MIT, copyright David
+- **SigmaOS Mac installer migration experiment**: MIT, copyright David
   Heinemeier Hansson. The importer in `migrate/` adapts the restore approach
-  from `omacom/omarchy-mac-installer` (branch `explore/try-omarchy-migration`,
+  from `omacom/sigmaos-mac-installer` (branch `explore/try-sigmaos-migration`,
   commit `4b313ad880bc7f0ecb3c3245195175bedfae80a6`): the no-follow descriptor
   walk, link-then-rename publication, backups before replacement, and the
   resume rules. It is a one-time adaptation, not kept in sync.

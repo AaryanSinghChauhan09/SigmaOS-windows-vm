@@ -2,8 +2,8 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from omarchy_import import packages
-from omarchy_import.trial import Trial
+from sigmaos_import import packages
+from sigmaos_import.trial import Trial
 from tests import fixtures
 
 
@@ -22,7 +22,7 @@ class PackagePlanTests(unittest.TestCase):
 
     def runner(self, **extra):
         outputs = {
-            "pacman -Qq": "base\nomarchy\nhtop\n",
+            "pacman -Qq": "base\nsigmaos\nhtop\n",
             "pacman -Sl": "extra cowsay 3.8-1\ncore base 3-1\nextra htop 3-1\n",
             "flatpak list": "",
             "systemctl list-unit-files": "sshd.service enabled enabled\n",
@@ -100,35 +100,35 @@ class PackagePlanTests(unittest.TestCase):
 
     def test_theme_names_that_are_not_theme_names_are_not_set(self):
         runner = self.runner()
-        runner.programs.add("omarchy-theme-set")
+        runner.programs.add("sigmaos-theme-set")
         for theme in ("--help", "../../etc", "a b"):
             self.assertFalse(packages.set_theme(runner, theme).ok)
         self.assertEqual(runner.calls, [])
         self.assertTrue(packages.set_theme(runner, "tokyo-night").ok)
-        self.assertEqual(runner.commands(), ["omarchy-theme-set tokyo-night"])
+        self.assertEqual(runner.commands(), ["sigmaos-theme-set tokyo-night"])
 
-    def test_background_outside_the_home_and_omarchy_is_ignored(self):
+    def test_background_outside_the_home_and_sigmaos_is_ignored(self):
         home = self.base / "home"
         fixtures.write(home / "Pictures/wall.png", b"png", fixtures.HOME_SETUP)
-        for target in ("/etc/passwd", "/home/omarchy/../../etc/passwd",
-                       "/home/omarchy/Pictures/../Pictures/wall.png", "Pictures/wall.png",
+        for target in ("/etc/passwd", "/home/sigmaos/../../etc/passwd",
+                       "/home/sigmaos/Pictures/../Pictures/wall.png", "Pictures/wall.png",
                        f"{home}/Pictures/wall.png"):
-            self.assertIsNone(packages.background_path(target, "/home/omarchy", home), target)
+            self.assertIsNone(packages.background_path(target, "/home/sigmaos", home), target)
 
     def test_background_follows_the_theme_or_the_imported_file(self):
         home = self.base / "home"
-        theme_file = home / ".local/state/omarchy/current/theme/backgrounds/1-gruvbox.jpg"
+        theme_file = home / ".local/state/sigmaos/current/theme/backgrounds/1-gruvbox.jpg"
         fixtures.write(theme_file, b"jpg", fixtures.HOME_SETUP)
         self.assertEqual(packages.background_path(
-            "/home/omarchy/.local/state/omarchy/current/theme/backgrounds/1-gruvbox.jpg",
-            "/home/omarchy", home), theme_file)
+            "/home/sigmaos/.local/state/sigmaos/current/theme/backgrounds/1-gruvbox.jpg",
+            "/home/sigmaos", home), theme_file)
         fixtures.write(home / "Pictures/wall.png", b"png", fixtures.HOME_SETUP)
-        self.assertEqual(packages.background_path("/home/omarchy/Pictures/wall.png",
-                                                  "/home/omarchy", home),
+        self.assertEqual(packages.background_path("/home/sigmaos/Pictures/wall.png",
+                                                  "/home/sigmaos", home),
                          home / "Pictures/wall.png")
-        self.assertIsNone(packages.background_path("/home/omarchy/missing.png", "/home/omarchy",
+        self.assertIsNone(packages.background_path("/home/sigmaos/missing.png", "/home/sigmaos",
                                                    home))
-        self.assertIsNone(packages.background_path(None, "/home/omarchy", home))
+        self.assertIsNone(packages.background_path(None, "/home/sigmaos", home))
 
 
 class HyprlandCheckTests(unittest.TestCase):

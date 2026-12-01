@@ -5,15 +5,15 @@ Subject: [PATCH] Keep a removed quick-start SSH rule removed on disks created
  with it
 
 ---
- .../usr/local/lib/try-omarchy/catch-up              |  8 ++++++--
+ .../usr/local/lib/try-sigmaos/catch-up              |  8 ++++++--
  guest/tests/test_overlay_scripts.py                 | 13 +++++++++++++
  2 files changed, 19 insertions(+), 2 deletions(-)
 
-diff --git a/guest/factory-overlay/usr/local/lib/try-omarchy/catch-up b/guest/factory-overlay/usr/local/lib/try-omarchy/catch-up
+diff --git a/guest/factory-overlay/usr/local/lib/try-sigmaos/catch-up b/guest/factory-overlay/usr/local/lib/try-sigmaos/catch-up
 index 25ecb2e..90f211f 100755
---- a/guest/factory-overlay/usr/local/lib/try-omarchy/catch-up
-+++ b/guest/factory-overlay/usr/local/lib/try-omarchy/catch-up
-@@ -28,7 +28,8 @@ sshd_config_dir=${TRY_OMARCHY_SSHD_CONFIG_DIR:-/etc/ssh/sshd_config.d}
+--- a/guest/factory-overlay/usr/local/lib/try-sigmaos/catch-up
++++ b/guest/factory-overlay/usr/local/lib/try-sigmaos/catch-up
+@@ -28,7 +28,8 @@ sshd_config_dir=${TRY_SIGMAOS_SSHD_CONFIG_DIR:-/etc/ssh/sshd_config.d}
  
  revision=$(cut -d: -f1 "$revision_file" 2>/dev/null || echo 0)
  marker="$state_dir/catch-up-revision"
@@ -36,7 +36,7 @@ index 25ecb2e..90f211f 100755
 +  [[ ! $previous_revision =~ ^[0-9]+$ ]] || (( previous_revision < 42 )) || return 0
    [[ "$(cat "$state_dir/provision-mode" 2>/dev/null || true)" == instant-trial ]] || return 0
    [[ -f $quick_start_sshd && ! -e $record ]] || return 0
-   install -Dm644 "$quick_start_sshd" "$sshd_config_dir/90-try-omarchy-quick-start.conf"
+   install -Dm644 "$quick_start_sshd" "$sshd_config_dir/90-try-sigmaos-quick-start.conf"
 diff --git a/guest/tests/test_overlay_scripts.py b/guest/tests/test_overlay_scripts.py
 index 6cf9bdb..a82ddd5 100644
 --- a/guest/tests/test_overlay_scripts.py
@@ -48,7 +48,7 @@ index 6cf9bdb..a82ddd5 100644
 +    def test_quick_start_disk_created_with_the_rule_keeps_its_removal(self) -> None:
 +        # Revision 42 and later create the quick-start account with the rule,
 +        # so no record exists when the user removes it.
-+        dropin = self.root / "sshd_config.d/90-try-omarchy-quick-start.conf"
++        dropin = self.root / "sshd_config.d/90-try-sigmaos-quick-start.conf"
 +        self.state.mkdir(parents=True)
 +        (self.state / "provision-mode").write_text("instant-trial\n")
 +        (self.state / "catch-up-revision").write_text("42\n")

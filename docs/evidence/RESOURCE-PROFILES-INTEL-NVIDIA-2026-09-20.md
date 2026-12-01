@@ -60,10 +60,10 @@ To reproduce the successful application checks on a disposable guest:
 
 ```sh
 glxinfo -B
-godot --path /tmp/omarchy-godot-smoke --editor \
+godot --path /tmp/sigmaos-godot-smoke --editor \
   --rendering-method gl_compatibility --quit-after 5
 blender --factory-startup --background --python-expr \
-  'import bpy; s=bpy.context.scene; s.render.engine="CYCLES"; s.cycles.device="CPU"; s.cycles.samples=4; s.render.resolution_x=64; s.render.resolution_y=64; s.render.resolution_percentage=100; s.render.filepath="/tmp/omarchy-blender-smoke.png"; bpy.ops.render.render(write_still=True)'
+  'import bpy; s=bpy.context.scene; s.render.engine="CYCLES"; s.cycles.device="CPU"; s.cycles.samples=4; s.render.resolution_x=64; s.render.resolution_y=64; s.render.resolution_percentage=100; s.render.filepath="/tmp/sigmaos-blender-smoke.png"; bpy.ops.render.render(write_still=True)'
 ```
 
 The Godot path must contain a minimal `project.godot`. These are startup/smoke

@@ -6,7 +6,7 @@ See [the comparison tracker](../MAC-PARITY.md) for remaining implementation work
 
 ## Candidate identity
 
-Final launcher candidate: `TryOmarchy-parity6.exe`.
+Final launcher candidate: `TrySigmaOS-parity6.exe`.
 
 - Launcher SHA-256:
   `ce60e7c26415ef7edfb3849cbf0a75b7d280ec479c136a35162ebd8057bd03e6`.
@@ -25,7 +25,7 @@ The guest image and QEMU runtime were not rebuilt or replaced in this work.
 ## Implemented and checked
 
 - Ordinary desktop launches open native General, Devices, Advanced and Recovery
-  controls before boot. **Launch Omarchy** saves and starts the supervised guest.
+  controls before boot. **Launch SigmaOS** saves and starts the supervised guest.
   Explicit runtime commands retain direct startup; `-start` skips the menu.
 - A Windows named object prevents competing launcher windows from racing the
   first-run location choice without taking the VM lifecycle port. A moved
@@ -50,7 +50,7 @@ The guest image and QEMU runtime were not rebuilt or replaced in this work.
 
 ## Physical guest checks
 
-Candidate 3 launched the existing guest from **Launch Omarchy** with explicit
+Candidate 3 launched the existing guest from **Launch SigmaOS** with explicit
 4-CPU/4096-MiB settings, GPU rendering, existing disk, shared folder and guest SSH.
 The child retained those arguments and added `-start`; there was no second menu.
 Guest reboot was detected and relaunched by the supervisor. Clean guest poweroff
@@ -58,7 +58,7 @@ exited QEMU and the launcher. No failed user services were reported.
 
 The final candidate 6 also opened Snapshots visibly from the pre-boot launcher,
 listed the retained snapshot, returned control after closing it, and launched the
-existing GPU desktop from **Launch Omarchy**. Its normal-user nested KVM probe
+existing GPU desktop from **Launch SigmaOS**. Its normal-user nested KVM probe
 passed again, with the system reporting `running` and no failed user services.
 No snapshot was created, deleted or restored during this UI acceptance pass.
 The final candidate retained the large-file and Unicode-file hashes below and
@@ -73,7 +73,7 @@ and the Unicode filename fixture retained
 `0682c5f2076f099c34cfdd15a9e063849ed437a49677e6fcc5b4198c76575be5`.
 These match the earlier physical acceptance fixtures.
 
-The KVM probe passed as the normal Omarchy user, then passed again after guest
+The KVM probe passed as the normal SigmaOS user, then passed again after guest
 reboot: API 12, VM/vCPU creation, execution of an actual instruction and
 `KVM_EXIT_HLT` (5). The runtime used `q35,accel=whpx`, `-cpu host`, and no
 `kernel-irqchip=off` fallback. No nested-refusal warning was present in that run.
@@ -115,5 +115,5 @@ public update chain, or release publication is claimed here. Earlier evidence
 for those areas retains its original scope.
 
 Private logs and candidate binaries are retained under
-`~/Documents/Codex/2026-09-21/try-omarchy-parity/`; remote harness scripts and binaries
-are under `D:\TryOmarchy-Parity-20260921`. Desktop screenshots remain private.
+`~/Documents/Codex/2026-09-21/try-sigmaos-parity/`; remote harness scripts and binaries
+are under `D:\TrySigmaOS-Parity-20260921`. Desktop screenshots remain private.

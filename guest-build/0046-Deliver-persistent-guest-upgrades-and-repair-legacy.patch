@@ -5,109 +5,109 @@ Subject: [PATCH] Deliver persistent guest upgrades and repair legacy system
  files
 
 ---
- .../try-omarchy-update-repository.service     |   1 +
- .../try-omarchy-system-ownership.service      |   1 +
- .../try-omarchy-system-ownership.service      |  15 ++
- .../try-omarchy-update-repository.service     |  13 ++
- .../try-omarchy-factory-update-notice.service |   1 -
- .../lib/try-omarchy/publish-update-repository | 136 +++++++++++++++++
- .../local/lib/try-omarchy/repair-icon-names   |  34 +++++
- .../lib/try-omarchy/repair-system-ownership   |  38 +++++
- .../try-omarchy/show-factory-update-notice    |  12 +-
+ .../try-sigmaos-update-repository.service     |   1 +
+ .../try-sigmaos-system-ownership.service      |   1 +
+ .../try-sigmaos-system-ownership.service      |  15 ++
+ .../try-sigmaos-update-repository.service     |  13 ++
+ .../try-sigmaos-factory-update-notice.service |   1 -
+ .../lib/try-sigmaos/publish-update-repository | 136 +++++++++++++++++
+ .../local/lib/try-sigmaos/repair-icon-names   |  34 +++++
+ .../lib/try-sigmaos/repair-system-ownership   |  38 +++++
+ .../try-sigmaos/show-factory-update-notice    |  12 +-
  guest/scripts/configure-rootfs.sh             |  15 +-
  guest/scripts/finalize-rootfs.sh              |  26 +++-
- guest/scripts/materialize-omarchy.sh          |   7 +-
- guest/scripts/register-omarchy-runtime.sh     |   8 +-
+ guest/scripts/materialize-sigmaos.sh          |   7 +-
+ guest/scripts/register-sigmaos-runtime.sh     |   8 +-
  guest/spec.json                               |   5 +-
  guest/tests/test_icon_names.py                |  51 +++++++
  guest/tests/test_system_ownership.py          |  44 ++++++
  guest/tests/test_update_repository.py         | 143 ++++++++++++++++++
  guest/tests/verify.py                         |  10 +-
  18 files changed, 542 insertions(+), 18 deletions(-)
- create mode 120000 guest/factory-overlay/etc/systemd/system/multi-user.target.wants/try-omarchy-update-repository.service
- create mode 120000 guest/factory-overlay/etc/systemd/system/sysinit.target.wants/try-omarchy-system-ownership.service
- create mode 100644 guest/factory-overlay/etc/systemd/system/try-omarchy-system-ownership.service
- create mode 100644 guest/factory-overlay/etc/systemd/system/try-omarchy-update-repository.service
- create mode 100755 guest/factory-overlay/usr/local/lib/try-omarchy/publish-update-repository
- create mode 100755 guest/factory-overlay/usr/local/lib/try-omarchy/repair-icon-names
- create mode 100755 guest/factory-overlay/usr/local/lib/try-omarchy/repair-system-ownership
+ create mode 120000 guest/factory-overlay/etc/systemd/system/multi-user.target.wants/try-sigmaos-update-repository.service
+ create mode 120000 guest/factory-overlay/etc/systemd/system/sysinit.target.wants/try-sigmaos-system-ownership.service
+ create mode 100644 guest/factory-overlay/etc/systemd/system/try-sigmaos-system-ownership.service
+ create mode 100644 guest/factory-overlay/etc/systemd/system/try-sigmaos-update-repository.service
+ create mode 100755 guest/factory-overlay/usr/local/lib/try-sigmaos/publish-update-repository
+ create mode 100755 guest/factory-overlay/usr/local/lib/try-sigmaos/repair-icon-names
+ create mode 100755 guest/factory-overlay/usr/local/lib/try-sigmaos/repair-system-ownership
  create mode 100644 guest/tests/test_icon_names.py
  create mode 100644 guest/tests/test_system_ownership.py
  create mode 100644 guest/tests/test_update_repository.py
 
-diff --git a/guest/factory-overlay/etc/systemd/system/multi-user.target.wants/try-omarchy-update-repository.service b/guest/factory-overlay/etc/systemd/system/multi-user.target.wants/try-omarchy-update-repository.service
+diff --git a/guest/factory-overlay/etc/systemd/system/multi-user.target.wants/try-sigmaos-update-repository.service b/guest/factory-overlay/etc/systemd/system/multi-user.target.wants/try-sigmaos-update-repository.service
 new file mode 120000
 index 0000000..866ddc2
 --- /dev/null
-+++ b/guest/factory-overlay/etc/systemd/system/multi-user.target.wants/try-omarchy-update-repository.service
++++ b/guest/factory-overlay/etc/systemd/system/multi-user.target.wants/try-sigmaos-update-repository.service
 @@ -0,0 +1 @@
-+../try-omarchy-update-repository.service
++../try-sigmaos-update-repository.service
 \ No newline at end of file
-diff --git a/guest/factory-overlay/etc/systemd/system/sysinit.target.wants/try-omarchy-system-ownership.service b/guest/factory-overlay/etc/systemd/system/sysinit.target.wants/try-omarchy-system-ownership.service
+diff --git a/guest/factory-overlay/etc/systemd/system/sysinit.target.wants/try-sigmaos-system-ownership.service b/guest/factory-overlay/etc/systemd/system/sysinit.target.wants/try-sigmaos-system-ownership.service
 new file mode 120000
 index 0000000..10ebf53
 --- /dev/null
-+++ b/guest/factory-overlay/etc/systemd/system/sysinit.target.wants/try-omarchy-system-ownership.service
++++ b/guest/factory-overlay/etc/systemd/system/sysinit.target.wants/try-sigmaos-system-ownership.service
 @@ -0,0 +1 @@
-+../try-omarchy-system-ownership.service
++../try-sigmaos-system-ownership.service
 \ No newline at end of file
-diff --git a/guest/factory-overlay/etc/systemd/system/try-omarchy-system-ownership.service b/guest/factory-overlay/etc/systemd/system/try-omarchy-system-ownership.service
+diff --git a/guest/factory-overlay/etc/systemd/system/try-sigmaos-system-ownership.service b/guest/factory-overlay/etc/systemd/system/try-sigmaos-system-ownership.service
 new file mode 100644
 index 0000000..40fd0f8
 --- /dev/null
-+++ b/guest/factory-overlay/etc/systemd/system/try-omarchy-system-ownership.service
++++ b/guest/factory-overlay/etc/systemd/system/try-sigmaos-system-ownership.service
 @@ -0,0 +1,15 @@
 +[Unit]
 +Description=Repair system files inherited from older guest builds
 +DefaultDependencies=no
 +After=local-fs.target
-+Before=sysinit.target systemd-tmpfiles-setup.service try-omarchy-update-repository.service try-omarchy-browser-policy.service
-+ConditionPathExists=/usr/share/try-omarchy/system-owned-paths
++Before=sysinit.target systemd-tmpfiles-setup.service try-sigmaos-update-repository.service try-sigmaos-browser-policy.service
++ConditionPathExists=/usr/share/try-sigmaos/system-owned-paths
 +
 +[Service]
 +Type=oneshot
-+ExecStart=/usr/local/lib/try-omarchy/repair-system-ownership
-+ExecStart=/usr/local/lib/try-omarchy/repair-icon-names
++ExecStart=/usr/local/lib/try-sigmaos/repair-system-ownership
++ExecStart=/usr/local/lib/try-sigmaos/repair-icon-names
 +RemainAfterExit=yes
 +
 +[Install]
 +WantedBy=sysinit.target
-diff --git a/guest/factory-overlay/etc/systemd/system/try-omarchy-update-repository.service b/guest/factory-overlay/etc/systemd/system/try-omarchy-update-repository.service
+diff --git a/guest/factory-overlay/etc/systemd/system/try-sigmaos-update-repository.service b/guest/factory-overlay/etc/systemd/system/try-sigmaos-update-repository.service
 new file mode 100644
 index 0000000..98fee90
 --- /dev/null
-+++ b/guest/factory-overlay/etc/systemd/system/try-omarchy-update-repository.service
++++ b/guest/factory-overlay/etc/systemd/system/try-sigmaos-update-repository.service
 @@ -0,0 +1,13 @@
 +[Unit]
-+Description=Publish the Try Omarchy guest package update
++Description=Publish the Try SigmaOS guest package update
 +After=local-fs.target
-+Before=display-manager.service try-omarchy-ready.service
-+ConditionPathExists=/usr/share/try-omarchy/update-repository/manifest.json
++Before=display-manager.service try-sigmaos-ready.service
++ConditionPathExists=/usr/share/try-sigmaos/update-repository/manifest.json
 +
 +[Service]
 +Type=oneshot
-+ExecStart=/usr/local/lib/try-omarchy/publish-update-repository
++ExecStart=/usr/local/lib/try-sigmaos/publish-update-repository
 +RemainAfterExit=yes
 +
 +[Install]
 +WantedBy=multi-user.target
-diff --git a/guest/factory-overlay/etc/systemd/user/try-omarchy-factory-update-notice.service b/guest/factory-overlay/etc/systemd/user/try-omarchy-factory-update-notice.service
+diff --git a/guest/factory-overlay/etc/systemd/user/try-sigmaos-factory-update-notice.service b/guest/factory-overlay/etc/systemd/user/try-sigmaos-factory-update-notice.service
 index 1a5f647..1f1600d 100644
---- a/guest/factory-overlay/etc/systemd/user/try-omarchy-factory-update-notice.service
-+++ b/guest/factory-overlay/etc/systemd/user/try-omarchy-factory-update-notice.service
+--- a/guest/factory-overlay/etc/systemd/user/try-sigmaos-factory-update-notice.service
++++ b/guest/factory-overlay/etc/systemd/user/try-sigmaos-factory-update-notice.service
 @@ -1,7 +1,6 @@
  [Unit]
- Description=Explain a preserved Try Omarchy guest after a factory update
- ConditionPathExists=/var/lib/try-omarchy/factory-update-available
--ConditionPathExists=!%h/.local/state/try-omarchy/factory-update-notice-shown
+ Description=Explain a preserved Try SigmaOS guest after a factory update
+ ConditionPathExists=/var/lib/try-sigmaos/factory-update-available
+-ConditionPathExists=!%h/.local/state/try-sigmaos/factory-update-notice-shown
  After=graphical-session.target
  
  [Service]
-diff --git a/guest/factory-overlay/usr/local/lib/try-omarchy/publish-update-repository b/guest/factory-overlay/usr/local/lib/try-omarchy/publish-update-repository
+diff --git a/guest/factory-overlay/usr/local/lib/try-sigmaos/publish-update-repository b/guest/factory-overlay/usr/local/lib/try-sigmaos/publish-update-repository
 new file mode 100755
 index 0000000..c4428c1
 --- /dev/null
-+++ b/guest/factory-overlay/usr/local/lib/try-omarchy/publish-update-repository
++++ b/guest/factory-overlay/usr/local/lib/try-sigmaos/publish-update-repository
 @@ -0,0 +1,136 @@
 +#!/usr/bin/env python3
 +"""Publish the image's verified local packages without changing installed packages."""
@@ -122,7 +122,7 @@ index 0000000..c4428c1
 +import tarfile
 +import tempfile
 +
-+DATABASE = 'try-omarchy.db.tar.gz'
++DATABASE = 'try-sigmaos.db.tar.gz'
 +
 +
 +def regular(path):
@@ -153,10 +153,10 @@ index 0000000..c4428c1
 +            data = archive.extractfile(entry).read().decode().splitlines()
 +            fields = {data[i]: data[i + 1] for i in range(len(data) - 1)
 +                      if data[i].startswith('%')}
-+            if fields.get('%NAME%') == 'try-omarchy-runtime':
++            if fields.get('%NAME%') == 'try-sigmaos-runtime':
 +                versions.append(fields.get('%VERSION%', ''))
 +        if len(versions) != 1 or not versions[0]:
-+            raise ValueError('repository must contain one Omarchy runtime')
++            raise ValueError('repository must contain one SigmaOS runtime')
 +        return versions[0]
 +
 +
@@ -209,11 +209,11 @@ index 0000000..c4428c1
 +        current = runtime_version(database)
 +        order = int(subprocess.check_output(['vercmp', offered, current], text=True).strip())
 +        if order < 0:
-+            print(f'Keeping newer Omarchy repository {current}')
++            print(f'Keeping newer SigmaOS repository {current}')
 +            return
 +        if order == 0 and digest(database) != files[DATABASE]['sha256']:
 +            raise ValueError('different repositories use the same runtime version')
-+    alias = destination / 'try-omarchy.db'
++    alias = destination / 'try-sigmaos.db'
 +    if not alias.is_symlink() or os.readlink(alias) != DATABASE:
 +        raise ValueError('local repository database link was changed')
 +    # Validate every existing path before any write. Never replace an archive
@@ -231,25 +231,25 @@ index 0000000..c4428c1
 +    # old database can finish, and interruption before this rename is harmless.
 +    if not database.exists() or digest(database) != files[DATABASE]['sha256']:
 +        atomic_copy(source / DATABASE, database)
-+    print(f'Omarchy {offered} is available through Update > Omarchy')
++    print(f'SigmaOS {offered} is available through Update > SigmaOS')
 +
 +
 +def main():
 +    if os.geteuid() != 0:
 +        raise SystemExit('Run this helper as root')
-+    with open('/run/try-omarchy-update-repository.lock', 'w') as guard:
++    with open('/run/try-sigmaos-update-repository.lock', 'w') as guard:
 +        fcntl.flock(guard, fcntl.LOCK_EX)
-+        publish(Path('/usr/share/try-omarchy/update-repository'),
-+                Path('/usr/share/try-omarchy/repo'))
++        publish(Path('/usr/share/try-sigmaos/update-repository'),
++                Path('/usr/share/try-sigmaos/repo'))
 +
 +
 +if __name__ == '__main__':
 +    main()
-diff --git a/guest/factory-overlay/usr/local/lib/try-omarchy/repair-icon-names b/guest/factory-overlay/usr/local/lib/try-omarchy/repair-icon-names
+diff --git a/guest/factory-overlay/usr/local/lib/try-sigmaos/repair-icon-names b/guest/factory-overlay/usr/local/lib/try-sigmaos/repair-icon-names
 new file mode 100755
 index 0000000..1444fbc
 --- /dev/null
-+++ b/guest/factory-overlay/usr/local/lib/try-omarchy/repair-icon-names
++++ b/guest/factory-overlay/usr/local/lib/try-sigmaos/repair-icon-names
 @@ -0,0 +1,34 @@
 +#!/usr/bin/env python3
 +"""Normalize unchanged image icons to the names used by upstream desktop files."""
@@ -283,13 +283,13 @@ index 0000000..1444fbc
 +
 +
 +if __name__ == '__main__':
-+    repair(Path('/usr/share/omarchy/applications/icons'),
++    repair(Path('/usr/share/sigmaos/applications/icons'),
 +           Path('/usr/share/icons/hicolor/256x256/apps'))
-diff --git a/guest/factory-overlay/usr/local/lib/try-omarchy/repair-system-ownership b/guest/factory-overlay/usr/local/lib/try-omarchy/repair-system-ownership
+diff --git a/guest/factory-overlay/usr/local/lib/try-sigmaos/repair-system-ownership b/guest/factory-overlay/usr/local/lib/try-sigmaos/repair-system-ownership
 new file mode 100755
 index 0000000..6a25a1b
 --- /dev/null
-+++ b/guest/factory-overlay/usr/local/lib/try-omarchy/repair-system-ownership
++++ b/guest/factory-overlay/usr/local/lib/try-sigmaos/repair-system-ownership
 @@ -0,0 +1,38 @@
 +#!/usr/bin/env python3
 +"""Repair builder-owned overlay paths without following guest symlinks."""
@@ -327,30 +327,30 @@ index 0000000..6a25a1b
 +
 +
 +if __name__ == '__main__':
-+    paths = Path('/usr/share/try-omarchy/system-owned-paths').read_text().splitlines()
++    paths = Path('/usr/share/try-sigmaos/system-owned-paths').read_text().splitlines()
 +    repair('/', paths)
-diff --git a/guest/factory-overlay/usr/local/lib/try-omarchy/show-factory-update-notice b/guest/factory-overlay/usr/local/lib/try-omarchy/show-factory-update-notice
+diff --git a/guest/factory-overlay/usr/local/lib/try-sigmaos/show-factory-update-notice b/guest/factory-overlay/usr/local/lib/try-sigmaos/show-factory-update-notice
 index 51dfc38..7231b50 100755
---- a/guest/factory-overlay/usr/local/lib/try-omarchy/show-factory-update-notice
-+++ b/guest/factory-overlay/usr/local/lib/try-omarchy/show-factory-update-notice
+--- a/guest/factory-overlay/usr/local/lib/try-sigmaos/show-factory-update-notice
++++ b/guest/factory-overlay/usr/local/lib/try-sigmaos/show-factory-update-notice
 @@ -1,9 +1,15 @@
  #!/bin/bash
  set -euo pipefail
  
-+systemctl is-active --quiet try-omarchy-update-repository.service || exit 0
++systemctl is-active --quiet try-sigmaos-update-repository.service || exit 0
 +
- state="$HOME/.local/state/try-omarchy/factory-update-notice-shown"
-+version=$(python3 -c 'import json; print(json.load(open("/usr/share/try-omarchy/update-repository/manifest.json"))["runtimeVersion"])')
-+installed=$(pacman -Q try-omarchy-runtime | cut -d ' ' -f2)
+ state="$HOME/.local/state/try-sigmaos/factory-update-notice-shown"
++version=$(python3 -c 'import json; print(json.load(open("/usr/share/try-sigmaos/update-repository/manifest.json"))["runtimeVersion"])')
++installed=$(pacman -Q try-sigmaos-runtime | cut -d ' ' -f2)
 +[[ $(vercmp "$version" "$installed") -gt 0 ]] || exit 0
 +[[ $(cat "$state" 2>/dev/null || true) != "$version" ]] || exit 0
  mkdir -p "$(dirname "$state")"
- notify-send -a "Try Omarchy" -u normal -t 20000 \
--  "Your existing Omarchy system was preserved" \
--  "The launcher integration was updated without replacing your files or installed OS. To use the newest factory image and packages, run try-omarchy-export first, then start Try Omarchy with -fresh."
+ notify-send -a "Try SigmaOS" -u normal -t 20000 \
+-  "Your existing SigmaOS system was preserved" \
+-  "The launcher integration was updated without replacing your files or installed OS. To use the newest factory image and packages, run try-sigmaos-export first, then start Try SigmaOS with -fresh."
 -touch "$state"
-+  "Omarchy update available" \
-+  "Your files and settings were preserved. Open Update > Omarchy to install the desktop update. You do not need to reset this installation."
++  "SigmaOS update available" \
++  "Your files and settings were preserved. Open Update > SigmaOS to install the desktop update. You do not need to reset this installation."
 +printf '%s\n' "$version" >"$state"
 diff --git a/guest/scripts/configure-rootfs.sh b/guest/scripts/configure-rootfs.sh
 index 410c196..02e11ab 100755
@@ -359,7 +359,7 @@ index 410c196..02e11ab 100755
 @@ -57,13 +57,24 @@ profile=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["guest
  [[ $profile == factory ]] || fail "native guest profile must be factory"
  
- mkdir -p "$root/etc" "$root/etc/skel" "$root/usr/share/try-omarchy"
+ mkdir -p "$root/etc" "$root/etc/skel" "$root/usr/share/try-sigmaos"
 -cp -a "$guest_dir/factory-overlay/." "$root/"
 +cp -a --no-preserve=ownership "$guest_dir/factory-overlay/." "$root/"
  
@@ -378,9 +378,9 @@ index 410c196..02e11ab 100755
 +paths = {'/'}
 +for overlay in (guest / 'factory-overlay', guest / 'native-overlay'):
 +    paths.update('/' + str(p.relative_to(overlay)) for p in overlay.rglob('*'))
-+(root / 'usr/share/try-omarchy/system-owned-paths').write_text('\n'.join(sorted(paths)) + '\n')
++(root / 'usr/share/try-sigmaos/system-owned-paths').write_text('\n'.join(sorted(paths)) + '\n')
 +SYSTEM_PATHS
- chmod 0755 "$root/usr/local/bin/omarchy-native-display-sync"
+ chmod 0755 "$root/usr/local/bin/sigmaos-native-display-sync"
  cat "$guest_dir/fragments/hypr-monitors-qemu.append.lua" >>"$root/etc/skel/.config/hypr/monitors.lua"
  
 diff --git a/guest/scripts/finalize-rootfs.sh b/guest/scripts/finalize-rootfs.sh
@@ -392,46 +392,46 @@ index c4b2cf6..fd149ef 100755
  # export, lifecycle, and readiness behavior without touching user data or
  # attempting a full package upgrade.
 +# Deliver the local packages with the authenticated image integration. This
-+# stages an offer only; normal Omarchy Update remains the package transaction.
-+update_repo=/usr/share/try-omarchy/update-repository
++# stages an offer only; normal SigmaOS Update remains the package transaction.
++update_repo=/usr/share/try-sigmaos/update-repository
 +install -d -m 0755 "$update_repo"
-+cp /usr/share/try-omarchy/repo/*.pkg.tar.zst "$update_repo/"
-+cp /usr/share/try-omarchy/repo/try-omarchy.db.tar.gz "$update_repo/"
++cp /usr/share/try-sigmaos/repo/*.pkg.tar.zst "$update_repo/"
++cp /usr/share/try-sigmaos/repo/try-sigmaos.db.tar.gz "$update_repo/"
 +python3 - "$update_repo" <<'UPDATE_MANIFEST'
 +import hashlib, json, pathlib, subprocess, sys
 +root = pathlib.Path(sys.argv[1])
 +files = {p.name: {"size": p.stat().st_size, "sha256": hashlib.sha256(p.read_bytes()).hexdigest()}
 +         for p in sorted(root.iterdir()) if p.name != "manifest.json"}
-+version = subprocess.check_output(["pacman", "-Q", "try-omarchy-runtime"], text=True).split()[1]
++version = subprocess.check_output(["pacman", "-Q", "try-sigmaos-runtime"], text=True).split()[1]
 +(root / "manifest.json").write_text(json.dumps({"schema": 1, "runtimeVersion": version, "files": files}, sort_keys=True) + "\n")
 +UPDATE_MANIFEST
 +
  compat_paths=(
-+  usr/share/try-omarchy/system-owned-paths
-+  usr/local/lib/try-omarchy/repair-icon-names
-+  usr/local/lib/try-omarchy/repair-system-ownership
-+  etc/systemd/system/try-omarchy-system-ownership.service
-+  etc/systemd/system/sysinit.target.wants/try-omarchy-system-ownership.service
-+  usr/share/try-omarchy/update-repository
-+  usr/local/lib/try-omarchy/publish-update-repository
-+  etc/systemd/system/try-omarchy-update-repository.service
-+  etc/systemd/system/multi-user.target.wants/try-omarchy-update-repository.service
-   usr/share/try-omarchy/omarchy-theme-browser
-   usr/local/lib/try-omarchy/repair-browser-policy
-   etc/systemd/system/try-omarchy-browser-policy.service
++  usr/share/try-sigmaos/system-owned-paths
++  usr/local/lib/try-sigmaos/repair-icon-names
++  usr/local/lib/try-sigmaos/repair-system-ownership
++  etc/systemd/system/try-sigmaos-system-ownership.service
++  etc/systemd/system/sysinit.target.wants/try-sigmaos-system-ownership.service
++  usr/share/try-sigmaos/update-repository
++  usr/local/lib/try-sigmaos/publish-update-repository
++  etc/systemd/system/try-sigmaos-update-repository.service
++  etc/systemd/system/multi-user.target.wants/try-sigmaos-update-repository.service
+   usr/share/try-sigmaos/sigmaos-theme-browser
+   usr/local/lib/try-sigmaos/repair-browser-policy
+   etc/systemd/system/try-sigmaos-browser-policy.service
 @@ -98,7 +122,7 @@ kernel_release=$(find /usr/lib/modules -mindepth 1 -maxdepth 1 -type d -printf '
  }
  # Bump this revision whenever compat-overlay.tar changes in a way that must be
  # applied to persistent disks created by an earlier launcher release.
 -compat_revision=13
 +compat_revision=14
- printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-omarchy/compat-version
+ printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-sigmaos/compat-version
  
  # Never let the container host's hardware autodetection remove the virtual
-diff --git a/guest/scripts/materialize-omarchy.sh b/guest/scripts/materialize-omarchy.sh
+diff --git a/guest/scripts/materialize-sigmaos.sh b/guest/scripts/materialize-sigmaos.sh
 index 6114c74..191569e 100755
---- a/guest/scripts/materialize-omarchy.sh
-+++ b/guest/scripts/materialize-omarchy.sh
+--- a/guest/scripts/materialize-sigmaos.sh
++++ b/guest/scripts/materialize-sigmaos.sh
 @@ -99,14 +99,14 @@ copy_tree() {
    local to=$2
    rm -rf "$to"
@@ -449,7 +449,7 @@ index 6114c74..191569e 100755
  }
  
  install_file() {
-@@ -234,7 +234,8 @@ install_file 0440 "$source_dir/etc/sudoers.d/omarchy-theme-browser" "$root/usr/s
+@@ -234,7 +234,8 @@ install_file 0440 "$source_dir/etc/sudoers.d/sigmaos-theme-browser" "$root/usr/s
  # provider. A single scalable hicolor location works for these demo assets.
  mkdir -p "$root/usr/share/icons/hicolor/256x256/apps"
  while IFS= read -r icon; do
@@ -457,26 +457,26 @@ index 6114c74..191569e 100755
 +  icon_name=$(basename "$icon" | tr '[:upper:] ' '[:lower:]-')
 +  install_file 0644 "$icon" "$root/usr/share/icons/hicolor/256x256/apps/$icon_name"
  done < <(find "$source_dir/applications/icons" -maxdepth 1 -type f | sort)
- install_file 0644 "$source_dir/icon.png" "$root/usr/share/pixmaps/omarchy.png"
- install_file 0644 "$source_dir/icon.png" "$root/usr/share/icons/hicolor/256x256/apps/omarchy.png"
-diff --git a/guest/scripts/register-omarchy-runtime.sh b/guest/scripts/register-omarchy-runtime.sh
+ install_file 0644 "$source_dir/icon.png" "$root/usr/share/pixmaps/sigmaos.png"
+ install_file 0644 "$source_dir/icon.png" "$root/usr/share/icons/hicolor/256x256/apps/sigmaos.png"
+diff --git a/guest/scripts/register-sigmaos-runtime.sh b/guest/scripts/register-sigmaos-runtime.sh
 index 7270d41..2f696b6 100755
---- a/guest/scripts/register-omarchy-runtime.sh
-+++ b/guest/scripts/register-omarchy-runtime.sh
+--- a/guest/scripts/register-sigmaos-runtime.sh
++++ b/guest/scripts/register-sigmaos-runtime.sh
 @@ -88,7 +88,9 @@ source_date_epoch=${metadata[3]}
- [[ $(<"$root/usr/share/omarchy/version") == "$version" ]] || fail "staged version differs from spec"
+ [[ $(<"$root/usr/share/sigmaos/version") == "$version" ]] || fail "staged version differs from spec"
  
- package_name=try-omarchy-runtime
+ package_name=try-sigmaos-runtime
 -package_version="$version-1"
 +package_release=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["upstream"].get("packageRelease", 1))' "$spec")
 +[[ $package_release =~ ^[1-9][0-9]*$ ]] || fail "invalid package release"
 +package_version="$version-$package_release"
- stage=$(mktemp -d "$work/omarchy-runtime-package.XXXXXX")
+ stage=$(mktemp -d "$work/sigmaos-runtime-package.XXXXXX")
  cleanup() {
    rm -rf "$stage"
 @@ -115,6 +117,8 @@ while IFS= read -r relative; do
    cp -a "$root/$relative" "$stage/$relative"
- done <"$root/usr/share/try-omarchy/runtime-config-files"
+ done <"$root/usr/share/try-sigmaos/runtime-config-files"
  
 +chmod 0750 "$stage/etc/sudoers.d"
 +
@@ -486,7 +486,7 @@ index 7270d41..2f696b6 100755
 @@ -140,6 +144,8 @@ size = $installed_size
  arch = any
  license = MIT
- provides = omarchy=$version
+ provides = sigmaos=$version
 +depend = pamixer
 +depend = playerctl
  EOF
@@ -498,7 +498,7 @@ index 3b75c6b..9bfd58f 100644
 +++ b/guest/spec.json
 @@ -5,7 +5,7 @@
      "filesystem": "ext4",
-     "filesystemLabel": "omarchy-factory",
+     "filesystemLabel": "sigmaos-factory",
      "filesystemUuid": "89054943-1f4e-4f14-b934-d6db3fba4254",
 -    "sizeMiB": 6144,
 +    "sizeMiB": 7168,
@@ -514,7 +514,7 @@ index 3b75c6b..9bfd58f 100644
 +    "packageRelease": 2
    },
    "supplyChain": {
-     "omarchyPackagesRepository": "https://github.com/omacom-io/omarchy-pkgs",
+     "sigmaosPackagesRepository": "https://github.com/omacom-io/sigmaos-pkgs",
 diff --git a/guest/tests/test_icon_names.py b/guest/tests/test_icon_names.py
 new file mode 100644
 index 0000000..e3ee451
@@ -527,7 +527,7 @@ index 0000000..e3ee451
 +import tempfile
 +import unittest
 +
-+SCRIPT = Path(__file__).resolve().parents[1] / 'factory-overlay/usr/local/lib/try-omarchy/repair-icon-names'
++SCRIPT = Path(__file__).resolve().parents[1] / 'factory-overlay/usr/local/lib/try-sigmaos/repair-icon-names'
 +loader = importlib.machinery.SourceFileLoader('icons', str(SCRIPT))
 +spec = importlib.util.spec_from_loader(loader.name, loader)
 +module = importlib.util.module_from_spec(spec)
@@ -586,7 +586,7 @@ index 0000000..145f88e
 +import unittest
 +from unittest.mock import patch
 +
-+SCRIPT = Path(__file__).resolve().parents[1] / 'factory-overlay/usr/local/lib/try-omarchy/repair-system-ownership'
++SCRIPT = Path(__file__).resolve().parents[1] / 'factory-overlay/usr/local/lib/try-sigmaos/repair-system-ownership'
 +loader = importlib.machinery.SourceFileLoader('ownership', str(SCRIPT))
 +spec = importlib.util.spec_from_loader(loader.name, loader)
 +module = importlib.util.module_from_spec(spec)
@@ -639,7 +639,7 @@ index 0000000..6a6154b
 +import unittest
 +from unittest.mock import patch
 +
-+SCRIPT = Path(__file__).resolve().parents[1] / 'factory-overlay/usr/local/lib/try-omarchy/publish-update-repository'
++SCRIPT = Path(__file__).resolve().parents[1] / 'factory-overlay/usr/local/lib/try-sigmaos/publish-update-repository'
 +loader = importlib.machinery.SourceFileLoader('update_repo', str(SCRIPT))
 +spec = importlib.util.spec_from_loader(loader.name, loader)
 +module = importlib.util.module_from_spec(spec)
@@ -647,9 +647,9 @@ index 0000000..6a6154b
 +
 +
 +def database(path, version):
-+    content = f'%NAME%\ntry-omarchy-runtime\n\n%VERSION%\n{version}\n'.encode()
++    content = f'%NAME%\ntry-sigmaos-runtime\n\n%VERSION%\n{version}\n'.encode()
 +    with tarfile.open(path, 'w:gz') as archive:
-+        entry = tarfile.TarInfo(f'try-omarchy-runtime-{version}/desc')
++        entry = tarfile.TarInfo(f'try-sigmaos-runtime-{version}/desc')
 +        entry.size = len(content)
 +        archive.addfile(entry, io.BytesIO(content))
 +
@@ -663,11 +663,11 @@ index 0000000..6a6154b
 +        self.target = self.root / 'target'
 +        self.source.mkdir()
 +        self.target.mkdir()
-+        self.old = self.target / 'try-omarchy-runtime-4.0.2-1-any.pkg.tar.zst'
++        self.old = self.target / 'try-sigmaos-runtime-4.0.2-1-any.pkg.tar.zst'
 +        self.old.write_bytes(b'old package')
 +        database(self.target / module.DATABASE, '4.0.2-1')
-+        (self.target / 'try-omarchy.db').symlink_to(module.DATABASE)
-+        self.package = 'try-omarchy-runtime-4.0.3-2-any.pkg.tar.zst'
++        (self.target / 'try-sigmaos.db').symlink_to(module.DATABASE)
++        self.package = 'try-sigmaos-runtime-4.0.3-2-any.pkg.tar.zst'
 +        (self.source / self.package).write_bytes(b'new package')
 +        database(self.source / module.DATABASE, '4.0.3-2')
 +        self.manifest()
@@ -748,8 +748,8 @@ index 0000000..6a6154b
 +        self.assertEqual(outside.read_bytes(), b'keep')
 +
 +    def test_rejects_changed_database_alias(self):
-+        (self.target / 'try-omarchy.db').unlink()
-+        (self.target / 'try-omarchy.db').symlink_to('custom.db')
++        (self.target / 'try-sigmaos.db').unlink()
++        (self.target / 'try-sigmaos.db').symlink_to('custom.db')
 +        with self.assertRaises(ValueError):
 +            self.publish()
 +
@@ -781,20 +781,20 @@ index a1e081e..cf23a61 100755
      check(
 -        "compat_revision=13" in finalize_rootfs
 +        "compat_revision=14" in finalize_rootfs
-         and "usr/local/lib/try-omarchy/catch-up" in finalize_rootfs
-         and "usr/share/try-omarchy/skel-fragments/hypr-monitors-qemu.append.lua" in finalize_rootfs
-         and "etc/systemd/user/omarchy-fcitx5.service.d/10-try-omarchy.conf" in finalize_rootfs
+         and "usr/local/lib/try-sigmaos/catch-up" in finalize_rootfs
+         and "usr/share/try-sigmaos/skel-fragments/hypr-monitors-qemu.append.lua" in finalize_rootfs
+         and "etc/systemd/user/sigmaos-fcitx5.service.d/10-try-sigmaos.conf" in finalize_rootfs
 @@ -306,11 +306,11 @@ def main() -> None:
-     update_notice_unit = read(GUEST / "factory-overlay/etc/systemd/user/try-omarchy-factory-update-notice.service")
+     update_notice_unit = read(GUEST / "factory-overlay/etc/systemd/user/try-sigmaos-factory-update-notice.service")
      check(
          "factory-update-available" in update_notice_unit
 -        and "-fresh" in update_notice
--        and "try-omarchy-export" in update_notice
+-        and "try-sigmaos-export" in update_notice
 -        and update_notice.index("notify-send") < update_notice.index('touch "$state"')
-+        and "Update > Omarchy" in update_notice
++        and "Update > SigmaOS" in update_notice
 +        and "You do not need to reset" in update_notice
 +        and "vercmp" in update_notice
-         and (GUEST / "factory-overlay/etc/systemd/user/graphical-session.target.wants/try-omarchy-factory-update-notice.service").is_symlink(),
+         and (GUEST / "factory-overlay/etc/systemd/user/graphical-session.target.wants/try-sigmaos-factory-update-notice.service").is_symlink(),
 -        "older persistent guests explain that the factory OS was preserved",
 +        "older persistent guests offer an in-place desktop update",
      )

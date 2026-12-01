@@ -17,7 +17,7 @@ import time
 from pathlib import Path
 
 
-SUCCESS = b"TRYOMARCHY_SMOKE:omarchy:instant-trial"
+SUCCESS = b"TRYSIGMAOS_SMOKE:sigmaos:instant-trial"
 
 def guest_compat_revision() -> int:
     """The revision the guest build will stamp, from the newest guest patch.
@@ -37,38 +37,38 @@ def guest_compat_revision() -> int:
 
 
 # Facts the built image must satisfy, checked from inside the booted guest
-# and reported on the serial console as TRYOMARCHY_FACT:<name>:<value>.
+# and reported on the serial console as TRYSIGMAOS_FACT:<name>:<value>.
 FACT_CHECKS = {
     "icon-cache": "sudo gtk-update-icon-cache -f -t /usr/share/icons/hicolor >/dev/null 2>&1 && echo yes || echo no",
     "system-ownership": "test $(stat -c %u:%g /etc) = 0:0 && test $(stat -c %u:%g /usr/lib) = 0:0 && echo yes || echo no",
-    "update-repository": "systemctl is-active try-omarchy-update-repository.service 2>/dev/null || true",
-    "lock-pam": "test $(stat -c %U:%G:%a /etc/pam.d/omarchy-lock-password) = root:root:644 && pacman -Qo /etc/pam.d/omarchy-lock-password >/dev/null && cmp /etc/pam.d/omarchy-lock-password /usr/share/try-omarchy/omarchy-lock-password && echo yes || echo no",
-    "runtime-package": "pacman -Q try-omarchy-runtime | cut -d ' ' -f2",
+    "update-repository": "systemctl is-active try-sigmaos-update-repository.service 2>/dev/null || true",
+    "lock-pam": "test $(stat -c %U:%G:%a /etc/pam.d/sigmaos-lock-password) = root:root:644 && pacman -Qo /etc/pam.d/sigmaos-lock-password >/dev/null && cmp /etc/pam.d/sigmaos-lock-password /usr/share/try-sigmaos/sigmaos-lock-password && echo yes || echo no",
+    "runtime-package": "pacman -Q try-sigmaos-runtime | cut -d ' ' -f2",
     "package-database": "sudo pacman -Dk >/dev/null 2>&1 && echo clean || echo inconsistent",
     "pacman-unlocked": "test ! -e /var/lib/pacman/db.lck && test ! -L /var/lib/pacman/db.lck && echo yes || echo no",
-    "omarchy-version": "cat /usr/share/omarchy/version",
-    "browser-policy": "test -d /etc/chromium/policies/managed && sudo test -f /etc/sudoers.d/omarchy-theme-browser && echo yes || echo no",
-    "browser-theme-unprivileged": "sudo useradd -r -M -G wheel tryomarchy-policy-check && sudo -u tryomarchy-policy-check sudo -n /usr/bin/omarchy-theme-set-browser-policy 123abc >/dev/null && grep -q 123abc /etc/chromium/policies/managed/color.json && echo yes || echo no; sudo userdel tryomarchy-policy-check >/dev/null 2>&1",
-    "browser-repair": "sudo rm /etc/sudoers.d/omarchy-theme-browser && sudo mv /etc/chromium/policies/managed /etc/chromium/policies/managed.before-test && sudo /usr/local/lib/try-omarchy/repair-browser-policy >/dev/null && sudo cmp /etc/sudoers.d/omarchy-theme-browser /usr/share/try-omarchy/omarchy-theme-browser && test -d /etc/chromium/policies/managed && echo yes || echo no",
+    "sigmaos-version": "cat /usr/share/sigmaos/version",
+    "browser-policy": "test -d /etc/chromium/policies/managed && sudo test -f /etc/sudoers.d/sigmaos-theme-browser && echo yes || echo no",
+    "browser-theme-unprivileged": "sudo useradd -r -M -G wheel trysigmaos-policy-check && sudo -u trysigmaos-policy-check sudo -n /usr/bin/sigmaos-theme-set-browser-policy 123abc >/dev/null && grep -q 123abc /etc/chromium/policies/managed/color.json && echo yes || echo no; sudo userdel trysigmaos-policy-check >/dev/null 2>&1",
+    "browser-repair": "sudo rm /etc/sudoers.d/sigmaos-theme-browser && sudo mv /etc/chromium/policies/managed /etc/chromium/policies/managed.before-test && sudo /usr/local/lib/try-sigmaos/repair-browser-policy >/dev/null && sudo cmp /etc/sudoers.d/sigmaos-theme-browser /usr/share/try-sigmaos/sigmaos-theme-browser && test -d /etc/chromium/policies/managed && echo yes || echo no",
     "media-tools": "command -v pamixer >/dev/null && command -v playerctl >/dev/null && echo yes || echo no",
     "clang": "command -v clang >/dev/null 2>&1 && echo present || echo missing",
     "yay": "pacman -Q yay >/dev/null 2>&1 && echo present || echo missing",
-    "omarchy-nvim": "pacman -Q omarchy-nvim >/dev/null 2>&1 && echo present || echo missing",
+    "sigmaos-nvim": "pacman -Q sigmaos-nvim >/dev/null 2>&1 && echo present || echo missing",
     "nvim-config": "test -f ~/.config/nvim/init.lua && echo present || echo missing",
     "recorder": "pacman -Q gpu-screen-recorder >/dev/null 2>&1 && echo present || echo missing",
     "foreign": "pacman -Qmq 2>/dev/null | wc -l",
     "sshd": "systemctl is-active sshd 2>/dev/null || true",
-    "quick-start-ssh": "k=$(mktemp -u) && ssh-keygen -q -t ed25519 -N '' -f $k && sudo sshd -T -h $k -C user=omarchy,host=h,addr=127.0.0.1 | grep -qix 'passwordauthentication no' && sudo sshd -T -h $k -C user=someone,host=h,addr=127.0.0.1 | grep -qix 'passwordauthentication yes' && echo yes || echo no",
-    "omarchy-repo-signed": "grep -A2 '^\\[omarchy\\]' /etc/pacman.conf | grep -q TrustAll && echo no || echo yes",
+    "quick-start-ssh": "k=$(mktemp -u) && ssh-keygen -q -t ed25519 -N '' -f $k && sudo sshd -T -h $k -C user=sigmaos,host=h,addr=127.0.0.1 | grep -qix 'passwordauthentication no' && sudo sshd -T -h $k -C user=someone,host=h,addr=127.0.0.1 | grep -qix 'passwordauthentication yes' && echo yes || echo no",
+    "sigmaos-repo-signed": "grep -A2 '^\\[sigmaos\\]' /etc/pacman.conf | grep -q TrustAll && echo no || echo yes",
     "input-group": "id -nG | tr ' ' '\\n' | grep -qx input && echo yes || echo no",
-    "compat-version": "test \"$(cat /usr/share/try-omarchy/compat-version)\" = \"19:$(uname -r)\" && echo yes || echo no",
+    "compat-version": "test \"$(cat /usr/share/try-sigmaos/compat-version)\" = \"19:$(uname -r)\" && echo yes || echo no",
     "kernel-modules": "test -f /usr/lib/modules/$(uname -r)/modules.dep.bin && echo yes || echo no",
-    "ready-service": "systemctl is-enabled try-omarchy-ready.service 2>/dev/null || true",
+    "ready-service": "systemctl is-enabled try-sigmaos-ready.service 2>/dev/null || true",
     "tun-device": "sudo modprobe tun && test -c /dev/net/tun && echo yes || echo no",
     "camera-device": "sudo modprobe v4l2loopback && test -c /dev/video42 && echo yes || echo no",
-    "camera-service": "test \"$(readlink -f /etc/systemd/user/graphical-session.target.wants/omarchy-windows-camera-bridge.service)\" = /usr/lib/systemd/user/omarchy-windows-camera-bridge.service && echo yes || echo no",
-    "audio-service": "test \"$(readlink -f /etc/systemd/user/graphical-session.target.wants/omarchy-windows-audio-bridge.service)\" = /usr/lib/systemd/user/omarchy-windows-audio-bridge.service && test -x /usr/local/bin/omarchy-windows-audio-bridge && echo yes || echo no",
-    "audio-port-rule": "grep -Fq 'ATTR{name}==\"dev.tryomarchy.audio\"' /etc/udev/rules.d/70-try-omarchy-audio.rules && echo yes || echo no",
+    "camera-service": "test \"$(readlink -f /etc/systemd/user/graphical-session.target.wants/sigmaos-windows-camera-bridge.service)\" = /usr/lib/systemd/user/sigmaos-windows-camera-bridge.service && echo yes || echo no",
+    "audio-service": "test \"$(readlink -f /etc/systemd/user/graphical-session.target.wants/sigmaos-windows-audio-bridge.service)\" = /usr/lib/systemd/user/sigmaos-windows-audio-bridge.service && test -x /usr/local/bin/sigmaos-windows-audio-bridge && echo yes || echo no",
+    "audio-port-rule": "grep -Fq 'ATTR{name}==\"dev.trysigmaos.audio\"' /etc/udev/rules.d/70-try-sigmaos-audio.rules && echo yes || echo no",
     "complete-modules": "test -f /usr/lib/modules/$(uname -r)/modules.order && test -f /usr/lib/modules/$(uname -r)/modules.builtin && test -f /usr/lib/modules/$(uname -r)/modules.builtin.modinfo && echo yes || echo no",
 }
 EXPECTED_FACTS = {
@@ -79,20 +79,20 @@ EXPECTED_FACTS = {
     "package-database": "clean",
     "lock-pam": "yes",
     "pacman-unlocked": "yes",
-    "omarchy-version": "from build-spec.json",
+    "sigmaos-version": "from build-spec.json",
     "browser-policy": "yes",
     "media-tools": "yes",
     "browser-repair": "yes",
     "browser-theme-unprivileged": "yes",
     "clang": "present",
     "yay": "present",
-    "omarchy-nvim": "present",
+    "sigmaos-nvim": "present",
     "nvim-config": "present",
     "recorder": "present",
     "foreign": "0",
     "sshd": "inactive",
     "quick-start-ssh": "yes",
-    "omarchy-repo-signed": "yes",
+    "sigmaos-repo-signed": "yes",
     "input-group": "no",
     "compat-version": "yes",
     "kernel-modules": "yes",
@@ -115,7 +115,7 @@ def parse_facts(transcript: bytes) -> dict[str, str]:
     """
     facts = {}
     for name, value in re.findall(
-        r"TRYOMARCHY_FACT:([A-Za-z0-9-]+):([^\s\x1b'\"\\]+)(?=\s|\x1b|$)",
+        r"TRYSIGMAOS_FACT:([A-Za-z0-9-]+):([^\s\x1b'\"\\]+)(?=\s|\x1b|$)",
         transcript.decode("utf-8", errors="replace"),
     ):
         if "%" not in value:
@@ -141,21 +141,21 @@ def main() -> None:
         parser.error("file transfer round trip requires a graphical compatibility-19 guest")
     if not 1 <= args.compat_revision <= 999999:
         parser.error("compatibility revision is invalid")
-    FACT_CHECKS["compat-version"] = f'test "$(cat /usr/share/try-omarchy/compat-version)" = "{args.compat_revision}:$(uname -r)" && echo yes || echo no'
+    FACT_CHECKS["compat-version"] = f'test "$(cat /usr/share/try-sigmaos/compat-version)" = "{args.compat_revision}:$(uname -r)" && echo yes || echo no'
     if args.compat_revision >= 20:
-        FACT_CHECKS["vulkan-environment"] = "sh -c '. /usr/local/lib/try-omarchy/vulkan-env; test \"$VN_PERF\" = no_async_present && test \"$VK_LOADER_DISABLE_DYNAMIC_LIBRARY_UNLOADING\" = 1' && test -f /usr/share/uwsm/env.d/20-try-omarchy-vulkan && test -f /etc/profile.d/try-omarchy-vulkan.sh && echo yes || echo no"
+        FACT_CHECKS["vulkan-environment"] = "sh -c '. /usr/local/lib/try-sigmaos/vulkan-env; test \"$VN_PERF\" = no_async_present && test \"$VK_LOADER_DISABLE_DYNAMIC_LIBRARY_UNLOADING\" = 1' && test -f /usr/share/uwsm/env.d/20-try-sigmaos-vulkan && test -f /etc/profile.d/try-sigmaos-vulkan.sh && echo yes || echo no"
         EXPECTED_FACTS["vulkan-environment"] = "yes"
     if args.compat_revision >= 19:
         FACT_CHECKS["file-transfer"] = "file-transfer --help >/dev/null 2>&1 && echo present || echo missing"
         EXPECTED_FACTS["file-transfer"] = "present"
-        FACT_CHECKS["file-transfer-window"] = "test -x /usr/local/bin/file-transfer-window && desktop-file-validate /usr/share/applications/try-omarchy-file-transfers.desktop && python -c \"import gi; gi.require_version('Gtk', '4.0'); from gi.repository import Gtk, Gdk\" >/dev/null 2>&1 && echo present || echo missing"
+        FACT_CHECKS["file-transfer-window"] = "test -x /usr/local/bin/file-transfer-window && desktop-file-validate /usr/share/applications/try-sigmaos-file-transfers.desktop && python -c \"import gi; gi.require_version('Gtk', '4.0'); from gi.repository import Gtk, Gdk\" >/dev/null 2>&1 && echo present || echo missing"
         EXPECTED_FACTS["file-transfer-window"] = "present"
     if args.compat_revision >= 22:
         # Revision 22 restores the Neovim theme link the 4.0.3 factory builder
-        # dropped from /etc/skel. omarchy-nvim ships lua/plugins/theme.lua as a
+        # dropped from /etc/skel. sigmaos-nvim ships lua/plugins/theme.lua as a
         # relative symlink to the active theme's generated neovim.lua, so new
-        # accounts keep the Omarchy colorscheme and pacman -Qk stays clean.
-        theme_link = "*/omarchy/current/theme/neovim.lua"
+        # accounts keep the SigmaOS colorscheme and pacman -Qk stays clean.
+        theme_link = "*/sigmaos/current/theme/neovim.lua"
         FACT_CHECKS["nvim-theme-skel"] = (
             "if test -L /etc/skel/.config/nvim/lua/plugins/theme.lua; then "
             f"case \"$(readlink /etc/skel/.config/nvim/lua/plugins/theme.lua)\" in {theme_link}) echo yes;; *) echo no;; esac; "
@@ -168,14 +168,14 @@ def main() -> None:
             "else echo no; fi"
         )
         EXPECTED_FACTS["nvim-theme-user"] = "yes"
-        FACT_CHECKS["omarchy-nvim-files"] = "sudo pacman -Qk omarchy-nvim >/dev/null 2>&1 && echo yes || echo no"
-        EXPECTED_FACTS["omarchy-nvim-files"] = "yes"
+        FACT_CHECKS["sigmaos-nvim-files"] = "sudo pacman -Qk sigmaos-nvim >/dev/null 2>&1 && echo yes || echo no"
+        EXPECTED_FACTS["sigmaos-nvim-files"] = "yes"
     if args.compat_revision >= 68:
-        # Omarchy 4.5's first-install VM step would turn off animations and
+        # SigmaOS 4.5's first-install VM step would turn off animations and
         # transparency for new users only; the image keeps the step inert so
         # new and updated disks look alike.
         FACT_CHECKS["vm-appearance-flags"] = (
-            "ls ~/.local/state/omarchy/toggles/hypr 2>/dev/null | grep -cxE 'no-animations[.]lua|window-opaque[.]lua' || true"
+            "ls ~/.local/state/sigmaos/toggles/hypr 2>/dev/null | grep -cxE 'no-animations[.]lua|window-opaque[.]lua' || true"
         )
         EXPECTED_FACTS["vm-appearance-flags"] = "0"
 
@@ -190,43 +190,43 @@ def main() -> None:
                 probe.bind((args.network_address, 0))
                 network_ports.append(probe.getsockname()[1])
     if args.package_update and args.compat_revision >= 71:
-        # A downgrade-capable upgrade, as omarchy refresh pacman runs it, must
+        # A downgrade-capable upgrade, as sigmaos refresh pacman runs it, must
         # find nothing to downgrade on the image's own repositories.
         FACT_CHECKS["downgrades"] = (
-            "sudo pacman -Syy >/dev/null 2>&1; ig=$(/usr/local/lib/try-omarchy/pacman-layer ignore); "
-            "if targets=$(sudo pacman -Suu --print --print-format '%n %v' ${ig:+--ignore \"$ig\"} 2>/tmp/tryomarchy-downgrades.log); then "
+            "sudo pacman -Syy >/dev/null 2>&1; ig=$(/usr/local/lib/try-sigmaos/pacman-layer ignore); "
+            "if targets=$(sudo pacman -Suu --print --print-format '%n %v' ${ig:+--ignore \"$ig\"} 2>/tmp/trysigmaos-downgrades.log); then "
             "printf '%s\\n' \"$targets\" | while read -r name version; do "
             "installed=$(pacman -Q \"$name\" 2>/dev/null | cut -d' ' -f2); "
             "test -n \"$installed\" && test \"$(vercmp \"$version\" \"$installed\")\" -lt 0 && echo \"$name $installed -> $version\" >&2 && echo x; "
-            "done | wc -l; else cat /tmp/tryomarchy-downgrades.log >&2; echo failed; fi"
+            "done | wc -l; else cat /tmp/trysigmaos-downgrades.log >&2; echo failed; fi"
         )
         EXPECTED_FACTS["downgrades"] = "0"
-        # Omarchy's own refresh completes, keeps the local repository, the
+        # SigmaOS's own refresh completes, keeps the local repository, the
         # kernel hold and the Arch mirrors, and downgrades nothing.
         FACT_CHECKS["refresh-pacman"] = (
-            "OMARCHY_PATH=/usr/share/omarchy omarchy-refresh-pacman >/tmp/tryomarchy-refresh-pacman.log 2>&1 "
-            "&& grep -qx '\\[try-omarchy\\]' /etc/pacman.conf && grep -qx 'IgnorePkg = linux linux-headers' /etc/pacman.conf "
-            "&& ! grep -q 'omarchy[.]org' /etc/pacman.d/mirrorlist && ! grep -q '\\] downgraded ' /var/log/pacman.log "
-            "&& echo yes || { cat /tmp/tryomarchy-refresh-pacman.log >&2; echo no; }"
+            "SIGMAOS_PATH=/usr/share/sigmaos-refresh-pacman >/tmp/trysigmaos-refresh-pacman.log 2>&1 "
+            "&& grep -qx '\\[try-sigmaos\\]' /etc/pacman.conf && grep -qx 'IgnorePkg = linux linux-headers' /etc/pacman.conf "
+            "&& ! grep -q 'sigmaos[.]org' /etc/pacman.d/mirrorlist && ! grep -q '\\] downgraded ' /var/log/pacman.log "
+            "&& echo yes || { cat /tmp/trysigmaos-refresh-pacman.log >&2; echo no; }"
         )
         EXPECTED_FACTS["refresh-pacman"] = "yes"
     if args.package_update:
-        FACT_CHECKS["package-update"] = "sudo pacman -Syu --noconfirm >/tmp/tryomarchy-package-update.log 2>&1 && echo yes || { cat /tmp/tryomarchy-package-update.log >&2; echo no; }"
+        FACT_CHECKS["package-update"] = "sudo pacman -Syu --noconfirm >/tmp/trysigmaos-package-update.log 2>&1 && echo yes || { cat /tmp/trysigmaos-package-update.log >&2; echo no; }"
         EXPECTED_FACTS["package-update"] = "yes"
 
     if args.accel == "kvm" and (not Path("/dev/kvm").exists() or not os.access("/dev/kvm", os.R_OK | os.W_OK)):
         raise SystemExit("release smoke test requires accessible /dev/kvm")
 
     spec = json.loads((args.artifacts / "build-spec.json").read_text(encoding="utf-8"))
-    # The runtime package follows the pinned Omarchy version and the spec's
+    # The runtime package follows the pinned SigmaOS version and the spec's
     # packageRelease, which goes up whenever its dependencies change.
     upstream = spec["upstream"]
-    EXPECTED_FACTS["omarchy-version"] = upstream["version"]
+    EXPECTED_FACTS["sigmaos-version"] = upstream["version"]
     EXPECTED_FACTS["runtime-package"] = f"{upstream['version']}-{upstream.get('packageRelease', 1)}"
     cmdline = spec["runtime"]["kernelCommandLine"]
     cmdline = cmdline.replace("console=tty0 ", "").replace("console=hvc0", "console=ttyS0")
-    cmdline += " tryomarchy.instant=1"
-    cmdline += " systemd.unit=graphical.target tryomarchy.render=cpu" if args.displays else " systemd.unit=multi-user.target"
+    cmdline += " trysigmaos.instant=1"
+    cmdline += " systemd.unit=graphical.target trysigmaos.render=cpu" if args.displays else " systemd.unit=multi-user.target"
     if args.displays:
         FACT_CHECKS["guest-displays"] = ("export XDG_RUNTIME_DIR=/run/user/$(id -u); "
             "for attempt in $(seq 1 60); do instance=$(hyprctl -j instances 2>/dev/null | jq -r '.[0].instance // empty' 2>/dev/null); "
@@ -239,15 +239,15 @@ instance=$(hyprctl -j instances | jq -r '.[0].instance // empty');
 export HYPRLAND_INSTANCE_SIGNATURE="$instance";
 export WAYLAND_DISPLAY=$(hyprctl -j instances | jq -r '.[0].wl_socket // empty');
 export DBUS_SESSION_BUS_ADDRESS=unix:path=$XDG_RUNTIME_DIR/bus;
-file-transfer-window >/tmp/tryomarchy-transfer-window.log 2>&1 & transfer_pid=$!;
+file-transfer-window >/tmp/trysigmaos-transfer-window.log 2>&1 & transfer_pid=$!;
 result=no;
 for attempt in $(seq 1 15); do
-  if hyprctl clients -j 2>/dev/null | jq -e 'any(.[]; .class == "org.omarchy.FileTransfers")' >/dev/null 2>&1; then result=yes; break; fi;
+  if hyprctl clients -j 2>/dev/null | jq -e 'any(.[]; .class == "org.sigmaos.FileTransfers")' >/dev/null 2>&1; then result=yes; break; fi;
   sleep 1;
 done;
 kill "$transfer_pid" 2>/dev/null || true;
 wait "$transfer_pid" 2>/dev/null || true;
-test "$result" = yes || cat /tmp/tryomarchy-transfer-window.log >&2;
+test "$result" = yes || cat /tmp/trysigmaos-transfer-window.log >&2;
 echo "$result"
 """
             EXPECTED_FACTS["transfer-window-visible"] = "yes"
@@ -260,10 +260,10 @@ instance = json.loads(subprocess.check_output(['hyprctl', '-j', 'instances']))[0
 os.environ['HYPRLAND_INSTANCE_SIGNATURE'] = instance['instance']
 os.environ['WAYLAND_DISPLAY'] = instance['wl_socket']
 os.environ['DBUS_SESSION_BUS_ADDRESS'] = 'unix:path=' + os.environ['XDG_RUNTIME_DIR'] + '/bus'
-expected = b'Try Omarchy verified file drop\n' * (1 << 20)
+expected = b'Try SigmaOS verified file drop\n' * (1 << 20)
 digest = hashlib.sha256(expected).hexdigest()
 background = BACKGROUND_DROP
-cache = Path(subprocess.check_output(['xdg-user-dir', 'DOWNLOAD'], text=True).strip()) if background else Path.home() / '.cache/try-omarchy-transfers'
+cache = Path(subprocess.check_output(['xdg-user-dir', 'DOWNLOAD'], text=True).strip()) if background else Path.home() / '.cache/try-sigmaos-transfers'
 assert shutil.disk_usage(Path.home()).free >= len(expected) * 2 + (1 << 30), 'Transfer smoke needs an expanded test disk with at least 1 GiB reserve'
 deadline = time.monotonic() + 180
 received = None
@@ -278,16 +278,16 @@ while time.monotonic() < deadline:
 if not received:
     print(subprocess.getoutput('df -h ~'), file=sys.stderr, flush=True)
     print(subprocess.getoutput('journalctl --user -b --no-pager -n 100'), file=sys.stderr, flush=True)
-    print(subprocess.getoutput('find ~/.cache/try-omarchy-transfers /run/user/$(id -u)/try-omarchy-clipboard -maxdepth 2 -type f'), file=sys.stderr, flush=True)
+    print(subprocess.getoutput('find ~/.cache/try-sigmaos-transfers /run/user/$(id -u)/try-sigmaos-clipboard -maxdepth 2 -type f'), file=sys.stderr, flush=True)
 assert received, 'Windows file did not arrive intact'
 clients = json.loads(subprocess.check_output(['hyprctl', 'clients', '-j']))
-visible = any(client['class'] == 'org.omarchy.FileTransfers' for client in clients)
+visible = any(client['class'] == 'org.sigmaos.FileTransfers' for client in clients)
 assert visible != background, 'unexpected guest transfer window state: ' + repr(clients)
 assert subprocess.check_output(['wl-paste', '--no-newline']) == b'clipboard stays here', 'file drop replaced the guest clipboard'
-with tempfile.TemporaryDirectory(prefix='tryomarchy-drag-') as temporary:
-    source = Path(temporary) / 'from-omarchy-世界.txt'
+with tempfile.TemporaryDirectory(prefix='trysigmaos-drag-') as temporary:
+    source = Path(temporary) / 'from-sigmaos-世界.txt'
     source.write_bytes(expected)
-    subprocess.run(['file-transfer', 'drop-send', '--state', os.environ['XDG_RUNTIME_DIR'] + '/try-omarchy-clipboard'], input=(source.as_uri() + '\n').encode(), stdout=subprocess.PIPE, check=True, timeout=180)
+    subprocess.run(['file-transfer', 'drop-send', '--state', os.environ['XDG_RUNTIME_DIR'] + '/try-sigmaos-clipboard'], input=(source.as_uri() + '\n').encode(), stdout=subprocess.PIPE, check=True, timeout=180)
     assert source.read_bytes() == expected, 'guest original changed'
 assert received.read_bytes() == expected, 'received file changed'
 print('yes')
@@ -295,8 +295,8 @@ print('yes')
         transfer_check = transfer_check.replace("BACKGROUND_DROP", repr(args.compat_revision >= 28))
         encoded_transfer = base64.b64encode(transfer_check.encode()).decode()
         FACT_CHECKS["file-transfer-round-trip"] = ("export XDG_RUNTIME_DIR=/run/user/$(id -u); "
-            f"printf %s {encoded_transfer} | base64 -d >/tmp/tryomarchy-transfer-check.py; "
-            "python /tmp/tryomarchy-transfer-check.py")
+            f"printf %s {encoded_transfer} | base64 -d >/tmp/trysigmaos-transfer-check.py; "
+            "python /tmp/trysigmaos-transfer-check.py")
         EXPECTED_FACTS["file-transfer-round-trip"] = "yes"
 
 
@@ -339,7 +339,7 @@ print('yes')
 
     if args.displays:
         device = {"driver": "virtio-gpu-pci", "max_outputs": args.displays,
-                  "outputs": [{"name": f"Omarchy {index + 1}", "xres": 1280, "yres": 720} for index in range(args.displays)]}
+                  "outputs": [{"name": f"SigmaOS {index + 1}", "xres": 1280, "yres": 720} for index in range(args.displays)]}
         command.extend(["-device", json.dumps(device)])
 
     process = subprocess.Popen(
@@ -378,12 +378,12 @@ print('yes')
                 if len(transcript) > 1_000_000:
                     del transcript[:-500_000]
 
-                if args.network_address and not network_checked and b"TRYOMARCHY_NETWORK_READY\r\n" in transcript:
+                if args.network_address and not network_checked and b"TRYSIGMAOS_NETWORK_READY\r\n" in transcript:
                     for kind, port in zip((socket.SOCK_STREAM, socket.SOCK_DGRAM), network_ports):
                         with socket.socket(socket.AF_INET, kind) as client:
                             client.settimeout(10)
                             client.connect((args.network_address, port))
-                            payload = b"try-omarchy-forward-" + os.urandom(16)
+                            payload = b"try-sigmaos-forward-" + os.urandom(16)
                             client.sendall(payload)
                             if client.recv(4096) != payload:
                                 raise RuntimeError("forwarded service returned different data")
@@ -411,7 +411,7 @@ print('yes')
 
                 password_prompt = transcript.rfind(b"Password:")
                 if password_prompt > last_password_prompt:
-                    process.stdin.write(b"omarchy\n")
+                    process.stdin.write(b"sigmaos\n")
                     process.stdin.flush()
                     password_sent_at = time.monotonic()
                     password_offset = len(transcript)
@@ -421,19 +421,19 @@ print('yes')
                     password_sent_at = None
 
             if pending_login_at is not None and time.monotonic() >= pending_login_at:
-                process.stdin.write(b"omarchy\n")
+                process.stdin.write(b"sigmaos\n")
                 process.stdin.flush()
                 login_attempts += 1
                 pending_login_at = None
 
             if (
                 password_sent_at is not None
-                and b"targetuser=omarchy;" in transcript[password_offset:]
+                and b"targetuser=sigmaos;" in transcript[password_offset:]
                 and not sent_command
                 and time.monotonic() - password_sent_at >= 3
             ):
                 checks = "; ".join(
-                    f"printf 'TRYOMARCHY_FACT:{name}:%s\\n' \"$({command})\"" for name, command in FACT_CHECKS.items()
+                    f"printf 'TRYSIGMAOS_FACT:{name}:%s\\n' \"$({command})\"" for name, command in FACT_CHECKS.items()
                 )
                 if args.network_address:
                     server = """import socket, threading, time
@@ -456,15 +456,15 @@ for kind, port in ((socket.SOCK_STREAM, 18080), (socket.SOCK_DGRAM, 18081)):
     threading.Thread(target=echo, args=(kind, port), daemon=True).start()
 while len(ready) != 2:
     time.sleep(.05)
-print('TRYOMARCHY_NETWORK_READY', flush=True)
+print('TRYSIGMAOS_NETWORK_READY', flush=True)
 time.sleep(60)
 """
                     encoded = base64.b64encode(server.encode()).decode()
                     checks = f"printf %s {encoded} | base64 -d >/tmp/network-smoke.py; python /tmp/network-smoke.py & read -r network_result; " + checks
                 process.stdin.write(
                     (checks + "; ").encode()
-                    + b"printf 'TRYOMARCHY_SMOKE:%s:%s\\n' \"$(id -un)\" "
-                    b"\"$(cat /var/lib/try-omarchy/provision-mode 2>/dev/null)\"; "
+                    + b"printf 'TRYSIGMAOS_SMOKE:%s:%s\\n' \"$(id -un)\" "
+                    b"\"$(cat /var/lib/try-sigmaos/provision-mode 2>/dev/null)\"; "
                     b"sudo systemctl poweroff\n"
                 )
                 process.stdin.flush()

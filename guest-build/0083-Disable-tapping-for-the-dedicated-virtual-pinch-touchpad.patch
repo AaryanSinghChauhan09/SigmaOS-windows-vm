@@ -1,19 +1,19 @@
 From 36e18f84b25fafc6171be64edd08db432ff1a60a Mon Sep 17 00:00:00 2001
-From: Try Omarchy contributors <contributors@try-omarchy.invalid>
+From: Try SigmaOS contributors <contributors@try-sigmaos.invalid>
 Date: Mon, 21 Sep 2026 11:06:59 -0400
 Subject: [PATCH] Disable tapping for the dedicated virtual pinch touchpad
 
 ---
- guest/native-overlay/usr/share/try-omarchy/pinch-input.lua | 6 ++++++
- guest/scripts/materialize-omarchy.sh                       | 6 ++++++
+ guest/native-overlay/usr/share/try-sigmaos/pinch-input.lua | 6 ++++++
+ guest/scripts/materialize-sigmaos.sh                       | 6 ++++++
  2 files changed, 12 insertions(+)
- create mode 100644 guest/native-overlay/usr/share/try-omarchy/pinch-input.lua
+ create mode 100644 guest/native-overlay/usr/share/try-sigmaos/pinch-input.lua
 
-diff --git a/guest/native-overlay/usr/share/try-omarchy/pinch-input.lua b/guest/native-overlay/usr/share/try-omarchy/pinch-input.lua
+diff --git a/guest/native-overlay/usr/share/try-sigmaos/pinch-input.lua b/guest/native-overlay/usr/share/try-sigmaos/pinch-input.lua
 new file mode 100644
 index 0000000..e0611bc
 --- /dev/null
-+++ b/guest/native-overlay/usr/share/try-omarchy/pinch-input.lua
++++ b/guest/native-overlay/usr/share/try-sigmaos/pinch-input.lua
 @@ -0,0 +1,6 @@
 +-- Gesture-only device: never turn synthetic contacts into clicks.
 +hl.device({
@@ -21,10 +21,10 @@ index 0000000..e0611bc
 +  tap_to_click = false,
 +  disable_while_typing = false,
 +})
-diff --git a/guest/scripts/materialize-omarchy.sh b/guest/scripts/materialize-omarchy.sh
+diff --git a/guest/scripts/materialize-sigmaos.sh b/guest/scripts/materialize-sigmaos.sh
 index 82df852..cfd1d90 100755
---- a/guest/scripts/materialize-omarchy.sh
-+++ b/guest/scripts/materialize-omarchy.sh
+--- a/guest/scripts/materialize-sigmaos.sh
++++ b/guest/scripts/materialize-sigmaos.sh
 @@ -161,6 +161,12 @@ nvim_stash=$(mktemp -d)
  mv "$nvim_skel" "$nvim_stash/nvim"
  rm -rf "$root/etc/skel/.config"
@@ -32,8 +32,8 @@ index 82df852..cfd1d90 100755
 +# Only the dedicated virtual pinch device is affected; normal input is unchanged.
 +cat >> "$root/etc/skel/.config/hypr/input.lua" <<'EOF'
 +
-+-- Try Omarchy's host pinch device carries gestures only.
-+dofile("/usr/share/try-omarchy/pinch-input.lua")
++-- Try SigmaOS's host pinch device carries gestures only.
++dofile("/usr/share/try-sigmaos/pinch-input.lua")
 +EOF
  copy_tree "$nvim_stash/nvim" "$root/etc/skel/.config/nvim"
  rm -rf "$nvim_stash"

@@ -8,13 +8,13 @@ import tempfile
 import textwrap
 import unittest
 
-from omarchy_import import textmerge
-from omarchy_import.apply import Applier, load_journal
-from omarchy_import.classify import Classifier
-from omarchy_import.cli import skel_config_names
-from omarchy_import.plan import Context, Planner, scan
-from omarchy_import.safefs import Destination, TEMP_PREFIX
-from omarchy_import.trial import Trial, marker_time
+from sigmaos_import import textmerge
+from sigmaos_import.apply import Applier, load_journal
+from sigmaos_import.classify import Classifier
+from sigmaos_import.cli import skel_config_names
+from sigmaos_import.plan import Context, Planner, scan
+from sigmaos_import.safefs import Destination, TEMP_PREFIX
+from sigmaos_import.trial import Trial, marker_time
 from tests import fixtures
 
 MIGRATE = Path(__file__).resolve().parents[1]
@@ -22,7 +22,7 @@ MIGRATE = Path(__file__).resolve().parents[1]
 
 class ImportCase(unittest.TestCase):
     def setUp(self):
-        self.scratch = tempfile.TemporaryDirectory(prefix="try-omarchy-import-test-")
+        self.scratch = tempfile.TemporaryDirectory(prefix="try-sigmaos-import-test-")
         self.addCleanup(self.scratch.cleanup)
         self.base = Path(self.scratch.name)
         self.root, self.trial_home = fixtures.make_trial(self.base)
@@ -57,7 +57,7 @@ class ImportCase(unittest.TestCase):
         return (self.home / relative).read_bytes()
 
     def backups(self):
-        root = self.home / ".local/share/try-omarchy-import/backups"
+        root = self.home / ".local/share/try-sigmaos-import/backups"
         return sorted(root.iterdir()) if root.exists() else []
 
 
@@ -65,12 +65,12 @@ class PlanTests(ImportCase):
     def test_defaults_and_try_only_files_stay_behind(self):
         plan = self.plan()
         actions = self.actions(plan)
-        self.assertEqual(actions[".config/omarchy/branding/about.txt"].action, "default")
+        self.assertEqual(actions[".config/sigmaos/branding/about.txt"].action, "default")
         self.assertEqual(actions[".XCompose"].action, "default")
         skipped = dict(plan.skipped)
-        for relative in (".local/state/omarchy/toggles/suspend-off", ".config/hypr/monitors.lua",
+        for relative in (".local/state/sigmaos/toggles/suspend-off", ".config/hypr/monitors.lua",
                          ".local/state/wireplumber", ".cache", "Windows",
-                         ".local/share/applications/try-omarchy-windows-"
+                         ".local/share/applications/try-sigmaos-windows-"
                          "0123456789abcdef0123456789abcdef.desktop"):
             self.assertIn(relative, skipped)
 
@@ -89,7 +89,7 @@ class PlanTests(ImportCase):
 
     def test_folder_the_user_never_filled_is_not_created(self):
         self.run_import()
-        self.assertFalse((self.home / ".config/omarchy/branding").exists())
+        self.assertFalse((self.home / ".config/sigmaos/branding").exists())
 
 
 class ApplyTests(ImportCase):
@@ -108,12 +108,12 @@ class ApplyTests(ImportCase):
         self.assertEqual(backup.stat().st_mode & 0o777, 0o600)
 
     def test_paths_and_bookmarks_follow_the_new_home(self):
-        fixtures.link(self.trial_home / ".local/bin/notes", "/home/omarchy/Documents/notes.sh")
+        fixtures.link(self.trial_home / ".local/bin/notes", "/home/sigmaos/Documents/notes.sh")
         self.run_import()
         bookmarks = self.read(".config/gtk-3.0/bookmarks").decode()
         self.assertIn(f"file://{self.home}/Projects/site Site", bookmarks)
         self.assertNotIn("/mnt/host", bookmarks)
-        self.assertNotIn("/home/omarchy", bookmarks)
+        self.assertNotIn("/home/sigmaos", bookmarks)
         self.assertEqual(os.readlink(self.home / ".local/bin/notes"),
                          f"{self.home}/Documents/notes.sh")
 
@@ -129,17 +129,17 @@ class ApplyTests(ImportCase):
         fixtures.write(self.home / ".bashrc", b"# mine\n", fixtures.HOME_EDIT)
         self.run_import(resolution="keep")
         self.assertEqual(self.read(".bashrc"), b"# mine\n")
-        self.assertIn(b"alias gs", self.read(".bashrc.from-try-omarchy"))
+        self.assertIn(b"alias gs", self.read(".bashrc.from-try-sigmaos"))
         # A second run recognises its own copy instead of adding another.
         plan = self.plan(resolution="keep")
         self.assertEqual(self.actions(plan)[".bashrc"].action, "imported")
-        self.assertFalse((self.home / ".bashrc.from-try-omarchy-2").exists())
+        self.assertFalse((self.home / ".bashrc.from-try-sigmaos-2").exists())
 
     def test_files_are_never_overwritten(self):
         fixtures.write(self.home / "Documents/resume.md", b"# Newer\n", fixtures.HOME_EDIT)
         self.run_import(("files/Documents",))
         self.assertEqual(self.read("Documents/resume.md"), b"# Newer\n")
-        self.assertEqual(self.read("Documents/resume (from Try Omarchy).md"), b"# Ada\n")
+        self.assertEqual(self.read("Documents/resume (from Try SigmaOS).md"), b"# Ada\n")
 
     def test_modes_and_times_are_kept(self):
         self.run_import(("keys",))
@@ -167,15 +167,15 @@ class ApplyTests(ImportCase):
         self.assertEqual((self.home / ".config/open").stat().st_mode & 0o777, 0o755)
 
     def test_the_importers_own_folders_are_never_imported(self):
-        fixtures.write(self.trial_home / ".local/share/try-omarchy-import/backups/x/.bashrc",
+        fixtures.write(self.trial_home / ".local/share/try-sigmaos-import/backups/x/.bashrc",
                        b"planted\n", fixtures.TRIAL_EDIT)
-        # The fixture links .local/share/omarchy like a real trial; Omarchy's
+        # The fixture links .local/share/sigmaos like a real trial; SigmaOS's
         # own commands are never brought over either way.
         plan = self.plan(groups=("settings",))
         skipped = dict(plan.skipped)
-        self.assertIn(".local/share/try-omarchy-import", skipped)
-        self.assertIn(".local/share/omarchy", skipped)
-        self.assertFalse(any(group.startswith("apps/.local/share/try-omarchy")
+        self.assertIn(".local/share/try-sigmaos-import", skipped)
+        self.assertIn(".local/share/sigmaos", skipped)
+        self.assertFalse(any(group.startswith("apps/.local/share/try-sigmaos")
                              for group in self.inventory.groups))
 
     def test_rerun_changes_nothing(self):
@@ -362,7 +362,7 @@ value=chromium
         self.assertEqual(action.action, "conflict")
         self.apply(plan)
         self.assertEqual(self.read(".bashrc"), b"# mine\n")
-        self.assertIn(b"git status -s", self.read(".bashrc.from-try-omarchy-2"))
+        self.assertIn(b"git status -s", self.read(".bashrc.from-try-sigmaos-2"))
 
 
 class InterruptedImportTests(ImportCase):
@@ -375,7 +375,7 @@ class InterruptedImportTests(ImportCase):
             import os, signal, sys
             sys.path.insert(0, {str(MIGRATE)!r})
             from tests.test_import import ImportCase
-            from omarchy_import.apply import Applier
+            from sigmaos_import.apply import Applier
             case = ImportCase()
             case.base = None
             from pathlib import Path

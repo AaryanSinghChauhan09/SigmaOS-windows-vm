@@ -1,6 +1,6 @@
 """Synthetic trial disks and home directories for the importer tests.
 
-The importer tells Omarchy's own setup apart from the user's changes by the
+The importer tells SigmaOS's own setup apart from the user's changes by the
 setup marker's time, compared with each file's ctime (which, unlike mtime,
 cannot be set back). So fixtures are written in real order: setup files,
 then the marker, then the user's changes, with a pause between so the
@@ -19,24 +19,24 @@ TRIAL_EDIT = SKEL_TIME + 1_000
 HOME_SETUP = SKEL_TIME + 5_000
 HOME_EDIT = SKEL_TIME + 6_000
 
-TRIAL_BINDINGS = b"""-- Omarchy bindings
+TRIAL_BINDINGS = b"""-- SigmaOS bindings
 bind("SUPER", "RETURN", "terminal")
 bind("SUPER", "B", "browser")
 """
-NEW_BINDINGS = b"""-- Omarchy bindings, now with a comment for the new release
+NEW_BINDINGS = b"""-- SigmaOS bindings, now with a comment for the new release
 bind("SUPER", "RETURN", "terminal")
 bind("SUPER", "B", "browser")
 """
-PINCH_BLOCK = b"""-- BEGIN TRY OMARCHY PINCH DEVICE
--- Try Omarchy's virtual pinch touchpad only carries Windows pinch gestures.
+PINCH_BLOCK = b"""-- BEGIN TRY SIGMAOS PINCH DEVICE
+-- Try SigmaOS's virtual pinch touchpad only carries Windows pinch gestures.
 do
-  local rules = "/usr/share/try-omarchy/pinch-input.lua"
+  local rules = "/usr/share/try-sigmaos/pinch-input.lua"
 end
--- END TRY OMARCHY PINCH DEVICE
+-- END TRY SIGMAOS PINCH DEVICE
 """
 INPUT = b'input({ kb_layout = "us" })\n'
 MONITORS = b'monitor("", "preferred", "auto", 1)\n'
-QEMU_BLOCK = b"-- BEGIN OMARCHY QEMU PROFILE\nif qemu then end\n-- END OMARCHY QEMU PROFILE\n"
+QEMU_BLOCK = b"-- BEGIN SIGMAOS QEMU PROFILE\nif qemu then end\n-- END SIGMAOS QEMU PROFILE\n"
 GIT_CONFIG = b"[init]\n\tdefaultBranch = main\n"
 KEYRING_EMPTY = b"""[keyring]
 display-name=Default keyring
@@ -86,22 +86,22 @@ def tick():
 
 
 def marker(home):
-    """Omarchy finished setting the account up, now."""
+    """SigmaOS finished setting the account up, now."""
     tick()
-    path = Path(home) / ".local/state/omarchy/done/finalize-user"
+    path = Path(home) / ".local/state/sigmaos/done/finalize-user"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.touch()
     tick()
 
 
-def make_trial(base, user="omarchy", uid=None, gid=None):
+def make_trial(base, user="sigmaos", uid=None, gid=None):
     """A trial root at base/trial with a customized home. Returns (root, home)."""
     uid = os.getuid() if uid is None else uid
     gid = os.getgid() if gid is None else gid
     root = Path(base) / "trial"
     write(root / "etc/passwd", (
         "root:x:0:0::/root:/bin/bash\n"
-        f"{user}:x:{uid}:{gid}:Try Omarchy:/home/{user}:/bin/bash\n"
+        f"{user}:x:{uid}:{gid}:Try SigmaOS:/home/{user}:/bin/bash\n"
         "nobody:x:65534:65534:Nobody:/:/usr/bin/nologin\n").encode(), SKEL_TIME)
     write(root / "etc/group", f"wheel:x:998:{user}\ndocker:x:970:{user}\n{user}:x:{gid}:\n"
           .encode(), SKEL_TIME)
@@ -110,15 +110,15 @@ def make_trial(base, user="omarchy", uid=None, gid=None):
     write(skel / ".config/hypr/input.lua", INPUT + b"\n" + PINCH_BLOCK, SKEL_TIME)
     write(skel / ".config/hypr/monitors.lua", MONITORS + b"\n" + QEMU_BLOCK, SKEL_TIME)
     write(skel / ".config/git/config", GIT_CONFIG, SKEL_TIME)
-    write(skel / ".config/omarchy/branding/about.txt", b"Try Omarchy logo\n", SKEL_TIME)
-    write(skel / ".bashrc", b"source /usr/share/omarchy/default/bash/rc\n", SKEL_TIME)
-    write(skel / ".local/state/omarchy/toggles/suspend-off", b"", SKEL_TIME)
-    link(skel / ".local/share/omarchy", "/usr/share/omarchy")
-    write(root / "usr/share/try-omarchy/build-spec.json",
+    write(skel / ".config/sigmaos/branding/about.txt", b"Try SigmaOS logo\n", SKEL_TIME)
+    write(skel / ".bashrc", b"source /usr/share/sigmaos/default/bash/rc\n", SKEL_TIME)
+    write(skel / ".local/state/sigmaos/toggles/suspend-off", b"", SKEL_TIME)
+    link(skel / ".local/share/sigmaos", "/usr/share/sigmaos")
+    write(root / "usr/share/try-sigmaos/build-spec.json",
           b'{"upstream": {"version": "4.0.3"}}', SKEL_TIME)
-    write(root / "usr/share/try-omarchy/packages.lock.txt", b"base 1-1\nomarchy 4.0.3-1\n",
+    write(root / "usr/share/try-sigmaos/packages.lock.txt", b"base 1-1\nsigmaos 4.0.3-1\n",
           SKEL_TIME)
-    for name, explicit in (("base", True), ("omarchy", True), ("cowsay", True),
+    for name, explicit in (("base", True), ("sigmaos", True), ("cowsay", True),
                            ("figlet", True), ("zlib", False)):
         desc = f"%NAME%\n{name}\n\n%VERSION%\n1-1\n\n"
         if not explicit:
@@ -126,18 +126,18 @@ def make_trial(base, user="omarchy", uid=None, gid=None):
         write(root / f"var/lib/pacman/local/{name}-1-1/desc", desc.encode(), SKEL_TIME)
     link(root / "etc/systemd/system/multi-user.target.wants/docker.service",
          "/usr/lib/systemd/system/docker.service")
-    link(root / "etc/systemd/system/multi-user.target.wants/try-omarchy-agent.service",
-         "/etc/systemd/system/try-omarchy-agent.service")
+    link(root / "etc/systemd/system/multi-user.target.wants/try-sigmaos-agent.service",
+         "/etc/systemd/system/try-sigmaos-agent.service")
 
     home = root / "home" / user
     seed(skel, home)
-    # Written by Omarchy while setting the account up, never touched again.
-    write(home / ".XCompose", b"include \"%L\"\n<Multi_key> <n> : \"Try Omarchy\"\n", TRIAL_SETUP - 5)
+    # Written by SigmaOS while setting the account up, never touched again.
+    write(home / ".XCompose", b"include \"%L\"\n<Multi_key> <n> : \"Try SigmaOS\"\n", TRIAL_SETUP - 5)
     write(home / "Work/.mise.toml", b'[tools]\nnode = "latest"\n', TRIAL_SETUP - 5)
     marker(home)
-    write(home / ".local/state/omarchy/current/theme.name", b"gruvbox\n", TRIAL_EDIT)
-    link(home / ".local/state/omarchy/current/background",
-         f"/home/{user}/.local/state/omarchy/current/theme/backgrounds/1-gruvbox.jpg")
+    write(home / ".local/state/sigmaos/current/theme.name", b"gruvbox\n", TRIAL_EDIT)
+    link(home / ".local/state/sigmaos/current/background",
+         f"/home/{user}/.local/state/sigmaos/current/theme/backgrounds/1-gruvbox.jpg")
     # The user's changes.
     write(home / ".config/hypr/bindings.lua",
           TRIAL_BINDINGS + b'bind("SUPER", "N", "notes")\n', TRIAL_EDIT)
@@ -151,16 +151,16 @@ def make_trial(base, user="omarchy", uid=None, gid=None):
     write(home / ".config/gtk-3.0/bookmarks",
           f"file:///home/{user}/Downloads Downloads\nfile:///mnt/host Windows\n"
           f"file:///home/{user}/Projects/site Site\n".encode(), TRIAL_EDIT)
-    write(home / ".bashrc", b"source /usr/share/omarchy/default/bash/rc\nalias gs='git status'\n"
+    write(home / ".bashrc", b"source /usr/share/sigmaos/default/bash/rc\nalias gs='git status'\n"
           b"export EDITOR=nvim\n", TRIAL_EDIT)
     write(home / ".bash_history", b"ls\ngit status\n", TRIAL_EDIT)
     write(home / ".local/share/applications/HEY.desktop", b"[Desktop Entry]\nName=HEY\n",
           TRIAL_EDIT)
-    write(home / ".local/share/applications/try-omarchy-windows-0123456789abcdef0123456789abcdef"
+    write(home / ".local/share/applications/try-sigmaos-windows-0123456789abcdef0123456789abcdef"
           ".desktop", b"[Desktop Entry]\nName=Windows: Notepad\n", TRIAL_EDIT)
-    write(home / ".local/state/omarchy/toggles/hypr/window-no-gaps.lua", b"gaps(0)\n", TRIAL_EDIT)
+    write(home / ".local/state/sigmaos/toggles/hypr/window-no-gaps.lua", b"gaps(0)\n", TRIAL_EDIT)
     write(home / ".local/state/wireplumber/default-routes", b"qemu\n", TRIAL_EDIT)
-    write(home / ".config/omarchy/themes/sunset/colors.toml", b'accent = "#ff8800"\n', TRIAL_EDIT)
+    write(home / ".config/sigmaos/themes/sunset/colors.toml", b'accent = "#ff8800"\n', TRIAL_EDIT)
     write(home / ".cache/thumbnails/a.png", b"x" * 10, TRIAL_EDIT)
     # Files and projects.
     write(home / "Documents/resume.md", b"# Ada\n", TRIAL_EDIT)
@@ -178,7 +178,7 @@ def make_trial(base, user="omarchy", uid=None, gid=None):
           0o600)
     write(home / ".config/chromium/Default/Bookmarks", b'{"roots": {}}\n', TRIAL_EDIT)
     write(home / ".config/chromium/Default/Cache/data_0", b"cache", TRIAL_EDIT)
-    link(home / ".config/chromium/SingletonLock", "try-omarchy-1234")
+    link(home / ".config/chromium/SingletonLock", "try-sigmaos-1234")
     write(home / ".config/Slack/storage/state.json", b"{}\n", TRIAL_EDIT)
     write(home / ".claude/settings.json", b"{}\n", TRIAL_EDIT)
     write(home / ".claude/.credentials.json", b'{"token": "x"}\n', TRIAL_EDIT, 0o600)
@@ -186,13 +186,13 @@ def make_trial(base, user="omarchy", uid=None, gid=None):
 
 
 def make_home(base):
-    """A freshly installed Omarchy home with newer defaults. Returns (home, skel)."""
+    """A freshly installed SigmaOS home with newer defaults. Returns (home, skel)."""
     skel = Path(base) / "native-skel"
     write(skel / ".config/hypr/bindings.lua", NEW_BINDINGS, SKEL_TIME + 3_000)
     write(skel / ".config/hypr/input.lua", INPUT, SKEL_TIME + 3_000)
     write(skel / ".config/hypr/monitors.lua", MONITORS, SKEL_TIME + 3_000)
     write(skel / ".config/git/config", GIT_CONFIG, SKEL_TIME + 3_000)
-    write(skel / ".bashrc", b"source /usr/share/omarchy/default/bash/rc\n", SKEL_TIME + 3_000)
+    write(skel / ".bashrc", b"source /usr/share/sigmaos/default/bash/rc\n", SKEL_TIME + 3_000)
     write(skel / ".config/chromium/Default/Preferences", b"{}\n", SKEL_TIME + 3_000)
     home = Path(base) / "home"
     seed(skel, home)
@@ -227,7 +227,7 @@ class FakeRunner:
     def run(self, argv, *, sudo=False, check=True, capture=True, input=None, timeout=None,
             cwd=None, env=None):
         import subprocess
-        from omarchy_import.system import CommandError
+        from sigmaos_import.system import CommandError
         argv = [str(part) for part in argv]
         self.calls.append((tuple(argv), sudo))
         self.environments.append(env)

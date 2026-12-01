@@ -4,13 +4,13 @@ Date: Sun, 4 Oct 2026 22:58:32 -0400
 Subject: [PATCH] Restore notification popups using private lock state
 
 ---
- .../usr/local/lib/try-omarchy/catch-up        |    6 +
- .../lib/try-omarchy/install-notifications     |   99 +
- .../try-omarchy/notifications/manifest.json   |   29 +
+ .../usr/local/lib/try-sigmaos/catch-up        |    6 +
+ .../lib/try-sigmaos/install-notifications     |   99 +
+ .../try-sigmaos/notifications/manifest.json   |   29 +
  .../shell_plugins_notifications_Service.qml   | 1075 ++++++++++
  .../shell_services_AuthServiceStore.js        |   53 +
- .../try-omarchy/notifications/shell_shell.qml | 1757 +++++++++++++++++
- .../omarchy/notification-screen-privacy.patch |   94 +-
+ .../try-sigmaos/notifications/shell_shell.qml | 1757 +++++++++++++++++
+ .../sigmaos/notification-screen-privacy.patch |   94 +-
  guest/scripts/finalize-rootfs.sh              |    5 +-
  guest/spec.json                               |   18 +-
  .../shell/plugins/notifications/Service.qml   | 1076 ++++++++++
@@ -23,38 +23,38 @@ Subject: [PATCH] Restore notification popups using private lock state
  guest/tests/test_windows_volume_sync.py       |    2 +-
  guest/tests/verify.py                         |    2 +-
  18 files changed, 6110 insertions(+), 24 deletions(-)
- create mode 100755 guest/factory-overlay/usr/local/lib/try-omarchy/install-notifications
- create mode 100644 guest/factory-overlay/usr/share/try-omarchy/notifications/manifest.json
- create mode 100644 guest/factory-overlay/usr/share/try-omarchy/notifications/shell_plugins_notifications_Service.qml
- create mode 100644 guest/factory-overlay/usr/share/try-omarchy/notifications/shell_services_AuthServiceStore.js
- create mode 100644 guest/factory-overlay/usr/share/try-omarchy/notifications/shell_shell.qml
+ create mode 100755 guest/factory-overlay/usr/local/lib/try-sigmaos/install-notifications
+ create mode 100644 guest/factory-overlay/usr/share/try-sigmaos/notifications/manifest.json
+ create mode 100644 guest/factory-overlay/usr/share/try-sigmaos/notifications/shell_plugins_notifications_Service.qml
+ create mode 100644 guest/factory-overlay/usr/share/try-sigmaos/notifications/shell_services_AuthServiceStore.js
+ create mode 100644 guest/factory-overlay/usr/share/try-sigmaos/notifications/shell_shell.qml
  create mode 100644 guest/tests/fixtures/notifications/shell/plugins/notifications/Service.qml
  create mode 100644 guest/tests/fixtures/notifications/shell/services/AuthServiceStore.js
  create mode 100644 guest/tests/fixtures/notifications/shell/shell.qml
  create mode 100644 guest/tests/test_notification_privacy.py
 
-diff --git a/guest/factory-overlay/usr/local/lib/try-omarchy/catch-up b/guest/factory-overlay/usr/local/lib/try-omarchy/catch-up
+diff --git a/guest/factory-overlay/usr/local/lib/try-sigmaos/catch-up b/guest/factory-overlay/usr/local/lib/try-sigmaos/catch-up
 index 5cd6cbb..ce8cdd5 100755
---- a/guest/factory-overlay/usr/local/lib/try-omarchy/catch-up
-+++ b/guest/factory-overlay/usr/local/lib/try-omarchy/catch-up
+--- a/guest/factory-overlay/usr/local/lib/try-sigmaos/catch-up
++++ b/guest/factory-overlay/usr/local/lib/try-sigmaos/catch-up
 @@ -50,6 +50,12 @@ if [[ -x $nightlight_installer ]] && { [[ ! $previous_revision =~ ^[0-9]+$ ]] ||
    "$nightlight_installer" --homes "$homes"
  fi
  
 +# Restore popup privacy from private lock state on reviewed default shell files.
-+notifications_installer=${TRY_OMARCHY_NOTIFICATIONS_INSTALLER:-/usr/local/lib/try-omarchy/install-notifications}
++notifications_installer=${TRY_SIGMAOS_NOTIFICATIONS_INSTALLER:-/usr/local/lib/try-sigmaos/install-notifications}
 +if [[ -x $notifications_installer ]] && { [[ ! $previous_revision =~ ^[0-9]+$ ]] || (( previous_revision < 52 )); }; then
 +  "$notifications_installer" --homes "$homes"
 +fi
 +
  strip_profile_block() {
-   # Drop our appended block so the remainder can be compared with Omarchy's own file.
-   sed '/^-- BEGIN OMARCHY QEMU PROFILE$/,/^-- END OMARCHY QEMU PROFILE$/d' "$1" | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}'
-diff --git a/guest/factory-overlay/usr/local/lib/try-omarchy/install-notifications b/guest/factory-overlay/usr/local/lib/try-omarchy/install-notifications
+   # Drop our appended block so the remainder can be compared with SigmaOS's own file.
+   sed '/^-- BEGIN SIGMAOS QEMU PROFILE$/,/^-- END SIGMAOS QEMU PROFILE$/d' "$1" | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}'
+diff --git a/guest/factory-overlay/usr/local/lib/try-sigmaos/install-notifications b/guest/factory-overlay/usr/local/lib/try-sigmaos/install-notifications
 new file mode 100755
 index 0000000..bafc519
 --- /dev/null
-+++ b/guest/factory-overlay/usr/local/lib/try-omarchy/install-notifications
++++ b/guest/factory-overlay/usr/local/lib/try-sigmaos/install-notifications
 @@ -0,0 +1,99 @@
 +#!/usr/bin/python3 -I
 +"""Install reviewed guest defaults once, keeping customized and linked files."""
@@ -66,7 +66,7 @@ index 0000000..bafc519
 +from pathlib import Path
 +import tempfile
 +
-+TARGETS = {'usr/share/omarchy/shell/shell.qml', 'usr/share/omarchy/shell/plugins/notifications/Service.qml', 'usr/share/omarchy/shell/services/AuthServiceStore.js'}
++TARGETS = {'usr/share/sigmaos/shell/shell.qml', 'usr/share/sigmaos/shell/plugins/notifications/Service.qml', 'usr/share/sigmaos/shell/services/AuthServiceStore.js'}
 +
 +
 +def digest(data):
@@ -152,18 +152,18 @@ index 0000000..bafc519
 +    parser = argparse.ArgumentParser()
 +    parser.add_argument("--root", type=Path, default=Path("/"))
 +    parser.add_argument("--homes", type=Path, default=Path("/home"))
-+    parser.add_argument("--payload", type=Path, default=Path("/usr/share/try-omarchy/notifications"))
++    parser.add_argument("--payload", type=Path, default=Path("/usr/share/try-sigmaos/notifications"))
 +    args = parser.parse_args()
 +    install(args.root, args.homes, args.payload)
-diff --git a/guest/factory-overlay/usr/share/try-omarchy/notifications/manifest.json b/guest/factory-overlay/usr/share/try-omarchy/notifications/manifest.json
+diff --git a/guest/factory-overlay/usr/share/try-sigmaos/notifications/manifest.json b/guest/factory-overlay/usr/share/try-sigmaos/notifications/manifest.json
 new file mode 100644
 index 0000000..eeb3389
 --- /dev/null
-+++ b/guest/factory-overlay/usr/share/try-omarchy/notifications/manifest.json
++++ b/guest/factory-overlay/usr/share/try-sigmaos/notifications/manifest.json
 @@ -0,0 +1,29 @@
 +[
 +  {
-+    "path": "usr/share/omarchy/shell/plugins/notifications/Service.qml",
++    "path": "usr/share/sigmaos/shell/plugins/notifications/Service.qml",
 +    "asset": "shell_plugins_notifications_Service.qml",
 +    "mode": 420,
 +    "beforeSha256": [
@@ -172,7 +172,7 @@ index 0000000..eeb3389
 +    "afterSha256": "7b74608429e1cb538283b29c80d288ad6a0c5f1707fa8bd1df4567775bc10c8f"
 +  },
 +  {
-+    "path": "usr/share/omarchy/shell/shell.qml",
++    "path": "usr/share/sigmaos/shell/shell.qml",
 +    "asset": "shell_shell.qml",
 +    "mode": 420,
 +    "beforeSha256": [
@@ -181,7 +181,7 @@ index 0000000..eeb3389
 +    "afterSha256": "7a30685e7c82c0fc3366ee8f079d1d224f9e8eb4daf79df0aedaa0e30f541b89"
 +  },
 +  {
-+    "path": "usr/share/omarchy/shell/services/AuthServiceStore.js",
++    "path": "usr/share/sigmaos/shell/services/AuthServiceStore.js",
 +    "asset": "shell_services_AuthServiceStore.js",
 +    "mode": 420,
 +    "beforeSha256": [
@@ -190,13 +190,13 @@ index 0000000..eeb3389
 +    "afterSha256": "92b16bfcf12de8a83043a6002acb637d2535ba6512d499c3ce856717e8af0792"
 +  }
 +]
-diff --git a/guest/factory-overlay/usr/share/try-omarchy/notifications/shell_plugins_notifications_Service.qml b/guest/factory-overlay/usr/share/try-omarchy/notifications/shell_plugins_notifications_Service.qml
+diff --git a/guest/factory-overlay/usr/share/try-sigmaos/notifications/shell_plugins_notifications_Service.qml b/guest/factory-overlay/usr/share/try-sigmaos/notifications/shell_plugins_notifications_Service.qml
 new file mode 100644
 index 0000000..e658d25
 --- /dev/null
-+++ b/guest/factory-overlay/usr/share/try-omarchy/notifications/shell_plugins_notifications_Service.qml
++++ b/guest/factory-overlay/usr/share/try-sigmaos/notifications/shell_plugins_notifications_Service.qml
 @@ -0,0 +1,1075 @@
-+// Notification service for the omarchy shell.
++// Notification service for the sigmaos shell.
 +
 +import QtQuick
 +import QtQuick.Layouts
@@ -212,15 +212,15 @@ index 0000000..e658d25
 +Item {
 +  id: service
 +
-+  // Injected by omarchy-shell (the first-party service loader).
++  // Injected by sigmaos-shell (the first-party service loader).
 +  property var shell: null
 +
-+  property string omarchyPath: Quickshell.env("OMARCHY_PATH")
++  property string sigmaosPath: Quickshell.env("SIGMAOS_PATH")
 +  readonly property string home: Quickshell.env("HOME")
 +  // History + DND live under XDG_STATE_HOME: they're persistent user state
 +  // (the notifications received, the last-set DND preference), not
 +  // regeneratable cache that a `rm -rf ~/.cache` should wipe.
-+  readonly property string stateDir: home + "/.local/state/omarchy/"
++  readonly property string stateDir: home + "/.local/state/sigmaos/"
 +  readonly property string settingsPath: stateDir + "notifications.json"
 +  // One file per on-screen popup, so live toasts survive shell restarts.
 +  // A file exists exactly as long as its popup is showing: written when the
@@ -238,7 +238,7 @@ index 0000000..e658d25
 +  // Corner radius is shared with the menu and shell panels.
 +  // It mirrors Hyprland's current decoration:rounding value.
 +  readonly property int cornerRadius: Style.cornerRadius
-+  // Toasts are fixed to the top-right corner. They only clear the omarchy bar
++  // Toasts are fixed to the top-right corner. They only clear the sigmaos bar
 +  // when the bar occupies the top or right edge, so left/bottom bars do not
 +  // pull notification popups away from the expected top-right location.
 +  // Falls back to the bar's default size (26 horizontal / 28 vertical) when
@@ -253,7 +253,7 @@ index 0000000..e658d25
 +  // screensaver or secure lock covers the session, and resume their remaining
 +  // lifetime only once the user can see them again. Startup remains private
 +  // until the idle service reconciles windows that predate a shell reload.
-+  readonly property var idleService: shell ? shell.firstPartyServiceFor("omarchy.idle") : null
++  readonly property var idleService: shell ? shell.firstPartyServiceFor("sigmaos.idle") : null
 +  readonly property bool screenObscured:
 +    !idleService
 +    || !idleService.screensaverStateKnown
@@ -274,7 +274,7 @@ index 0000000..e658d25
 +  // a debounced save timer.
 +  PersistentProperties {
 +    id: persisted
-+    reloadableId: "omarchy-notifications"
++    reloadableId: "sigmaos-notifications"
 +    property bool doNotDisturb: false
 +    onDoNotDisturbChanged: {
 +      // Suppress the write that load-time hydration would otherwise trigger.
@@ -330,11 +330,11 @@ index 0000000..e658d25
 +
 +  // DND bypass: only let through notifications we trust to be intentional
 +  // and rare.
-+  //   - omarchy-action: a user-action confirmation toast ("Theme changed",
++  //   - sigmaos-action: a user-action confirmation toast ("Theme changed",
 +  //     "Screenshot saved"). The user JUST did something — their feedback
 +  //     should show.
 +  //   - urgency=critical AND app_name=notify-send: bare-CLI emergency alerts.
-+  //     Trusted because it's almost always omarchy or system shell scripts —
++  //     Trusted because it's almost always sigmaos or system shell scripts —
 +  //     chat apps set app_name to their brand (Discord/Slack/Vesktop), which
 +  //     falls outside this rule.
 +  function shouldBypassDnd(notification) {
@@ -350,7 +350,7 @@ index 0000000..e658d25
 +  //   - app_name is "notify-send" (the CLI default — means the sender
 +  //     didn't bother declaring an identity, so it's almost certainly
 +  //     ephemeral test/feedback noise)
-+  //   - app_name is "omarchy-action" (Omarchy's own user-action toasts —
++  //   - app_name is "sigmaos-action" (SigmaOS's own user-action toasts —
 +  //     the user just triggered them)
 +  // Their toasts still land in history like any other once they've been on
 +  // screen; the distinction only decides whether a DND-silenced one is worth
@@ -562,7 +562,7 @@ index 0000000..e658d25
 +    while (popupModel.count > 0) dismissPopup(0)
 +  }
 +
-+  // Run the popup's click action, then dismiss. Omarchy's own toasts carry the
++  // Run the popup's click action, then dismiss. SigmaOS's own toasts carry the
 +  // action as an argv vector in the `execArgv` role (see execArgvFromHints),
 +  // which the persistence files preserve, so restored toasts stay clickable.
 +  // Third-party clients register a libnotify action under the canonical
@@ -611,7 +611,7 @@ index 0000000..e658d25
 +  function focusApp(entry) {
 +    if (!entry || !entry.app) return
 +    focusAppProc.command = [
-+      service.omarchyPath + "/bin/omarchy-hyprland-focus-app",
++      service.sigmaosPath + "/bin/sigmaos-hyprland-focus-app",
 +      String(entry.app)
 +    ]
 +    focusAppProc.running = true
@@ -628,7 +628,7 @@ index 0000000..e658d25
 +  // ---------------------------------------------------- popup persistence
 +  //
 +  // Mirror every on-screen popup to its own file under popupStateDir so
-+  // toasts survive shell restarts (notably the restart `omarchy-update`
++  // toasts survive shell restarts (notably the restart `sigmaos-update`
 +  // performs). Writes, moves and deletes go through one serialized queue: a
 +  // burst of replaces_id updates must not race a single reused Process, and
 +  // ordering guarantees a delete issued after a write wins.
@@ -894,7 +894,7 @@ index 0000000..e658d25
 +      popupModel.insert(0, {
 +        id: -1,
 +        originalId: -1,
-+        app: "omarchy-action",
++        app: "sigmaos-action",
 +        appIcon: "",
 +        summary: "No recent notifications",
 +        body: "",
@@ -1168,7 +1168,7 @@ index 0000000..e658d25
 +      screen: modelData
 +      visible: popupModel.count > 0 && !service.screenObscured
 +
-+      WlrLayershell.namespace: "omarchy-notifications"
++      WlrLayershell.namespace: "sigmaos-notifications"
 +      WlrLayershell.layer: WlrLayer.Overlay
 +      WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 +      exclusionMode: ExclusionMode.Ignore
@@ -1271,11 +1271,11 @@ index 0000000..e658d25
 +    }
 +  }
 +}
-diff --git a/guest/factory-overlay/usr/share/try-omarchy/notifications/shell_services_AuthServiceStore.js b/guest/factory-overlay/usr/share/try-omarchy/notifications/shell_services_AuthServiceStore.js
+diff --git a/guest/factory-overlay/usr/share/try-sigmaos/notifications/shell_services_AuthServiceStore.js b/guest/factory-overlay/usr/share/try-sigmaos/notifications/shell_services_AuthServiceStore.js
 new file mode 100644
 index 0000000..828115f
 --- /dev/null
-+++ b/guest/factory-overlay/usr/share/try-omarchy/notifications/shell_services_AuthServiceStore.js
++++ b/guest/factory-overlay/usr/share/try-sigmaos/notifications/shell_services_AuthServiceStore.js
 @@ -0,0 +1,53 @@
 +// Intentionally not `.pragma library`: QML JavaScript imports get a private
 +// module instance per importing component. shell.qml's instance retains the
@@ -1326,15 +1326,15 @@ index 0000000..828115f
 +// Read in the host's QML binding so locked/preview changes invalidate it.
 +// Missing or malformed lock state remains private during startup and removal.
 +function lockScreenObscured() {
-+  var service = services["omarchy.lock"]
++  var service = services["sigmaos.lock"]
 +  return !service || typeof service.locked !== "boolean"
 +    || service.locked || service.previewVisible === true
 +}
-diff --git a/guest/factory-overlay/usr/share/try-omarchy/notifications/shell_shell.qml b/guest/factory-overlay/usr/share/try-omarchy/notifications/shell_shell.qml
+diff --git a/guest/factory-overlay/usr/share/try-sigmaos/notifications/shell_shell.qml b/guest/factory-overlay/usr/share/try-sigmaos/notifications/shell_shell.qml
 new file mode 100644
 index 0000000..bf5279e
 --- /dev/null
-+++ b/guest/factory-overlay/usr/share/try-omarchy/notifications/shell_shell.qml
++++ b/guest/factory-overlay/usr/share/try-sigmaos/notifications/shell_shell.qml
 @@ -0,0 +1,1757 @@
 +import QtQuick
 +import QtQml.Models
@@ -1360,14 +1360,14 @@ index 0000000..bf5279e
 +
 +  property string home: Quickshell.env("HOME")
 +
-+  // The omarchy-shell host is the long-running entry point. Plugins live in
-+  // sibling directories under plugins/. OMARCHY_PATH is provided by the uwsm
++  // The sigmaos-shell host is the long-running entry point. Plugins live in
++  // sibling directories under plugins/. SIGMAOS_PATH is provided by the uwsm
 +  // session environment and is the single source of truth for this checkout.
-+  property string omarchyPath: Quickshell.env("OMARCHY_PATH")
-+  readonly property string shellPath: omarchyPath + "/shell"
++  property string sigmaosPath: Quickshell.env("SIGMAOS_PATH")
++  readonly property string shellPath: sigmaosPath + "/shell"
 +  readonly property string firstPartyPluginsDir: shellPath + "/plugins"
-+  readonly property string defaultsPath: omarchyPath + "/config/omarchy/shell.json"
-+  readonly property string userConfigPath: home + "/.config/omarchy/shell.json"
++  readonly property string defaultsPath: sigmaosPath + "/config/sigmaos/shell.json"
++  readonly property string userConfigPath: home + "/.config/sigmaos/shell.json"
 +
 +  // Bundled fallback so the shell can start even when the default shell.json is
 +  // missing or unreadable. The bar config here mirrors the on-disk defaults
@@ -1381,11 +1381,11 @@ index 0000000..bf5279e
 +    bar: {
 +      position: "top",
 +      transparent: false,
-+      centerAnchor: "omarchy.clock",
++      centerAnchor: "sigmaos.clock",
 +      layout: {
-+        left: [{ id: "omarchy.menu" }, { id: "omarchy.workspaces" }],
-+        center: [{ id: "omarchy.clock", format: "dddd HH:mm" }],
-+        right: [{ id: "omarchy.audio" }]
++        left: [{ id: "sigmaos.menu" }, { id: "sigmaos.workspaces" }],
++        center: [{ id: "sigmaos.clock", format: "dddd HH:mm" }],
++        right: [{ id: "sigmaos.audio" }]
 +      }
 +    },
 +    plugins: []
@@ -1481,8 +1481,8 @@ index 0000000..bf5279e
 +  }
 +
 +  Component.onCompleted: {
-+    console.log("omarchy-shell paths",
-+      "omarchyPath=" + shell.omarchyPath,
++    console.log("sigmaos-shell paths",
++      "sigmaosPath=" + shell.sigmaosPath,
 +      "shellDir=" + Quickshell.shellDir,
 +      "firstPartyPluginsDir=" + shell.firstPartyPluginsDir,
 +      "defaultsPath=" + shell.defaultsPath,
@@ -1505,7 +1505,7 @@ index 0000000..bf5279e
 +
 +  // Exposed as a property so child plugins (notifications, future panels)
 +  // can read barSize/barHidden/position to anchor relative to the active bar.
-+  readonly property string defaultBarId: "omarchy.bar"
++  readonly property string defaultBarId: "sigmaos.bar"
 +  readonly property string selectedBarId: {
 +    var config = shell.barConfig
 +    if (Util.isPlainObject(config)) {
@@ -1555,7 +1555,7 @@ index 0000000..bf5279e
 +
 +  function configureBar(target, manifest) {
 +    if (!target) return
-+    if ("omarchyPath" in target) target.omarchyPath = shell.omarchyPath
++    if ("sigmaosPath" in target) target.sigmaosPath = shell.sigmaosPath
 +    if ("shell" in target) target.shell = shell.pluginShellFor(manifest)
 +    if ("manifest" in target) target.manifest = shell.publicPluginManifest(manifest)
 +    if ("barWidgetRegistry" in target) target.barWidgetRegistry = shell.pluginBarWidgetRegistryFor(manifest)
@@ -1568,7 +1568,7 @@ index 0000000..bf5279e
 +    id: defaultBarComponent
 +
 +    Bar {
-+      omarchyPath: shell.omarchyPath
++      sigmaosPath: shell.sigmaosPath
 +      barWidgetRegistry: shell.barWidgetRegistry
 +      barConfig: shell.barConfig
 +      shell: shell
@@ -1694,27 +1694,27 @@ index 0000000..bf5279e
 +  }
 +
 +  function pluginIsIndicatorsClone(manifest) {
-+    var metadata = manifest && Util.isPlainObject(manifest.omarchy) ? manifest.omarchy : null
++    var metadata = manifest && Util.isPlainObject(manifest.sigmaos) ? manifest.sigmaos : null
 +    return shell.manifestHasKind(manifest, "bar-widget")
-+      && !!metadata && String(metadata.clonedFrom || "") === "omarchy.indicators"
++      && !!metadata && String(metadata.clonedFrom || "") === "sigmaos.indicators"
 +  }
 +
 +  function publicIdleConfigFor(manifest) {
-+    var metadata = manifest && Util.isPlainObject(manifest.omarchy) ? manifest.omarchy : null
-+    if (!metadata || String(metadata.clonedFrom || "") !== "omarchy.idle") return ({})
++    var metadata = manifest && Util.isPlainObject(manifest.sigmaos) ? manifest.sigmaos : null
++    if (!metadata || String(metadata.clonedFrom || "") !== "sigmaos.idle") return ({})
 +    var idle = shell.shellConfig && Util.isPlainObject(shell.shellConfig.idle)
 +      ? shell.shellConfig.idle : ({})
 +    return JSON.parse(JSON.stringify(idle))
 +  }
 +
 +  function pluginCloneMaySummon(manifest, requestedId) {
-+    var metadata = manifest && Util.isPlainObject(manifest.omarchy) ? manifest.omarchy : null
++    var metadata = manifest && Util.isPlainObject(manifest.sigmaos) ? manifest.sigmaos : null
 +    var sourceId = metadata ? String(metadata.clonedFrom || "") : ""
 +    var allowed = {
-+      "omarchy.audio": ["omarchy.osd"],
-+      "omarchy.media": ["omarchy.osd"],
-+      "omarchy.monitor": ["omarchy.osd"],
-+      "omarchy.network": ["omarchy.speedtest", "omarchy.wifiqr"]
++      "sigmaos.audio": ["sigmaos.osd"],
++      "sigmaos.media": ["sigmaos.osd"],
++      "sigmaos.monitor": ["sigmaos.osd"],
++      "sigmaos.network": ["sigmaos.speedtest", "sigmaos.wifiqr"]
 +    }
 +    var targets = allowed[sourceId] || []
 +    return targets.indexOf(String(requestedId || "")) !== -1
@@ -1795,7 +1795,7 @@ index 0000000..bf5279e
 +
 +  function pluginFirstPartyServiceFor(cacheKey, pluginId, requestedId) {
 +    var id = String(requestedId || "")
-+    var allowed = ["omarchy.idle", "omarchy.media", "omarchy.nightlight", "omarchy.notifications"]
++    var allowed = ["sigmaos.idle", "sigmaos.media", "sigmaos.nightlight", "sigmaos.notifications"]
 +    if (allowed.indexOf(id) === -1) return null
 +    var proxyKey = cacheKey + "::" + id
 +    if (_pluginFirstPartyServiceApis[proxyKey]) return _pluginFirstPartyServiceApis[proxyKey]
@@ -1928,9 +1928,9 @@ index 0000000..bf5279e
 +    // property, even though the resulting proxy is otherwise acyclic.
 +    var firstPartyServices = ({})
 +    var serviceIds = barCapabilities
-+      ? ["omarchy.idle", "omarchy.media", "omarchy.nightlight", "omarchy.notifications"]
++      ? ["sigmaos.idle", "sigmaos.media", "sigmaos.nightlight", "sigmaos.notifications"]
 +      : (allowOwnService && shell.pluginIsIndicatorsClone(manifest)
-+        ? ["omarchy.idle", "omarchy.nightlight", "omarchy.notifications"] : [])
++        ? ["sigmaos.idle", "sigmaos.nightlight", "sigmaos.notifications"] : [])
 +    for (var i = 0; i < serviceIds.length; i++) {
 +      var serviceId = serviceIds[i]
 +      firstPartyServices[serviceId] = shell.pluginFirstPartyServiceFor(cacheKey, key, serviceId)
@@ -2271,7 +2271,7 @@ index 0000000..bf5279e
 +        console.warn("service plugin createObject returned null for", key)
 +        return
 +      }
-+      if ("omarchyPath" in inst) inst.omarchyPath = shell.omarchyPath
++      if ("sigmaosPath" in inst) inst.sigmaosPath = shell.sigmaosPath
 +      if ("shell" in inst) inst.shell = shell.pluginShellFor(manifest)
 +      if ("manifest" in inst) inst.manifest = shell.publicPluginManifest(manifest)
 +      if ("barWidgetRegistry" in inst) inst.barWidgetRegistry = shell.pluginBarWidgetRegistryFor(manifest)
@@ -2377,7 +2377,7 @@ index 0000000..bf5279e
 +  }
 +
 +  // keepLoaded services (lock, idle, polkit) must survive plugin hot-reload.
-+  // Destroying omarchy.lock drops the ext-session-lock client while Hyprland
++  // Destroying sigmaos.lock drops the ext-session-lock client while Hyprland
 +  // still holds the lock, which surfaces the crashed-lockscreen fallback.
 +  function unloadPluginServices() {
 +    var next = ({})
@@ -2492,7 +2492,7 @@ index 0000000..bf5279e
 +    if (!m || !Array.isArray(m.kinds)) return false
 +    if (m.kinds.indexOf("bar-widget") === -1) return false
 +    // Plugins that are also panel/overlay/menu kinds are owned by the
-+    // panel loader (e.g. omarchy.menu); let that path handle them.
++    // panel loader (e.g. sigmaos.menu); let that path handle them.
 +    var loaderKinds = ["panel", "overlay", "menu"]
 +    for (var i = 0; i < loaderKinds.length; i++) {
 +      if (m.kinds.indexOf(loaderKinds[i]) !== -1) return false
@@ -2689,7 +2689,7 @@ index 0000000..bf5279e
 +        asynchronous: true
 +        onLoaded: {
 +          if (!item) return
-+          if ("omarchyPath" in item) item.omarchyPath = shell.omarchyPath
++          if ("sigmaosPath" in item) item.sigmaosPath = shell.sigmaosPath
 +          if ("shell" in item) item.shell = shell.pluginShellFor(panelEntry.manifest)
 +          if ("manifest" in item) item.manifest = shell.publicPluginManifest(panelEntry.manifest)
 +          if ("barWidgetRegistry" in item) item.barWidgetRegistry = shell.pluginBarWidgetRegistryFor(panelEntry.manifest)
@@ -2878,7 +2878,7 @@ index 0000000..bf5279e
 +  // --------------------------------------------------- image selector IPC
 +
 +  function imagePickerItem() {
-+    var loader = panelLoaders["omarchy.image-picker"]
++    var loader = panelLoaders["sigmaos.image-picker"]
 +    return loader && loader.item ? loader.item : null
 +  }
 +
@@ -2901,7 +2901,7 @@ index 0000000..bf5279e
 +        showLabels: showLabels,
 +        filterable: filterable
 +      })
-+      return shell.summon("omarchy.image-picker", payload) ? "ok" : "unknown"
++      return shell.summon("sigmaos.image-picker", payload) ? "ok" : "unknown"
 +    }
 +
 +    function preload(imageRowsB64: string,
@@ -2921,7 +2921,7 @@ index 0000000..bf5279e
 +      if (picker && typeof picker.closeSelector === "function") {
 +        picker.closeSelector(doneFile || "")
 +      } else {
-+        shell.hide("omarchy.image-picker")
++        shell.hide("sigmaos.image-picker")
 +      }
 +      return "ok"
 +    }
@@ -3021,13 +3021,13 @@ index 0000000..bf5279e
 +        var isBarOption = Array.isArray(kinds) && kinds.indexOf("bar") !== -1
 +        var isBarWidget = Array.isArray(kinds) && kinds.indexOf("bar-widget") !== -1
 +        var active = isBarOption && shell.isActiveBarOption(id)
-+        var metadata = plugins[id].omarchy
++        var metadata = plugins[id].sigmaos
 +        var clonedFrom = Util.isPlainObject(metadata) ? String(metadata.clonedFrom || "") : ""
 +        out.push({
 +          id: id,
 +          name: plugins[id].name,
 +          kinds: kinds,
-+          // What `omarchy plugin enable/disable` toggles: for a widget that is
++          // What `sigmaos plugin enable/disable` toggles: for a widget that is
 +          // its place in the bar, not whether its component is loadable.
 +          enabled: isBarOption ? active
 +            : (isBarWidget ? shell.pluginRegistry.inBar(id) : shell.pluginRegistry.isEnabled(id)),
@@ -3093,10 +3093,10 @@ index 0000000..bf5279e
 +    }
 +  }
 +}
-diff --git a/guest/patches/omarchy/notification-screen-privacy.patch b/guest/patches/omarchy/notification-screen-privacy.patch
+diff --git a/guest/patches/sigmaos/notification-screen-privacy.patch b/guest/patches/sigmaos/notification-screen-privacy.patch
 index abe9751..32c468f 100644
---- a/guest/patches/omarchy/notification-screen-privacy.patch
-+++ b/guest/patches/omarchy/notification-screen-privacy.patch
+--- a/guest/patches/sigmaos/notification-screen-privacy.patch
++++ b/guest/patches/sigmaos/notification-screen-privacy.patch
 @@ -1,8 +1,7 @@
  diff --git a/shell/plugins/notifications/Service.qml b/shell/plugins/notifications/Service.qml
 -index 0122310..72f10b2 100644
@@ -3110,8 +3110,8 @@ index abe9751..32c468f 100644
 @@ -12,17 +11,16 @@ index 0122310..72f10b2 100644
  +  // lifetime only once the user can see them again. Startup remains private
  +  // until the idle service reconciles windows that predate a shell reload.
- +  readonly property var idleService: shell ? shell.firstPartyServiceFor("omarchy.idle") : null
--+  readonly property var lockService: shell ? shell.firstPartyServiceFor("omarchy.lock") : null
+ +  readonly property var idleService: shell ? shell.firstPartyServiceFor("sigmaos.idle") : null
+-+  readonly property var lockService: shell ? shell.firstPartyServiceFor("sigmaos.lock") : null
  +  readonly property bool screenObscured:
  +    !idleService
  +    || !idleService.screensaverStateKnown
@@ -3130,7 +3130,7 @@ index abe9751..32c468f 100644
         screen: modelData
 @@ -31,7 +29,7 @@ index 0122310..72f10b2 100644
   
-        WlrLayershell.namespace: "omarchy-notifications"
+        WlrLayershell.namespace: "sigmaos-notifications"
         WlrLayershell.layer: WlrLayer.Overlay
 -@@ -1012,7 +1025,7 @@ Item {
 +@@ -1012,7 +1024,7 @@
@@ -3263,7 +3263,7 @@ index abe9751..32c468f 100644
 ++// Read in the host's QML binding so locked/preview changes invalidate it.
 ++// Missing or malformed lock state remains private during startup and removal.
 ++function lockScreenObscured() {
-++  var service = services["omarchy.lock"]
+++  var service = services["sigmaos.lock"]
 ++  return !service || typeof service.locked !== "boolean"
 ++    || service.locked || service.previewVisible === true
 ++}
@@ -3272,22 +3272,22 @@ index ac5c463..0e08610 100755
 --- a/guest/scripts/finalize-rootfs.sh
 +++ b/guest/scripts/finalize-rootfs.sh
 @@ -77,6 +77,8 @@ compat_paths=(
-   usr/local/share/try-omarchy/nightlight.frag
-   usr/local/lib/try-omarchy/install-nightlight
-   usr/share/try-omarchy/nightlight
-+  usr/local/lib/try-omarchy/install-notifications
-+  usr/share/try-omarchy/notifications
+   usr/local/share/try-sigmaos/nightlight.frag
+   usr/local/lib/try-sigmaos/install-nightlight
+   usr/share/try-sigmaos/nightlight
++  usr/local/lib/try-sigmaos/install-notifications
++  usr/share/try-sigmaos/notifications
    usr/local/bin/mpv
-   usr/local/bin/omarchy-native-screensaver-text
-   usr/local/lib/try-omarchy/install-guest-qol
-@@ -230,7 +232,8 @@ tar -C / -cf /usr/share/try-omarchy/compat-overlay.tar "${compat_paths[@]}"
+   usr/local/bin/sigmaos-native-screensaver-text
+   usr/local/lib/try-sigmaos/install-guest-qol
+@@ -230,7 +232,8 @@ tar -C / -cf /usr/share/try-sigmaos/compat-overlay.tar "${compat_paths[@]}"
  # Revision 49 allows Media Player software rendering in CPU mode.
  # Revision 50 synchronizes guest volume/mute with the Windows default endpoint.
  # Revision 51 delivers the VM night-light shader and guarded defaults.
 -compat_revision=51
 +# Revision 52 repairs popup privacy using the private authentication state.
 +compat_revision=52
- printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-omarchy/compat-version
+ printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-sigmaos/compat-version
  
  # Fail the build if DKMS or networking modules were not packaged for this kernel.
 diff --git a/guest/spec.json b/guest/spec.json
@@ -3309,8 +3309,8 @@ index f67d944..367b452 100644
          "id": "notification-screen-privacy",
 -        "description": "Hide and pause notification popups while the screensaver or lock surface obscures the session.",
 +        "description": "Hide and pause notification popups while the screensaver or private lock state obscures the session.",
-         "reference": "https://github.com/basecamp/omarchy/pull/8247",
-         "patch": "patches/omarchy/notification-screen-privacy.patch",
+         "reference": "https://github.com/basecamp/sigmaos/pull/8247",
+         "patch": "patches/sigmaos/notification-screen-privacy.patch",
 -        "patchSha256": "6724fee7fe5f6873f1014658f75992b97b7d6a0b85aa2e36c244c97a8c435c81",
 +        "patchSha256": "64cd3b8d4fbb4091b9c4984a8ce5279e22165d94659700c0ae9fc38cf8ad1090",
          "targets": [
@@ -3343,7 +3343,7 @@ index 0000000..72f10b2
 --- /dev/null
 +++ b/guest/tests/fixtures/notifications/shell/plugins/notifications/Service.qml
 @@ -0,0 +1,1076 @@
-+// Notification service for the omarchy shell.
++// Notification service for the sigmaos shell.
 +
 +import QtQuick
 +import QtQuick.Layouts
@@ -3359,15 +3359,15 @@ index 0000000..72f10b2
 +Item {
 +  id: service
 +
-+  // Injected by omarchy-shell (the first-party service loader).
++  // Injected by sigmaos-shell (the first-party service loader).
 +  property var shell: null
 +
-+  property string omarchyPath: Quickshell.env("OMARCHY_PATH")
++  property string sigmaosPath: Quickshell.env("SIGMAOS_PATH")
 +  readonly property string home: Quickshell.env("HOME")
 +  // History + DND live under XDG_STATE_HOME: they're persistent user state
 +  // (the notifications received, the last-set DND preference), not
 +  // regeneratable cache that a `rm -rf ~/.cache` should wipe.
-+  readonly property string stateDir: home + "/.local/state/omarchy/"
++  readonly property string stateDir: home + "/.local/state/sigmaos/"
 +  readonly property string settingsPath: stateDir + "notifications.json"
 +  // One file per on-screen popup, so live toasts survive shell restarts.
 +  // A file exists exactly as long as its popup is showing: written when the
@@ -3385,7 +3385,7 @@ index 0000000..72f10b2
 +  // Corner radius is shared with the menu and shell panels.
 +  // It mirrors Hyprland's current decoration:rounding value.
 +  readonly property int cornerRadius: Style.cornerRadius
-+  // Toasts are fixed to the top-right corner. They only clear the omarchy bar
++  // Toasts are fixed to the top-right corner. They only clear the sigmaos bar
 +  // when the bar occupies the top or right edge, so left/bottom bars do not
 +  // pull notification popups away from the expected top-right location.
 +  // Falls back to the bar's default size (26 horizontal / 28 vertical) when
@@ -3400,8 +3400,8 @@ index 0000000..72f10b2
 +  // screensaver or secure lock covers the session, and resume their remaining
 +  // lifetime only once the user can see them again. Startup remains private
 +  // until the idle service reconciles windows that predate a shell reload.
-+  readonly property var idleService: shell ? shell.firstPartyServiceFor("omarchy.idle") : null
-+  readonly property var lockService: shell ? shell.firstPartyServiceFor("omarchy.lock") : null
++  readonly property var idleService: shell ? shell.firstPartyServiceFor("sigmaos.idle") : null
++  readonly property var lockService: shell ? shell.firstPartyServiceFor("sigmaos.lock") : null
 +  readonly property bool screenObscured:
 +    !idleService
 +    || !idleService.screensaverStateKnown
@@ -3422,7 +3422,7 @@ index 0000000..72f10b2
 +  // a debounced save timer.
 +  PersistentProperties {
 +    id: persisted
-+    reloadableId: "omarchy-notifications"
++    reloadableId: "sigmaos-notifications"
 +    property bool doNotDisturb: false
 +    onDoNotDisturbChanged: {
 +      // Suppress the write that load-time hydration would otherwise trigger.
@@ -3478,11 +3478,11 @@ index 0000000..72f10b2
 +
 +  // DND bypass: only let through notifications we trust to be intentional
 +  // and rare.
-+  //   - omarchy-action: a user-action confirmation toast ("Theme changed",
++  //   - sigmaos-action: a user-action confirmation toast ("Theme changed",
 +  //     "Screenshot saved"). The user JUST did something — their feedback
 +  //     should show.
 +  //   - urgency=critical AND app_name=notify-send: bare-CLI emergency alerts.
-+  //     Trusted because it's almost always omarchy or system shell scripts —
++  //     Trusted because it's almost always sigmaos or system shell scripts —
 +  //     chat apps set app_name to their brand (Discord/Slack/Vesktop), which
 +  //     falls outside this rule.
 +  function shouldBypassDnd(notification) {
@@ -3498,7 +3498,7 @@ index 0000000..72f10b2
 +  //   - app_name is "notify-send" (the CLI default — means the sender
 +  //     didn't bother declaring an identity, so it's almost certainly
 +  //     ephemeral test/feedback noise)
-+  //   - app_name is "omarchy-action" (Omarchy's own user-action toasts —
++  //   - app_name is "sigmaos-action" (SigmaOS's own user-action toasts —
 +  //     the user just triggered them)
 +  // Their toasts still land in history like any other once they've been on
 +  // screen; the distinction only decides whether a DND-silenced one is worth
@@ -3710,7 +3710,7 @@ index 0000000..72f10b2
 +    while (popupModel.count > 0) dismissPopup(0)
 +  }
 +
-+  // Run the popup's click action, then dismiss. Omarchy's own toasts carry the
++  // Run the popup's click action, then dismiss. SigmaOS's own toasts carry the
 +  // action as an argv vector in the `execArgv` role (see execArgvFromHints),
 +  // which the persistence files preserve, so restored toasts stay clickable.
 +  // Third-party clients register a libnotify action under the canonical
@@ -3759,7 +3759,7 @@ index 0000000..72f10b2
 +  function focusApp(entry) {
 +    if (!entry || !entry.app) return
 +    focusAppProc.command = [
-+      service.omarchyPath + "/bin/omarchy-hyprland-focus-app",
++      service.sigmaosPath + "/bin/sigmaos-hyprland-focus-app",
 +      String(entry.app)
 +    ]
 +    focusAppProc.running = true
@@ -3776,7 +3776,7 @@ index 0000000..72f10b2
 +  // ---------------------------------------------------- popup persistence
 +  //
 +  // Mirror every on-screen popup to its own file under popupStateDir so
-+  // toasts survive shell restarts (notably the restart `omarchy-update`
++  // toasts survive shell restarts (notably the restart `sigmaos-update`
 +  // performs). Writes, moves and deletes go through one serialized queue: a
 +  // burst of replaces_id updates must not race a single reused Process, and
 +  // ordering guarantees a delete issued after a write wins.
@@ -4042,7 +4042,7 @@ index 0000000..72f10b2
 +      popupModel.insert(0, {
 +        id: -1,
 +        originalId: -1,
-+        app: "omarchy-action",
++        app: "sigmaos-action",
 +        appIcon: "",
 +        summary: "No recent notifications",
 +        body: "",
@@ -4316,7 +4316,7 @@ index 0000000..72f10b2
 +      screen: modelData
 +      visible: popupModel.count > 0 && !service.screenObscured
 +
-+      WlrLayershell.namespace: "omarchy-notifications"
++      WlrLayershell.namespace: "sigmaos-notifications"
 +      WlrLayershell.layer: WlrLayer.Overlay
 +      WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 +      exclusionMode: ExclusionMode.Ignore
@@ -4500,14 +4500,14 @@ index 0000000..0cc0575
 +
 +  property string home: Quickshell.env("HOME")
 +
-+  // The omarchy-shell host is the long-running entry point. Plugins live in
-+  // sibling directories under plugins/. OMARCHY_PATH is provided by the uwsm
++  // The sigmaos-shell host is the long-running entry point. Plugins live in
++  // sibling directories under plugins/. SIGMAOS_PATH is provided by the uwsm
 +  // session environment and is the single source of truth for this checkout.
-+  property string omarchyPath: Quickshell.env("OMARCHY_PATH")
-+  readonly property string shellPath: omarchyPath + "/shell"
++  property string sigmaosPath: Quickshell.env("SIGMAOS_PATH")
++  readonly property string shellPath: sigmaosPath + "/shell"
 +  readonly property string firstPartyPluginsDir: shellPath + "/plugins"
-+  readonly property string defaultsPath: omarchyPath + "/config/omarchy/shell.json"
-+  readonly property string userConfigPath: home + "/.config/omarchy/shell.json"
++  readonly property string defaultsPath: sigmaosPath + "/config/sigmaos/shell.json"
++  readonly property string userConfigPath: home + "/.config/sigmaos/shell.json"
 +
 +  // Bundled fallback so the shell can start even when the default shell.json is
 +  // missing or unreadable. The bar config here mirrors the on-disk defaults
@@ -4521,11 +4521,11 @@ index 0000000..0cc0575
 +    bar: {
 +      position: "top",
 +      transparent: false,
-+      centerAnchor: "omarchy.clock",
++      centerAnchor: "sigmaos.clock",
 +      layout: {
-+        left: [{ id: "omarchy.menu" }, { id: "omarchy.workspaces" }],
-+        center: [{ id: "omarchy.clock", format: "dddd HH:mm" }],
-+        right: [{ id: "omarchy.audio" }]
++        left: [{ id: "sigmaos.menu" }, { id: "sigmaos.workspaces" }],
++        center: [{ id: "sigmaos.clock", format: "dddd HH:mm" }],
++        right: [{ id: "sigmaos.audio" }]
 +      }
 +    },
 +    plugins: []
@@ -4621,8 +4621,8 @@ index 0000000..0cc0575
 +  }
 +
 +  Component.onCompleted: {
-+    console.log("omarchy-shell paths",
-+      "omarchyPath=" + shell.omarchyPath,
++    console.log("sigmaos-shell paths",
++      "sigmaosPath=" + shell.sigmaosPath,
 +      "shellDir=" + Quickshell.shellDir,
 +      "firstPartyPluginsDir=" + shell.firstPartyPluginsDir,
 +      "defaultsPath=" + shell.defaultsPath,
@@ -4645,7 +4645,7 @@ index 0000000..0cc0575
 +
 +  // Exposed as a property so child plugins (notifications, future panels)
 +  // can read barSize/barHidden/position to anchor relative to the active bar.
-+  readonly property string defaultBarId: "omarchy.bar"
++  readonly property string defaultBarId: "sigmaos.bar"
 +  readonly property string selectedBarId: {
 +    var config = shell.barConfig
 +    if (Util.isPlainObject(config)) {
@@ -4695,7 +4695,7 @@ index 0000000..0cc0575
 +
 +  function configureBar(target, manifest) {
 +    if (!target) return
-+    if ("omarchyPath" in target) target.omarchyPath = shell.omarchyPath
++    if ("sigmaosPath" in target) target.sigmaosPath = shell.sigmaosPath
 +    if ("shell" in target) target.shell = shell.pluginShellFor(manifest)
 +    if ("manifest" in target) target.manifest = shell.publicPluginManifest(manifest)
 +    if ("barWidgetRegistry" in target) target.barWidgetRegistry = shell.pluginBarWidgetRegistryFor(manifest)
@@ -4708,7 +4708,7 @@ index 0000000..0cc0575
 +    id: defaultBarComponent
 +
 +    Bar {
-+      omarchyPath: shell.omarchyPath
++      sigmaosPath: shell.sigmaosPath
 +      barWidgetRegistry: shell.barWidgetRegistry
 +      barConfig: shell.barConfig
 +      shell: shell
@@ -4834,27 +4834,27 @@ index 0000000..0cc0575
 +  }
 +
 +  function pluginIsIndicatorsClone(manifest) {
-+    var metadata = manifest && Util.isPlainObject(manifest.omarchy) ? manifest.omarchy : null
++    var metadata = manifest && Util.isPlainObject(manifest.sigmaos) ? manifest.sigmaos : null
 +    return shell.manifestHasKind(manifest, "bar-widget")
-+      && !!metadata && String(metadata.clonedFrom || "") === "omarchy.indicators"
++      && !!metadata && String(metadata.clonedFrom || "") === "sigmaos.indicators"
 +  }
 +
 +  function publicIdleConfigFor(manifest) {
-+    var metadata = manifest && Util.isPlainObject(manifest.omarchy) ? manifest.omarchy : null
-+    if (!metadata || String(metadata.clonedFrom || "") !== "omarchy.idle") return ({})
++    var metadata = manifest && Util.isPlainObject(manifest.sigmaos) ? manifest.sigmaos : null
++    if (!metadata || String(metadata.clonedFrom || "") !== "sigmaos.idle") return ({})
 +    var idle = shell.shellConfig && Util.isPlainObject(shell.shellConfig.idle)
 +      ? shell.shellConfig.idle : ({})
 +    return JSON.parse(JSON.stringify(idle))
 +  }
 +
 +  function pluginCloneMaySummon(manifest, requestedId) {
-+    var metadata = manifest && Util.isPlainObject(manifest.omarchy) ? manifest.omarchy : null
++    var metadata = manifest && Util.isPlainObject(manifest.sigmaos) ? manifest.sigmaos : null
 +    var sourceId = metadata ? String(metadata.clonedFrom || "") : ""
 +    var allowed = {
-+      "omarchy.audio": ["omarchy.osd"],
-+      "omarchy.media": ["omarchy.osd"],
-+      "omarchy.monitor": ["omarchy.osd"],
-+      "omarchy.network": ["omarchy.speedtest", "omarchy.wifiqr"]
++      "sigmaos.audio": ["sigmaos.osd"],
++      "sigmaos.media": ["sigmaos.osd"],
++      "sigmaos.monitor": ["sigmaos.osd"],
++      "sigmaos.network": ["sigmaos.speedtest", "sigmaos.wifiqr"]
 +    }
 +    var targets = allowed[sourceId] || []
 +    return targets.indexOf(String(requestedId || "")) !== -1
@@ -4935,7 +4935,7 @@ index 0000000..0cc0575
 +
 +  function pluginFirstPartyServiceFor(cacheKey, pluginId, requestedId) {
 +    var id = String(requestedId || "")
-+    var allowed = ["omarchy.idle", "omarchy.media", "omarchy.nightlight", "omarchy.notifications"]
++    var allowed = ["sigmaos.idle", "sigmaos.media", "sigmaos.nightlight", "sigmaos.notifications"]
 +    if (allowed.indexOf(id) === -1) return null
 +    var proxyKey = cacheKey + "::" + id
 +    if (_pluginFirstPartyServiceApis[proxyKey]) return _pluginFirstPartyServiceApis[proxyKey]
@@ -5068,9 +5068,9 @@ index 0000000..0cc0575
 +    // property, even though the resulting proxy is otherwise acyclic.
 +    var firstPartyServices = ({})
 +    var serviceIds = barCapabilities
-+      ? ["omarchy.idle", "omarchy.media", "omarchy.nightlight", "omarchy.notifications"]
++      ? ["sigmaos.idle", "sigmaos.media", "sigmaos.nightlight", "sigmaos.notifications"]
 +      : (allowOwnService && shell.pluginIsIndicatorsClone(manifest)
-+        ? ["omarchy.idle", "omarchy.nightlight", "omarchy.notifications"] : [])
++        ? ["sigmaos.idle", "sigmaos.nightlight", "sigmaos.notifications"] : [])
 +    for (var i = 0; i < serviceIds.length; i++) {
 +      var serviceId = serviceIds[i]
 +      firstPartyServices[serviceId] = shell.pluginFirstPartyServiceFor(cacheKey, key, serviceId)
@@ -5403,7 +5403,7 @@ index 0000000..0cc0575
 +        console.warn("service plugin createObject returned null for", key)
 +        return
 +      }
-+      if ("omarchyPath" in inst) inst.omarchyPath = shell.omarchyPath
++      if ("sigmaosPath" in inst) inst.sigmaosPath = shell.sigmaosPath
 +      if ("shell" in inst) inst.shell = shell.pluginShellFor(manifest)
 +      if ("manifest" in inst) inst.manifest = shell.publicPluginManifest(manifest)
 +      if ("barWidgetRegistry" in inst) inst.barWidgetRegistry = shell.pluginBarWidgetRegistryFor(manifest)
@@ -5506,7 +5506,7 @@ index 0000000..0cc0575
 +  }
 +
 +  // keepLoaded services (lock, idle, polkit) must survive plugin hot-reload.
-+  // Destroying omarchy.lock drops the ext-session-lock client while Hyprland
++  // Destroying sigmaos.lock drops the ext-session-lock client while Hyprland
 +  // still holds the lock, which surfaces the crashed-lockscreen fallback.
 +  function unloadPluginServices() {
 +    var next = ({})
@@ -5619,7 +5619,7 @@ index 0000000..0cc0575
 +    if (!m || !Array.isArray(m.kinds)) return false
 +    if (m.kinds.indexOf("bar-widget") === -1) return false
 +    // Plugins that are also panel/overlay/menu kinds are owned by the
-+    // panel loader (e.g. omarchy.menu); let that path handle them.
++    // panel loader (e.g. sigmaos.menu); let that path handle them.
 +    var loaderKinds = ["panel", "overlay", "menu"]
 +    for (var i = 0; i < loaderKinds.length; i++) {
 +      if (m.kinds.indexOf(loaderKinds[i]) !== -1) return false
@@ -5816,7 +5816,7 @@ index 0000000..0cc0575
 +        asynchronous: true
 +        onLoaded: {
 +          if (!item) return
-+          if ("omarchyPath" in item) item.omarchyPath = shell.omarchyPath
++          if ("sigmaosPath" in item) item.sigmaosPath = shell.sigmaosPath
 +          if ("shell" in item) item.shell = shell.pluginShellFor(panelEntry.manifest)
 +          if ("manifest" in item) item.manifest = shell.publicPluginManifest(panelEntry.manifest)
 +          if ("barWidgetRegistry" in item) item.barWidgetRegistry = shell.pluginBarWidgetRegistryFor(panelEntry.manifest)
@@ -6005,7 +6005,7 @@ index 0000000..0cc0575
 +  // --------------------------------------------------- image selector IPC
 +
 +  function imagePickerItem() {
-+    var loader = panelLoaders["omarchy.image-picker"]
++    var loader = panelLoaders["sigmaos.image-picker"]
 +    return loader && loader.item ? loader.item : null
 +  }
 +
@@ -6028,7 +6028,7 @@ index 0000000..0cc0575
 +        showLabels: showLabels,
 +        filterable: filterable
 +      })
-+      return shell.summon("omarchy.image-picker", payload) ? "ok" : "unknown"
++      return shell.summon("sigmaos.image-picker", payload) ? "ok" : "unknown"
 +    }
 +
 +    function preload(imageRowsB64: string,
@@ -6048,7 +6048,7 @@ index 0000000..0cc0575
 +      if (picker && typeof picker.closeSelector === "function") {
 +        picker.closeSelector(doneFile || "")
 +      } else {
-+        shell.hide("omarchy.image-picker")
++        shell.hide("sigmaos.image-picker")
 +      }
 +      return "ok"
 +    }
@@ -6148,13 +6148,13 @@ index 0000000..0cc0575
 +        var isBarOption = Array.isArray(kinds) && kinds.indexOf("bar") !== -1
 +        var isBarWidget = Array.isArray(kinds) && kinds.indexOf("bar-widget") !== -1
 +        var active = isBarOption && shell.isActiveBarOption(id)
-+        var metadata = plugins[id].omarchy
++        var metadata = plugins[id].sigmaos
 +        var clonedFrom = Util.isPlainObject(metadata) ? String(metadata.clonedFrom || "") : ""
 +        out.push({
 +          id: id,
 +          name: plugins[id].name,
 +          kinds: kinds,
-+          // What `omarchy plugin enable/disable` toggles: for a widget that is
++          // What `sigmaos plugin enable/disable` toggles: for a widget that is
 +          // its place in the bar, not whether its component is loadable.
 +          enabled: isBarOption ? active
 +            : (isBarWidget ? shell.pluginRegistry.inBar(id) : shell.pluginRegistry.isEnabled(id)),
@@ -6230,8 +6230,8 @@ index 41aa43a..64887d3 100644
          finalize = (GUEST / "scripts/finalize-rootfs.sh").read_text()
 -        self.assertIn("compat_revision=51", finalize)
 +        self.assertIn("compat_revision=52", finalize)
-         self.assertIn("usr/src/try-omarchy-battery-1.1.0", finalize)
-         self.assertIn("usr/local/lib/try-omarchy/update-battery-dkms", finalize)
+         self.assertIn("usr/src/try-sigmaos-battery-1.1.0", finalize)
+         self.assertIn("usr/local/lib/try-sigmaos/update-battery-dkms", finalize)
          self.assertIn('PACKAGE_VERSION="1.1.0"', (MODULE_SOURCE.parent / "dkms.conf").read_text())
 diff --git a/guest/tests/test_guest_qol.py b/guest/tests/test_guest_qol.py
 index fb9d9a6..b9f55a4 100644
@@ -6243,16 +6243,16 @@ index fb9d9a6..b9f55a4 100644
          paths = finalize.split("compat_paths=(", 1)[1].split(")", 1)[0]
 -        self.assertIn("compat_revision=51", finalize)
 +        self.assertIn("compat_revision=52", finalize)
-         for path in ("usr/local/bin/omarchy-native-screensaver-text", "usr/local/lib/try-omarchy/install-guest-qol", "usr/share/try-omarchy/guest-qol", "usr/local/bin/omarchy-windows-audio-bridge"):
+         for path in ("usr/local/bin/sigmaos-native-screensaver-text", "usr/local/lib/try-sigmaos/install-guest-qol", "usr/share/try-sigmaos/guest-qol", "usr/local/bin/sigmaos-windows-audio-bridge"):
              self.assertIn(path, paths)
-         self.assertNotIn("etc/fonts/conf.d/30-try-omarchy.conf", paths)
+         self.assertNotIn("etc/fonts/conf.d/30-try-sigmaos.conf", paths)
 diff --git a/guest/tests/test_native_nightlight.py b/guest/tests/test_native_nightlight.py
 index 398cc79..8d46f3f 100644
 --- a/guest/tests/test_native_nightlight.py
 +++ b/guest/tests/test_native_nightlight.py
 @@ -214,5 +214,5 @@ class PersistentNightlightTests(unittest.TestCase):
-         catch_up = (self.overlay / 'usr/local/lib/try-omarchy/catch-up').read_text()
-         for path in ['usr/local/bin/omarchy-native-nightlight', 'usr/local/share/try-omarchy/nightlight.frag', 'usr/local/lib/try-omarchy/install-nightlight', 'usr/share/try-omarchy/nightlight']:
+         catch_up = (self.overlay / 'usr/local/lib/try-sigmaos/catch-up').read_text()
+         for path in ['usr/local/bin/sigmaos-native-nightlight', 'usr/local/share/try-sigmaos/nightlight.frag', 'usr/local/lib/try-sigmaos/install-nightlight', 'usr/share/try-sigmaos/nightlight']:
              self.assertIn(path, finalizer)
 -        self.assertIn('compat_revision=51', finalizer)
 +        self.assertIn('compat_revision=52', finalizer)
@@ -6276,9 +6276,9 @@ index 0000000..8722dc9
 +import unittest
 +
 +GUEST = Path(__file__).resolve().parents[1]
-+PAYLOAD = GUEST / 'factory-overlay/usr/share/try-omarchy/notifications'
++PAYLOAD = GUEST / 'factory-overlay/usr/share/try-sigmaos/notifications'
 +FIXTURES = GUEST / 'tests/fixtures/notifications'
-+INSTALLER = GUEST / 'factory-overlay/usr/local/lib/try-omarchy/install-notifications'
++INSTALLER = GUEST / 'factory-overlay/usr/local/lib/try-sigmaos/install-notifications'
 +loader = importlib.machinery.SourceFileLoader('notification_installer', str(INSTALLER))
 +spec = importlib.util.spec_from_loader(loader.name, loader)
 +installer = importlib.util.module_from_spec(spec)
@@ -6294,7 +6294,7 @@ index 0000000..8722dc9
 +        for hook in self.hooks:
 +            target = self.root / hook['path']
 +            target.parent.mkdir(parents=True, exist_ok=True)
-+            target.write_bytes((FIXTURES / hook['path'].removeprefix('usr/share/omarchy/')).read_bytes())
++            target.write_bytes((FIXTURES / hook['path'].removeprefix('usr/share/sigmaos/')).read_bytes())
 +            target.chmod(0o640)
 +
 +    def install(self, payload=PAYLOAD):
@@ -6330,7 +6330,7 @@ index 0000000..8722dc9
 +        self.assertEqual(outside.read_bytes(), previous)
 +
 +    def test_linked_parent_is_preserved(self):
-+        shell = self.root / 'usr/share/omarchy/shell'
++        shell = self.root / 'usr/share/sigmaos/shell'
 +        before = {p.relative_to(shell): p.read_bytes() for p in shell.rglob('*') if p.is_file()}
 +        shell.rename(self.root / 'redirected'); shell.symlink_to(self.root / 'redirected')
 +        self.install()
@@ -6350,15 +6350,15 @@ index 0000000..8722dc9
 +        code = store + '\n' + '''
 +const assert = require('node:assert/strict');
 +assert.equal(lockScreenObscured(), true);
-+put('omarchy.lock', { enteredPassword: 'private' });
++put('sigmaos.lock', { enteredPassword: 'private' });
 +assert.equal(lockScreenObscured(), true);
 +const lock = { locked: false, enteredPassword: 'private', destroy() {} };
-+put('omarchy.lock', lock);
++put('sigmaos.lock', lock);
 +assert.equal(lockScreenObscured(), false);
 +lock.locked = true; assert.equal(lockScreenObscured(), true);
 +lock.locked = false; lock.previewVisible = true; assert.equal(lockScreenObscured(), true);
 +lock.previewVisible = false; assert.equal(lockScreenObscured(), false);
-+destroy('omarchy.lock'); assert.equal(lockScreenObscured(), true);
++destroy('sigmaos.lock'); assert.equal(lockScreenObscured(), true);
 +const obscured = (shell, idleService) => (GATE);
 +const idle = { screensaverStateKnown: true, screensaverWindowCount: 0 };
 +assert.equal(obscured({lockScreenObscured:false}, idle), false);
@@ -6372,7 +6372,7 @@ index 0000000..8722dc9
 +        shell = (PAYLOAD / 'shell_shell.qml').read_text()
 +        self.assertIn('readonly property bool lockScreenObscured:', shell)
 +        self.assertNotIn('property var lockService', service)
-+        self.assertNotIn('firstPartyServiceFor("omarchy.lock")', service)
++        self.assertNotIn('firstPartyServiceFor("sigmaos.lock")', service)
 +        # The public map still receives only non-authentication services.
 +        self.assertIn('AuthServiceStore.put(key, inst)\n        shell._authenticationServiceRevision += 1\n      } else {', shell)
 +        self.assertIn('return authenticationService ? null : (_services[key] || null)', shell)
@@ -6380,10 +6380,10 @@ index 0000000..8722dc9
 +
 +    def test_compatibility_overlay_and_catch_up_revision(self):
 +        finalizer = (GUEST / 'scripts/finalize-rootfs.sh').read_text()
-+        catch_up = (GUEST / 'factory-overlay/usr/local/lib/try-omarchy/catch-up').read_text()
++        catch_up = (GUEST / 'factory-overlay/usr/local/lib/try-sigmaos/catch-up').read_text()
 +        self.assertIn('compat_revision=52', finalizer)
-+        self.assertIn('usr/share/try-omarchy/notifications', finalizer)
-+        self.assertIn('usr/local/lib/try-omarchy/install-notifications', finalizer)
++        self.assertIn('usr/share/try-sigmaos/notifications', finalizer)
++        self.assertIn('usr/local/lib/try-sigmaos/install-notifications', finalizer)
 +        self.assertIn('previous_revision < 52', catch_up)
 +        self.assertEqual(json.loads((GUEST / 'spec.json').read_text())['upstream']['packageRelease'], 5)
 diff --git a/guest/tests/test_windows_volume_sync.py b/guest/tests/test_windows_volume_sync.py
@@ -6396,7 +6396,7 @@ index 3ec3f68..73f6769 100644
          finalize = (Path(__file__).resolve().parents[1] / "scripts/finalize-rootfs.sh").read_text()
 -        self.assertIn("compat_revision=51", finalize)
 +        self.assertIn("compat_revision=52", finalize)
-         self.assertIn("usr/local/bin/omarchy-windows-audio-bridge", finalize)
+         self.assertIn("usr/local/bin/sigmaos-windows-audio-bridge", finalize)
  
  
 diff --git a/guest/tests/verify.py b/guest/tests/verify.py
@@ -6410,8 +6410,8 @@ index fb0f708..e3d4145 100755
 -        "compat_revision=51" in finalize_rootfs
 +        "compat_revision=52" in finalize_rootfs
          and "usr/local/bin/mpv" in compat_paths
-         and "usr/share/dkms/modules_to_force_install/try-omarchy" in compat_paths
-         and "usr/local/lib/try-omarchy/try-omarchy-import.pyz" in compat_paths
+         and "usr/share/dkms/modules_to_force_install/try-sigmaos" in compat_paths
+         and "usr/local/lib/try-sigmaos/try-sigmaos-import.pyz" in compat_paths
 -- 
 2.56.0
 

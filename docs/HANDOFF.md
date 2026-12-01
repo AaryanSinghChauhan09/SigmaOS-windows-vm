@@ -47,12 +47,12 @@ Earlier release evidence below is retained.
 
 For driving the physical Windows laptop, read
 [Remote laptop testing](REMOTE-LAPTOP-TESTING.md). The machine-local runbook and
-persistent helpers are in `~/.local/share/try-omarchy-laptop-control/`.
+persistent helpers are in `~/.local/share/try-sigmaos-laptop-control/`.
 
 Updated September 19, 2026. PR #135 merged as `58f5b70`; PR #136 merged as
 `e1341df`. **v0.0.20-preview is published and Latest**, from source `98cce48`.
-[Release](https://github.com/omacom/try-omarchy-windows/releases/tag/v0.0.20-preview)
-| [successful publication](https://github.com/omacom/try-omarchy-windows/actions/runs/35470832033).
+[Release](https://github.com/omacom/try-sigmaos-windows/releases/tag/v0.0.20-preview)
+| [successful publication](https://github.com/omacom/try-sigmaos-windows/actions/runs/35470832033).
 
 The candidate is built from `946521b`, with guest compatibility **29**. It adds a
 filesystem capability check before consuming a drop ticket. This fixes the
@@ -113,7 +113,7 @@ account for that and for the required interactive Windows sign-in.
 
 ## Desktop polish candidate
 
-Draft [PR #137](https://github.com/omacom/try-omarchy-windows/pull/137) adds camera
+Draft [PR #137](https://github.com/omacom/try-sigmaos-windows/pull/137) adds camera
 and microphone controls, remembered camera selection, four Settings pages,
 About/manual update checks and an automatic-update preference. It also fixes
 failed drops blocking subsequent transfers and Tab navigation in Advanced settings.
@@ -122,7 +122,7 @@ See [the candidate evidence](evidence/DESKTOP-POLISH-2026-09-19.md) for exact ha
 physical checks, recovery results and remaining boundaries.
 
 The separate website draft is
-[tryomarchy-site #1](https://github.com/btsouth/tryomarchy-site/pull/1).
+[trysigmaos-site #1](https://github.com/btsouth/trysigmaos-site/pull/1).
 Its Cloudflare preview passed inspection; production remains unchanged.
 Neither draft authorizes a release. Only the current AMD laptop is available,
 and the user explicitly deferred sleep/wake. Do not repeat those hardware requests.
@@ -141,21 +141,21 @@ not the v1 requirement.
 
 ## Repository and release state
 
-- Repository: `omacom/try-omarchy-windows`; primary checkout:
-  `/home/bts/Projects/try-omarchy-windows`; base branch: `master`.
+- Repository: `omacom/try-sigmaos-windows`; primary checkout:
+  `/home/bts/Projects/try-sigmaos-windows`; base branch: `master`.
 - Latest implementation merges: `8d3fbe8` (the v19 re-pin), on top of
-  [#125](https://github.com/omacom/try-omarchy-windows/pull/125),
-  [#126](https://github.com/omacom/try-omarchy-windows/pull/126) and
-  [#123](https://github.com/omacom/try-omarchy-windows/pull/123). Start from current
+  [#125](https://github.com/omacom/try-sigmaos-windows/pull/125),
+  [#126](https://github.com/omacom/try-sigmaos-windows/pull/126) and
+  [#123](https://github.com/omacom/try-sigmaos-windows/pull/123). Start from current
   `origin/master`; inspect local status before switching branches. Other checkouts
   can have unrelated work.
-- Public Latest is [v0.0.19-preview](https://github.com/omacom/try-omarchy-windows/releases/tag/v0.0.19-preview),
+- Public Latest is [v0.0.19-preview](https://github.com/omacom/try-sigmaos-windows/releases/tag/v0.0.19-preview),
   published September 16 via [Release run
-  35043448976](https://github.com/omacom/try-omarchy-windows/actions/runs/35043448976).
+  35043448976](https://github.com/omacom/try-sigmaos-windows/actions/runs/35043448976).
   It supersedes v0.0.18-preview (September 13). The launcher pin, `currentVersion`,
   the version resource, and the launcher's public `Latest` all point at v19, and
   `README.md`/`docs/TESTING.md` were updated to match. The legacy feed URL
-  (`tsouth89/try-omarchy-windows`, now a redirect to `omacom`) serves v19
+  (`tsouth89/try-sigmaos-windows`, now a redirect to `omacom`) serves v19
   `update.json`/`update-v2.json`, so existing installs update normally.
 - **Context on the master breakage.** Master had been left pinned to the
   unpublished v0.0.19-preview draft, which broke fresh builds from `master` with an
@@ -166,10 +166,10 @@ not the v1 requirement.
   verifies the source pin against the draft manifest), so master's pin step is red
   between the re-pin and the release becoming public. That window closed when v19
   published. See [RELEASING.md](RELEASING.md).
-- The published v19 guest is Omarchy 4.0.3 with runtime `4.0.3-4` and compatibility
+- The published v19 guest is SigmaOS 4.0.3 with runtime `4.0.3-4` and compatibility
   revision **22**. Unreleased `master` now carries compatibility revision **26**
   and adds, in order: `0070` early-boot orphaned-pacman-lock recovery for
-  [#90](https://github.com/omacom/try-omarchy-windows/issues/90) (revision 23),
+  [#90](https://github.com/omacom/try-sigmaos-windows/issues/90) (revision 23),
   `0072` the Windows camera bridge with v4l2loopback (revision 24), `0073` the
   direct file-drop helper (revision 25), and `0074` delivering a direct drop into
   the window under the point (revision 26). `0071` refreshed the drifted Arch lock
@@ -181,7 +181,7 @@ not the v1 requirement.
   Linux/KVM and CI, not physically. Publication was accepted because the guest
   kernel (`vmlinuz-linux`) and the GPU runtime
   (`winq-emu-alpha10-portable.zip`) are byte-identical between v18 and v19: the
-  only differences are ordinary guest package bumps (`try-omarchy-runtime`
+  only differences are ordinary guest package bumps (`try-sigmaos-runtime`
   `4.0.3-3` to `4.0.3-4`, `libadwaita`, `libde265`, `libtirpc`, `qt6-declarative`,
   `tzdata`), the rebuilt initramfs/rootfs carrying compatibility 22, and metadata.
   None of the physically-validated surfaces (kernel boot, virgl/Venus graphics,
@@ -189,12 +189,12 @@ not the v1 requirement.
   changed guest path against the v18 baseline. Do not treat this as physical
   acceptance of v19; it is an evidence-based exception for a candidate that did
   not touch the physically-risky surfaces.
-- **Omarchy 4.0.4 (upstream, September 15)** ships a bespoke `linux-omarchy`
+- **SigmaOS 4.0.4 (upstream, September 15)** ships a bespoke `linux-sigmaos`
   kernel, a webcam fix, and package/hardware fixes. Our guest boots its own external
   `vmlinuz` and holds the guest `linux` package, so the headline kernel change does
   not apply to Windows guests, and the webcam fix is irrelevant without a camera
-  bridge. Desktop/package changes reach existing guests through **Update > Omarchy**
-  where supported. No factory rebuild is required for 4.0.4; fold an Omarchy bump
+  bridge. Desktop/package changes reach existing guests through **Update > SigmaOS**
+  where supported. No factory rebuild is required for 4.0.4; fold an SigmaOS bump
   into the next factory candidate rather than a v19.1.
 
 ## Completed in the September 16 session
@@ -206,10 +206,10 @@ not the v1 requirement.
 - **#90 orphaned-lock recovery** (guest `0070`, revision 23) with unit, contract,
   and KVM regression coverage. **Lock refresh** (`0071`) so factory builds resolve.
 - **Webcam** — guest `0072` (v4l2loopback at `/dev/video42`, on-demand bridge) and
-  launcher transport (`virtio-serial` port `dev.tryomarchy.camera` on port 4453)
+  launcher transport (`virtio-serial` port `dev.trysigmaos.camera` on port 4453)
   plus a Media Foundation capture source with a synthetic test mode. Unverified at
   runtime.
-- **Direct in-app drops** — guest `0073`/`0074` (`try-omarchy-drop` targets the
+- **Direct in-app drops** — guest `0073`/`0074` (`try-sigmaos-drop` targets the
   window under the point; the transfer ticket carries the point and the window
   stays hidden until delivery fails) and launcher drop capture on the QEMU window.
   Unverified at runtime.
@@ -222,8 +222,8 @@ not the v1 requirement.
 
 - **#90 orphaned-lock recovery (unreleased).** Guest patch
   `guest-build/0070-Recover-from-an-orphaned-pacman-lock-left-by-an-interrupted.patch`
-  adds `try-omarchy-pacman-lock.service` and
-  `/usr/local/lib/try-omarchy/clear-stale-pacman-lock`. It runs once at early boot
+  adds `try-sigmaos-pacman-lock.service` and
+  `/usr/local/lib/try-sigmaos/clear-stale-pacman-lock`. It runs once at early boot
   and removes `/var/lib/pacman/db.lck` only when it cannot belong to a live
   transaction, logging the reason; it never runs pacman or repairs the database.
   Compatibility revision moved 22 → 23 and the new files are in the compat overlay
@@ -242,9 +242,9 @@ not the v1 requirement.
   unreleased fix.
 - **v0.0.19-preview published.** After the pin fix below, the pin was restored to
   v19 (`8d3fbe8`) and the `publish` phase ran on `master` ([run
-  35043448976](https://github.com/omacom/try-omarchy-windows/actions/runs/35043448976)).
-  Verified public: `releases/latest` serves v19, `TryOmarchy.exe`,
-  `TryOmarchy.exe.sha256`, `SHA256SUMS`, and both signed update feeds return 200,
+  35043448976](https://github.com/omacom/try-sigmaos-windows/actions/runs/35043448976)).
+  Verified public: `releases/latest` serves v19, `TrySigmaOS.exe`,
+  `TrySigmaOS.exe.sha256`, `SHA256SUMS`, and both signed update feeds return 200,
   and `update-v2.json` carries version `v0.0.19-preview`, manifest
   `a4d2f54d…8756e`, and launcher sha256 `90a74976…`. The draft physical test was
   intentionally not run; the justification and residual risk are recorded in the
@@ -261,18 +261,18 @@ not the v1 requirement.
   like the user profile no longer blocks an installation move. All three were
   external contributor PRs (Rovetown) and all required CI passed before merge.
 - **#121 merged; #119 closed:** the factory builder replaced `/etc/skel/.config`
-  and rebuilt the Neovim skeleton from `/usr/share/omarchy-nvim/config`, which
-  omits `lua/plugins/theme.lua`. The `omarchy-nvim` package seeds that path in
+  and rebuilt the Neovim skeleton from `/usr/share/sigmaos-nvim/config`, which
+  omits `lua/plugins/theme.lua`. The `sigmaos-nvim` package seeds that path in
   `/etc/skel` as a relative symlink to the active theme's generated `neovim.lua`,
-  so new accounts opened Neovim without the Omarchy colorscheme and
-  `pacman -Qk omarchy-nvim` warned. Patch 0069 retains the packaged skeleton
+  so new accounts opened Neovim without the SigmaOS colorscheme and
+  `pacman -Qk sigmaos-nvim` warned. Patch 0069 retains the packaged skeleton
   during materialization, compatibility revision 22 ships the link to existing
   disks, and `catch-up` restores it for users who lost it without replacing their
   own file. See [Neovim skeleton evidence](evidence/NVIM-SKELETON-2026-09-14.md).
 - Validation passed: 117 guest contract tests (one optional skip) and 15 release
   unit tests; a manually dispatched CI run built the complete factory image and
   booted the instant account with `nvim-theme-skel=yes`, `nvim-theme-user=yes`,
-  `omarchy-nvim-files=yes` and `compat-version=yes` (revision 22); the five-boot
+  `sigmaos-nvim-files=yes` and `compat-version=yes` (revision 22); the five-boot
   normal-updater regression passed against the checksum-verified v18 baseline and
   now asserts the exact theme-link target on the existing disk and in the instant
   account's home. These are Linux/KVM and CI results, not new physical Windows
@@ -285,16 +285,16 @@ not the v1 requirement.
 ## Reusable candidate and local evidence
 
 The complete guest candidate comes from
-[CI run 34922457869](https://github.com/omacom/try-omarchy-windows/actions/runs/34922457869),
+[CI run 34922457869](https://github.com/omacom/try-sigmaos-windows/actions/runs/34922457869),
 built on application commit `3005d89` (merged as `e7280fe`). Artifact
 `guest-candidate` is retained by CI for seven days from September 15; a verified
 local copy is kept at `issue119-candidate/`. Decompressed rootfs SHA256:
 `fbff55d881ddfeea2679aa80ba578ef17427dd41ecf3dd6d55f33123698a3c01`.
-The factory is Omarchy 4.0.3, runtime `4.0.3-4`, compatibility 22, kernel
+The factory is SigmaOS 4.0.3, runtime `4.0.3-4`, compatibility 22, kernel
 `7.2.4-arch1-2`. Runtime r15 for Windows remains the published v18 binary; this
 work changed the guest package, not the Windows QEMU runtime.
 
-| Local path beneath `/home/bts/Projects/try-omarchy-evidence/` | Contents |
+| Local path beneath `/home/bts/Projects/try-sigmaos-evidence/` | Contents |
 | --- | --- |
 | `issue119-candidate/` | Verified complete candidate artifacts, including decompressed rootfs |
 | `issue119-upgrade/` | Successful five-boot normal-updater run with the revision-22 link assertions |
@@ -320,7 +320,7 @@ process observations are not current facts.
 Reproduction entry points:
 
 - `scripts/release/smoke-guest.py`: fresh factory boot; new `nvim-theme-*` and
-  `omarchy-nvim-files` facts run from compatibility 22.
+  `sigmaos-nvim-files` facts run from compatibility 22.
 - `scripts/release/smoke-guest-upgrade.py`: normal updater and five-boot
   preservation, now with the exact theme-link assertions;
   [instructions](GUEST-UPGRADES.md#validation).
@@ -346,14 +346,14 @@ Reproduction entry points:
    survive, and reboot/poweroff are clean, then record it as v19 acceptance. Not a
    blocker. Decide whether v19 serves as the `LEGACY_UPDATE_BRIDGE_TAG` if v1 is
    next.
-3. **Next factory candidate.** Fold an Omarchy version bump and any remaining guest
+3. **Next factory candidate.** Fold an SigmaOS version bump and any remaining guest
    fixes into the next candidate (likely the v1 candidate) rather than a separate
-   v19.1. Omarchy 4.0.4's headline kernel change does not apply to our external-kernel
+   v19.1. SigmaOS 4.0.4's headline kernel change does not apply to our external-kernel
    guest.
 4. **Physical coverage.** Intel/NVIDIA, full Hyper-V/Core Ultra, advertised Windows
    versions, sleep/resume, mixed-DPI displays, remote input, device switching and
    microphone behavior remain open. Use [TESTING.md](TESTING.md). Also complete
-   native Omarchy export/restore acceptance and final support/distribution docs.
+   native SigmaOS export/restore acceptance and final support/distribution docs.
 
 Historical open issues at this checkpoint: #77, #90. No open pull requests; #111 (borderless)
 was closed without merging and remains optional for v1. Recheck GitHub before

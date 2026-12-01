@@ -11,8 +11,8 @@ const (
 	provisionModeFilename = "provision-mode"
 	provisionModePersonal = "personal"
 	provisionModeInstant  = "instant"
-	trialUsername         = "omarchy"
-	trialPassword         = "omarchy"
+	trialUsername         = "sigmaos"
+	trialPassword         = "sigmaos"
 )
 
 func provisionAccountHint(instant bool) string {

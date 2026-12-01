@@ -175,7 +175,7 @@ func ensureGuestFiles(cfg *config, release, sumsSHA256 string) error {
 		if payloadIsLocal(cfg, sumsSHA256) {
 			err = ensureVerifiedPortableCopy(filepath.Join(portablePayloadDirectory(cfg.payloadDir, sumsSHA256), name), dest, sums[name], status, ui)
 		} else {
-			status = uiTextWith("status.downloading_omarchy", map[string]string{"part": fmt.Sprint(index + 1), "total": fmt.Sprint(len(downloadedGuestArtifacts))})
+			status = uiTextWith("status.downloading_sigmaos", map[string]string{"part": fmt.Sprint(index + 1), "total": fmt.Sprint(len(downloadedGuestArtifacts))})
 			err = ensureVerifiedDownload(client, normalizedRelease(release)+"/"+name, dest, sums[name], status, ui)
 		}
 		if err != nil {

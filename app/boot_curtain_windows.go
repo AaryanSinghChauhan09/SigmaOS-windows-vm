@@ -61,7 +61,7 @@ var (
 	procClientToScreen     = user32.NewProc("ClientToScreen")
 	procGetPropW           = user32.NewProc("GetPropW")
 	procDwmGetWindowAttr   = syscall.NewLazyDLL("dwmapi.dll").NewProc("DwmGetWindowAttribute")
-	heldWindowProperty, _  = syscall.UTF16PtrFromString("TryOmarchy.HeldWindow")
+	heldWindowProperty, _  = syscall.UTF16PtrFromString("TrySigmaOS.HeldWindow")
 
 	// curtainUp is true from launch until the window is shown for the first
 	// time. Reboots after that show the guest's window as they always did.
@@ -146,20 +146,20 @@ const (
 	desktopReachedName  = "desktop-reached"
 )
 
-// A first boot that asks for the user's own account shows Omarchy's account
+// A first boot that asks for the user's own account shows SigmaOS's account
 // form in this window, so the curtain is only for disks that have reached
 // the desktop before, and for the quick-start account, which asks nothing.
 func startBootCurtain(cfg *config) {
 	id, err := diskIdentity(cfg.disk)
 	if err != nil {
-		logf("startup: showing the window while Omarchy boots (disk identity: %v)", err)
+		logf("startup: showing the window while SigmaOS boots (disk identity: %v)", err)
 		return
 	}
 	curtainMu.Lock()
 	curtainDiskID, curtainVMDir = id, cfg.vmDir
 	curtainMu.Unlock()
 	if !cfg.instant && !desktopReachedBefore(cfg.vmDir, id) {
-		logf("startup: showing the window while Omarchy boots (first desktop on this disk)")
+		logf("startup: showing the window while SigmaOS boots (first desktop on this disk)")
 		return
 	}
 	ui := getUI()
@@ -503,13 +503,13 @@ func showHeldWindow(hwnd uintptr) {
 func hideCurtainWindow(hwnd uintptr, window *curtainWindow) bool {
 	region, _, err := procCreateRectRgn.Call(0, 0, 0, 0)
 	if region == 0 {
-		logf("startup: cannot hide the window while Omarchy boots: %v", err)
+		logf("startup: cannot hide the window while SigmaOS boots: %v", err)
 		return false
 	}
 	// The system owns the region once SetWindowRgn succeeds.
 	if ok, _, err := procSetWindowRgn.Call(hwnd, region, 1); ok == 0 {
 		procDeleteObject.Call(region)
-		logf("startup: cannot hide the window while Omarchy boots: %v", err)
+		logf("startup: cannot hide the window while SigmaOS boots: %v", err)
 		return false
 	}
 	// A held window that is not shown yet gets no taskbar button at all as
@@ -697,7 +697,7 @@ func curtainTick(primary uintptr) {
 	keepOffMonitor()
 	// Cancel puts its own status up.
 	if !setupCancelled() {
-		status := uiText("status.starting_omarchy")
+		status := uiText("status.starting_sigmaos")
 		switch {
 		case runtimeLoaderPreparing.Load():
 			status = uiText("status.preparing_runtime")
@@ -857,7 +857,7 @@ func liftCurtain(reason string) {
 	}
 	curtainWindows = map[uintptr]*curtainWindow{}
 	curtainMu.Unlock()
-	logf("startup: showing Omarchy (%s)", reason)
+	logf("startup: showing SigmaOS (%s)", reason)
 	// A window from an attempt that failed is gone, and its handle may
 	// belong to another program by now.
 	pid := qemuPid.Load()
@@ -957,16 +957,16 @@ func showCurtainTab(hwnd uintptr, window *curtainWindow) {
 
 func handOverFromCurtain() {
 	if hwnd := qemuHwnd.Load(); hwnd != 0 {
-		focusOmarchy(hwnd)
+		focusSigmaOS(hwnd)
 	}
 	uiDone()
 }
 
-// focusOmarchy asks for the focus for Omarchy's window, on the lift and when
+// focusSigmaOS asks for the focus for SigmaOS's window, on the lift and when
 // QEMU shows a window after the hand over. Windows grants it only while the
 // launcher or QEMU is in front, so a user who went to another app while
-// Omarchy started keeps it.
-func focusOmarchy(hwnd uintptr) bool {
+// SigmaOS started keeps it.
+func focusSigmaOS(hwnd uintptr) bool {
 	ok, _, _ := procSetForegroundWindow.Call(hwnd)
 	return ok != 0
 }
@@ -990,7 +990,7 @@ func windowCloakedByApp(hwnd uintptr) bool {
 }
 
 // finishCurtainReveal ends the lift once QEMU shows its windows: their
-// taskbar buttons come back, Omarchy gets the focus and the setup window
+// taskbar buttons come back, SigmaOS gets the focus and the setup window
 // closes. It runs when a window is uncloaked and on each title enforcer
 // pass, which also catches the time limit.
 func finishCurtainReveal() {
@@ -1024,9 +1024,9 @@ func finishCurtainReveal() {
 	}
 	took := time.Since(reveal.lifted).Round(time.Millisecond)
 	if late {
-		logf("startup: QEMU had not shown Omarchy's window %v after the lift; showing Omarchy anyway", took)
+		logf("startup: QEMU had not shown SigmaOS's window %v after the lift; showing SigmaOS anyway", took)
 	} else {
-		logf("startup: QEMU showed Omarchy's window %v after the lift", took)
+		logf("startup: QEMU showed SigmaOS's window %v after the lift", took)
 	}
 	var hwnds []uintptr
 	for hwnd := range reveal.windows {
@@ -1060,8 +1060,8 @@ func redoLateReveal(hwnd uintptr) {
 	}
 	taskbarFullscreen.forget(hwnd)
 	syncFullscreenMark(hwnd)
-	focus := focusOmarchy(hwnd)
-	logf("startup: QEMU showed Omarchy's window after the hand over; taskbar button and full screen mark again, focus %v", focus)
+	focus := focusSigmaOS(hwnd)
+	logf("startup: QEMU showed SigmaOS's window after the hand over; taskbar button and full screen mark again, focus %v", focus)
 }
 
 // windowShowsDesktop reads the window's picture through the compositor, as

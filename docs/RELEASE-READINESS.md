@@ -3,33 +3,33 @@
 ## Current decision
 
 The current normal version is
-[`v0.8.0`](https://github.com/omacom/try-omarchy-windows/releases/tag/v0.8.0),
-published as Latest on October 1. Omarchy's window now appears once the desktop
-is drawn, Omarchy pauses while Windows sleeps, the launcher is available in
-Korean, and the guest moves to Omarchy 4.0.4 without its kernel switch. Before
+[`v0.8.0`](https://github.com/omacom/try-sigmaos-windows/releases/tag/v0.8.0),
+published as Latest on October 1. SigmaOS's window now appears once the desktop
+is drawn, SigmaOS pauses while Windows sleeps, the launcher is available in
+Korean, and the guest moves to SigmaOS 4.0.4 without its kernel switch. Before
 publishing, disks from `v0.3.0`, `v0.4.0`, `v0.6.2` and `v0.7.1` were upgraded
-with `scripts/release/smoke-guest-upgrade.py`, including Update > Omarchy, a
+with `scripts/release/smoke-guest-upgrade.py`, including Update > SigmaOS, a
 reboot, the older image and back. On the AMD laptop the signed candidate
-updated a lived-in `v0.7.1` install, ran Update > Omarchy, rebooted, powered
+updated a lived-in `v0.7.1` install, ran Update > SigmaOS, rebooted, powered
 off, relaunched and recovered from a forced rollback. See the
 [changelog](../CHANGELOG.md#v080---2026-10-01).
 
 `v0.7.0` and `v0.7.1` (September 30 and October 1) added the importer that
-moves a trial into a real Omarchy install, then hardened it after a security
+moves a trial into a real SigmaOS install, then hardened it after a security
 review. `v0.6.0` to `v0.6.2` (September 27 to 29) added drops into apps,
 1Password unlock with Windows Hello, live port forwards, package catch-up,
 the Alt+Tab setting and key-only SSH for the quick-start account; see the
 [v0.6.1 record](evidence/V061-SIGNED-CANDIDATE-2026-09-29.md) and
 [v0.6.0 record](evidence/V060-SIGNED-CANDIDATE-2026-09-27.md).
-[`v0.5.0`](https://github.com/omacom/try-omarchy-windows/releases/tag/v0.5.0)
+[`v0.5.0`](https://github.com/omacom/try-sigmaos-windows/releases/tag/v0.5.0)
 added opt-in Windows Hello sudo on September 26; see its
 [record](evidence/V050-SIGNED-CANDIDATE-2026-09-26.md).
-[`v0.4.0`](https://github.com/omacom/try-omarchy-windows/releases/tag/v0.4.0)
+[`v0.4.0`](https://github.com/omacom/try-sigmaos-windows/releases/tag/v0.4.0)
 shipped earlier the same day with default pinch and Ctrl+Alt+End; see its
 [record](evidence/V040-SIGNED-CANDIDATE-2026-09-26.md).
 The previous version,
-[`v0.3.0`](https://github.com/omacom/try-omarchy-windows/releases/tag/v0.3.0),
-was published as Latest on September 24. [Publish run 35978943238](https://github.com/omacom/try-omarchy-windows/actions/runs/35978943238)
+[`v0.3.0`](https://github.com/omacom/try-sigmaos-windows/releases/tag/v0.3.0),
+was published as Latest on September 24. [Publish run 35978943238](https://github.com/omacom/try-sigmaos-windows/actions/runs/35978943238)
 passed signing and public asset checks. The signed launcher SHA-256 is
 `906356dc484c1d6e61f50d4fd28e42762ada06c514961ca41ef2aeef64d7e0f5`, and the
 public `SHA256SUMS` digest is
@@ -42,7 +42,7 @@ untested. Broader user reports continue to guide hardware fixes.
 
 ### Previous releases
 
-[`v0.2.0`](https://github.com/omacom/try-omarchy-windows/releases/tag/v0.2.0)
+[`v0.2.0`](https://github.com/omacom/try-sigmaos-windows/releases/tag/v0.2.0)
 was published September 23, 2026 and remains available as the prior release. It
 ships native in-guest Settings, battery mirroring, r19 live RAM reclamation,
 approved Windows app launch and revocation, and fullscreen monitor selection.
@@ -51,7 +51,7 @@ documents its upgrade, GPU boot, preserved data, application bridge, and
 interrupted-update recovery.
 
 The first normal 0.x version,
-[`v0.1.0`](https://github.com/omacom/try-omarchy-windows/releases/tag/v0.1.0),
+[`v0.1.0`](https://github.com/omacom/try-sigmaos-windows/releases/tag/v0.1.0),
 was published September 23, 2026. It passed guest build, headless boot smoke,
 asset verification, signing, and physical Windows acceptance on the available
 AMD laptop. Its pinned source is commit
@@ -59,7 +59,7 @@ AMD laptop. Its pinned source is commit
 [signed candidate record](evidence/V0.1.0-SIGNED-CANDIDATE-2026-09-23.md)
 documents the exact test binary, upgrade, clean boot, recovery, backup,
 restore, and uninstall. The
-[publish workflow](https://github.com/omacom/try-omarchy-windows/actions/runs/35846137627)
+[publish workflow](https://github.com/omacom/try-sigmaos-windows/actions/runs/35846137627)
 passed its public asset and feed checks. The published executable is a fresh
 signature of that pinned source; its SHA-256 is
 `1341a87d90298267341714f5d1724b47969e934fa71cb52c0430fc65d4e61c9e`.
@@ -87,15 +87,15 @@ below and use reports from this normal 0.x release to prioritize further work.
   pass from the earlier Intel/NVIDIA preview-runtime result. On that earlier
   configuration, OpenGL worked but Vulkan initialization failed. The Intel/
   NVIDIA PC is currently unavailable for Windows testing.
-- The app uses the official Omarchy logo in its icon, is named Try Omarchy and
+- The app uses the official SigmaOS logo in its icon, is named Try SigmaOS and
   identifies the publisher as Omacom. The repository lives in the Omacom
-  organization and omarchy.org links to it from its homepage, so the logo is
-  used by an Omacom project under the [brand terms](https://omarchy.org/brand/).
+  organization and sigmaos.org links to it from its homepage, so the logo is
+  used by an Omacom project under the [brand terms](https://sigmaos.org/brand/).
   Releases stay Authenticode-signed by Brandon South.
 
 ## Brand and product experience pass
 
-The live [Try Omarchy site](https://tryomarchy.com/) uses the same Omarchy
+The live [Try SigmaOS site](https://trysigmaos.com/) uses the same SigmaOS
 mark as the Windows app and the same green accent. Its download serves the
 Latest launcher. On September 24 the live download matched the
 published launcher hash and the version text named `v0.3.0`. Its setup and uninstall descriptions
@@ -106,11 +106,11 @@ redirect points to the published Latest launcher.
 On September 29, the live Windows setup steps and shared-account FAQ were
 checked against v0.6.2: the account choice comes before the download, your own
 account is the default, and quick-start SSH accepts only keys. The separate
-tryomarchy.com deployment is live; the upstream
-[Omarchy site PR #461](https://github.com/omacom/omarchy-site/pull/461)
+trysigmaos.com deployment is live; the upstream
+[SigmaOS site PR #461](https://github.com/omacom/sigmaos-site/pull/461)
 remains open.
 The site's macOS link and the README now point to
-`https://github.com/omacom/try-omarchy`; the live support answer points to the
+`https://github.com/omacom/try-sigmaos`; the live support answer points to the
 built-in diagnostics and GitHub bug-report flow.
 
 The Windows About window was checked on the AMD laptop from an isolated source
@@ -124,11 +124,11 @@ The clean install revealed a shortcut collision between separate installations.
 The signed test copy's Start Menu links were repaired to the original target.
 The source now preserves links owned by another installation and gives
 command-line restores folder-local launchers (PRs
-[#154](https://github.com/omacom/try-omarchy-windows/pull/154) and
-[#156](https://github.com/omacom/try-omarchy-windows/pull/156)). These fixes
+[#154](https://github.com/omacom/try-sigmaos-windows/pull/154) and
+[#156](https://github.com/omacom/try-sigmaos-windows/pull/156)). These fixes
 postdate the old signed draft. The first signed `v0.1.0` candidate preserved the
 existing links during a clean install, but offered the same unavailable Start
-Menu choice again on the next boot. [PR #162](https://github.com/omacom/try-omarchy-windows/pull/162)
+Menu choice again on the next boot. [PR #162](https://github.com/omacom/try-sigmaos-windows/pull/162)
 placed launchers beside a second installation and recorded the choice. The
 re-signed binary passed both the first-run collision and repeat-launch checks
 on the laptop.
@@ -178,16 +178,16 @@ live audio switching with r20c. The previous `v0.2.0` release shipped in-guest
 host Settings, battery mirroring, measured live RAM reclamation, the approved-app
 launch bridge, and fullscreen monitor choice. Windows Hello sudo shipped as an
 opt-in feature in `v0.5.0`; password fallback remains available. True LAN
-bridging ([#166](https://github.com/omacom/try-omarchy-windows/issues/166)) is
+bridging ([#166](https://github.com/omacom/try-sigmaos-windows/issues/166)) is
 closed for now: a TAP bridge passed in VMs but needs physical Ethernet and two
 hand-installed drivers, so NAT and port forwarding remain the only network mode.
 The current user base of thousands with relatively few reports is
 positive evidence about the everyday path; broad hardware and Windows 10
 acceptance are not 1.0 gates. Automatic pinch shipped in `v0.4.0`; its
 acceptance limits are in [PINCH-ZOOM.md](PINCH-ZOOM.md). Windows on ARM
-([#131](https://github.com/omacom/try-omarchy-windows/issues/131)) is closed until
+([#131](https://github.com/omacom/try-sigmaos-windows/issues/131)) is closed until
 there is demand and someone to test it, so it cannot be claimed as supported.
-Interface translation ([#127](https://github.com/omacom/try-omarchy-windows/issues/127))
+Interface translation ([#127](https://github.com/omacom/try-sigmaos-windows/issues/127))
 covers all of Settings in Korean and the setup screens and Settings section
 titles in Simplified Chinese; the tray, recovery dialogs and status text are
 still English only.

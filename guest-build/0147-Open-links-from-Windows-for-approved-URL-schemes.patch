@@ -4,8 +4,8 @@ Date: Tue, 13 Oct 2026 17:50:29 +0900
 Subject: [PATCH] Open links from Windows for approved URL schemes
 
 ---
- .../usr/local/lib/try-omarchy/agent           |  44 +-
- .../usr/local/lib/try-omarchy/url-schemes     | 383 ++++++++++++++++
+ .../usr/local/lib/try-sigmaos/agent           |  44 +-
+ .../usr/local/lib/try-sigmaos/url-schemes     | 383 ++++++++++++++++
  guest/scripts/finalize-rootfs.sh              |   4 +-
  guest/tests/test_aquamarine_contract.py       |   2 +-
  guest/tests/test_battery_details.py           |   2 +-
@@ -22,24 +22,24 @@ Subject: [PATCH] Open links from Windows for approved URL schemes
  guest/tests/test_windows_volume_sync.py       |   2 +-
  guest/tests/verify.py                         |   3 +-
  17 files changed, 858 insertions(+), 17 deletions(-)
- create mode 100755 guest/factory-overlay/usr/local/lib/try-omarchy/url-schemes
+ create mode 100755 guest/factory-overlay/usr/local/lib/try-sigmaos/url-schemes
  create mode 100644 guest/tests/test_url_schemes.py
 
-diff --git a/guest/factory-overlay/usr/local/lib/try-omarchy/agent b/guest/factory-overlay/usr/local/lib/try-omarchy/agent
+diff --git a/guest/factory-overlay/usr/local/lib/try-sigmaos/agent b/guest/factory-overlay/usr/local/lib/try-sigmaos/agent
 index 127e893..c5aab74 100755
---- a/guest/factory-overlay/usr/local/lib/try-omarchy/agent
-+++ b/guest/factory-overlay/usr/local/lib/try-omarchy/agent
-@@ -11,16 +11,24 @@ host=${TRY_OMARCHY_AGENT_HOST:-10.0.2.2}
- port=${TRY_OMARCHY_AGENT_PORT:-4451}
- set_time=${TRY_OMARCHY_SET_TIME:-date -s}
- fill_dir=${TRY_OMARCHY_FILL_DIR:-/var/tmp}
+--- a/guest/factory-overlay/usr/local/lib/try-sigmaos/agent
++++ b/guest/factory-overlay/usr/local/lib/try-sigmaos/agent
+@@ -11,16 +11,24 @@ host=${TRY_SIGMAOS_AGENT_HOST:-10.0.2.2}
+ port=${TRY_SIGMAOS_AGENT_PORT:-4451}
+ set_time=${TRY_SIGMAOS_SET_TIME:-date -s}
+ fill_dir=${TRY_SIGMAOS_FILL_DIR:-/var/tmp}
 -version=5
 +version=6
- health_probe=${TRY_OMARCHY_HEALTH_PROBE:-/usr/local/lib/try-omarchy/compositor-health}
- app_sync=${TRY_OMARCHY_APP_SYNC:-/usr/local/lib/try-omarchy/approved-apps-sync}
-+url_schemes=${TRY_OMARCHY_URL_SCHEMES:-/usr/local/lib/try-omarchy/url-schemes}
-+url_state=${TRY_OMARCHY_URL_STATE:-/run/try-omarchy/url-schemes-approved}
-+write_lock=${TRY_OMARCHY_AGENT_WRITE_LOCK:-/run/try-omarchy/agent-write.lock}
+ health_probe=${TRY_SIGMAOS_HEALTH_PROBE:-/usr/local/lib/try-sigmaos/compositor-health}
+ app_sync=${TRY_SIGMAOS_APP_SYNC:-/usr/local/lib/try-sigmaos/approved-apps-sync}
++url_schemes=${TRY_SIGMAOS_URL_SCHEMES:-/usr/local/lib/try-sigmaos/url-schemes}
++url_state=${TRY_SIGMAOS_URL_STATE:-/run/try-sigmaos/url-schemes-approved}
++write_lock=${TRY_SIGMAOS_AGENT_WRITE_LOCK:-/run/try-sigmaos/agent-write.lock}
  max_drift=2
  # Space left free while zero-filling, so running programs keep working.
  fill_reserve_mib=512
@@ -64,9 +64,9 @@ index 127e893..c5aab74 100755
 +  local line=$1 target now drift report
    case $line in
      apps\ *)
-       if [[ -n ${TRY_OMARCHY_APP_SYNC:-} ]]; then
+       if [[ -n ${TRY_SIGMAOS_APP_SYNC:-} ]]; then
 @@ -68,6 +76,30 @@ handle() {
-         printf '%s\n' "${line#apps }" | runuser -u omarchy -- "$app_sync" || echo 'could not sync approved Windows apps' >&2
+         printf '%s\n' "${line#apps }" | runuser -u sigmaos -- "$app_sync" || echo 'could not sync approved Windows apps' >&2
        fi
        ;;
 +    url-approved\ *)
@@ -94,7 +94,7 @@ index 127e893..c5aab74 100755
 +      echo 'did not open a link from Windows' >&2
 +      ;;
      battery-details\ *)
-       printf '%s\n' "${line#battery-details }" | /usr/local/lib/try-omarchy/battery-apply --details ||
+       printf '%s\n' "${line#battery-details }" | /usr/local/lib/try-sigmaos/battery-apply --details ||
          echo 'could not apply host battery details' >&2
 @@ -101,16 +133,20 @@ if [[ ${1:-} == --handle ]]; then
    exit 0
@@ -102,7 +102,7 @@ index 127e893..c5aab74 100755
  
 +mkdir -p -- "${write_lock%/*}" 2>/dev/null || true
  # A restarted agent may reconnect to an older launcher with no details message.
- /usr/local/lib/try-omarchy/battery-apply --offline || true
+ /usr/local/lib/try-sigmaos/battery-apply --offline || true
  while :; do
 +  # Every connection starts with links disabled until the launcher sends approvals.
 +  rm -f -- "$url_state"
@@ -118,11 +118,11 @@ index 127e893..c5aab74 100755
        sleep 5
      done
    ) &
-diff --git a/guest/factory-overlay/usr/local/lib/try-omarchy/url-schemes b/guest/factory-overlay/usr/local/lib/try-omarchy/url-schemes
+diff --git a/guest/factory-overlay/usr/local/lib/try-sigmaos/url-schemes b/guest/factory-overlay/usr/local/lib/try-sigmaos/url-schemes
 new file mode 100755
 index 0000000..db98fcc
 --- /dev/null
-+++ b/guest/factory-overlay/usr/local/lib/try-omarchy/url-schemes
++++ b/guest/factory-overlay/usr/local/lib/try-sigmaos/url-schemes
 @@ -0,0 +1,383 @@
 +#!/usr/bin/env python3
 +"""Open links from Windows only for URL schemes the user approved in host Settings.
@@ -160,13 +160,13 @@ index 0000000..db98fcc
 +MAX_URL = 2048
 +HANDLER = "x-scheme-handler/"
 +
-+STATE = os.environ.get("TRY_OMARCHY_URL_STATE", "/run/try-omarchy/url-schemes-approved")
-+RATE = os.environ.get("TRY_OMARCHY_URL_RATE", "/run/try-omarchy/url-open.rate")
-+USER = os.environ.get("TRY_OMARCHY_URL_USER", "omarchy")
-+XDG_OPEN = os.environ.get("TRY_OMARCHY_XDG_OPEN", "/usr/bin/xdg-open")
-+XDG_MIME = os.environ.get("TRY_OMARCHY_XDG_MIME", "/usr/bin/xdg-mime")
-+NOTIFY = os.environ.get("TRY_OMARCHY_NOTIFY", "/usr/bin/notify-send")
-+SYSTEMCTL = os.environ.get("TRY_OMARCHY_SYSTEMCTL", "/usr/bin/systemctl")
++STATE = os.environ.get("TRY_SIGMAOS_URL_STATE", "/run/try-sigmaos/url-schemes-approved")
++RATE = os.environ.get("TRY_SIGMAOS_URL_RATE", "/run/try-sigmaos/url-open.rate")
++USER = os.environ.get("TRY_SIGMAOS_URL_USER", "sigmaos")
++XDG_OPEN = os.environ.get("TRY_SIGMAOS_XDG_OPEN", "/usr/bin/xdg-open")
++XDG_MIME = os.environ.get("TRY_SIGMAOS_XDG_MIME", "/usr/bin/xdg-mime")
++NOTIFY = os.environ.get("TRY_SIGMAOS_NOTIFY", "/usr/bin/notify-send")
++SYSTEMCTL = os.environ.get("TRY_SIGMAOS_SYSTEMCTL", "/usr/bin/systemctl")
 +
 +# Discovery bounds: candidates come from plain readdir of the XDG application dirs.
 +MAX_DIRS = 16
@@ -175,7 +175,7 @@ index 0000000..db98fcc
 +MAX_QUERIES = 64
 +QUERY_TIMEOUT = 2
 +REPORT_BUDGET = 10
-+REJECTED = "A link from Windows was not opened. Check Links from Windows in Try Omarchy Settings."
++REJECTED = "A link from Windows was not opened. Check Links from Windows in Try SigmaOS Settings."
 +
 +
 +class Rejected(Exception):
@@ -323,8 +323,8 @@ index 0000000..db98fcc
 +    data_dirs = (environment.get("XDG_DATA_DIRS") or "/usr/local/share:/usr/share").split(":")
 +    roots = [data_home, *data_dirs, "/usr/local/share", "/usr/share",
 +             os.path.join(home, ".local/share/flatpak/exports/share"), "/var/lib/flatpak/exports/share"]
-+    if "TRY_OMARCHY_URL_APP_DIRS" in os.environ:
-+        return os.environ["TRY_OMARCHY_URL_APP_DIRS"].split(":")[:MAX_DIRS]
++    if "TRY_SIGMAOS_URL_APP_DIRS" in os.environ:
++        return os.environ["TRY_SIGMAOS_URL_APP_DIRS"].split(":")[:MAX_DIRS]
 +    result = []
 +    for root in roots:
 +        path = os.path.join(root, "applications")
@@ -399,7 +399,7 @@ index 0000000..db98fcc
 +    try:
 +        user = desktop_user()
 +        environment = session_environment(user)
-+        for key in ("TRY_OMARCHY_URL_USER", "TRY_OMARCHY_URL_APP_DIRS", "TRY_OMARCHY_XDG_MIME"):
++        for key in ("TRY_SIGMAOS_URL_USER", "TRY_SIGMAOS_URL_APP_DIRS", "TRY_SIGMAOS_XDG_MIME"):
 +            if key in os.environ:
 +                environment[key] = os.environ[key]
 +        # Desktop files under the user's home are read as that user, never as root.
@@ -440,7 +440,7 @@ index 0000000..db98fcc
 +
 +def notify(user: pwd.struct_passwd, environment: dict[str, str]) -> None:
 +    try:
-+        subprocess.run([NOTIFY, "Try Omarchy", REJECTED], env=environment, stdin=subprocess.DEVNULL,
++        subprocess.run([NOTIFY, "Try SigmaOS", REJECTED], env=environment, stdin=subprocess.DEVNULL,
 +                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=3, cwd="/",
 +                       **user_options(user))
 +    except (OSError, subprocess.SubprocessError):
@@ -512,21 +512,21 @@ index 046c988..2dd5a66 100755
 --- a/guest/scripts/finalize-rootfs.sh
 +++ b/guest/scripts/finalize-rootfs.sh
 @@ -139,6 +139,7 @@ compat_paths=(
-   usr/share/applications/try-omarchy-host-settings.desktop
-   usr/local/bin/try-omarchy-windows-app
-   usr/local/lib/try-omarchy/approved-apps-sync
-+  usr/local/lib/try-omarchy/url-schemes
+   usr/share/applications/try-sigmaos-host-settings.desktop
+   usr/local/bin/try-sigmaos-windows-app
+   usr/local/lib/try-sigmaos/approved-apps-sync
++  usr/local/lib/try-sigmaos/url-schemes
    etc/systemd/user/clipboard-bridge.service
-   etc/systemd/user/omarchy-fcitx5.service.d/10-try-omarchy.conf
+   etc/systemd/user/sigmaos-fcitx5.service.d/10-try-sigmaos.conf
    etc/systemd/user/graphical-session.target.wants/clipboard-bridge.service
-@@ -248,7 +249,8 @@ tar -C / -cf /usr/share/try-omarchy/compat-overlay.tar "${compat_paths[@]}"
+@@ -248,7 +249,8 @@ tar -C / -cf /usr/share/try-sigmaos/compat-overlay.tar "${compat_paths[@]}"
  # Revision 58 receives large clipboard frames without suffix-pattern stalls.
  # Revision 59 restores the Windows audio default when the QEMU transport is picked.
  # Revision 61 delivers the QEMU CPU cursor profile and patched package offer.
 -compat_revision=61
 +# Revision 62 opens links from Windows for approved URL schemes.
 +compat_revision=62
- printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-omarchy/compat-version
+ printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-sigmaos/compat-version
  
  # Fail the build if DKMS or networking modules were not packaged for this kernel.
 diff --git a/guest/tests/test_aquamarine_contract.py b/guest/tests/test_aquamarine_contract.py
@@ -534,13 +534,13 @@ index f7a8268..73a5911 100644
 --- a/guest/tests/test_aquamarine_contract.py
 +++ b/guest/tests/test_aquamarine_contract.py
 @@ -76,7 +76,7 @@ class AquamarineContractTests(unittest.TestCase):
-         runtime = (GUEST / 'scripts/register-omarchy-runtime.sh').read_text()
+         runtime = (GUEST / 'scripts/register-sigmaos-runtime.sh').read_text()
          self.assertIn('depend = aquamarine>={version}', runtime)
          finalizer = (GUEST / 'scripts/finalize-rootfs.sh').read_text()
 -        self.assertIn('compat_revision=61', finalizer)
 +        self.assertIn('compat_revision=62', finalizer)
-         self.assertIn('cp /usr/share/try-omarchy/repo/*.pkg.tar.zst', finalizer)
-         self.assertIn('usr/share/try-omarchy/skel-fragments/hypr-monitors-qemu.append.lua', finalizer)
+         self.assertIn('cp /usr/share/try-sigmaos/repo/*.pkg.tar.zst', finalizer)
+         self.assertIn('usr/share/try-sigmaos/skel-fragments/hypr-monitors-qemu.append.lua', finalizer)
          repo = (GUEST / 'scripts/register-local-repository.sh').read_text()
 diff --git a/guest/tests/test_battery_details.py b/guest/tests/test_battery_details.py
 index 1b51e57..15084d5 100644
@@ -552,8 +552,8 @@ index 1b51e57..15084d5 100644
          finalize = (GUEST / "scripts/finalize-rootfs.sh").read_text()
 -        self.assertIn("compat_revision=61", finalize)
 +        self.assertIn("compat_revision=62", finalize)
-         self.assertIn("usr/src/try-omarchy-battery-1.1.0", finalize)
-         self.assertIn("usr/local/lib/try-omarchy/update-battery-dkms", finalize)
+         self.assertIn("usr/src/try-sigmaos-battery-1.1.0", finalize)
+         self.assertIn("usr/local/lib/try-sigmaos/update-battery-dkms", finalize)
          self.assertIn('PACKAGE_VERSION="1.1.0"', (MODULE_SOURCE.parent / "dkms.conf").read_text())
 diff --git a/guest/tests/test_clipboard_pull.py b/guest/tests/test_clipboard_pull.py
 index fdf2c44..45b9b0e 100644
@@ -576,7 +576,7 @@ index 642a3c4..4715b0e 100644
 -        self.assertIn('compat_revision=61', finalizer)
 +        self.assertIn('compat_revision=62', finalizer)
          for name in ['agent', 'compositor-health']:
-             self.assertIn('  usr/local/lib/try-omarchy/' + name, finalizer)
+             self.assertIn('  usr/local/lib/try-sigmaos/' + name, finalizer)
          self.assertTrue(HELPER.stat().st_mode & 0o111)
 diff --git a/guest/tests/test_guest_qol.py b/guest/tests/test_guest_qol.py
 index f14e729..ec88687 100644
@@ -588,9 +588,9 @@ index f14e729..ec88687 100644
          paths = finalize.split("compat_paths=(", 1)[1].split(")", 1)[0]
 -        self.assertIn("compat_revision=61", finalize)
 +        self.assertIn("compat_revision=62", finalize)
-         for path in ("usr/local/bin/omarchy-native-screensaver-text", "usr/local/lib/try-omarchy/install-guest-qol", "usr/share/try-omarchy/guest-qol", "usr/local/bin/omarchy-windows-audio-bridge"):
+         for path in ("usr/local/bin/sigmaos-native-screensaver-text", "usr/local/lib/try-sigmaos/install-guest-qol", "usr/share/try-sigmaos/guest-qol", "usr/local/bin/sigmaos-windows-audio-bridge"):
              self.assertIn(path, paths)
-         self.assertNotIn("etc/fonts/conf.d/30-try-omarchy.conf", paths)
+         self.assertNotIn("etc/fonts/conf.d/30-try-sigmaos.conf", paths)
 diff --git a/guest/tests/test_live_update.py b/guest/tests/test_live_update.py
 index 15a39ba..9efe36d 100644
 --- a/guest/tests/test_live_update.py
@@ -601,16 +601,16 @@ index 15a39ba..9efe36d 100644
          finalizer = (GUEST / 'scripts/finalize-rootfs.sh').read_text()
 -        self.assertIn('compat_revision=61', finalizer)
 +        self.assertIn('compat_revision=62', finalizer)
-         for path in ['usr/local/lib/try-omarchy/live-update', 'etc/pacman.d/hooks/00-try-omarchy-live-update.hook', 'etc/pacman.d/hooks/zz-try-omarchy-live-update.hook']:
+         for path in ['usr/local/lib/try-sigmaos/live-update', 'etc/pacman.d/hooks/00-try-sigmaos-live-update.hook', 'etc/pacman.d/hooks/zz-try-sigmaos-live-update.hook']:
              self.assertIn(path, finalizer)
-         pre = (GUEST / 'factory-overlay/etc/pacman.d/hooks/00-try-omarchy-live-update.hook').read_text()
+         pre = (GUEST / 'factory-overlay/etc/pacman.d/hooks/00-try-sigmaos-live-update.hook').read_text()
 diff --git a/guest/tests/test_native_nightlight.py b/guest/tests/test_native_nightlight.py
 index 6ea0ac9..331d686 100644
 --- a/guest/tests/test_native_nightlight.py
 +++ b/guest/tests/test_native_nightlight.py
 @@ -214,5 +214,5 @@ class PersistentNightlightTests(unittest.TestCase):
-         catch_up = (self.overlay / 'usr/local/lib/try-omarchy/catch-up').read_text()
-         for path in ['usr/local/bin/omarchy-native-nightlight', 'usr/local/share/try-omarchy/nightlight.frag', 'usr/local/lib/try-omarchy/install-nightlight', 'usr/share/try-omarchy/nightlight']:
+         catch_up = (self.overlay / 'usr/local/lib/try-sigmaos/catch-up').read_text()
+         for path in ['usr/local/bin/sigmaos-native-nightlight', 'usr/local/share/try-sigmaos/nightlight.frag', 'usr/local/lib/try-sigmaos/install-nightlight', 'usr/share/try-sigmaos/nightlight']:
              self.assertIn(path, finalizer)
 -        self.assertIn('compat_revision=61', finalizer)
 +        self.assertIn('compat_revision=62', finalizer)
@@ -622,11 +622,11 @@ index 774317e..1e038a7 100644
 @@ -116,7 +116,7 @@ for (const state of [null, {screensaverStateKnown:false}, {screensaverStateKnown
      def test_compatibility_overlay_and_catch_up_revision(self):
          finalizer = (GUEST / 'scripts/finalize-rootfs.sh').read_text()
-         catch_up = (GUEST / 'factory-overlay/usr/local/lib/try-omarchy/catch-up').read_text()
+         catch_up = (GUEST / 'factory-overlay/usr/local/lib/try-sigmaos/catch-up').read_text()
 -        self.assertIn('compat_revision=61', finalizer)
 +        self.assertIn('compat_revision=62', finalizer)
-         self.assertIn('usr/share/try-omarchy/notifications', finalizer)
-         self.assertIn('usr/local/lib/try-omarchy/install-notifications', finalizer)
+         self.assertIn('usr/share/try-sigmaos/notifications', finalizer)
+         self.assertIn('usr/local/lib/try-sigmaos/install-notifications', finalizer)
          self.assertIn('previous_revision < 52', catch_up)
 diff --git a/guest/tests/test_overlay_scripts.py b/guest/tests/test_overlay_scripts.py
 index b4afb4e..61e32f7 100644
@@ -647,7 +647,7 @@ index b4afb4e..61e32f7 100644
 +        self.assertEqual(monitors.read_text(), "-- user cursor config\n")
 +
      def test_quick_start_disk_gets_key_only_ssh_once(self) -> None:
-         dropin = self.root / "sshd_config.d/90-try-omarchy-quick-start.conf"
+         dropin = self.root / "sshd_config.d/90-try-sigmaos-quick-start.conf"
          self.state.mkdir(parents=True)
 diff --git a/guest/tests/test_qt612_palette.py b/guest/tests/test_qt612_palette.py
 index 79e5de2..b5ebda9 100644
@@ -659,8 +659,8 @@ index 79e5de2..b5ebda9 100644
          paths = finalizer.split('compat_paths=(', 1)[1].split(')', 1)[0]
 -        self.assertIn('compat_revision=61', finalizer)
 +        self.assertIn('compat_revision=62', finalizer)
-         self.assertIn('usr/local/lib/try-omarchy/install-qt612-palette', paths)
-         self.assertIn('usr/share/try-omarchy/qt612-palette', paths)
+         self.assertIn('usr/local/lib/try-sigmaos/install-qt612-palette', paths)
+         self.assertIn('usr/share/try-sigmaos/qt612-palette', paths)
          self.assertEqual(self.build_spec['upstream']['packageRelease'], 10)
 diff --git a/guest/tests/test_snapper_guest.py b/guest/tests/test_snapper_guest.py
 index 22d0ca8..dacfd17 100644
@@ -699,8 +699,8 @@ index 0000000..44764fb
 +
 +GUEST = Path(__file__).resolve().parents[1]
 +OVERLAY = GUEST / "factory-overlay"
-+HELPER = OVERLAY / "usr/local/lib/try-omarchy/url-schemes"
-+AGENT = OVERLAY / "usr/local/lib/try-omarchy/agent"
++HELPER = OVERLAY / "usr/local/lib/try-sigmaos/url-schemes"
++AGENT = OVERLAY / "usr/local/lib/try-sigmaos/agent"
 +
 +_loader = SourceFileLoader("url_schemes", str(HELPER))
 +_spec = importlib.util.spec_from_loader("url_schemes", _loader)
@@ -792,13 +792,13 @@ index 0000000..44764fb
 +        self.fake("systemctl", "cat <<'EOF'\nWAYLAND_DISPLAY=wayland-1\nXDG_DATA_DIRS=/nowhere\nODD=$'a\\nb'\nEOF")
 +        self.rates = 0
 +        self.env = dict(os.environ,
-+                        TRY_OMARCHY_URL_STATE=str(self.state),
-+                        TRY_OMARCHY_URL_USER=pwd.getpwuid(os.geteuid()).pw_name,
-+                        TRY_OMARCHY_XDG_OPEN=str(self.bin / "xdg-open"),
-+                        TRY_OMARCHY_XDG_MIME=str(self.bin / "xdg-mime"),
-+                        TRY_OMARCHY_NOTIFY=str(self.bin / "notify-send"),
-+                        TRY_OMARCHY_SYSTEMCTL=str(self.bin / "systemctl"),
-+                        TRY_OMARCHY_URL_APP_DIRS=str(self.apps))
++                        TRY_SIGMAOS_URL_STATE=str(self.state),
++                        TRY_SIGMAOS_URL_USER=pwd.getpwuid(os.geteuid()).pw_name,
++                        TRY_SIGMAOS_XDG_OPEN=str(self.bin / "xdg-open"),
++                        TRY_SIGMAOS_XDG_MIME=str(self.bin / "xdg-mime"),
++                        TRY_SIGMAOS_NOTIFY=str(self.bin / "notify-send"),
++                        TRY_SIGMAOS_SYSTEMCTL=str(self.bin / "systemctl"),
++                        TRY_SIGMAOS_URL_APP_DIRS=str(self.apps))
 +        self.desktop("zoom.desktop", "x-scheme-handler/zoommtg;application/x-zoom;")
 +        self.desktop("steam.desktop", "x-scheme-handler/steam;x-scheme-handler/http;")
 +
@@ -824,7 +824,7 @@ index 0000000..44764fb
 +            # A fresh gate per call, so the one-per-second limit is tested on its own.
 +            self.rates += 1
 +            rate = self.root / f"rate{self.rates}"
-+        return self.helper("open", b64(url), TRY_OMARCHY_URL_RATE=str(rate))
++        return self.helper("open", b64(url), TRY_SIGMAOS_URL_RATE=str(rate))
 +
 +    def wait_opened(self) -> list[str]:
 +        deadline = time.monotonic() + 5
@@ -892,7 +892,7 @@ index 0000000..44764fb
 +        self.fake("systemctl", "exit 1")
 +        result = self.open(url)
 +        self.assertIn("no-session", result.stderr)
-+        result = self.helper("open", "@@@", TRY_OMARCHY_URL_RATE=str(self.root / "rate-bad"))
++        result = self.helper("open", "@@@", TRY_SIGMAOS_URL_RATE=str(self.root / "rate-bad"))
 +        self.assertIn("bad-encoding", result.stderr)
 +        for raw in REJECT:
 +            self.assertEqual(self.open(raw).returncode, 1, raw)
@@ -901,7 +901,7 @@ index 0000000..44764fb
 +        notices = self.notified.read_text().splitlines()
 +        self.assertEqual(len(notices), 5 + len(REJECT))
 +        for notice in notices:
-+            self.assertEqual(notice, f"Try Omarchy|{urls.REJECTED}|")
++            self.assertEqual(notice, f"Try SigmaOS|{urls.REJECTED}|")
 +        self.assertNotIn("secret", self.notified.read_text())
 +
 +    def test_one_open_per_second(self) -> None:
@@ -963,8 +963,8 @@ index 0000000..44764fb
 +
 +class AgentLinkTests(HelperCase):
 +    def agent_env(self, **extra: str) -> dict[str, str]:
-+        return dict(self.env, **dict(dict(TRY_OMARCHY_URL_SCHEMES=str(HELPER),
-+                                          TRY_OMARCHY_URL_RATE=str(self.root / "rate")), **extra))
++        return dict(self.env, **dict(dict(TRY_SIGMAOS_URL_SCHEMES=str(HELPER),
++                                          TRY_SIGMAOS_URL_RATE=str(self.root / "rate")), **extra))
 +
 +    def handle(self, *lines: str) -> subprocess.CompletedProcess:
 +        return subprocess.run([str(AGENT), "--handle"], input="".join(line + "\n" for line in lines),
@@ -998,7 +998,7 @@ index 0000000..44764fb
 +    def test_bare_or_malformed_open_is_rejected(self) -> None:
 +        for line in ["open-url", "open-url ", "open-url\t" + b64("zoommtg:join")]:
 +            self.rates += 1
-+            env = self.agent_env(TRY_OMARCHY_URL_RATE=str(self.root / f"agent-rate{self.rates}"))
++            env = self.agent_env(TRY_SIGMAOS_URL_RATE=str(self.root / f"agent-rate{self.rates}"))
 +            result = subprocess.run([str(AGENT), "--handle"],
 +                                    input=f"url-approved {schemes_line(['zoommtg'])}\n{line}\n",
 +                                    env=env, capture_output=True, text=True, timeout=60)
@@ -1041,10 +1041,10 @@ index 0000000..44764fb
 +            server.bind(("127.0.0.1", 0))
 +            server.listen(1)
 +            server.settimeout(10)
-+            env = dict(os.environ, TRY_OMARCHY_AGENT_HOST="127.0.0.1", TRY_OMARCHY_AGENT_PORT=str(server.getsockname()[1]),
-+                       TRY_OMARCHY_HEALTH_PROBE=str(probe), TRY_OMARCHY_URL_SCHEMES=str(helper),
-+                       TRY_OMARCHY_URL_STATE=str(root / "run/state"),
-+                       TRY_OMARCHY_AGENT_WRITE_LOCK=str(root / "run/agent-write.lock"))
++            env = dict(os.environ, TRY_SIGMAOS_AGENT_HOST="127.0.0.1", TRY_SIGMAOS_AGENT_PORT=str(server.getsockname()[1]),
++                       TRY_SIGMAOS_HEALTH_PROBE=str(probe), TRY_SIGMAOS_URL_SCHEMES=str(helper),
++                       TRY_SIGMAOS_URL_STATE=str(root / "run/state"),
++                       TRY_SIGMAOS_AGENT_WRITE_LOCK=str(root / "run/agent-write.lock"))
 +            agent = subprocess.Popen([str(AGENT)], env=env, stdin=subprocess.DEVNULL,
 +                                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
 +            try:
@@ -1081,7 +1081,7 @@ index 0000000..44764fb
 +        paths = finalizer.split("compat_paths=(", 1)[1].split(")", 1)[0].split()
 +        self.assertIn("compat_revision=62", finalizer)
 +        self.assertIn("# Revision 62 opens links from Windows for approved URL schemes.", finalizer)
-+        for path in ("usr/local/lib/try-omarchy/url-schemes", "usr/local/lib/try-omarchy/agent"):
++        for path in ("usr/local/lib/try-sigmaos/url-schemes", "usr/local/lib/try-sigmaos/agent"):
 +            self.assertIn(path, paths)
 +            self.assertTrue((OVERLAY / path).stat().st_mode & 0o111, path)
 +
@@ -1098,7 +1098,7 @@ index d2c3327..2deea89 100644
          finalize = (Path(__file__).resolve().parents[1] / "scripts/finalize-rootfs.sh").read_text()
 -        self.assertIn("compat_revision=61", finalize)
 +        self.assertIn("compat_revision=62", finalize)
-         self.assertIn("usr/local/bin/omarchy-windows-audio-bridge", finalize)
+         self.assertIn("usr/local/bin/sigmaos-windows-audio-bridge", finalize)
  
  
 diff --git a/guest/tests/verify.py b/guest/tests/verify.py
@@ -1112,16 +1112,16 @@ index 780df10..e0ca1f0 100755
 -        "compat_revision=61" in finalize_rootfs
 +        "compat_revision=62" in finalize_rootfs
          and "usr/local/bin/mpv" in compat_paths
-         and "usr/share/dkms/modules_to_force_install/try-omarchy" in compat_paths
-         and "usr/local/lib/try-omarchy/try-omarchy-import.pyz" in compat_paths
+         and "usr/share/dkms/modules_to_force_install/try-sigmaos" in compat_paths
+         and "usr/local/lib/try-sigmaos/try-sigmaos-import.pyz" in compat_paths
 @@ -355,6 +355,7 @@ def main() -> None:
-         and (GUEST / "factory-overlay/etc/systemd/user/graphical-session.target.wants/omarchy-windows-audio-bridge.service").is_symlink()
-         and "usr/local/bin/try-omarchy-windows-app" in compat_paths
-         and "usr/local/lib/try-omarchy/approved-apps-sync" in compat_paths
-+        and "usr/local/lib/try-omarchy/url-schemes" in compat_paths
-         and "usr/share/try-omarchy/skel-fragments/hypr-monitors-qemu.append.lua" in compat_paths
+         and (GUEST / "factory-overlay/etc/systemd/user/graphical-session.target.wants/sigmaos-windows-audio-bridge.service").is_symlink()
+         and "usr/local/bin/try-sigmaos-windows-app" in compat_paths
+         and "usr/local/lib/try-sigmaos/approved-apps-sync" in compat_paths
++        and "usr/local/lib/try-sigmaos/url-schemes" in compat_paths
+         and "usr/share/try-sigmaos/skel-fragments/hypr-monitors-qemu.append.lua" in compat_paths
          and "etc/skel/.config/nvim/lua/plugins/theme.lua" in compat_paths
-         and "etc/systemd/user/omarchy-fcitx5.service.d/10-try-omarchy.conf" in compat_paths
+         and "etc/systemd/user/sigmaos-fcitx5.service.d/10-try-sigmaos.conf" in compat_paths
 -- 
 2.55.0
 

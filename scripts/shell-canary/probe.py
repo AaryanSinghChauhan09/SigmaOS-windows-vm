@@ -7,7 +7,7 @@ import subprocess
 import time
 
 RESULTS = Path('/results')
-SHELL = Path(os.environ['OMARCHY_PATH']) / 'shell'
+SHELL = Path(os.environ['SIGMAOS_PATH']) / 'shell'
 
 
 def main():
@@ -66,23 +66,23 @@ def main():
             if not any(item['visible'] and item['itemVisible'] for item in geometry):
                 raise RuntimeError('No visible bar widgets were instantiated')
             evidence['stages'].append('bar')
-            if ipc('shell', 'summon', 'omarchy.menu', '{"menu":"root"}') != 'ok':
-                raise RuntimeError('Omarchy menu component did not open')
+            if ipc('shell', 'summon', 'sigmaos.menu', '{"menu":"root"}') != 'ok':
+                raise RuntimeError('SigmaOS menu component did not open')
             time.sleep(5)
-            if ipc('shell', 'call', 'omarchy.menu', 'ping', '') != 'ok':
-                raise RuntimeError('Omarchy menu is not responding')
-            evidence['stages'].append('Omarchy menu')
-            ipc('shell', 'hide', 'omarchy.menu')
+            if ipc('shell', 'call', 'sigmaos.menu', 'ping', '') != 'ok':
+                raise RuntimeError('SigmaOS menu is not responding')
+            evidence['stages'].append('SigmaOS menu')
+            ipc('shell', 'hide', 'sigmaos.menu')
             # Win+K uses this same menu component in select mode. Sway cannot
             # supply Hyprland's live binds, so exercise the UI with sample rows.
             payload = {'mode': 'select', 'prompt': 'Keybindings',
-                       'options': ['SUPER + K  Keybindings', 'SUPER + SPACE  Omarchy menu'],
+                       'options': ['SUPER + K  Keybindings', 'SUPER + SPACE  SigmaOS menu'],
                        'width': 800, 'maxHeight': 500,
                        'selectionFile': '/tmp/canary-selection', 'doneFile': '/tmp/canary-done'}
-            if ipc('shell', 'summon', 'omarchy.menu', json.dumps(payload)) != 'ok':
+            if ipc('shell', 'summon', 'sigmaos.menu', json.dumps(payload)) != 'ok':
                 raise RuntimeError('Keybindings menu component did not open')
             time.sleep(5)
-            if ipc('shell', 'call', 'omarchy.menu', 'ping', '') != 'ok':
+            if ipc('shell', 'call', 'sigmaos.menu', 'ping', '') != 'ok':
                 raise RuntimeError('Keybindings menu is not responding')
             evidence['stages'].append('Keybindings select menu (sample rows)')
             time.sleep(10)

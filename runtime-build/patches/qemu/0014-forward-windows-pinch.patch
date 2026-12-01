@@ -1,7 +1,7 @@
-From: Try Omarchy contributors
+From: Try SigmaOS contributors
 Subject: [PATCH] SDL: opt-in Windows Precision Touchpad pinch bridge
 
-Virtio device and geometry adapted from the Try Omarchy Mac implementation.
+Virtio device and geometry adapted from the Try SigmaOS Mac implementation.
 The native path is opt-in pending physical gesture acceptance.
 
 diff --git a/include/hw/virtio/virtio-input.h b/include/hw/virtio/virtio-input.h
@@ -416,7 +416,7 @@ new file mode 100644
 +    HRESULT (WINAPI *stop)(HINTERACTIONCONTEXT);
 +} WinPinch;
 +
-+static const WCHAR win_pinch_property[] = L"TryOmarchy.PrecisionTouchpad";
++static const WCHAR win_pinch_property[] = L"TrySigmaOS.PrecisionTouchpad";
 +
 +static void win_pinch_deliver(void *opaque, const WindowsPinchFrame *frame)
 +{
@@ -556,7 +556,7 @@ new file mode 100644
 +                !p->history(id, &frames, &contacts, NULL) ||
 +                !frames || frames > MAX_FRAMES || !contacts || contacts > MAX_CONTACTS) {
 +                if (p->trace) fprintf(stderr,
-+                    "Try Omarchy pinch: history query rejected msg=%u frames=%u contacts=%u error=%lu blocked=%d\n",
++                    "Try SigmaOS pinch: history query rejected msg=%u frames=%u contacts=%u error=%lu blocked=%d\n",
 +                    msg, frames, contacts, GetLastError(), p->blocked);
 +                win_pinch_cancel(p);
 +            } else {
@@ -569,7 +569,7 @@ new file mode 100644
 +                    !frames || frames > MAX_FRAMES ||
 +                    !contacts || contacts > MAX_CONTACTS) {
 +                    if (p->trace) fprintf(stderr,
-+                        "Try Omarchy pinch: history read rejected msg=%u frames=%u contacts=%u error=%lu\n",
++                        "Try SigmaOS pinch: history read rejected msg=%u frames=%u contacts=%u error=%lu\n",
 +                        msg, frames, contacts, GetLastError());
 +                    win_pinch_cancel(p);
 +                } else if (!p->have_frame || p->frame != touch[0].pointerInfo.frameId) {
@@ -580,12 +580,12 @@ new file mode 100644
 +                        packets[i].touchInfo = touch[i];
 +                    }
 +                    if (FAILED(p->process(p->context, frames, contacts, packets))) {
-+                        if (p->trace) fprintf(stderr, "Try Omarchy pinch: interaction processing failed\n");
++                        if (p->trace) fprintf(stderr, "Try SigmaOS pinch: interaction processing failed\n");
 +                        win_pinch_cancel(p);
 +                    }
 +                }
 +                if (p->trace) fprintf(stderr,
-+                    "Try Omarchy pinch: msg=%u frames=%u contacts=%u active=%d consumed=%d blocked=%d\n",
++                    "Try SigmaOS pinch: msg=%u frames=%u contacts=%u active=%d consumed=%d blocked=%d\n",
 +                    msg, frames, contacts, p->pinch.active, p->consumed, p->blocked);
 +            }
 +            if (p->consumed) return 0;
@@ -629,7 +629,7 @@ new file mode 100644
 +    SDL_SysWMinfo info;
 +    WinPinch *p;
 +    HMODULE user;
-+    const char *enabled = g_getenv("OMARCHY_EXPERIMENTAL_PINCH");
++    const char *enabled = g_getenv("SIGMAOS_EXPERIMENTAL_PINCH");
 +    if (!enabled || strcmp(enabled, "1")) return;
 +    /* No host interception unless the dedicated device was explicitly added. */
 +    if (!object_resolve_path_type("", "virtio-pinch-device", NULL)) return;
@@ -638,7 +638,7 @@ new file mode 100644
 +    p = g_new0(WinPinch, 1);
 +    p->hwnd = info.info.win.window;
 +    p->scon = scon;
-+    p->trace = g_strcmp0(g_getenv("OMARCHY_PINCH_TRACE"), "1") == 0;
++    p->trace = g_strcmp0(g_getenv("SIGMAOS_PINCH_TRACE"), "1") == 0;
 +    user = GetModuleHandleW(L"user32.dll");
 +    p->ninput = LoadLibraryExW(L"ninput.dll", NULL, LOAD_LIBRARY_SEARCH_SYSTEM32);
 +    if (!p->ninput) goto fail;
@@ -679,13 +679,13 @@ new file mode 100644
 +    }
 +    p->vm_change = qemu_add_vm_change_state_handler(win_pinch_vm_change, p);
 +    qemu_register_reset(win_pinch_reset, p);
-+    fprintf(stderr, "Try Omarchy: experimental Precision Touchpad bridge registered\n");
++    fprintf(stderr, "Try SigmaOS: experimental Precision Touchpad bridge registered\n");
 +    return;
 +fail:
 +    if (p->context) p->destroy(p->context);
 +    if (p->ninput) FreeLibrary(p->ninput);
 +    g_free(p);
-+    fprintf(stderr, "Try Omarchy: Precision Touchpad bridge unavailable; keeping normal SDL input\n");
++    fprintf(stderr, "Try SigmaOS: Precision Touchpad bridge unavailable; keeping normal SDL input\n");
 +}
 +#else
 +static inline void win_pinch_create(struct sdl2_console *scon) {}

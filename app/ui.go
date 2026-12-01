@@ -11,7 +11,7 @@ import (
 	"unsafe"
 )
 
-// The first-run splash: a borderless dark panel in the Omarchy look - the app
+// The first-run splash: a borderless dark panel in the SigmaOS look - the app
 // icon, the wordmark, a live status line and a slim green progress bar. The
 // download goroutine writes atomics; a WM_TIMER repaints from them. Esc or
 // closing cancels the setup (nothing else is running at that point). Drag
@@ -87,7 +87,7 @@ const (
 	imageIcon         = 1
 	diNormal          = 0x0003
 
-	// The Omarchy look (Tokyo Night-ish, matching the boot splash). COLORREF
+	// The SigmaOS look (Tokyo Night-ish, matching the boot splash). COLORREF
 	// is 0x00BBGGRR.
 	colBg    = 0x00261B1A // RGB(26,27,38)
 	colBgBar = 0x003C2A28 // RGB(40,42,60)
@@ -131,7 +131,7 @@ type progressUI struct {
 }
 
 // THE app has ONE splash (launch-UX requirement: it appears at launch and
-// stays visible until the Omarchy window itself is on screen - setup must
+// stays visible until the SigmaOS window itself is on screen - setup must
 // never look like nothing is happening). The singleton is also what makes the
 // Win32 side correct: the window class registers once with one wndproc; with
 // per-phase windows, every window after the first ran the FIRST window's
@@ -278,7 +278,7 @@ func (ui *progressUI) run() {
 	defer brand.close()
 	var progressStep int32
 
-	className, _ := syscall.UTF16PtrFromString("TryOmarchySetup")
+	className, _ := syscall.UTF16PtrFromString("TrySigmaOSSetup")
 	var hHead, hTag, hText, hAccountInfo, hSuperInfo uintptr
 	var hKeySpace, hKeyK, hKeyReturn, hKeyW uintptr
 	var hLabelMenu, hLabelKeys, hLabelTerminal, hLabelClose, hCancel uintptr
@@ -584,7 +584,7 @@ func (ui *progressUI) run() {
 	hText = mk(uiText("status.preparing"), 32, 148, width-64, 44, 0, 0)
 	// Starter keybindings on screen during the boot wait (the #1 field
 	// complaint: an hour lost guessing tiling WM keys once the VM appears and
-	// this window closes). Binds verified against Omarchy v4.0.1 defaults.
+	// this window closes). Binds verified against SigmaOS v4.0.1 defaults.
 	hAccountInfo = mk("", 40, 230, width-80, 22, 0, 0)
 	hSuperInfo = mk(uiText("setup.keys.super"), 40, 256, width-80, 22, 0, 0)
 	// Two key columns; each label column widens for its longer translation and

@@ -16,7 +16,7 @@ Windows does not provide it.
 
 ## Verify inside the guest
 
-Run the repository's probe as the regular Omarchy user, inside the Windows-hosted
+Run the repository's probe as the regular SigmaOS user, inside the Windows-hosted
 guest (copy it through a shared folder, or send it through existing guest SSH):
 
 ```sh
@@ -39,7 +39,7 @@ shortcut.
 For each result, record Windows build, CPU, launcher SHA-256, runtime receipt,
 guest kernel, GPU/CPU mode, actual QEMU arguments and the nested-related runtime
 log. The same probe passing on the Linux development host proves only the
-probe's operation. A pass inside Omarchy proves a minimal nested vCPU works on
+probe's operation. A pass inside SigmaOS proves a minimal nested vCPU works on
 that combination. The diskless Linux test below adds boot/reboot/shutdown
 evidence; a full nested distribution and broader hosts still need acceptance
 before advertising general nested virtualization.
@@ -47,10 +47,10 @@ before advertising general nested virtualization.
 ## Current evidence
 
 September 21, 2026: the probe passed both on the Linux development host and inside
-the Windows-hosted Omarchy guest, including a repeat after guest reboot. The
+the Windows-hosted SigmaOS guest, including a repeat after guest reboot. The
 physical host was a Ryzen 5 5625U with Radeon graphics, Windows 11 build 26200.
 The guest ran kernel `7.2.6-arch2-1`, the public v20 runtime, GPU mode, `-cpu host`
-and `q35,accel=whpx` without the irqchip fallback. The normal Omarchy user obtained
+and `q35,accel=whpx` without the irqchip fallback. The normal SigmaOS user obtained
 KVM API 12 and exit reason 5. No launcher CPU or runtime flags were changed.
 
 See [the physical validation record](evidence/MAC-PARITY-2026-09-21.md) for artifact
@@ -75,7 +75,7 @@ python3 scripts/release/make-nested-linux-fixture.py /tmp/nested-initramfs.cpio.
 ```
 
 Supply that initramfs, a compatible Linux kernel, QEMU and its firmware to the
-Omarchy guest. Run as its ordinary user:
+SigmaOS guest. Run as its ordinary user:
 
 ```sh
 python3 check-nested-linux.py --qemu /path/to/qemu-system-x86_64 \

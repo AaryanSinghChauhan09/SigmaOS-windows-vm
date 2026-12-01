@@ -189,7 +189,7 @@ int main(void)
     return 0;
 }
 '''
-with tempfile.TemporaryDirectory(prefix='tryomarchy-sdl-hotkeys-') as temporary:
+with tempfile.TemporaryDirectory(prefix='trysigmaos-sdl-hotkeys-') as temporary:
     test = Path(temporary)
     (test / 'test.c').write_text(harness, encoding='utf-8')
     binary = test / 'test.exe'

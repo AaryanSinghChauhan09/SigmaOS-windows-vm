@@ -9,8 +9,8 @@ import (
 	"time"
 )
 
-const projectURL = "https://github.com/omacom/try-omarchy-windows"
-const websiteURL = "https://tryomarchy.com"
+const projectURL = "https://github.com/omacom/try-sigmaos-windows"
+const websiteURL = "https://trysigmaos.com"
 
 func runAbout() {
 	message := uiTextWith("about.body", map[string]string{

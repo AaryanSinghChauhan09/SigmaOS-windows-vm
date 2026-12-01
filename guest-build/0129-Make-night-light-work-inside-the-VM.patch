@@ -4,19 +4,19 @@ Date: Sun, 4 Oct 2026 17:40:39 -0400
 Subject: [PATCH] Apply manual night light through the Windows VM screen shader
 
 ---
- .../usr/local/lib/try-omarchy/catch-up        |   6 +
- .../local/lib/try-omarchy/install-nightlight  |  99 ++++++++
- .../nightlight/bin_omarchy-toggle-nightlight  |  73 ++++++
- .../try-omarchy/nightlight/manifest.json      |  20 ++
+ .../usr/local/lib/try-sigmaos/catch-up        |   6 +
+ .../local/lib/try-sigmaos/install-nightlight  |  99 ++++++++
+ .../nightlight/bin_sigmaos-toggle-nightlight  |  73 ++++++
+ .../try-sigmaos/nightlight/manifest.json      |  20 ++
  ...ll_plugins_services_nightlight_Service.qml | 139 +++++++++++
- .../usr/local/bin/omarchy-native-nightlight   | 106 +++++++++
- .../local/share/try-omarchy/nightlight.frag   |  12 +
- guest/patches/omarchy/virtio-nightlight.patch | 131 +++++++++++
+ .../usr/local/bin/sigmaos-native-nightlight   | 106 +++++++++
+ .../local/share/try-sigmaos/nightlight.frag   |  12 +
+ guest/patches/sigmaos/virtio-nightlight.patch | 131 +++++++++++
  guest/scripts/configure-rootfs.sh             |   2 +-
  guest/scripts/finalize-rootfs.sh              |   7 +-
- guest/scripts/register-omarchy-runtime.sh     |   4 +
+ guest/scripts/register-sigmaos-runtime.sh     |   4 +
  guest/spec.json                               |  21 +-
- .../nightlight/bin/omarchy-toggle-nightlight  |  59 +++++
+ .../nightlight/bin/sigmaos-toggle-nightlight  |  59 +++++
  .../plugins/services/nightlight/Service.qml   | 115 +++++++++
  guest/tests/nightlight-queue.test.js          | 106 +++++++++
  guest/tests/test_battery_details.py           |   2 +-
@@ -26,40 +26,40 @@ Subject: [PATCH] Apply manual night light through the Windows VM screen shader
  guest/tests/test_windows_volume_sync.py       |   2 +-
  guest/tests/verify.py                         |   4 +-
  21 files changed, 1127 insertions(+), 9 deletions(-)
- create mode 100755 guest/factory-overlay/usr/local/lib/try-omarchy/install-nightlight
- create mode 100644 guest/factory-overlay/usr/share/try-omarchy/nightlight/bin_omarchy-toggle-nightlight
- create mode 100644 guest/factory-overlay/usr/share/try-omarchy/nightlight/manifest.json
- create mode 100644 guest/factory-overlay/usr/share/try-omarchy/nightlight/shell_plugins_services_nightlight_Service.qml
- create mode 100755 guest/native-overlay/usr/local/bin/omarchy-native-nightlight
- create mode 100644 guest/native-overlay/usr/local/share/try-omarchy/nightlight.frag
- create mode 100644 guest/patches/omarchy/virtio-nightlight.patch
- create mode 100644 guest/tests/fixtures/nightlight/bin/omarchy-toggle-nightlight
+ create mode 100755 guest/factory-overlay/usr/local/lib/try-sigmaos/install-nightlight
+ create mode 100644 guest/factory-overlay/usr/share/try-sigmaos/nightlight/bin_sigmaos-toggle-nightlight
+ create mode 100644 guest/factory-overlay/usr/share/try-sigmaos/nightlight/manifest.json
+ create mode 100644 guest/factory-overlay/usr/share/try-sigmaos/nightlight/shell_plugins_services_nightlight_Service.qml
+ create mode 100755 guest/native-overlay/usr/local/bin/sigmaos-native-nightlight
+ create mode 100644 guest/native-overlay/usr/local/share/try-sigmaos/nightlight.frag
+ create mode 100644 guest/patches/sigmaos/virtio-nightlight.patch
+ create mode 100644 guest/tests/fixtures/nightlight/bin/sigmaos-toggle-nightlight
  create mode 100644 guest/tests/fixtures/nightlight/shell/plugins/services/nightlight/Service.qml
  create mode 100644 guest/tests/nightlight-queue.test.js
  create mode 100644 guest/tests/test_native_nightlight.py
 
-diff --git a/guest/factory-overlay/usr/local/lib/try-omarchy/catch-up b/guest/factory-overlay/usr/local/lib/try-omarchy/catch-up
+diff --git a/guest/factory-overlay/usr/local/lib/try-sigmaos/catch-up b/guest/factory-overlay/usr/local/lib/try-sigmaos/catch-up
 index c3950f7..5cd6cbb 100755
---- a/guest/factory-overlay/usr/local/lib/try-omarchy/catch-up
-+++ b/guest/factory-overlay/usr/local/lib/try-omarchy/catch-up
+--- a/guest/factory-overlay/usr/local/lib/try-sigmaos/catch-up
++++ b/guest/factory-overlay/usr/local/lib/try-sigmaos/catch-up
 @@ -44,6 +44,12 @@ if [[ -x $battery_installer ]] && { [[ ! $previous_revision =~ ^[0-9]+$ ]] || ((
    "$battery_installer"
  fi
  
 +# Upgrade only reviewed night-light defaults, preserving custom commands and services.
-+nightlight_installer=${TRY_OMARCHY_NIGHTLIGHT_INSTALLER:-/usr/local/lib/try-omarchy/install-nightlight}
++nightlight_installer=${TRY_SIGMAOS_NIGHTLIGHT_INSTALLER:-/usr/local/lib/try-sigmaos/install-nightlight}
 +if [[ -x $nightlight_installer ]] && { [[ ! $previous_revision =~ ^[0-9]+$ ]] || (( previous_revision < 51 )); }; then
 +  "$nightlight_installer" --homes "$homes"
 +fi
 +
  strip_profile_block() {
-   # Drop our appended block so the remainder can be compared with Omarchy's own file.
-   sed '/^-- BEGIN OMARCHY QEMU PROFILE$/,/^-- END OMARCHY QEMU PROFILE$/d' "$1" | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}'
-diff --git a/guest/factory-overlay/usr/local/lib/try-omarchy/install-nightlight b/guest/factory-overlay/usr/local/lib/try-omarchy/install-nightlight
+   # Drop our appended block so the remainder can be compared with SigmaOS's own file.
+   sed '/^-- BEGIN SIGMAOS QEMU PROFILE$/,/^-- END SIGMAOS QEMU PROFILE$/d' "$1" | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}'
+diff --git a/guest/factory-overlay/usr/local/lib/try-sigmaos/install-nightlight b/guest/factory-overlay/usr/local/lib/try-sigmaos/install-nightlight
 new file mode 100755
 index 0000000..1518ffc
 --- /dev/null
-+++ b/guest/factory-overlay/usr/local/lib/try-omarchy/install-nightlight
++++ b/guest/factory-overlay/usr/local/lib/try-sigmaos/install-nightlight
 @@ -0,0 +1,99 @@
 +#!/usr/bin/python3 -I
 +"""Install reviewed guest defaults once, keeping customized and linked files."""
@@ -71,7 +71,7 @@ index 0000000..1518ffc
 +from pathlib import Path
 +import tempfile
 +
-+TARGETS = {'usr/bin/omarchy-toggle-nightlight', 'usr/share/omarchy/shell/plugins/services/nightlight/Service.qml'}
++TARGETS = {'usr/bin/sigmaos-toggle-nightlight', 'usr/share/sigmaos/shell/plugins/services/nightlight/Service.qml'}
 +
 +
 +def digest(data):
@@ -157,29 +157,29 @@ index 0000000..1518ffc
 +    parser = argparse.ArgumentParser()
 +    parser.add_argument("--root", type=Path, default=Path("/"))
 +    parser.add_argument("--homes", type=Path, default=Path("/home"))
-+    parser.add_argument("--payload", type=Path, default=Path("/usr/share/try-omarchy/nightlight"))
++    parser.add_argument("--payload", type=Path, default=Path("/usr/share/try-sigmaos/nightlight"))
 +    args = parser.parse_args()
 +    install(args.root, args.homes, args.payload)
-diff --git a/guest/factory-overlay/usr/share/try-omarchy/nightlight/bin_omarchy-toggle-nightlight b/guest/factory-overlay/usr/share/try-omarchy/nightlight/bin_omarchy-toggle-nightlight
+diff --git a/guest/factory-overlay/usr/share/try-sigmaos/nightlight/bin_sigmaos-toggle-nightlight b/guest/factory-overlay/usr/share/try-sigmaos/nightlight/bin_sigmaos-toggle-nightlight
 new file mode 100644
 index 0000000..8e0b6f8
 --- /dev/null
-+++ b/guest/factory-overlay/usr/share/try-omarchy/nightlight/bin_omarchy-toggle-nightlight
++++ b/guest/factory-overlay/usr/share/try-sigmaos/nightlight/bin_sigmaos-toggle-nightlight
 @@ -0,0 +1,73 @@
 +#!/bin/bash
 +
-+# omarchy:summary=Toggle nightlight screen temperature
-+# omarchy:args=[--status | --temperature 4000|6500]
-+# omarchy:examples=omarchy toggle nightlight
++# sigmaos:summary=Toggle nightlight screen temperature
++# sigmaos:args=[--status | --temperature 4000|6500]
++# sigmaos:examples=sigmaos toggle nightlight
 +
 +# The Windows guest has no DRM CTM. Keep the command and shell on one backend.
 +case " $(cat /proc/cmdline) " in
-+  *" omarchy.qemu=1 "*) exec omarchy-native-nightlight "$@" ;;
++  *" sigmaos.qemu=1 "*) exec sigmaos-native-nightlight "$@" ;;
 +esac
 +
 +if (( $# > 0 )) && [[ ${1:-} != --status ]]; then
 +  if (( $# != 2 )) || [[ $1 != --temperature || ! $2 =~ ^(4000|6500)$ ]]; then
-+    echo "Usage: omarchy-toggle-nightlight [--status | --temperature 4000|6500]" >&2
++    echo "Usage: sigmaos-toggle-nightlight [--status | --temperature 4000|6500]" >&2
 +    exit 2
 +  fi
 +fi
@@ -238,17 +238,17 @@ index 0000000..8e0b6f8
 +  [[ $(current_temp) == "$TARGET_TEMP" ]] && break
 +done
 +
-+omarchy-shell -q nightlight refresh
-diff --git a/guest/factory-overlay/usr/share/try-omarchy/nightlight/manifest.json b/guest/factory-overlay/usr/share/try-omarchy/nightlight/manifest.json
++sigmaos-shell -q nightlight refresh
+diff --git a/guest/factory-overlay/usr/share/try-sigmaos/nightlight/manifest.json b/guest/factory-overlay/usr/share/try-sigmaos/nightlight/manifest.json
 new file mode 100644
 index 0000000..35e405f
 --- /dev/null
-+++ b/guest/factory-overlay/usr/share/try-omarchy/nightlight/manifest.json
++++ b/guest/factory-overlay/usr/share/try-sigmaos/nightlight/manifest.json
 @@ -0,0 +1,20 @@
 +[
 +  {
-+    "path": "usr/bin/omarchy-toggle-nightlight",
-+    "asset": "bin_omarchy-toggle-nightlight",
++    "path": "usr/bin/sigmaos-toggle-nightlight",
++    "asset": "bin_sigmaos-toggle-nightlight",
 +    "beforeSha256": [
 +      "da1a268c58df3633441a13c2f7d0e45a04c479bcc678d3fc545c2405848c4ac8"
 +    ],
@@ -256,7 +256,7 @@ index 0000000..35e405f
 +    "mode": 493
 +  },
 +  {
-+    "path": "usr/share/omarchy/shell/plugins/services/nightlight/Service.qml",
++    "path": "usr/share/sigmaos/shell/plugins/services/nightlight/Service.qml",
 +    "asset": "shell_plugins_services_nightlight_Service.qml",
 +    "beforeSha256": [
 +      "721cd63d2404859918e28f92420e87369328c26fcef7df821443baa16d0b1897"
@@ -265,11 +265,11 @@ index 0000000..35e405f
 +    "mode": 420
 +  }
 +]
-diff --git a/guest/factory-overlay/usr/share/try-omarchy/nightlight/shell_plugins_services_nightlight_Service.qml b/guest/factory-overlay/usr/share/try-omarchy/nightlight/shell_plugins_services_nightlight_Service.qml
+diff --git a/guest/factory-overlay/usr/share/try-sigmaos/nightlight/shell_plugins_services_nightlight_Service.qml b/guest/factory-overlay/usr/share/try-sigmaos/nightlight/shell_plugins_services_nightlight_Service.qml
 new file mode 100644
 index 0000000..5be626a
 --- /dev/null
-+++ b/guest/factory-overlay/usr/share/try-omarchy/nightlight/shell_plugins_services_nightlight_Service.qml
++++ b/guest/factory-overlay/usr/share/try-sigmaos/nightlight/shell_plugins_services_nightlight_Service.qml
 @@ -0,0 +1,139 @@
 +import QtQuick
 +import Quickshell.Io
@@ -279,10 +279,10 @@ index 0000000..5be626a
 +Item {
 +  id: root
 +
-+  // Injected by omarchy-shell (the first-party service loader).
++  // Injected by sigmaos-shell (the first-party service loader).
 +  property var shell: null
 +
-+  // Keep in sync with bin/omarchy-toggle-nightlight, which sets the same
++  // Keep in sync with bin/sigmaos-toggle-nightlight, which sets the same
 +  // temperatures for callers outside the shell (keybindings, menu, ssh).
 +  readonly property int nightTemperature: 4000
 +  readonly property int dayTemperature: 6500
@@ -330,13 +330,13 @@ index 0000000..5be626a
 +  }
 +
 +  function runApply(temp) {
-+    applyProcess.command = ["omarchy-toggle-nightlight", "--temperature", String(temp)]
++    applyProcess.command = ["sigmaos-toggle-nightlight", "--temperature", String(temp)]
 +    applyProcess.running = true
 +  }
 +
 +  Process {
 +    id: statusProbe
-+    command: ["omarchy-toggle-nightlight", "--status"]
++    command: ["sigmaos-toggle-nightlight", "--status"]
 +    stdout: StdioCollector {
 +      waitForEnd: true
 +      onStreamFinished: {
@@ -410,14 +410,14 @@ index 0000000..5be626a
 +    }
 +  }
 +}
-diff --git a/guest/native-overlay/usr/local/bin/omarchy-native-nightlight b/guest/native-overlay/usr/local/bin/omarchy-native-nightlight
+diff --git a/guest/native-overlay/usr/local/bin/sigmaos-native-nightlight b/guest/native-overlay/usr/local/bin/sigmaos-native-nightlight
 new file mode 100755
 index 0000000..1293974
 --- /dev/null
-+++ b/guest/native-overlay/usr/local/bin/omarchy-native-nightlight
++++ b/guest/native-overlay/usr/local/bin/sigmaos-native-nightlight
 @@ -0,0 +1,106 @@
 +#!/usr/bin/env python3
-+"""Apply Omarchy's manual night-light toggle on the Virtio/VirGL display."""
++"""Apply SigmaOS's manual night-light toggle on the Virtio/VirGL display."""
 +
 +import fcntl
 +import hashlib
@@ -429,7 +429,7 @@ index 0000000..1293974
 +import time
 +
 +
-+SHADER = Path(__file__).resolve().parents[1] / "share/try-omarchy/nightlight.frag"
++SHADER = Path(__file__).resolve().parents[1] / "share/try-sigmaos/nightlight.frag"
 +
 +
 +def hyprctl(*args):
@@ -484,7 +484,7 @@ index 0000000..1293974
 +    temperature = None
 +    if args:
 +        if len(args) != 2 or args[0] != "--temperature" or args[1] not in ("4000", "6500"):
-+            print("Usage: omarchy-native-nightlight [--status | --temperature 4000|6500]", file=sys.stderr)
++            print("Usage: sigmaos-native-nightlight [--status | --temperature 4000|6500]", file=sys.stderr)
 +            return 2
 +        temperature = int(args[1])
 +
@@ -493,7 +493,7 @@ index 0000000..1293974
 +        # of the enabled state. A config reload or user override stays truthful.
 +        runtime = Path(os.environ["XDG_RUNTIME_DIR"])
 +        instance = hashlib.sha256(os.environ["HYPRLAND_INSTANCE_SIGNATURE"].encode()).hexdigest()[:16]
-+        with (runtime / f"try-omarchy-nightlight-{instance}.lock").open("a") as lock:
++        with (runtime / f"try-sigmaos-nightlight-{instance}.lock").open("a") as lock:
 +            deadline = time.monotonic() + 3
 +            while True:
 +                try:
@@ -514,7 +514,7 @@ index 0000000..1293974
 +        return 1
 +
 +    try:
-+        subprocess.run(["omarchy-shell", "-q", "nightlight", "refresh"], timeout=5, check=False)
++        subprocess.run(["sigmaos-shell", "-q", "nightlight", "refresh"], timeout=5, check=False)
 +    except (OSError, subprocess.SubprocessError):
 +        pass  # The renderer setting remains valid while the shell is restarting.
 +    return 0
@@ -522,14 +522,14 @@ index 0000000..1293974
 +
 +if __name__ == "__main__":
 +    sys.exit(main())
-diff --git a/guest/native-overlay/usr/local/share/try-omarchy/nightlight.frag b/guest/native-overlay/usr/local/share/try-omarchy/nightlight.frag
+diff --git a/guest/native-overlay/usr/local/share/try-sigmaos/nightlight.frag b/guest/native-overlay/usr/local/share/try-sigmaos/nightlight.frag
 new file mode 100644
 index 0000000..fe3287b
 --- /dev/null
-+++ b/guest/native-overlay/usr/local/share/try-omarchy/nightlight.frag
++++ b/guest/native-overlay/usr/local/share/try-sigmaos/nightlight.frag
 @@ -0,0 +1,12 @@
 +#version 300 es
-+// Omarchy's 4000 K manual night light, applied after scene composition.
++// SigmaOS's 4000 K manual night light, applied after scene composition.
 +// Virtio GPU has no DRM CTM property, so hyprsunset's hardware path is a no-op.
 +precision highp float;
 +in vec2 v_texcoord;
@@ -540,29 +540,29 @@ index 0000000..fe3287b
 +    vec4 color = texture(tex, v_texcoord);
 +    fragColor = vec4(color.rgb * vec3(1.0, 0.807, 0.651), color.a);
 +}
-diff --git a/guest/patches/omarchy/virtio-nightlight.patch b/guest/patches/omarchy/virtio-nightlight.patch
+diff --git a/guest/patches/sigmaos/virtio-nightlight.patch b/guest/patches/sigmaos/virtio-nightlight.patch
 new file mode 100644
 index 0000000..995c95f
 --- /dev/null
-+++ b/guest/patches/omarchy/virtio-nightlight.patch
++++ b/guest/patches/sigmaos/virtio-nightlight.patch
 @@ -0,0 +1,131 @@
-+--- a/bin/omarchy-toggle-nightlight
-++++ b/bin/omarchy-toggle-nightlight
++--- a/bin/sigmaos-toggle-nightlight
+++++ b/bin/sigmaos-toggle-nightlight
 +@@ -2,6 +2,18 @@
 + 
-+ # omarchy:summary=Toggle nightlight screen temperature
-+-# omarchy:args=[--status]
-++# omarchy:args=[--status | --temperature 4000|6500]
-+ # omarchy:examples=omarchy toggle nightlight
++ # sigmaos:summary=Toggle nightlight screen temperature
++-# sigmaos:args=[--status]
+++# sigmaos:args=[--status | --temperature 4000|6500]
++ # sigmaos:examples=sigmaos toggle nightlight
 ++
 ++# The Windows guest has no DRM CTM. Keep the command and shell on one backend.
 ++case " $(cat /proc/cmdline) " in
-++  *" omarchy.qemu=1 "*) exec omarchy-native-nightlight "$@" ;;
+++  *" sigmaos.qemu=1 "*) exec sigmaos-native-nightlight "$@" ;;
 ++esac
 ++
 ++if (( $# > 0 )) && [[ ${1:-} != --status ]]; then
 ++  if (( $# != 2 )) || [[ $1 != --temperature || ! $2 =~ ^(4000|6500)$ ]]; then
-++    echo "Usage: omarchy-toggle-nightlight [--status | --temperature 4000|6500]" >&2
+++    echo "Usage: sigmaos-toggle-nightlight [--status | --temperature 4000|6500]" >&2
 ++    exit 2
 ++  fi
 ++fi
@@ -628,14 +628,14 @@ index 0000000..995c95f
 +-    applyProcess.command = ["bash", "-lc",
 +-      "pgrep -x hyprsunset >/dev/null || { setsid uwsm-app -- hyprsunset >/dev/null 2>&1 & sleep 1; }; " +
 +-      "hyprctl hyprsunset temperature " + Number(temp)]
-++    applyProcess.command = ["omarchy-toggle-nightlight", "--temperature", String(temp)]
+++    applyProcess.command = ["sigmaos-toggle-nightlight", "--temperature", String(temp)]
 +     applyProcess.running = true
 +   }
 +@@ -55,9 +64,14 @@
 +   Process {
 +     id: statusProbe
 +-    command: ["hyprctl", "hyprsunset", "temperature"]
-++    command: ["omarchy-toggle-nightlight", "--status"]
+++    command: ["sigmaos-toggle-nightlight", "--status"]
 +     stdout: StdioCollector {
 +       waitForEnd: true
 +       onStreamFinished: {
@@ -683,10 +683,10 @@ index 9087636..d0bcf42 100755
 +++ b/guest/scripts/configure-rootfs.sh
 @@ -75,7 +75,7 @@ for overlay in (guest / 'factory-overlay', guest / 'native-overlay'):
      paths.update('/' + str(p.relative_to(overlay)) for p in overlay.rglob('*'))
- (root / 'usr/share/try-omarchy/system-owned-paths').write_text('\n'.join(sorted(paths)) + '\n')
+ (root / 'usr/share/try-sigmaos/system-owned-paths').write_text('\n'.join(sorted(paths)) + '\n')
  SYSTEM_PATHS
--chmod 0755 "$root/usr/local/bin/omarchy-native-display-sync"
-+chmod 0755 "$root/usr/local/bin/omarchy-native-display-sync" "$root/usr/local/bin/omarchy-native-nightlight"
+-chmod 0755 "$root/usr/local/bin/sigmaos-native-display-sync"
++chmod 0755 "$root/usr/local/bin/sigmaos-native-display-sync" "$root/usr/local/bin/sigmaos-native-nightlight"
  cat "$guest_dir/fragments/hypr-monitors-qemu.append.lua" >>"$root/etc/skel/.config/hypr/monitors.lua"
  
  chromium_flags="$root/etc/skel/.config/chromium-flags.conf"
@@ -694,38 +694,38 @@ diff --git a/guest/scripts/finalize-rootfs.sh b/guest/scripts/finalize-rootfs.sh
 index 7eb0055..ac5c463 100755
 --- a/guest/scripts/finalize-rootfs.sh
 +++ b/guest/scripts/finalize-rootfs.sh
-@@ -73,6 +73,10 @@ version = subprocess.check_output(["pacman", "-Q", "try-omarchy-runtime"], text=
+@@ -73,6 +73,10 @@ version = subprocess.check_output(["pacman", "-Q", "try-sigmaos-runtime"], text=
  UPDATE_MANIFEST
  
  compat_paths=(
-+  usr/local/bin/omarchy-native-nightlight
-+  usr/local/share/try-omarchy/nightlight.frag
-+  usr/local/lib/try-omarchy/install-nightlight
-+  usr/share/try-omarchy/nightlight
++  usr/local/bin/sigmaos-native-nightlight
++  usr/local/share/try-sigmaos/nightlight.frag
++  usr/local/lib/try-sigmaos/install-nightlight
++  usr/share/try-sigmaos/nightlight
    usr/local/bin/mpv
-   usr/local/bin/omarchy-native-screensaver-text
-   usr/local/lib/try-omarchy/install-guest-qol
-@@ -225,7 +229,8 @@ tar -C / -cf /usr/share/try-omarchy/compat-overlay.tar "${compat_paths[@]}"
+   usr/local/bin/sigmaos-native-screensaver-text
+   usr/local/lib/try-sigmaos/install-guest-qol
+@@ -225,7 +229,8 @@ tar -C / -cf /usr/share/try-sigmaos/compat-overlay.tar "${compat_paths[@]}"
  # Revision 48 delivers physical battery details and the updated DKMS source.
  # Revision 49 allows Media Player software rendering in CPU mode.
  # Revision 50 synchronizes guest volume/mute with the Windows default endpoint.
 -compat_revision=50
 +# Revision 51 delivers the VM night-light shader and guarded defaults.
 +compat_revision=51
- printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-omarchy/compat-version
+ printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-sigmaos/compat-version
  
  # Fail the build if DKMS or networking modules were not packaged for this kernel.
-diff --git a/guest/scripts/register-omarchy-runtime.sh b/guest/scripts/register-omarchy-runtime.sh
+diff --git a/guest/scripts/register-sigmaos-runtime.sh b/guest/scripts/register-sigmaos-runtime.sh
 index 3998c9d..542e95b 100755
---- a/guest/scripts/register-omarchy-runtime.sh
-+++ b/guest/scripts/register-omarchy-runtime.sh
+--- a/guest/scripts/register-sigmaos-runtime.sh
++++ b/guest/scripts/register-sigmaos-runtime.sh
 @@ -115,6 +115,10 @@ for command in "${runtime_commands[@]}"; do
    cp -a "$root/usr/bin/$name" "$stage/usr/bin/$name"
  done
  
 +# Keep the shader backend with the runtime command across package upgrades.
-+install -Dm755 "$root/usr/local/bin/omarchy-native-nightlight" "$stage/usr/local/bin/omarchy-native-nightlight"
-+install -Dm644 "$root/usr/local/share/try-omarchy/nightlight.frag" "$stage/usr/local/share/try-omarchy/nightlight.frag"
++install -Dm755 "$root/usr/local/bin/sigmaos-native-nightlight" "$stage/usr/local/bin/sigmaos-native-nightlight"
++install -Dm644 "$root/usr/local/share/try-sigmaos/nightlight.frag" "$stage/usr/local/share/try-sigmaos/nightlight.frag"
 +
  # Register ownership and pacman backup semantics for the system configuration
  # installed above. Updates preserve edits in /etc instead of silently replacing them.
@@ -751,12 +751,12 @@ index 70c6d8f..f67d944 100644
 +      {
 +        "id": "virtio-nightlight",
 +        "description": "Apply manual night light through a screen shader on the Windows virtio GPU, preserving custom shaders and serialized toggle intent.",
-+        "reference": "https://github.com/omacom/try-omarchy/commit/54a222371eddb9d2c5286f0431302fd16bea9054",
-+        "patch": "patches/omarchy/virtio-nightlight.patch",
++        "reference": "https://github.com/omacom/try-sigmaos/commit/54a222371eddb9d2c5286f0431302fd16bea9054",
++        "patch": "patches/sigmaos/virtio-nightlight.patch",
 +        "patchSha256": "bd80f94c99d639374e80dabff3608cd0e4a9ae5d15d62f0843e28858903e07f8",
 +        "targets": [
 +          {
-+            "path": "bin/omarchy-toggle-nightlight",
++            "path": "bin/sigmaos-toggle-nightlight",
 +            "beforeSha256": "da1a268c58df3633441a13c2f7d0e45a04c479bcc678d3fc545c2405848c4ac8",
 +            "afterSha256": "70425df8d4336f27d3c28c6808e15c232e6855d7a8aa707f7874cc3d58f67c39"
 +          },
@@ -769,17 +769,17 @@ index 70c6d8f..f67d944 100644
        }
      ],
      "requiredPaths": [
-diff --git a/guest/tests/fixtures/nightlight/bin/omarchy-toggle-nightlight b/guest/tests/fixtures/nightlight/bin/omarchy-toggle-nightlight
+diff --git a/guest/tests/fixtures/nightlight/bin/sigmaos-toggle-nightlight b/guest/tests/fixtures/nightlight/bin/sigmaos-toggle-nightlight
 new file mode 100644
 index 0000000..af71724
 --- /dev/null
-+++ b/guest/tests/fixtures/nightlight/bin/omarchy-toggle-nightlight
++++ b/guest/tests/fixtures/nightlight/bin/sigmaos-toggle-nightlight
 @@ -0,0 +1,59 @@
 +#!/bin/bash
 +
-+# omarchy:summary=Toggle nightlight screen temperature
-+# omarchy:args=[--status]
-+# omarchy:examples=omarchy toggle nightlight
++# sigmaos:summary=Toggle nightlight screen temperature
++# sigmaos:args=[--status]
++# sigmaos:examples=sigmaos toggle nightlight
 +
 +ON_TEMP=4000
 +OFF_TEMP=6500
@@ -833,7 +833,7 @@ index 0000000..af71724
 +  [[ $(current_temp) == "$TARGET_TEMP" ]] && break
 +done
 +
-+omarchy-shell -q nightlight refresh
++sigmaos-shell -q nightlight refresh
 diff --git a/guest/tests/fixtures/nightlight/shell/plugins/services/nightlight/Service.qml b/guest/tests/fixtures/nightlight/shell/plugins/services/nightlight/Service.qml
 new file mode 100644
 index 0000000..388b779
@@ -847,10 +847,10 @@ index 0000000..388b779
 +Item {
 +  id: root
 +
-+  // Injected by omarchy-shell (the first-party service loader).
++  // Injected by sigmaos-shell (the first-party service loader).
 +  property var shell: null
 +
-+  // Keep in sync with bin/omarchy-toggle-nightlight, which sets the same
++  // Keep in sync with bin/sigmaos-toggle-nightlight, which sets the same
 +  // temperatures for callers outside the shell (keybindings, menu, ssh).
 +  readonly property int nightTemperature: 4000
 +  readonly property int dayTemperature: 6500
@@ -1077,8 +1077,8 @@ index 7c2a9f5..41aa43a 100644
          finalize = (GUEST / "scripts/finalize-rootfs.sh").read_text()
 -        self.assertIn("compat_revision=50", finalize)
 +        self.assertIn("compat_revision=51", finalize)
-         self.assertIn("usr/src/try-omarchy-battery-1.1.0", finalize)
-         self.assertIn("usr/local/lib/try-omarchy/update-battery-dkms", finalize)
+         self.assertIn("usr/src/try-sigmaos-battery-1.1.0", finalize)
+         self.assertIn("usr/local/lib/try-sigmaos/update-battery-dkms", finalize)
          self.assertIn('PACKAGE_VERSION="1.1.0"', (MODULE_SOURCE.parent / "dkms.conf").read_text())
 diff --git a/guest/tests/test_guest_qol.py b/guest/tests/test_guest_qol.py
 index 9cb119a..fb9d9a6 100644
@@ -1099,9 +1099,9 @@ index 9cb119a..fb9d9a6 100644
          paths = finalize.split("compat_paths=(", 1)[1].split(")", 1)[0]
 -        self.assertIn("compat_revision=50", finalize)
 +        self.assertIn("compat_revision=51", finalize)
-         for path in ("usr/local/bin/omarchy-native-screensaver-text", "usr/local/lib/try-omarchy/install-guest-qol", "usr/share/try-omarchy/guest-qol", "usr/local/bin/omarchy-windows-audio-bridge"):
+         for path in ("usr/local/bin/sigmaos-native-screensaver-text", "usr/local/lib/try-sigmaos/install-guest-qol", "usr/share/try-sigmaos/guest-qol", "usr/local/bin/sigmaos-windows-audio-bridge"):
              self.assertIn(path, paths)
-         self.assertNotIn("etc/fonts/conf.d/30-try-omarchy.conf", paths)
+         self.assertNotIn("etc/fonts/conf.d/30-try-sigmaos.conf", paths)
 diff --git a/guest/tests/test_native_nightlight.py b/guest/tests/test_native_nightlight.py
 new file mode 100644
 index 0000000..398cc79
@@ -1132,11 +1132,11 @@ index 0000000..398cc79
 +        self.root = Path(self.temp.name)
 +        self.bin = self.root / "bin"
 +        self.bin.mkdir()
-+        self.helper = self.bin / "omarchy-native-nightlight"
-+        shutil.copy2(OVERLAY / "bin/omarchy-native-nightlight", self.helper)
-+        self.shader = self.root / "share/try-omarchy/nightlight.frag"
++        self.helper = self.bin / "sigmaos-native-nightlight"
++        shutil.copy2(OVERLAY / "bin/sigmaos-native-nightlight", self.helper)
++        self.shader = self.root / "share/try-sigmaos/nightlight.frag"
 +        self.shader.parent.mkdir(parents=True)
-+        shutil.copy2(OVERLAY / "share/try-omarchy/nightlight.frag", self.shader)
++        shutil.copy2(OVERLAY / "share/try-sigmaos/nightlight.frag", self.shader)
 +        self.state = self.root / "state.json"
 +        self.set_shader("[[EMPTY]]")
 +        self.env = dict(os.environ, PATH=f"{self.bin}:{os.environ['PATH']}",
@@ -1163,7 +1163,7 @@ index 0000000..398cc79
 +else: sys.exit(2)
 +''')
 +        fake.chmod(0o755)
-+        for name in ("omarchy-shell", "notify-send"):
++        for name in ("sigmaos-shell", "notify-send"):
 +            command = self.bin / name
 +            command.write_text("#!/bin/sh\nexit 0\n")
 +            command.chmod(0o755)
@@ -1239,7 +1239,7 @@ index 0000000..398cc79
 +        self.assertFalse(self.status()["enabled"])
 +
 +    def test_shell_refresh_failure_does_not_undo_applied_tint(self):
-+        (self.bin / "omarchy-shell").write_text("#!/bin/sh\nexit 1\n")
++        (self.bin / "sigmaos-shell").write_text("#!/bin/sh\nexit 1\n")
 +        self.run_helper()
 +        self.assertTrue(self.status()["enabled"])
 +
@@ -1251,17 +1251,17 @@ index 0000000..398cc79
 +        self.addCleanup(self.temp.cleanup)
 +        self.root = Path(self.temp.name)
 +        self.overlay = GUEST / 'factory-overlay'
-+        self.payload = self.overlay / 'usr/share/try-omarchy/nightlight'
++        self.payload = self.overlay / 'usr/share/try-sigmaos/nightlight'
 +        self.hooks = json.loads((self.payload / 'manifest.json').read_text())
 +        for hook in self.hooks:
-+            relative = hook['path'].removeprefix('usr/share/omarchy/').removeprefix('usr/')
++            relative = hook['path'].removeprefix('usr/share/sigmaos/').removeprefix('usr/')
 +            target = self.root / hook['path']
 +            target.parent.mkdir(parents=True, exist_ok=True)
 +            shutil.copy2(GUEST / 'tests/fixtures/nightlight' / relative, target)
 +            target.chmod(hook['mode'])
 +
 +    def install(self):
-+        subprocess.run([str(self.overlay / 'usr/local/lib/try-omarchy/install-nightlight'),
++        subprocess.run([str(self.overlay / 'usr/local/lib/try-sigmaos/install-nightlight'),
 +                        '--root', str(self.root), '--homes', str(self.root / 'home'),
 +                        '--payload', str(self.payload)], check=True, capture_output=True)
 +
@@ -1293,9 +1293,9 @@ index 0000000..398cc79
 +    def test_factory_patch_matches_delivered_payload_and_queue(self):
 +        stage = self.root / 'patched'
 +        shutil.copytree(GUEST / 'tests/fixtures/nightlight', stage)
-+        subprocess.run(['git', 'apply', '--no-index', str(GUEST / 'patches/omarchy/virtio-nightlight.patch')], cwd=stage, check=True)
++        subprocess.run(['git', 'apply', '--no-index', str(GUEST / 'patches/sigmaos/virtio-nightlight.patch')], cwd=stage, check=True)
 +        for hook in self.hooks:
-+            relative = hook['path'].removeprefix('usr/share/omarchy/').removeprefix('usr/')
++            relative = hook['path'].removeprefix('usr/share/sigmaos/').removeprefix('usr/')
 +            self.assertEqual((stage / relative).read_bytes(), (self.payload / hook['asset']).read_bytes())
 +        subprocess.run(['node', str(GUEST / 'tests/nightlight-queue.test.js'), str(stage)], check=True)
 +
@@ -1306,23 +1306,23 @@ index 0000000..398cc79
 +        log = self.root / 'calls'
 +        for name, body in {
 +            'cat': 'printf "%s\\n" "$TEST_CMDLINE"',
-+            'omarchy-native-nightlight': 'echo native >> "$TEST_LOG"',
-+            'pgrep': 'exit 0', 'sleep': 'exit 0', 'omarchy-shell': 'exit 0',
++            'sigmaos-native-nightlight': 'echo native >> "$TEST_LOG"',
++            'pgrep': 'exit 0', 'sleep': 'exit 0', 'sigmaos-shell': 'exit 0',
 +            'hyprctl': 'echo hardware >> "$TEST_LOG"; echo 4000',
 +        }.items():
 +            command = commands / name
 +            command.write_text('#!/bin/sh\n' + body + '\n')
 +            command.chmod(0o755)
-+        for token, native in [('omarchy.qemu=1', True), ('omarchy.qemu=10', False), ('xomarchy.qemu=1', False), ('quiet', False)]:
++        for token, native in [('sigmaos.qemu=1', True), ('sigmaos.qemu=10', False), ('xsigmaos.qemu=1', False), ('quiet', False)]:
 +            log.unlink(missing_ok=True)
-+            subprocess.run(['bash', str(self.root / 'usr/bin/omarchy-toggle-nightlight'), '--temperature', '4000'],
++            subprocess.run(['bash', str(self.root / 'usr/bin/sigmaos-toggle-nightlight'), '--temperature', '4000'],
 +                           env=dict(os.environ, PATH=f'{commands}:{os.environ["PATH"]}', TEST_CMDLINE=f'root=/dev/vda {token} quiet', TEST_LOG=str(log)), check=True, capture_output=True)
 +            self.assertEqual('native' in log.read_text(), native)
 +
 +    def test_delivery_revision_and_runtime_ownership(self):
 +        finalizer = (GUEST / 'scripts/finalize-rootfs.sh').read_text()
-+        catch_up = (self.overlay / 'usr/local/lib/try-omarchy/catch-up').read_text()
-+        for path in ['usr/local/bin/omarchy-native-nightlight', 'usr/local/share/try-omarchy/nightlight.frag', 'usr/local/lib/try-omarchy/install-nightlight', 'usr/share/try-omarchy/nightlight']:
++        catch_up = (self.overlay / 'usr/local/lib/try-sigmaos/catch-up').read_text()
++        for path in ['usr/local/bin/sigmaos-native-nightlight', 'usr/local/share/try-sigmaos/nightlight.frag', 'usr/local/lib/try-sigmaos/install-nightlight', 'usr/share/try-sigmaos/nightlight']:
 +            self.assertIn(path, finalizer)
 +        self.assertIn('compat_revision=51', finalizer)
 +        self.assertIn('previous_revision < 51', catch_up)
@@ -1332,24 +1332,24 @@ index cbb88ba..528ad1e 100644
 +++ b/guest/tests/test_runtime_package.py
 @@ -30,6 +30,10 @@ class RuntimePackageTests(unittest.TestCase):
              command.chmod(0o755)
-         for name in ('omarchy', 'omarchy-version'):
-             (self.root / 'usr/share/omarchy/bin' / name).symlink_to('/usr/bin/' + name)
-+        for relative in ('usr/local/bin/omarchy-native-nightlight', 'usr/local/share/try-omarchy/nightlight.frag'):
+         for name in ('sigmaos', 'sigmaos-version'):
+             (self.root / 'usr/share/sigmaos/bin' / name).symlink_to('/usr/bin/' + name)
++        for relative in ('usr/local/bin/sigmaos-native-nightlight', 'usr/local/share/try-sigmaos/nightlight.frag'):
 +            asset = self.root / relative
 +            asset.parent.mkdir(parents=True, exist_ok=True)
 +            asset.write_text('night-light fixture')
          self.spec = self.base / 'spec.json'
          self.spec.write_text(json.dumps({'upstream': {'version': '4.0.3', 'packageRelease': 4,
-             'repository': 'https://example.invalid/omarchy', 'commit': 'a' * 40},
+             'repository': 'https://example.invalid/sigmaos', 'commit': 'a' * 40},
 @@ -65,6 +69,8 @@ exit 0''')
          with tarfile.open(self.capture) as archive:
              names = set(archive.getnames())
              self.assertIn('.INSTALL', names)
-+            self.assertIn('usr/local/bin/omarchy-native-nightlight', names)
-+            self.assertIn('usr/local/share/try-omarchy/nightlight.frag', names)
-             self.assertIn('usr/bin/omarchy', names)
-             self.assertIn('usr/bin/omarchy-version', names)
-             self.assertNotIn('usr/bin/omarchy-nvim-setup', names)
++            self.assertIn('usr/local/bin/sigmaos-native-nightlight', names)
++            self.assertIn('usr/local/share/try-sigmaos/nightlight.frag', names)
+             self.assertIn('usr/bin/sigmaos', names)
+             self.assertIn('usr/bin/sigmaos-version', names)
+             self.assertNotIn('usr/bin/sigmaos-nvim-setup', names)
 diff --git a/guest/tests/test_windows_volume_sync.py b/guest/tests/test_windows_volume_sync.py
 index 8b79448..3ec3f68 100644
 --- a/guest/tests/test_windows_volume_sync.py
@@ -1360,7 +1360,7 @@ index 8b79448..3ec3f68 100644
          finalize = (Path(__file__).resolve().parents[1] / "scripts/finalize-rootfs.sh").read_text()
 -        self.assertIn("compat_revision=50", finalize)
 +        self.assertIn("compat_revision=51", finalize)
-         self.assertIn("usr/local/bin/omarchy-windows-audio-bridge", finalize)
+         self.assertIn("usr/local/bin/sigmaos-windows-audio-bridge", finalize)
  
  
 diff --git a/guest/tests/verify.py b/guest/tests/verify.py
@@ -1373,7 +1373,7 @@ index 406708c..fb0f708 100755
          [backport.get("id") for backport in backports]
 -        == ["notification-hover-close", "notification-screen-privacy", "setup-host-timezone", "clock-timezone-refresh", "screensaver-terminal-fit", "update-free-space-message", "first-run-update-notification", "windows-power-profile"],
 +        == ["notification-hover-close", "notification-screen-privacy", "setup-host-timezone", "clock-timezone-refresh", "screensaver-terminal-fit", "update-free-space-message", "first-run-update-notification", "windows-power-profile", "virtio-nightlight"],
-         "Omarchy backports are explicitly ordered and identified",
+         "SigmaOS backports are explicitly ordered and identified",
      )
      for backport in backports:
 @@ -324,7 +324,7 @@ def main() -> None:
@@ -1383,8 +1383,8 @@ index 406708c..fb0f708 100755
 -        "compat_revision=50" in finalize_rootfs
 +        "compat_revision=51" in finalize_rootfs
          and "usr/local/bin/mpv" in compat_paths
-         and "usr/share/dkms/modules_to_force_install/try-omarchy" in compat_paths
-         and "usr/local/lib/try-omarchy/try-omarchy-import.pyz" in compat_paths
+         and "usr/share/dkms/modules_to_force_install/try-sigmaos" in compat_paths
+         and "usr/local/lib/try-sigmaos/try-sigmaos-import.pyz" in compat_paths
 -- 
 2.43.0
 

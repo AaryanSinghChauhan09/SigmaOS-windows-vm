@@ -1,6 +1,6 @@
 # Source-built WINQ-EMU runtime
 
-This recipe builds Try Omarchy's Windows QEMU runtime from the exact QEMU and
+This recipe builds Try SigmaOS's Windows QEMU runtime from the exact QEMU and
 virglrenderer fork commits in `sources.lock.json`. It produces:
 
 - `winq-emu-alpha10-portable.zip`, a drop-in replacement for the current runtime
@@ -42,7 +42,7 @@ reads skewed (#394). When the guest's row pitch is wider than the image,
 the renderer views the memory as a texture one pitch wide and copies the visible
 part into the resource's texture before anything reads it: draws, compute,
 clears, blits, copies, uploads and readback. Anything OpenGL writes into it is
-copied back into the memory straight afterwards, so Vulkan sees it too. It is on for Intel's Windows OpenGL driver; `TRYOMARCHY_PITCH_COPY=on`
+copied back into the memory straight afterwards, so Vulkan sees it too. It is on for Intel's Windows OpenGL driver; `TRYSIGMAOS_PITCH_COPY=on`
 or `off` overrides that. `test-image-pitch.py <patched-renderer-source>` covers
 the decision, widths, bounds and refreshes against fake GL calls.
 
@@ -53,7 +53,7 @@ The renderer already swapped R and B in the sampler view for Linux dma-buf
 imports; the patch applies that to memory-object imports too, for views in a
 BGRA format, and swaps the channels each swizzle entry selects. GL writes into
 such an image (copies and uploads from the GL side) still store GL's own
-order. `TRYOMARCHY_BGRA_SWAP=off` restores the old sampling. `test-bgra-swap.py
+order. `TRYSIGMAOS_BGRA_SWAP=off` restores the old sampling. `test-bgra-swap.py
 <patched-renderer-source>` covers the switch, BGRA and RGBA views, swizzles with
 constants and the unchanged Linux path against fake sampler views.
 
@@ -67,11 +67,11 @@ are dropped too and its window stays empty. When the host offers GLSL 4.30 in
 a core profile, a shader with storage buffers is now written as GLSL 4.30.
 Its inputs then drop the `invariant` qualifier that older versions need to
 match an invariant output, because GLSL 4.30 rejects it on inputs.
-`TRYOMARCHY_SSBO_GLSL430=off` restores the old version choice.
+`TRYSIGMAOS_SSBO_GLSL430=off` restores the old version choice.
 `test-ssbo-glsl430.py <patched-renderer-source>` covers the switch, the
 version choice and invariant inputs against fake shader configs.
 
-`0009-join-venus-workers-without-the-workers-lock.patch` keeps Omarchy from
+`0009-join-venus-workers-without-the-workers-lock.patch` keeps SigmaOS from
 freezing when a Vulkan app closes and another one starts (#407). On Windows
 the render server runs inside QEMU, with a thread per Vulkan context. When an
 app closed, the server waited for that context's thread to finish while
@@ -119,7 +119,7 @@ tests the actual guest ABI when `QEMU_PINCH_TEST_BINARY` names a qtest-capable
 build; `smoke-memory.py --pinch` includes the device in the saved-RAM check.
 The r18 recipe queries the exact Windows touchpad history size before reading
 it, so a large first frame cannot be dropped by a fixed buffer. Set
-`OMARCHY_PINCH_TRACE=1` during a physical test to log recognition and history
+`SIGMAOS_PINCH_TRACE=1` during a physical test to log recognition and history
 failures to QEMU stderr; it is off during normal use.
 See [experimental pinch behavior and acceptance limits](../docs/PINCH-ZOOM.md).
 
@@ -208,7 +208,7 @@ compiled setup fixture checks masks, ordering and fail-closed setup failures.
 This restriction is a recovery control, not an explanation for issue #276.
 
 `0020-allow-external-sdl-keyboard-hook.patch` recognizes
-`OMARCHY_SDL_EXTERNAL_KEYBOARD_HOOK=1` on Windows. It disables SDL's keyboard
+`SIGMAOS_SDL_EXTERNAL_KEYBOARD_HOOK=1` on Windows. It disables SDL's keyboard
 grab hook while preserving the mouse grab. The launcher sets it only when the
 runtime provenance declares the patch, then chains host-owned Win events through
 `CallNextHookEx`. Older runtimes retain the existing hook bypass. The SDL hint
@@ -293,14 +293,14 @@ fallback and single reports. An endpoint removed after the check can still enter
 wait once; the backoff keeps it from repeating.
 
 `0026-hold-sdl-windows-for-the-launcher.patch` lets the launcher hide a
-display window before it is ever on screen (#413). While Omarchy boots, the
+display window before it is ever on screen (#413). While SigmaOS boots, the
 launcher hides QEMU's window with an empty window region and no frame.
 Windows carries out those calls on QEMU's main thread, which goes on setting
 up the machine for a second or more after it creates the window and handles
 no window messages until then, so the window SDL had just shown stayed on
-screen, an empty frame, for that time. With `OMARCHY_SDL_HOLD_WINDOWS_MS`
+screen, an empty frame, for that time. With `SIGMAOS_SDL_HOLD_WINDOWS_MS`
 set, SDL creates a display window hidden and QEMU marks it with the
-`TryOmarchy.HeldWindow` window property; the launcher shows it once it has
+`TrySigmaOS.HeldWindow` window property; the launcher shows it once it has
 hidden it. A window still hidden that many milliseconds (at most 60 s) after
 QEMU first handled window messages shows itself, so a launcher that never
 shows it cannot leave it invisible. Consoles QEMU hides itself, and the

@@ -153,7 +153,7 @@ int main(int argc, char **argv) {
     sdl.hw.size_emul = sizeof(storage);
     sdl.hw.buf_emul = storage;
     sdl.reopen_spec = (SDL_AudioSpec){48000, 1, 2, 512, NULL, NULL};
-    g_unsetenv("OMARCHY_SDL_AUDIO_CONTROL_DIRECTORY");
+    g_unsetenv("SIGMAOS_SDL_AUDIO_CONTROL_DIRECTORY");
     memset(storage, 0x55, sizeof(storage));
 
     if (argc == 2 && !strcmp(argv[1], "unplug-between-get-put")) {
@@ -225,10 +225,10 @@ int main(int argc, char **argv) {
     if (argc == 2 && !strcmp(argv[1], "route-open-backoff")) {
         capture_count = 1;
         sdl_enable_in(&sdl.hw, true);
-        g_autofree char *directory = g_dir_make_tmp("tryomarchy-capture-XXXXXX", NULL);
+        g_autofree char *directory = g_dir_make_tmp("trysigmaos-capture-XXXXXX", NULL);
         assert(directory);
         g_autofree char *input = g_build_filename(directory, "input", NULL);
-        g_setenv("OMARCHY_SDL_AUDIO_CONTROL_DIRECTORY", directory, TRUE);
+        g_setenv("SIGMAOS_SDL_AUDIO_CONTROL_DIRECTORY", directory, TRUE);
         assert(g_file_set_contents(input, "bWlzc2luZw==\n", -1, NULL));
         fail_open = true;
         failed_open_us = 8 * G_USEC_PER_SEC;
@@ -327,7 +327,7 @@ int main(int argc, char **argv) {
     return 0;
 }
 '''
-with tempfile.TemporaryDirectory(prefix='tryomarchy-sdl-capture-') as temporary:
+with tempfile.TemporaryDirectory(prefix='trysigmaos-sdl-capture-') as temporary:
     test = Path(temporary)
     (test / 'test.c').write_text(harness, encoding='utf-8')
     flags = shlex.split(subprocess.check_output(

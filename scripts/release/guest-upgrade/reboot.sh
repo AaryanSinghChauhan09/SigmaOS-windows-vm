@@ -1,12 +1,12 @@
 #!/bin/bash
 set -euxo pipefail
-systemctl is-active try-omarchy-update-repository.service
-systemctl is-active try-omarchy-system-ownership.service
-[[ $(pacman -Q try-omarchy-runtime) == "try-omarchy-runtime $CANDIDATE_RUNTIME" ]]
-[[ $(cat /usr/share/omarchy/version) == "$CANDIDATE_VERSION" ]]
+systemctl is-active try-sigmaos-update-repository.service
+systemctl is-active try-sigmaos-system-ownership.service
+[[ $(pacman -Q try-sigmaos-runtime) == "try-sigmaos-runtime $CANDIDATE_RUNTIME" ]]
+[[ $(cat /usr/share/sigmaos/version) == "$CANDIDATE_VERSION" ]]
 sha256sum -c "$HOME/upgrade-preserve.sha256"
 # The update left the camera and battery modules for the running kernel.
-lsmod | grep -q '^try_omarchy_battery '
+lsmod | grep -q '^try_sigmaos_battery '
 [[ -c /dev/video42 ]]
 # Later boots, including the older image, neither duplicate nor drop the
 # pinch loader or the personal override.
@@ -16,16 +16,16 @@ for path in /etc /usr /usr/lib /usr/share; do
 done
 sudo pacman -Dk
 sha256sum -c "$HOME/upgrade-nvim.sha256"
-[[ $(readlink /usr/bin/omarchy-nvim-refresh) == "$(cat "$HOME/upgrade-nvim-link")" ]]
-for helper in /usr/bin/omarchy-nvim-refresh /usr/bin/omarchy-nvim-setup; do
-  [[ $(pacman -Qqo "$helper") == omarchy-nvim ]]
+[[ $(readlink /usr/bin/sigmaos-nvim-refresh) == "$(cat "$HOME/upgrade-nvim-link")" ]]
+for helper in /usr/bin/sigmaos-nvim-refresh /usr/bin/sigmaos-nvim-setup; do
+  [[ $(pacman -Qqo "$helper") == sigmaos-nvim ]]
 done
-sudo pacman -Qk try-omarchy-runtime
-sudo pacman -Qk omarchy-nvim
-expected_theme_link="../../../../.local/state/omarchy/current/theme/neovim.lua"
+sudo pacman -Qk try-sigmaos-runtime
+sudo pacman -Qk sigmaos-nvim
+expected_theme_link="../../../../.local/state/sigmaos/current/theme/neovim.lua"
 [[ $(readlink /etc/skel/.config/nvim/lua/plugins/theme.lua) == "$expected_theme_link" ]]
 [[ $(readlink "$HOME/.config/nvim/lua/plugins/theme.lua") == "$expected_theme_link" ]]
-sudo systemctl restart try-omarchy-update-repository.service
-systemctl is-active try-omarchy-update-repository.service
+sudo systemctl restart try-sigmaos-update-repository.service
+systemctl is-active try-sigmaos-update-repository.service
 [[ ! -e /var/lib/pacman/db.lck ]]
 sync

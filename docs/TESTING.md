@@ -44,7 +44,7 @@ GPU rendering or CPU fallback:
 Results and steps for any failure:
 ```
 
-Use diagnostics from the tray or `TryOmarchy.exe -diagnostics` for failures.
+Use diagnostics from the tray or `TrySigmaOS.exe -diagnostics` for failures.
 Do not upload the guest disk or a full backup.
 
 ## Everyday use
@@ -63,7 +63,7 @@ Do not upload the guest disk or a full backup.
 - [ ] GPU rendering, then CPU fallback, both reach the desktop.
 - [ ] Keyboard and Windows key work only in the intended window; host shortcuts
   still work after switching away. Windows handles Win+L itself. Win+G and
-  Win+Alt+G reach Omarchy in order; Xbox Game Bar may also open (Esc closes it).
+  Win+Alt+G reach SigmaOS in order; Xbox Game Bar may also open (Esc closes it).
 - [ ] Text clipboard works in both directions, including Unicode, trailing
   newlines, copying an earlier value again, and reconnecting after a guest reboot.
 - [ ] Shared files can be read and written from both sides.
@@ -76,25 +76,25 @@ Do not upload the guest disk or a full backup.
 - [ ] At least one hour of use without the launcher exiting or input forwarding
   stopping. Report idle CPU after five minutes without animation.
 - [ ] RDP and VNC sessions, including Ctrl+Alt+G as the input fallback.
-- [ ] Image clipboard: a Windows screenshot pastes into an Omarchy app, and an
-  image copied in Omarchy pastes into a Windows app. Text keeps working after.
+- [ ] Image clipboard: a Windows screenshot pastes into an SigmaOS app, and an
+  image copied in SigmaOS pastes into a Windows app. Text keeps working after.
 - [ ] The guest clock matches Windows after a sleep and resume, and the desktop
   keyboard layout and time zone match the Windows ones on a non-US machine,
   including AltGr and dead keys.
 - [ ] Close the VM window at a moved, non-maximized size; the next launch opens
   it there. Unplug the monitor it was on; the next launch opens maximized.
-- [ ] `TryOmarchy.exe -reclaim` after deleting a large file in Omarchy;
+- [ ] `TrySigmaOS.exe -reclaim` after deleting a large file in SigmaOS;
   after shutdown the disk file is smaller and Windows free space never fell
   below 4 GiB during the pass. Repeat with Settings showing the new size.
 - [ ] Settings: Rendering set to CPU and back to Automatic takes effect on the
   next launch; Guest CPUs shows the automatic choice for this PC.
-- [ ] Remove Try Omarchy from Apps & features on a copied install; the folder,
+- [ ] Remove Try SigmaOS from Apps & features on a copied install; the folder,
   its shortcuts, and its entry are gone and the original install still runs.
 
 ## Physical battery details
 
 Use the matching launcher and revision 48 guest on both a fresh install and a
-copy of an existing disk. In Omarchy, run:
+copy of an existing disk. In SigmaOS, run:
 
 ```sh
 upower -i /org/freedesktop/UPower/devices/battery_BAT0
@@ -104,8 +104,8 @@ cat /sys/class/power_supply/BAT0/cycle_count
 cat /sys/class/power_supply/BAT0/manufacturer
 cat /sys/class/power_supply/BAT0/model_name
 cat /sys/class/power_supply/BAT0/technology
-cat /usr/share/try-omarchy/compat-version
-dkms status -m try-omarchy-battery
+cat /usr/share/try-sigmaos/compat-version
+dkms status -m try-sigmaos-battery
 ```
 
 - [ ] Compare UPower `energy-full-design` and `energy-full` with Windows
@@ -115,14 +115,14 @@ dkms status -m try-omarchy-battery
 - [ ] Confirm vendor, model, charge cycles and technology match values Windows
   reports. Unsupported readings stay unavailable; zero/unknown capacities and
   cycle counts must not appear as real readings.
-- [ ] Open Omarchy's battery panel and confirm its health/cycles agree with
+- [ ] Open SigmaOS's battery panel and confirm its health/cycles agree with
   UPower. Unplug/reconnect AC and sleep/resume Windows; charge percentage and
   charging state must still follow Windows. No charge-limit value is mirrored.
 - [ ] On the upgraded disk, confirm revision 48 and only DKMS source 1.1.0.
-  Run the normal **Update > Omarchy** with matching headers and confirm the
+  Run the normal **Update > SigmaOS** with matching headers and confirm the
   battery module still loads, without the identical-module installation error.
 - [ ] On a desktop PC without a battery, confirm `upower -e` has no BAT0 and
-  Omarchy shows no laptop battery panel, while AC state and boot remain normal.
+  SigmaOS shows no laptop battery panel, while AC state and boot remain normal.
 
 ## Hardware matrix facts to record
 
@@ -134,7 +134,7 @@ The nested test VM cannot answer these; every physical report should.
   desktop settles, with and without a video playing.
 - Whether the Windows microphone indicator lights at launch before any app
   records, and whether it lights when one does.
-- Display scaling in use, and whether text in Omarchy is crisp at 125 percent
+- Display scaling in use, and whether text in SigmaOS is crisp at 125 percent
   and above; whether moving the window between monitors with different
   scaling leaves it usable.
 - Whether audio follows a headphone plug-in mid-session.
@@ -155,10 +155,10 @@ Use the copied guest for interruption and low-space tests.
   launcher and payloads return and the existing files remain readable.
 - [ ] A preview that misses the bridge installs the bridge first, then stable
   on its next update check. Test direct stable install and stable-to-stable too.
-- [ ] Grow the disk, verify capacity inside Omarchy with `df -h /`, and check the
+- [ ] Grow the disk, verify capacity inside SigmaOS with `df -h /`, and check the
   files. Lowering the preference and rolling back the launcher never shrink it.
 - [ ] From Settings, back up a stopped VM, cancel an operation, and restore a
-  separate copy. Verify its Start Omarchy and Settings shortcuts point to that
+  separate copy. Verify its Start SigmaOS and Settings shortcuts point to that
   copy, then boot it and compare the guest files.
 - [ ] Reset from Settings after taking a backup. Confirm first-run setup on the
   next launch and that the previous disk is retained under `vm/before-reset-*`.
@@ -166,11 +166,11 @@ Use the copied guest for interruption and low-space tests.
 - [ ] Low host free space produces a useful error and leaves the existing guest
   usable after space is freed.
 - [ ] Configuration export restores the selected theme, personal configuration,
-  and added packages on a separate fresh Omarchy installation.
+  and added packages on a separate fresh SigmaOS installation.
 
 - [ ] In portable mode, reset with `-portable -fresh`, reach a new guest, and
   verify that `vm/before-reset-*` retains the previous QCOW2 disk and identity.
-  With Omarchy closed and the matching original factory payload restored,
+  With SigmaOS closed and the matching original factory payload restored,
   returning that retained pair to `vm` should recover the previous guest.
 
 ## Installation moves

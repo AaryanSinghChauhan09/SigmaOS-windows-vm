@@ -20,18 +20,18 @@ VM = runpy.run_path(str(Path(__file__).with_name('smoke-memory.py')))['VM']
 
 for label, output, input_, muted, expected in [
     ('selected devices', args.output, args.input, False, []),
-    ('missing playback', 'Try Omarchy nonexistent playback endpoint', args.input,
+    ('missing playback', 'Try SigmaOS nonexistent playback endpoint', args.input,
      False, ['playback']),
-    ('missing recording', args.output, 'Try Omarchy nonexistent recording endpoint',
+    ('missing recording', args.output, 'Try SigmaOS nonexistent recording endpoint',
      False, ['recording']),
-    ('microphone disabled', args.output, 'Try Omarchy nonexistent recording endpoint',
+    ('microphone disabled', args.output, 'Try SigmaOS nonexistent recording endpoint',
      True, []),
 ]:
     env = {k: v for k, v in os.environ.items() if k.upper() not in {
-        'SDL_AUDIO_DEVICE_NAME', 'OMARCHY_SDL_OUTPUT_DEVICE_NAME',
-        'OMARCHY_SDL_INPUT_DEVICE_NAME'}}
-    env.update(OMARCHY_SDL_OUTPUT_DEVICE_NAME=output,
-               OMARCHY_SDL_INPUT_DEVICE_NAME=input_)
+        'SDL_AUDIO_DEVICE_NAME', 'SIGMAOS_SDL_OUTPUT_DEVICE_NAME',
+        'SIGMAOS_SDL_INPUT_DEVICE_NAME'}}
+    env.update(SIGMAOS_SDL_OUTPUT_DEVICE_NAME=output,
+               SIGMAOS_SDL_INPUT_DEVICE_NAME=input_)
     audio = 'sdl,id=snd' + (',in.voices=0' if muted else '')
     with VM(args.qemu.resolve(), ['-audiodev', audio,
             '-device', 'virtio-sound-pci,audiodev=snd'], env=env) as vm:

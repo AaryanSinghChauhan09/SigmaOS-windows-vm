@@ -5,7 +5,7 @@ Subject: [PATCH] Check drop destination support before consuming a transfer
 
 ---
  .../usr/local/bin/file-transfer               | 24 ++++++++++++++
- .../usr/local/bin/try-omarchy-drop            |  2 ++
+ .../usr/local/bin/try-sigmaos-drop            |  2 ++
  guest/scripts/finalize-rootfs.sh              |  2 +-
  guest/tests/test_file_drop_target.py          | 30 +++++++++++++++++
  guest/tests/test_file_transfer.py             | 32 +++++++++++++++++++
@@ -47,10 +47,10 @@ index 150dc73..a2f06a2 100755
  def download_into(ticket, folder, host='10.0.2.2', port=4452):
      """Verify in hidden staging, then atomically reveal each top-level item.
  
-diff --git a/guest/factory-overlay/usr/local/bin/try-omarchy-drop b/guest/factory-overlay/usr/local/bin/try-omarchy-drop
+diff --git a/guest/factory-overlay/usr/local/bin/try-sigmaos-drop b/guest/factory-overlay/usr/local/bin/try-sigmaos-drop
 index 4878d32..6c1af6c 100755
---- a/guest/factory-overlay/usr/local/bin/try-omarchy-drop
-+++ b/guest/factory-overlay/usr/local/bin/try-omarchy-drop
+--- a/guest/factory-overlay/usr/local/bin/try-sigmaos-drop
++++ b/guest/factory-overlay/usr/local/bin/try-sigmaos-drop
 @@ -151,6 +151,8 @@ def receive_ticket(ticket_path, point):
          # not redirect a copy that is already in progress.
          try:
@@ -70,7 +70,7 @@ index 3fd9342..285fd5d 100755
  # Revision 28 receives file drops in the background directly into folders.
 -compat_revision=28
 +compat_revision=29
- printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-omarchy/compat-version
+ printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-sigmaos/compat-version
  
  # Fail the build if DKMS or networking modules were not packaged for this kernel.
 diff --git a/guest/tests/test_file_drop_target.py b/guest/tests/test_file_drop_target.py
@@ -95,7 +95,7 @@ index f94a31a..29e1111 100644
 +    def test_unsupported_folder_falls_back_before_downloading(self):
 +        with tempfile.TemporaryDirectory() as tmp:
 +            root = Path(tmp)
-+            state = root / 'try-omarchy-clipboard'
++            state = root / 'try-sigmaos-clipboard'
 +            state.mkdir()
 +            request = state / 'incoming-drop-test'
 +            request.write_text('{}')
@@ -174,8 +174,8 @@ index 0d99c0a..a8bf9d4 100755
      check(
 -        "compat_revision=28" in finalize_rootfs
 +        "compat_revision=29" in finalize_rootfs
-         and "usr/local/lib/try-omarchy/catch-up" in compat_paths
-         and "usr/share/try-omarchy/skel-fragments/hypr-monitors-qemu.append.lua" in compat_paths
+         and "usr/local/lib/try-sigmaos/catch-up" in compat_paths
+         and "usr/share/try-sigmaos/skel-fragments/hypr-monitors-qemu.append.lua" in compat_paths
          and "etc/skel/.config/nvim/lua/plugins/theme.lua" in compat_paths
 -- 
 2.55.0

@@ -1,7 +1,7 @@
 # Updating an existing guest
 
-The launcher can deliver a newer Omarchy runtime without replacing the writable
-VM disk. After updating the launcher and guest image, open **Update > Omarchy**
+The launcher can deliver a newer SigmaOS runtime without replacing the writable
+VM disk. After updating the launcher and guest image, open **Update > SigmaOS**
 inside the guest to install it. Resetting the installation is not required.
 
 The authenticated image carries the local package repository in its initramfs.
@@ -10,9 +10,9 @@ replaces the repository database atomically. It does not run pacman or modify it
 lock. Old archives remain available to transactions that read the previous
 repository. An older image cannot lower the repository's runtime version.
 
-The normal Omarchy updater installs the runtime and its dependencies through
-pacman. Besides Omarchy's own files, the runtime depends on the packages the
-Try Omarchy integration needs (`integrationDepends` in the guest spec: GTK and
+The normal SigmaOS updater installs the runtime and its dependencies through
+pacman. Besides SigmaOS's own files, the runtime depends on the packages the
+Try SigmaOS integration needs (`integrationDepends` in the guest spec: GTK and
 gtk4-layer-shell, python-gobject, polkit, openssl, socat, jq, wl-clipboard, the
 fcitx5 input packages, CJK fonts and a few tools). When a newer image adds one,
 the runtime's package release goes up, so the next update installs it on disks
@@ -27,7 +27,7 @@ then removed the camera and battery modules. Revision 70 adds the headers to
 the hold, and its initramfs puts those modules back.
 
 Compatibility revision 54 installs pacman hooks before the desktop starts on
-existing disks. When a transaction replaces Omarchy files, the pre-transaction
+existing disks. When a transaction replaces SigmaOS files, the pre-transaction
 hook pauses config autoreload in every running Hyprland instance. A temporary
 systemd service records each instance's previous value and watches pacman's
 process identity. The post-transaction hook asks it to reload the completed
@@ -39,16 +39,16 @@ Both hooks are best-effort: setup or cleanup failures are printed to pacman
 and do not cancel the package update. Failed setup asks the guardian to restore
 any partially paused sessions; setup waits at most five seconds for readiness.
 
-The hooks protect **Update > Omarchy**, its conflict retries, and direct pacman
+The hooks protect **Update > SigmaOS**, its conflict retries, and direct pacman
 transactions. They prevent the config watcher from loading a temporarily absent
 `bootstrap.lua` while pacman replaces the runtime. An instance that already had
 autoreload disabled keeps that setting after the explicit reload.
 
 Compatibility revision 55 repairs the default package-conflict handler before
-login so **Update > Omarchy** can adopt the night-light helper and shader that
+login so **Update > SigmaOS** can adopt the night-light helper and shader that
 compatibility catch-up delivered before the runtime package owned them. It
 accepts only those two unowned paths, rechecks pacman ownership, and keeps their
-previous contents under `/var/lib/omarchy/replaced`. If the retry fails before
+previous contents under `/var/lib/sigmaos/replaced`. If the retry fails before
 installing either file, the handler restores its previous copy. Unrelated
 conflicts and files owned by another package still stop the update. Customized
 or linked conflict handlers are preserved. Runtime `4.0.4-6` carries the same
@@ -57,14 +57,14 @@ repair for fresh installations and subsequent updates.
 Compatibility revision 56 delivers the audio bridge that retries the Windows
 device catalog until PipeWire's QEMU transport is ready. Existing v0.3.0 through
 v0.9.0 disks and revision-55 disks receive the corrected file before login,
-without requiring **Update > Omarchy** or a kernel change. Fresh images include
+without requiring **Update > SigmaOS** or a kernel change. Fresh images include
 the same bridge. Runtime `4.0.4-7` advances the package release for subsequent
 runtime updates.
 
 Compatibility revision 57 delivers a guest-specific `install/config/snapper.sh`
 before login. The guest uses ext4 and has neither Snapper nor a Limine bootloader,
 so this setup step prints a message and completes without changing snapshot
-configuration or services. Omarchy migration `1781984677` can then finish even
+configuration or services. SigmaOS migration `1781984677` can then finish even
 on disks where its completion marker is missing. Other migrations still fail
 normally on errors. Runtime `4.0.4-8` includes the same setup step for fresh
 installations and subsequent updates. Resetting the disk is not required.
@@ -74,16 +74,16 @@ disks, including revision-57 installations. Large Windows clipboard images use
 fixed-length frame checks and stream through the base64 decoder instead of
 stalling in shell suffix matching. Fresh images carry the same bridge. The bridge
 is supplied by the compatibility overlay, so no runtime package bump or
-**Update > Omarchy** is required. Resetting the disk is not required.
+**Update > SigmaOS** is required. Resetting the disk is not required.
 
 Compatibility revision 59 delivers the audio bridge that keeps volume sync
-working when the raw QEMU transport device is chosen in Omarchy's audio panel.
+working when the raw QEMU transport device is chosen in SigmaOS's audio panel.
 Existing disks, including revision-58 installations, receive the corrected
 bridge before login. While the Windows endpoint mirror is active, a default
 sink or source that points at the raw VirtIO transport is switched back to the
 mirror for the Windows device that is currently selected; other guest devices
 are left alone. Fresh images carry the same bridge, which the compatibility
-overlay supplies without a runtime package bump or **Update > Omarchy**.
+overlay supplies without a runtime package bump or **Update > SigmaOS**.
 
 Compatibility revision 60 repairs the shell palette before login after Qt 6.12
 is installed. It fixes the missing top bar and black Win+K / Win+Space menus on
@@ -92,13 +92,13 @@ older shell repairs and rewrites only files matching reviewed old digests;
 customized, missing, linked and already-fixed files are kept. Older reviewed
 variants receive only the palette namespace change, keeping their shell logic.
 Fresh images carry the same qualified palette references. Runtime `4.0.4-9`
-packages the fix for subsequent **Update > Omarchy** transactions. The prepared
+packages the fix for subsequent **Update > SigmaOS** transactions. The prepared
 v0.11.0 guest artifacts must be rebuilt from this fix before release.
 
 Compatibility revision 61 delivers the QEMU CPU cursor-buffer profile before
 login. Catch-up refreshes only an unchanged default monitor configuration and
 keeps user edits and symlinks. It also offers the patched aquamarine archive in
-the authenticated local repository. The next **Update > Omarchy** installs
+the authenticated local repository. The next **Update > SigmaOS** installs
 runtime `4.0.4-10` and its minimum `aquamarine>=0.15.1-1.1` dependency; no package
 transaction runs during boot publication.
 
@@ -106,9 +106,9 @@ The managed rebuild keeps Arch's package name, dependencies and SONAME provide.
 The local repository is after Arch. An unchanged Arch `0.15.1-1` keeps the
 installed patched `0.15.1-1.1`. A newer Arch release or version replaces it in
 the ordinary update transaction, including a new SONAME required by Hyprland.
-No version hold or custom provider blocks the upgrade. Omarchy's
-downgrade-capable refresh is the one exception: `omarchy refresh pacman` and
-`omarchy-reinstall-pkgs` ignore aquamarine while Arch offers the same version
+No version hold or custom provider blocks the upgrade. SigmaOS's
+downgrade-capable refresh is the one exception: `sigmaos refresh pacman` and
+`sigmaos-reinstall-pkgs` ignore aquamarine while Arch offers the same version
 or an older one, so `-uu` keeps the rebuild. A newer Arch release still
 replaces it there too. Until we re-pin the new
 source, the cursor can return to being drawn within desktop frames. The host
@@ -121,43 +121,43 @@ builder digests, Arch version, SONAME and provide. Use the new Arch version plus
 revision, and repeat contract, real pacman transaction and image build/boot
 checks. The build fails if source, build-tool pins, metadata or SONAME drift.
 
-Compatibility revision 68 moves existing disks to Omarchy 4.5.0. The next
-**Update > Omarchy** installs runtime `4.5.0-14`, mise 2026.10.25 and the new
+Compatibility revision 68 moves existing disks to SigmaOS 4.5.0. The next
+**Update > SigmaOS** installs runtime `4.5.0-14`, mise 2026.10.25 and the new
 desktop packages (Omasnap, Disktree, vi, xorg-xsetroot, qt6-imageformats),
-then runs Omarchy's migrations. Those replace Tensaku with Omasnap and dua-cli
-with Disktree, turn earlier mise wrappers into lazy shims, and list `[omarchy]`
-ahead of the Arch repositories, which installs Omarchy's quickshell build.
+then runs SigmaOS's migrations. Those replace Tensaku with Omasnap and dua-cli
+with Disktree, turn earlier mise wrappers into lazy shims, and list `[sigmaos]`
+ahead of the Arch repositories, which installs SigmaOS's quickshell build.
 Migrations for apps the image leaves out (OWE, Hype, Monologue, Signed, Gliff,
 floating titlebars, Mozc and the Chinese add-ons), the kernel switch and the BBR
 and ARP sysctls print a message and change nothing, so updated and fresh disks
-have the same packages. The runtime package also brings Omarchy's icon font,
+have the same packages. The runtime package also brings SigmaOS's icon font,
 fontconfig rules, systemd user units and the shipped fastfetch layout up to
 date, since no package owns them. Animations and transparency stay on for both.
-Omarchy 4.5 also removes orphaned packages without asking during later updates;
+SigmaOS 4.5 also removes orphaned packages without asking during later updates;
 packages the guest needs are explicit or runtime dependencies, so they are not
 orphans. The upgrade smoke runs a second update to check that nothing is
 removed.
 
 Compatibility revision 71 keeps the guest's pacman setup through
-`omarchy refresh pacman`, which channel switches and package reinstalls also
-run. Omarchy's refresh replaces `pacman.conf` and the mirrorlist with its
-stable templates, which have no `[try-omarchy]` repository, no kernel hold
-and Omarchy's stable mirror snapshot in place of the Arch mirrors. Its
+`sigmaos refresh pacman`, which channel switches and package reinstalls also
+run. SigmaOS's refresh replaces `pacman.conf` and the mirrorlist with its
+stable templates, which have no `[try-sigmaos]` repository, no kernel hold
+and SigmaOS's stable mirror snapshot in place of the Arch mirrors. Its
 `-Syyuu` then tried to downgrade the system, was refused, and left the disk
 on that snapshot. With runtime `4.5.0-16` the refresh puts the hold, the local
 repository and the Arch mirrors back before the user's `pre-refresh-pacman`
 hook, then syncs the package databases after the hook, so the transaction
-completes without downgrading anything. The Arch mirrors are the ones Omarchy
+completes without downgrading anything. The Arch mirrors are the ones SigmaOS
 saved in `mirrorlist.bak` when they are the guest's own, otherwise the image's
 copy. Disks a refused refresh already rewrote are repaired before login: when
-`pacman.conf` has no `[try-omarchy]` and the mirrorlist lists only Omarchy's
+`pacman.conf` has no `[try-sigmaos]` and the mirrorlist lists only SigmaOS's
 mirrors, catch-up restores the Arch mirrors and the local repository and
 hold. It puts back `pacman.conf.bak` when that is the guest's own and
-`pacman.conf` is still exactly Omarchy's template; a `pacman.conf` edited since
+`pacman.conf` is still exactly SigmaOS's template; a `pacman.conf` edited since
 keeps its edits and only gets the missing pieces. Any other `pacman.conf` or mirrorlist is left alone, and no package
-transaction runs during boot. The next **Update > Omarchy** then installs the
+transaction runs during boot. The next **Update > SigmaOS** then installs the
 new runtime as usual. The guest keeps following rolling Arch rather than
-Omarchy's stable snapshot.
+SigmaOS's stable snapshot.
 
 Compatibility revision 72 delivers agent version 7 and its `desktop-drawn`
 helper, which tell the launcher once per session that the shell's wallpaper
@@ -165,10 +165,10 @@ and bar are on screen, checked with a small screen capture. The launcher shows i
 are updated before login on their first boot with a launcher that carries the
 revision, so they report on that same boot. Older launchers ignore the line.
 
-Compatibility revision 73 covers the time before that **Update > Omarchy**.
-On a disk still on an older 4.5.0 runtime, catch-up replaces Omarchy's
+Compatibility revision 73 covers the time before that **Update > SigmaOS**.
+On a disk still on an older 4.5.0 runtime, catch-up replaces SigmaOS's
 refresh and reinstall commands with the patched ones before login, only when
-they are exactly Omarchy's reviewed originals, so `omarchy refresh pacman`
+they are exactly SigmaOS's reviewed originals, so `sigmaos refresh pacman`
 keeps the guest's setup at once. The repair above now runs at every boot
 instead of once, so a disk that an unpatched refresh rewrote again is put back
 on its next start. A healthy or otherwise configured disk is not written, and
@@ -181,12 +181,12 @@ started from; other apps and other hosts keep the real version. Nothing is
 written to the user's files or to files a package owns.
 
 Compatibility revision 75 keeps each display window's pointer on its own
-screen when Omarchy uses more than one display. Every window has its own
+screen when SigmaOS uses more than one display. Every window has its own
 pointer device, and the guest maps each one onto its own output wherever the
 outputs are placed and whatever their size, scale or rotation. One display is
 unchanged.
 
-Compatibility revision 76 gives each display its own mode when Omarchy uses
+Compatibility revision 76 gives each display its own mode when SigmaOS uses
 more than one display, so each output keeps its own window's size instead of
 all of them taking the last display's mode. An output the user configured in
 Hyprland's config or in the display panel is left alone. One display is
@@ -195,13 +195,13 @@ unchanged.
 If repository publication fails, inspect:
 
 ```sh
-journalctl -u try-omarchy-update-repository.service
+journalctl -u try-sigmaos-update-repository.service
 ```
 
 Fix the reported cause, such as insufficient disk space, then retry:
 
 ```sh
-sudo systemctl restart try-omarchy-update-repository.service
+sudo systemctl restart try-sigmaos-update-repository.service
 ```
 
 A failed package transaction must be diagnosed through the normal updater. The
@@ -244,7 +244,7 @@ Windows launcher rollback and graphical acceptance remain separate release gates
 
 Baseline: the published `v0.0.14-preview` factory image, with its checksums
 verified against the launcher's pinned checksum list. Candidate: guest patch
-0046 on top of the Omarchy 4.0.3 work in #91, runtime `4.0.3-2` and compatibility
+0046 on top of the SigmaOS 4.0.3 work in #91, runtime `4.0.3-2` and compatibility
 revision 14.
 
 Passed on a disposable 24 GiB disk under QEMU/KVM:
@@ -253,7 +253,7 @@ Passed on a disposable 24 GiB disk under QEMU/KVM:
   and modified system configuration with recorded checksums.
 - Booted the candidate without changing the installed runtime first.
 - Confirmed a test-owned pacman lock blocks an update and remains untouched.
-- Ran the complete `omarchy-update -y` command successfully. Optional prompts
+- Ran the complete `sigmaos-update -y` command successfully. Optional prompts
   timed out without being accepted. Package hooks reported no execution errors.
 - Verified runtime `4.0.3-2`, media-tool dependencies, all previously explicit
   packages, and unchanged preservation fixtures. Repeated migrations succeeded.
@@ -284,12 +284,12 @@ python3 scripts/release/smoke-package-recovery.py \
 
 The runner copies the factory image to a new disposable 24 GiB disk and retains
 that disk and four serial logs. Allow enough host space for the image and package
-updates. Network access is needed for the fresh guest's normal Omarchy updater.
+updates. Network access is needed for the fresh guest's normal SigmaOS updater.
 It checks the initial lock state, runs the updater, then installs a local fixture
 package whose pre-transaction hook pauses while pacman holds its real lock. A
 competing transaction must fail without changing the lock. The test kills only
 that fixture's systemd service, powers the VM off, and reboots. On the next boot
-`try-omarchy-pacman-lock.service` removes the orphaned lock on its own and logs
+`try-sigmaos-pacman-lock.service` removes the orphaned lock on its own and logs
 the reason, so the fixture then installs normally with no manual lock deletion.
 User-file hashes must match, and package-database diagnostics and their exit
 status must remain identical to the post-update baseline. Existing database

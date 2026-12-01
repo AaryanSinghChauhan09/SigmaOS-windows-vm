@@ -6,10 +6,10 @@ SIGKILL during a fixture package's pre-transaction hook leaves a stale lock that
 survives reboot. Controlled removal of that known stale lock allows installation
 to finish; another reboot preserves the installed fixture and user-file hash.
 
-This narrows [#90](https://github.com/omacom/try-omarchy-windows/issues/90); it does
+This narrows [#90](https://github.com/omacom/try-sigmaos-windows/issues/90); it does
 not establish the original reporter's cause or close Windows release acceptance.
 The investigation also found a separate database ownership defect,
-[#116](https://github.com/omacom/try-omarchy-windows/issues/116).
+[#116](https://github.com/omacom/try-sigmaos-windows/issues/116).
 
 ## Artifacts and host
 
@@ -20,7 +20,7 @@ The investigation also found a separate database ownership defect,
 - Compressed rootfs SHA256:
   `e5495ccd5ec1fc8fc9631cb94c22441dc427a9138277a37356a96370bb9366bc`.
 - Kernel, initramfs and build spec also matched that checksum manifest.
-- Linux `7.2.5-3-omarchy`, QEMU `11.1.1`, KVM, four vCPUs, 4 GiB guest RAM;
+- Linux `7.2.5-3-sigmaos`, QEMU `11.1.1`, KVM, four vCPUs, 4 GiB guest RAM;
   fresh disposable raw disk expanded to 24 GiB, headless multi-user target.
 - Run with `scripts/release/smoke-package-recovery.py`; see
   [reproduction instructions](../GUEST-UPGRADES.md#package-lock-interruption-test).
@@ -30,7 +30,7 @@ The investigation also found a separate database ownership defect,
 | Check | Result |
 | --- | --- |
 | Fresh image and first boot contain no pacman lock | Pass |
-| Normal `omarchy-update -y` package-update path | Five signed repository packages updated; command exited 0; lock absent afterwards |
+| Normal `sigmaos-update -y` package-update path | Five signed repository packages updated; command exited 0; lock absent afterwards |
 | Headless desktop-shell restart | Warning: shell did not become ready; no graphical acceptance claimed |
 | User-file hash after normal update | Unchanged |
 | Competing package transaction while the fixture's real pacman lock is held | Refused; lock inode, size and modification time unchanged |
@@ -48,12 +48,12 @@ tzdata. Network repository state can change on later runs.
 Before the first update, `pacman -Dk` reports:
 
 ```text
-error: file owned by 'omarchy-nvim' and 'try-omarchy-runtime': 'usr/bin/omarchy-nvim-refresh'
-error: file owned by 'omarchy-nvim' and 'try-omarchy-runtime': 'usr/bin/omarchy-nvim-setup'
+error: file owned by 'sigmaos-nvim' and 'try-sigmaos-runtime': 'usr/bin/sigmaos-nvim-refresh'
+error: file owned by 'sigmaos-nvim' and 'try-sigmaos-runtime': 'usr/bin/sigmaos-nvim-setup'
 ```
 
-The reconstructed builder's `register-omarchy-runtime.sh` collects all
-`/usr/bin/omarchy-*` commands, including the other package's helpers, then uses
+The reconstructed builder's `register-sigmaos-runtime.sh` collects all
+`/usr/bin/sigmaos-*` commands, including the other package's helpers, then uses
 `pacman -U --dbonly`. Its `-Qk` check does not catch duplicate ownership.
 #116 tracks correction and existing-guest migration; no package-ownership fix is
 included in this investigation.
@@ -67,7 +67,7 @@ reported database damage, not absence of pre-existing defects.
 
 The completed run has success markers for all four phases. Raw serial logs and
 the disposable disk remain under the maintainer's local evidence directory
-`/home/bts/Projects/try-omarchy-evidence/issue90-v18/run02`; they are not release
+`/home/bts/Projects/try-sigmaos-evidence/issue90-v18/run02`; they are not release
 assets. Log hashes:
 
 | File | SHA256 |

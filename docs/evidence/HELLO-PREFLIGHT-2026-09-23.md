@@ -17,7 +17,7 @@ session. The host projection exposes `RequestCreateForWindowAsync` and
 signing prompts to an owned desktop window. A hidden scheduled-task call to
 `RequestCreateAsync` put Windows Security behind the launcher's startup window
 and timed out. A follow-up call with a visible owner window put the Windows
-Security PIN dialog above Omarchy, with the field focused, but no approval
+Security PIN dialog above SigmaOS, with the field focused, but no approval
 arrived before its 90-second timeout. A later owned-window attempt did complete
 key creation (`Success`), but PowerShell 5.1 could not convert the returned
 WinRT public-key buffer. Its cleanup requested key deletion, and a follow-up
@@ -42,7 +42,7 @@ approval. Its stale dialog was closed and `OpenAsync` returned `NotFound`.
 Explicit per-request consent and signed guest sudo still need end-to-end tests.
 
 A native C++/WinRT helper then compiled on the Windows CI runner in
-[run 35942384825](https://github.com/omacom/try-omarchy-windows/actions/runs/35942384825).
+[run 35942384825](https://github.com/omacom/try-sigmaos-windows/actions/runs/35942384825).
 The unsigned test executable had SHA-256
 `92e98d3622652add218a326b92f1346eace75761f4b933eb87cd44763e0ebfc6`
 locally and on the laptop. Its interactive, on-demand enrollment attempt timed
@@ -65,7 +65,7 @@ It also exposes a poor approval flow: the current helper asks for two PIN
 entries per sudo request. Guest pairing and sudo approval or denial have not
 been exercised yet.
 
-Next acceptance for [#165](https://github.com/omacom/try-omarchy-windows/issues/165):
+Next acceptance for [#165](https://github.com/omacom/try-sigmaos-windows/issues/165):
 pair a per-guest public key after guest-password authorization, require a
 fresh challenge and a signed response for an interactive `sudo` request,
 verify it in the guest, then test one approval and one denial on this laptop.

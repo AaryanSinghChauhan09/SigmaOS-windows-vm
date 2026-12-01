@@ -6,8 +6,8 @@ from pathlib import Path
 import tempfile
 from unittest import mock
 
-from omarchy_import import ui as ui_module
-from omarchy_import.ui import UI, distinct_labels, one_line, printable
+from sigmaos_import import ui as ui_module
+from sigmaos_import.ui import UI, distinct_labels, one_line, printable
 
 
 class PrintableTests(unittest.TestCase):

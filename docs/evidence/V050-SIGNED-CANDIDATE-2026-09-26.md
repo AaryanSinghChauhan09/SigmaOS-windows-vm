@@ -10,9 +10,9 @@ revision 36). The runtime is unchanged: r20c.
 
 ## Candidate
 
-- Draft built by [prepare run 36282964712](https://github.com/omacom/try-omarchy-windows/actions/runs/36282964712).
+- Draft built by [prepare run 36282964712](https://github.com/omacom/try-sigmaos-windows/actions/runs/36282964712).
   `SHA256SUMS` digest `91f7b364b8a67279a6e2aa688f7ca94c550b9ec645e89c9216f9037f30db0276`.
-- Pin pushed to master as `bf5ff9d`. The [signing-check run 36283388937](https://github.com/omacom/try-omarchy-windows/actions/runs/36283388937)
+- Pin pushed to master as `bf5ff9d`. The [signing-check run 36283388937](https://github.com/omacom/try-sigmaos-windows/actions/runs/36283388937)
   produced the tested launcher, SHA-256
   `ea8e0bb268d76dfd4449f8f9e48f0c8efa3ee410dbf16d1f777d87632a7943f6`.
   On the laptop, Authenticode was `Valid`, signer `CN=Brandon South`, and
@@ -43,7 +43,7 @@ Copy 2 was the clean v0.1.0 install left by the v0.4.0 rollback test.
   marker unchanged. Catch-up refreshed the QEMU profile in `monitors.lua` and
   appended the pinch loader to `input.lua`; pinch reported ready and
   `hyprctl configerrors` was empty. The Hello broker, command and root-only
-  `dev.tryomarchy.authentication` port were present, with no PAM rule enabled.
+  `dev.trysigmaos.authentication` port were present, with no PAM rule enabled.
 - With the window restored to 1100x620, a 30 fps screen recording around a
   switch to Catppuccin had 0 dark frames out of 360, and the guest stayed at
   1084x581. The QEMU window had `DWMWA_USE_IMMERSIVE_DARK_MODE` set in the
@@ -76,12 +76,12 @@ front, and disable all behaved as designed.
 
 ## Publication and public update
 
-[Publish run 36285513281](https://github.com/omacom/try-omarchy-windows/actions/runs/36285513281)
+[Publish run 36285513281](https://github.com/omacom/try-sigmaos-windows/actions/runs/36285513281)
 signed, published and verified the release, then marked v0.5.0 Latest. The
 public launcher SHA-256 is
 `8af8caa6e3cc13537e90be56fd18393a558f857a9b68ecdfd1a5bc306c09f8a2`; it is a
 separate signed build of the same commit as the tested candidate.
-`releases/latest/download/TryOmarchy.exe` and `tryomarchy.com/download`
+`releases/latest/download/TrySigmaOS.exe` and `trysigmaos.com/download`
 resolve to it, and the master CI pin check passed after publication.
 
 The public update path was then exercised for the first time. Copy 1, the

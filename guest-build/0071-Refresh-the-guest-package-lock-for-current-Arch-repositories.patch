@@ -1,5 +1,5 @@
 From 505957dac71b3e7bdf4c12092c0b16c6b854c9d3 Mon Sep 17 00:00:00 2001
-From: Try Omarchy Release <actions@users.noreply.github.com>
+From: Try SigmaOS Release <actions@users.noreply.github.com>
 Date: Tue, 15 Sep 2026 22:15:08 -0400
 Subject: [PATCH] Refresh the guest package lock for current Arch repositories
 

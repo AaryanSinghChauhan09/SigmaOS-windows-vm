@@ -1,4 +1,4 @@
-# Releasing Try Omarchy
+# Releasing Try SigmaOS
 
 Releases use a two-phase GitHub Actions workflow so the signed launcher can pin
 the guest manifest produced for that same release without rewriting source code
@@ -11,7 +11,7 @@ and with every CHANGELOG entry's user check passed. Fixes keep merging to
 `master` in between; only publishing waits.
 
 Cut a patch release between them only when users cannot start or boot
-Omarchy, lose data, are exposed to a security issue, or hit a regression from
+SigmaOS, lose data, are exposed to a security issue, or hit a regression from
 the last release that affects many people. Everything else waits for the next
 substantial release.
 
@@ -61,8 +61,8 @@ artifact for verification. Use it after changing the OIDC or signing configurati
    back to the changelog. Push both files to `master`.
 2. Run the `Release` workflow with phase `prepare` and the new release tag.
 3. The workflow applies the locked guest patches, runs the guest contract tests,
-   rebuilds the image, builds the Try Omarchy importer (`try-omarchy-import.pyz`
-   and its bootstrap `try-omarchy-import.sh`, stamped with the release tag),
+   rebuilds the image, builds the Try SigmaOS importer (`try-sigmaos-import.pyz`
+   and its bootstrap `try-sigmaos-import.sh`, stamped with the release tag),
    boots the instant account headlessly, authenticates every artifact, and
    creates a draft release.
 4. Download the draft `SHA256SUMS`, add it under `app/testdata`, and update
@@ -94,14 +94,14 @@ After the manifest pin is pushed:
    `gh release download TAG --dir candidate-assets`.
 3. Serve that folder over loopback on the test PC. For example, from the asset
    folder run `py -m http.server 18080 --bind 127.0.0.1`.
-4. Close Try Omarchy and copy `%LOCALAPPDATA%\TryOmarchy` to a separate test
+4. Close Try SigmaOS and copy `%LOCALAPPDATA%\TrySigmaOS` to a separate test
    directory. Never use the only copy of a real guest for candidate testing.
 5. Start the signed candidate with the copied data directory and the local
    payload:
 
    ```powershell
-   .\TryOmarchy.exe `
-     -dir C:\TryOmarchyCandidate `
+   .\TrySigmaOS.exe `
+     -dir C:\TrySigmaOSCandidate `
      -release http://127.0.0.1:18080 `
      -sums-sha256 SHA256SUMS_DIGEST `
      -runtime-release http://127.0.0.1:18080 `
@@ -216,9 +216,9 @@ workflow also prevents a later preview or older version from replacing a newer
 normal Latest release. Retain the bridge feed on every future normal release so
 infrequently used installations can still update.
 
-## Following Omarchy releases
+## Following SigmaOS releases
 
-The `Follow Omarchy releases` workflow checks upstream's latest published stable
+The `Follow SigmaOS releases` workflow checks upstream's latest published stable
 release daily at 07:37 UTC and can be started manually. When that release is
 newer than the guest's pinned version, it exports the patched builder and adds
 one numbered guest patch that pins the release's commit, tree, normalized
@@ -227,7 +227,7 @@ backports and authenticity checks stay in place, so an upstream change that
 needs compatibility work fails validation instead of dropping a Windows fix.
 
 The workflow refreshes the package transaction lock, pushes
-`omarchy-release/vX.Y.Z` and opens a draft PR. A PR created with
+`sigmaos-release/vX.Y.Z` and opens a draft PR. A PR created with
 `GITHUB_TOKEN` does not trigger pull-request workflows, so it dispatches CI with
 `build_guest=true` and the Shell canary for the same commit. Only when both
 complete runs pass for the unchanged PR head, including the guest image build

@@ -1,8 +1,8 @@
-# Approved Windows apps in Omarchy
+# Approved Windows apps in SigmaOS
 
-The approved-app launch and return flow ships in [v0.2.0](https://github.com/omacom/try-omarchy-windows/releases/tag/v0.2.0). [Issue #160](https://github.com/omacom/try-omarchy-windows/issues/160) remains open for embedded Windows windows and per-app icon work.
+The approved-app launch and return flow ships in [v0.2.0](https://github.com/omacom/try-sigmaos-windows/releases/tag/v0.2.0). [Issue #160](https://github.com/omacom/try-sigmaos-windows/issues/160) remains open for embedded Windows windows and per-app icon work.
 
-In Windows **Try Omarchy Settings → Apps**, choose **Add Windows app...** and select a local `.exe`. Save Settings. A **Windows: App name** entry appears in Omarchy's launcher at startup or shortly after a running session synchronizes. Selecting the entry starts that approved program on Windows and minimizes the Omarchy window. Double-click the Try Omarchy tray icon, or choose **Open Omarchy**, to return. If Omarchy locked while Windows was in use, unlock it as usual.
+In Windows **Try SigmaOS Settings → Apps**, choose **Add Windows app...** and select a local `.exe`. Save Settings. A **Windows: App name** entry appears in SigmaOS's launcher at startup or shortly after a running session synchronizes. Selecting the entry starts that approved program on Windows and minimizes the SigmaOS window. Double-click the Try SigmaOS tray icon, or choose **Open SigmaOS**, to return. If SigmaOS locked while Windows was in use, unlock it as usual.
 
 The approval list stays in `approved-windows-apps.json` beside that installation's settings. Each entry has a random ID, display name and host path. The guest receives only the ID and name; it cannot supply an executable path, arguments, URL, or working directory. The host reloads the allowlist for every launch. Removing an app blocks new launches immediately and removes its guest entry on the next sync, at most about 30 seconds later. The host port is loopback only, one-shot requests are bounded, and launches are rate limited.
 

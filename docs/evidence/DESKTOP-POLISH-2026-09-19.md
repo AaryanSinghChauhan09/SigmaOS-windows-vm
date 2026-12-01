@@ -3,7 +3,7 @@
 This is development-candidate evidence, not a published release. Public Latest
 remains v0.0.20-preview. The test host is the same physical AMD/Radeon Windows 11
 laptop used for the [v1 acceptance pass](V1-LAPTOP-2026-09-19.md). No additional
-hardware or separate native Omarchy installation was available. Sleep/wake was
+hardware or separate native SigmaOS installation was available. Sleep/wake was
 not tested.
 
 ## Candidate and scope
@@ -13,7 +13,7 @@ microphone access, automatic-update preferences, About/manual update checks and
 camera status. It also prevents a failed file drop from blocking later drops
 behind an error dialog, and fixes Tab navigation out of the port-forward editor.
 
-Development launcher `TryOmarchy-polish7.exe` is unsigned, built from this branch.
+Development launcher `TrySigmaOS-polish7.exe` is unsigned, built from this branch.
 SHA-256: `d800c0de8191be385fdf884c3462d60daded7faf77de651694eeebfb97a72838`.
 The runtime and guest remain the accepted public v20 payloads: guest compatibility
 29, kernel 7.2.6, runtime archive SHA-256
@@ -37,7 +37,7 @@ A signed release still requires validation of its exact published artifacts.
 | Native drag gesture on final candidate | Dragged a Unicode-named file from a native OLE source into the running moved guest; the SDL event and delivered Downloads contents matched. |
 | Cancellation | Cancelled a 512 MiB transfer using the native Cancel control. No destination or partial file remained in Downloads; the next small drop succeeded. |
 | Stable update mechanics | Signed test-key metadata for v1.0.0 and v1.0.1, native executable replacement/restart, retained previous executable and rollback passed three repetitions each. Preferences were unchanged. This does not establish production-key public stable-feed acceptance or a real stable guest boot. |
-| Automated migration checks | The locked guest contract suite completed 157 tests with one skipped, including restore preservation and incomplete-restore reporting. Actual package/theme restoration on physical native Omarchy remains open. |
+| Automated migration checks | The locked guest contract suite completed 157 tests with one skipped, including restore preservation and incomplete-restore reporting. Actual package/theme restoration on physical native SigmaOS remains open. |
 
 Large-drop SHA-256:
 `e1f7ca7882b27e4a25e635f26c0d4e8788b17bbeec02c0a2c44d77189765cd34`.
@@ -48,7 +48,7 @@ Linux race tests, Linux vet, Windows cross-build and Windows vet with the projec
 `-unsafeptr=false` setting passed. The final native Windows suite passed 347
 tests with 32 environment-dependent skips. Source-reading tests were supplied
 the repository fixtures. The new stable-transition tests also passed natively. CI run
-[35476891886](https://github.com/omacom/try-omarchy-windows/actions/runs/35476891886)
+[35476891886](https://github.com/omacom/try-sigmaos-windows/actions/runs/35476891886)
 passed Launcher, Windows launcher and Guest contract on source commit `904ace6`.
 The full guest image job was not needed for this launcher-only change.
 An initial harness race attempted rollback before its helper process exited;

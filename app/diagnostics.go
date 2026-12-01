@@ -52,7 +52,7 @@ func writeDiagnostics(dir string, facts map[string]string) (string, error) {
 	if err := os.MkdirAll(outDir, 0o755); err != nil {
 		return "", err
 	}
-	name := fmt.Sprintf("try-omarchy-diagnostics-%s.zip", time.Now().Format("20060102-150405.000000000"))
+	name := fmt.Sprintf("try-sigmaos-diagnostics-%s.zip", time.Now().Format("20060102-150405.000000000"))
 	path := filepath.Join(outDir, name)
 	tmp := path + ".part"
 	f, err := os.Create(tmp)
@@ -235,7 +235,7 @@ type diagnosticRedactor struct {
 // more than it protects.
 var diagnosticCommonNames = map[string]bool{
 	"admin": true, "administrator": true, "default": true, "guest": true,
-	"omarchy": true, "owner": true, "public": true, "root": true,
+	"sigmaos": true, "owner": true, "public": true, "root": true,
 	"system": true, "user": true, "users": true, "windows": true, "workgroup": true,
 }
 
@@ -328,8 +328,8 @@ func redactDiagnosticText(text string, r diagnosticRedactor) string {
 	})
 	// Public keys are not private, but their comments commonly contain a user
 	// and computer name. The key is not needed to diagnose guest startup.
-	const keyPrefix = "tryomarchy.sshkey="
-	const keyReplacement = "tryomarchy.sshkey=<redacted>"
+	const keyPrefix = "trysigmaos.sshkey="
+	const keyReplacement = "trysigmaos.sshkey=<redacted>"
 	for offset := 0; ; {
 		relative := strings.Index(text[offset:], keyPrefix)
 		if relative < 0 {

@@ -10,8 +10,8 @@ diff --git a/audio/sdlaudio.c b/audio/sdlaudio.c
 +static SDL_AudioDeviceID sdl_open_selected_device(SDL_AudioSpec *req,
 +                                                 SDL_AudioSpec *obt, int rec)
 +{
-+    const char *name = g_getenv(rec ? "OMARCHY_SDL_INPUT_DEVICE_NAME" :
-+                                     "OMARCHY_SDL_OUTPUT_DEVICE_NAME");
++    const char *name = g_getenv(rec ? "SIGMAOS_SDL_INPUT_DEVICE_NAME" :
++                                     "SIGMAOS_SDL_OUTPUT_DEVICE_NAME");
 +    SDL_AudioDeviceID devid;
 +
 +    if (name && (!*name || !g_utf8_validate(name, -1, NULL))) {

@@ -10,12 +10,12 @@ Hyprland 0.57.0 turned quirks:skip_non_kms_dmabuf_formats on by default and 0.57
  guest/fragments/hypr-monitors-qemu.append.lua            | 9 +++++----
  2 files changed, 10 insertions(+), 8 deletions(-)
 
-diff --git a/guest/factory-overlay/usr/share/try-omarchy/skel-fragments/hypr-monitors-qemu.append.lua b/guest/factory-overlay/usr/share/try-omarchy/skel-fragments/hypr-monitors-qemu.append.lua
+diff --git a/guest/factory-overlay/usr/share/try-sigmaos/skel-fragments/hypr-monitors-qemu.append.lua b/guest/factory-overlay/usr/share/try-sigmaos/skel-fragments/hypr-monitors-qemu.append.lua
 index 2a6c363..0ea95a2 100644
---- a/guest/factory-overlay/usr/share/try-omarchy/skel-fragments/hypr-monitors-qemu.append.lua
-+++ b/guest/factory-overlay/usr/share/try-omarchy/skel-fragments/hypr-monitors-qemu.append.lua
+--- a/guest/factory-overlay/usr/share/try-sigmaos/skel-fragments/hypr-monitors-qemu.append.lua
++++ b/guest/factory-overlay/usr/share/try-sigmaos/skel-fragments/hypr-monitors-qemu.append.lua
 @@ -92,10 +92,11 @@ end
- if omarchy_kernel_option_enabled("omarchy.qemu=1") then
+ if sigmaos_kernel_option_enabled("sigmaos.qemu=1") then
    -- Virgl cursor GPU buffers arrive inverted; use a small CPU cursor buffer.
    hl.config({ cursor = { invisible = false, use_cpu_buffer = 1 } })
 -  -- Virtio GPU scans out only XRGB8888. Hyprland 0.57 offers clients only
@@ -28,14 +28,14 @@ index 2a6c363..0ea95a2 100644
 +  -- it on by default and 0.57.1 turned it off again. Keep it off for disks
 +  -- still on 0.57.0, and in case the default changes again.
    hl.config({ quirks = { skip_non_kms_dmabuf_formats = false } })
-   local synced_mode, synced_scale = omarchy_synced_display_mode()
+   local synced_mode, synced_scale = sigmaos_synced_display_mode()
    if synced_mode then
 diff --git a/guest/fragments/hypr-monitors-qemu.append.lua b/guest/fragments/hypr-monitors-qemu.append.lua
 index 2a6c363..0ea95a2 100644
 --- a/guest/fragments/hypr-monitors-qemu.append.lua
 +++ b/guest/fragments/hypr-monitors-qemu.append.lua
 @@ -92,10 +92,11 @@ end
- if omarchy_kernel_option_enabled("omarchy.qemu=1") then
+ if sigmaos_kernel_option_enabled("sigmaos.qemu=1") then
    -- Virgl cursor GPU buffers arrive inverted; use a small CPU cursor buffer.
    hl.config({ cursor = { invisible = false, use_cpu_buffer = 1 } })
 -  -- Virtio GPU scans out only XRGB8888. Hyprland 0.57 offers clients only
@@ -48,7 +48,7 @@ index 2a6c363..0ea95a2 100644
 +  -- it on by default and 0.57.1 turned it off again. Keep it off for disks
 +  -- still on 0.57.0, and in case the default changes again.
    hl.config({ quirks = { skip_non_kms_dmabuf_formats = false } })
-   local synced_mode, synced_scale = omarchy_synced_display_mode()
+   local synced_mode, synced_scale = sigmaos_synced_display_mode()
    if synced_mode then
 -- 
 2.56.1

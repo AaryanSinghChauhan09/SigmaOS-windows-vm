@@ -1,6 +1,6 @@
 import unittest
 
-from omarchy_import import names
+from sigmaos_import import names
 
 
 class NameTests(unittest.TestCase):

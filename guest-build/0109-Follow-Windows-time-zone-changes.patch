@@ -4,69 +4,69 @@ Date: Wed, 30 Sep 2026 11:20:24 -0400
 Subject: [PATCH] Follow Windows time-zone changes until the guest opts out
 
 ---
- .../try-omarchy-timezone.service              |   1 +
- .../system/try-omarchy-timezone.service       |  12 ++
- .../rules.d/96-try-omarchy-timezone.rules     |   1 +
- .../usr/local/bin/try-omarchy-timezone        | 182 ++++++++++++++++++
- .../local/lib/try-omarchy/apply-host-locale   |  11 +-
- .../try-omarchy-follow-timezone.desktop       |   8 +
- .../patches/omarchy/setup-host-timezone.patch |  20 ++
+ .../try-sigmaos-timezone.service              |   1 +
+ .../system/try-sigmaos-timezone.service       |  12 ++
+ .../rules.d/96-try-sigmaos-timezone.rules     |   1 +
+ .../usr/local/bin/try-sigmaos-timezone        | 182 ++++++++++++++++++
+ .../local/lib/try-sigmaos/apply-host-locale   |  11 +-
+ .../try-sigmaos-follow-timezone.desktop       |   8 +
+ .../patches/sigmaos/setup-host-timezone.patch |  20 ++
  guest/scripts/finalize-rootfs.sh              |   8 +-
  guest/spec.json                               |  23 ++-
  guest/tests/test_timezone.py                  | 128 ++++++++++++
  guest/tests/verify.py                         |  21 +-
  11 files changed, 401 insertions(+), 14 deletions(-)
- create mode 120000 guest/factory-overlay/etc/systemd/system/multi-user.target.wants/try-omarchy-timezone.service
- create mode 100644 guest/factory-overlay/etc/systemd/system/try-omarchy-timezone.service
- create mode 100644 guest/factory-overlay/etc/udev/rules.d/96-try-omarchy-timezone.rules
- create mode 100755 guest/factory-overlay/usr/local/bin/try-omarchy-timezone
- create mode 100644 guest/factory-overlay/usr/share/applications/try-omarchy-follow-timezone.desktop
- create mode 100644 guest/patches/omarchy/setup-host-timezone.patch
+ create mode 120000 guest/factory-overlay/etc/systemd/system/multi-user.target.wants/try-sigmaos-timezone.service
+ create mode 100644 guest/factory-overlay/etc/systemd/system/try-sigmaos-timezone.service
+ create mode 100644 guest/factory-overlay/etc/udev/rules.d/96-try-sigmaos-timezone.rules
+ create mode 100755 guest/factory-overlay/usr/local/bin/try-sigmaos-timezone
+ create mode 100644 guest/factory-overlay/usr/share/applications/try-sigmaos-follow-timezone.desktop
+ create mode 100644 guest/patches/sigmaos/setup-host-timezone.patch
  create mode 100644 guest/tests/test_timezone.py
 
-diff --git a/guest/factory-overlay/etc/systemd/system/multi-user.target.wants/try-omarchy-timezone.service b/guest/factory-overlay/etc/systemd/system/multi-user.target.wants/try-omarchy-timezone.service
+diff --git a/guest/factory-overlay/etc/systemd/system/multi-user.target.wants/try-sigmaos-timezone.service b/guest/factory-overlay/etc/systemd/system/multi-user.target.wants/try-sigmaos-timezone.service
 new file mode 120000
 index 0000000..dbb1e04
 --- /dev/null
-+++ b/guest/factory-overlay/etc/systemd/system/multi-user.target.wants/try-omarchy-timezone.service
++++ b/guest/factory-overlay/etc/systemd/system/multi-user.target.wants/try-sigmaos-timezone.service
 @@ -0,0 +1 @@
-+../try-omarchy-timezone.service
++../try-sigmaos-timezone.service
 \ No newline at end of file
-diff --git a/guest/factory-overlay/etc/systemd/system/try-omarchy-timezone.service b/guest/factory-overlay/etc/systemd/system/try-omarchy-timezone.service
+diff --git a/guest/factory-overlay/etc/systemd/system/try-sigmaos-timezone.service b/guest/factory-overlay/etc/systemd/system/try-sigmaos-timezone.service
 new file mode 100644
 index 0000000..1317b42
 --- /dev/null
-+++ b/guest/factory-overlay/etc/systemd/system/try-omarchy-timezone.service
++++ b/guest/factory-overlay/etc/systemd/system/try-sigmaos-timezone.service
 @@ -0,0 +1,12 @@
 +[Unit]
-+Description=Follow the Windows time zone until changed inside Omarchy
-+After=systemd-udev-trigger.service try-omarchy-host-locale.service
-+ConditionPathExists=/dev/virtio-ports/dev.tryomarchy.timezone
++Description=Follow the Windows time zone until changed inside SigmaOS
++After=systemd-udev-trigger.service try-sigmaos-host-locale.service
++ConditionPathExists=/dev/virtio-ports/dev.trysigmaos.timezone
 +
 +[Service]
-+ExecStart=/usr/local/bin/try-omarchy-timezone
++ExecStart=/usr/local/bin/try-sigmaos-timezone
 +Restart=always
 +RestartSec=2
 +
 +[Install]
 +WantedBy=multi-user.target
-diff --git a/guest/factory-overlay/etc/udev/rules.d/96-try-omarchy-timezone.rules b/guest/factory-overlay/etc/udev/rules.d/96-try-omarchy-timezone.rules
+diff --git a/guest/factory-overlay/etc/udev/rules.d/96-try-sigmaos-timezone.rules b/guest/factory-overlay/etc/udev/rules.d/96-try-sigmaos-timezone.rules
 new file mode 100644
 index 0000000..66717e1
 --- /dev/null
-+++ b/guest/factory-overlay/etc/udev/rules.d/96-try-omarchy-timezone.rules
++++ b/guest/factory-overlay/etc/udev/rules.d/96-try-sigmaos-timezone.rules
 @@ -0,0 +1 @@
-+SUBSYSTEM=="virtio-ports", ATTR{name}=="dev.tryomarchy.timezone", OWNER="root", GROUP="root", MODE="0600"
-diff --git a/guest/factory-overlay/usr/local/bin/try-omarchy-timezone b/guest/factory-overlay/usr/local/bin/try-omarchy-timezone
++SUBSYSTEM=="virtio-ports", ATTR{name}=="dev.trysigmaos.timezone", OWNER="root", GROUP="root", MODE="0600"
+diff --git a/guest/factory-overlay/usr/local/bin/try-sigmaos-timezone b/guest/factory-overlay/usr/local/bin/try-sigmaos-timezone
 new file mode 100755
 index 0000000..1f8be18
 --- /dev/null
-+++ b/guest/factory-overlay/usr/local/bin/try-omarchy-timezone
++++ b/guest/factory-overlay/usr/local/bin/try-sigmaos-timezone
 @@ -0,0 +1,182 @@
 +#!/usr/bin/python3 -I
 +"""Follow Windows until a guest user changes /etc/localtime.
 +
-+Based on Try Omarchy Mac's host-zone integration at e1a0dbe9820a8f7554ac3b930c2f13e1f41b25a1.
++Based on Try SigmaOS Mac's host-zone integration at e1a0dbe9820a8f7554ac3b930c2f13e1f41b25a1.
 +"""
 +
 +import json
@@ -78,11 +78,11 @@ index 0000000..1f8be18
 +import sys
 +import tempfile
 +
-+PORT = Path("/dev/virtio-ports/dev.tryomarchy.timezone")
-+STATE = Path(os.environ.get("TRY_OMARCHY_STATE_DIR", "/var/lib/try-omarchy")) / "timezone.json"
-+LOCALTIME = Path(os.environ.get("TRY_OMARCHY_LOCALTIME", "/etc/localtime"))
-+ZONEINFO = Path(os.environ.get("TRY_OMARCHY_ZONEINFO", "/usr/share/zoneinfo"))
-+HOST_ZONE = Path(os.environ.get("TRY_OMARCHY_HOST_ZONE", "/run/try-omarchy/host-timezone"))
++PORT = Path("/dev/virtio-ports/dev.trysigmaos.timezone")
++STATE = Path(os.environ.get("TRY_SIGMAOS_STATE_DIR", "/var/lib/try-sigmaos")) / "timezone.json"
++LOCALTIME = Path(os.environ.get("TRY_SIGMAOS_LOCALTIME", "/etc/localtime"))
++ZONEINFO = Path(os.environ.get("TRY_SIGMAOS_ZONEINFO", "/usr/share/zoneinfo"))
++HOST_ZONE = Path(os.environ.get("TRY_SIGMAOS_HOST_ZONE", "/run/try-sigmaos/host-timezone"))
 +
 +
 +def zone_path(zone, zoneinfo=ZONEINFO):
@@ -191,20 +191,20 @@ index 0000000..1f8be18
 +
 +def refresh_desktops():
 +    # The current Quickshell clock caches its zone; ask each logged-in user
-+    # session to refresh using the same action as Omarchy's timezone picker.
++    # session to refresh using the same action as SigmaOS's timezone picker.
 +    import pwd
 +    for user in pwd.getpwall():
 +        runtime = Path(f"/run/user/{user.pw_uid}")
 +        if 1000 <= user.pw_uid < 65534 and runtime.is_dir():
-+            omarchy = Path(user.pw_dir) / ".local/share/omarchy"
-+            if not omarchy.is_dir():
-+                omarchy = Path("/usr/share/omarchy")
++            sigmaos = Path(user.pw_dir) / ".local/share/sigmaos"
++            if not sigmaos.is_dir():
++                sigmaos = Path("/usr/share/sigmaos")
 +            try:
 +                subprocess.run(["runuser", "-u", user.pw_name, "--", "env",
 +                                f"XDG_RUNTIME_DIR={runtime}",
 +                                f"DBUS_SESSION_BUS_ADDRESS=unix:path={runtime}/bus",
-+                                f"OMARCHY_PATH={omarchy}",
-+                                "omarchy-shell", "-q", "omarchy.clock", "refresh"],
++                                f"SIGMAOS_PATH={sigmaos}",
++                                "sigmaos-shell", "-q", "sigmaos.clock", "refresh"],
 +                               check=False, timeout=5)
 +            except (OSError, subprocess.TimeoutExpired) as error:
 +                print(f"Could not refresh {user.pw_name}'s clock: {error}", file=sys.stderr, flush=True)
@@ -245,24 +245,24 @@ index 0000000..1f8be18
 +
 +if __name__ == "__main__":
 +    main()
-diff --git a/guest/factory-overlay/usr/local/lib/try-omarchy/apply-host-locale b/guest/factory-overlay/usr/local/lib/try-omarchy/apply-host-locale
+diff --git a/guest/factory-overlay/usr/local/lib/try-sigmaos/apply-host-locale b/guest/factory-overlay/usr/local/lib/try-sigmaos/apply-host-locale
 index 51e27a3..8717164 100755
---- a/guest/factory-overlay/usr/local/lib/try-omarchy/apply-host-locale
-+++ b/guest/factory-overlay/usr/local/lib/try-omarchy/apply-host-locale
+--- a/guest/factory-overlay/usr/local/lib/try-sigmaos/apply-host-locale
++++ b/guest/factory-overlay/usr/local/lib/try-sigmaos/apply-host-locale
 @@ -5,6 +5,7 @@
  # last, so a change made inside the guest survives until Windows itself
- # changes. Omarchy's Hyprland input config reads XKBLAYOUT and XKBVARIANT
+ # changes. SigmaOS's Hyprland input config reads XKBLAYOUT and XKBVARIANT
  # from /etc/vconsole.conf, so writing that file is enough for the desktop.
 +# The current time-zone helper preserves manual guest changes across host changes.
  set -euo pipefail
  
- cmdline_file=${TRY_OMARCHY_CMDLINE:-/proc/cmdline}
+ cmdline_file=${TRY_SIGMAOS_CMDLINE:-/proc/cmdline}
 @@ -31,7 +32,15 @@ done
  mkdir -p "$state_dir"
  
  apply_zone() {
 -  local zone=$1 marker="$state_dir/host-timezone"
-+  local zone=$1 marker="$state_dir/host-timezone" helper=${TRY_OMARCHY_TIMEZONE_HELPER:-/usr/local/bin/try-omarchy-timezone}
++  local zone=$1 marker="$state_dir/host-timezone" helper=${TRY_SIGMAOS_TIMEZONE_HELPER:-/usr/local/bin/try-sigmaos-timezone}
 +  if [[ -x $helper ]]; then
 +    if "$helper" --initialize "$zone"; then
 +      printf '%s\n' "$zone" >"$marker"
@@ -274,38 +274,38 @@ index 51e27a3..8717164 100755
    [[ $zone =~ ^[A-Za-z][A-Za-z0-9_+./-]{0,63}$ && $zone != *..* ]] || { echo "ignoring an invalid time zone on the kernel command line" >&2; return 0; }
    [[ "$(cat "$marker" 2>/dev/null || true)" != "$zone" ]] || return 0
    if [[ ! -f $zoneinfo/$zone ]]; then
-diff --git a/guest/factory-overlay/usr/share/applications/try-omarchy-follow-timezone.desktop b/guest/factory-overlay/usr/share/applications/try-omarchy-follow-timezone.desktop
+diff --git a/guest/factory-overlay/usr/share/applications/try-sigmaos-follow-timezone.desktop b/guest/factory-overlay/usr/share/applications/try-sigmaos-follow-timezone.desktop
 new file mode 100644
 index 0000000..736d038
 --- /dev/null
-+++ b/guest/factory-overlay/usr/share/applications/try-omarchy-follow-timezone.desktop
++++ b/guest/factory-overlay/usr/share/applications/try-sigmaos-follow-timezone.desktop
 @@ -0,0 +1,8 @@
 +[Desktop Entry]
 +Type=Application
 +Name=Follow Windows Time Zone
 +Comment=Use Windows time-zone changes again after choosing a guest zone
-+Exec=sudo /usr/local/bin/try-omarchy-timezone --follow-windows
++Exec=sudo /usr/local/bin/try-sigmaos-timezone --follow-windows
 +Terminal=true
 +Icon=preferences-system-time
 +Categories=Settings;
-diff --git a/guest/patches/omarchy/setup-host-timezone.patch b/guest/patches/omarchy/setup-host-timezone.patch
+diff --git a/guest/patches/sigmaos/setup-host-timezone.patch b/guest/patches/sigmaos/setup-host-timezone.patch
 new file mode 100644
 index 0000000..c106a9d
 --- /dev/null
-+++ b/guest/patches/omarchy/setup-host-timezone.patch
++++ b/guest/patches/sigmaos/setup-host-timezone.patch
 @@ -0,0 +1,20 @@
 +diff --git a/install/provisioning/setup-form.sh b/install/provisioning/setup-form.sh
 +--- a/install/provisioning/setup-form.sh
 ++++ b/install/provisioning/setup-form.sh
 +@@ -170,7 +170,15 @@
 + # often; guard it or a `set -e` caller dies before the filter fallback.
-+ omarchy_prompt_timezone() {
++ sigmaos_prompt_timezone() {
 +   local guess status
 +-  guess=$(tzupdate -p 2>/dev/null) || guess=""
 ++  # The VM launcher supplies a validated host hint. Keep geolocation as a
 ++  # fallback for environments without a host time-zone integration.
 ++  guess=""
-++  local host_hint=${TRY_OMARCHY_HOST_ZONE:-/run/try-omarchy/host-timezone}
+++  local host_hint=${TRY_SIGMAOS_HOST_ZONE:-/run/try-sigmaos/host-timezone}
 ++  if [[ -f $host_hint ]]; then
 ++    guess=$(cat "$host_hint")
 ++    if ! timedatectl list-timezones | grep -Fx -- "$guess" >/dev/null; then guess=""; fi
@@ -318,26 +318,26 @@ diff --git a/guest/scripts/finalize-rootfs.sh b/guest/scripts/finalize-rootfs.sh
 index cdbfe12..2c1c7f4 100755
 --- a/guest/scripts/finalize-rootfs.sh
 +++ b/guest/scripts/finalize-rootfs.sh
-@@ -73,6 +73,11 @@ version = subprocess.check_output(["pacman", "-Q", "try-omarchy-runtime"], text=
+@@ -73,6 +73,11 @@ version = subprocess.check_output(["pacman", "-Q", "try-sigmaos-runtime"], text=
  UPDATE_MANIFEST
  
  compat_paths=(
-+  usr/local/bin/try-omarchy-timezone
-+  usr/share/applications/try-omarchy-follow-timezone.desktop
-+  etc/systemd/system/try-omarchy-timezone.service
-+  etc/systemd/system/multi-user.target.wants/try-omarchy-timezone.service
-+  etc/udev/rules.d/96-try-omarchy-timezone.rules
-   usr/local/lib/try-omarchy/vulkan-env
-   usr/share/uwsm/env.d/20-try-omarchy-vulkan
-   etc/profile.d/try-omarchy-vulkan.sh
-@@ -204,7 +209,8 @@ tar -C / -cf /usr/share/try-omarchy/compat-overlay.tar "${compat_paths[@]}"
++  usr/local/bin/try-sigmaos-timezone
++  usr/share/applications/try-sigmaos-follow-timezone.desktop
++  etc/systemd/system/try-sigmaos-timezone.service
++  etc/systemd/system/multi-user.target.wants/try-sigmaos-timezone.service
++  etc/udev/rules.d/96-try-sigmaos-timezone.rules
+   usr/local/lib/try-sigmaos/vulkan-env
+   usr/share/uwsm/env.d/20-try-sigmaos-vulkan
+   etc/profile.d/try-sigmaos-vulkan.sh
+@@ -204,7 +209,8 @@ tar -C / -cf /usr/share/try-sigmaos/compat-overlay.tar "${compat_paths[@]}"
  # Revision 41 turns off system service watchdogs, which fire after Windows
  # sleeps and restart logind under the running desktop.
  # Revision 42 makes SSH accept only keys for the quick-start account.
 -compat_revision=42
 +# Revision 43 follows Windows time-zone changes while preserving guest choices.
 +compat_revision=43
- printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-omarchy/compat-version
+ printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-sigmaos/compat-version
  
  # Fail the build if DKMS or networking modules were not packaged for this kernel.
 diff --git a/guest/spec.json b/guest/spec.json
@@ -375,8 +375,8 @@ index 7544f61..bc7b01c 100644
 +      {
 +        "id": "setup-host-timezone",
 +        "description": "Select the validated Windows time-zone hint in the first-boot personal setup form.",
-+        "reference": "https://github.com/omacom/try-omarchy/commit/e1a0dbe9820a8f7554ac3b930c2f13e1f41b25a1",
-+        "patch": "patches/omarchy/setup-host-timezone.patch",
++        "reference": "https://github.com/omacom/try-sigmaos/commit/e1a0dbe9820a8f7554ac3b930c2f13e1f41b25a1",
++        "patch": "patches/sigmaos/setup-host-timezone.patch",
 +        "patchSha256": "eb29717db81c9c55be4755b5e00648169ae53c8ecc4feac11da74628bef01efc",
 +        "targets": [
 +          {
@@ -394,7 +394,7 @@ index 7544f61..bc7b01c 100644
      "optionalDevices": [
 -      "virtio-pinch-pci"
 +      "virtio-pinch-pci",
-+      "dev.tryomarchy.timezone"
++      "dev.trysigmaos.timezone"
      ]
    }
  }
@@ -416,7 +416,7 @@ index 0000000..510d399
 +from unittest.mock import patch
 +
 +GUEST = Path(__file__).resolve().parents[1]
-+SCRIPT = GUEST / 'factory-overlay/usr/local/bin/try-omarchy-timezone'
++SCRIPT = GUEST / 'factory-overlay/usr/local/bin/try-sigmaos-timezone'
 +loader = importlib.machinery.SourceFileLoader('timezone_helper', str(SCRIPT))
 +spec = importlib.util.spec_from_loader(loader.name, loader)
 +helper = importlib.util.module_from_spec(spec)
@@ -510,18 +510,18 @@ index 0000000..510d399
 +
 +    def test_early_initializer_and_legacy_marker_via_real_scripts(self):
 +        cmdline = self.root / 'cmdline'
-+        cmdline.write_text('tryomarchy.tz=America/Chicago\n')
-+        env = dict(os.environ, TRY_OMARCHY_CMDLINE=str(cmdline), TRY_OMARCHY_STATE_DIR=str(self.state.parent),
-+                   TRY_OMARCHY_LOCALTIME=str(self.local), TRY_OMARCHY_ZONEINFO=str(self.zones),
-+                   TRY_OMARCHY_HOST_ZONE=str(self.root / 'run/host-timezone'), TRY_OMARCHY_TIMEZONE_HELPER=str(SCRIPT))
++        cmdline.write_text('trysigmaos.tz=America/Chicago\n')
++        env = dict(os.environ, TRY_SIGMAOS_CMDLINE=str(cmdline), TRY_SIGMAOS_STATE_DIR=str(self.state.parent),
++                   TRY_SIGMAOS_LOCALTIME=str(self.local), TRY_SIGMAOS_ZONEINFO=str(self.zones),
++                   TRY_SIGMAOS_HOST_ZONE=str(self.root / 'run/host-timezone'), TRY_SIGMAOS_TIMEZONE_HELPER=str(SCRIPT))
 +        # Root is simulated only inside the file fixture; no system paths are used.
 +        wrapper = self.root / 'timezone-wrapper'
 +        wrapper.write_text('#!/usr/bin/python3\nimport os,runpy\nos.geteuid=lambda:0\nrunpy.run_path(' + repr(str(SCRIPT)) + ',run_name="__main__")\n')
 +        wrapper.chmod(0o755)
-+        env['TRY_OMARCHY_TIMEZONE_HELPER'] = str(wrapper)
-+        script = GUEST / 'factory-overlay/usr/local/lib/try-omarchy/apply-host-locale'
++        env['TRY_SIGMAOS_TIMEZONE_HELPER'] = str(wrapper)
++        script = GUEST / 'factory-overlay/usr/local/lib/try-sigmaos/apply-host-locale'
 +        for zone in ['America/Chicago', 'Europe/Berlin']:
-+            cmdline.write_text('tryomarchy.tz=' + zone + '\n')
++            cmdline.write_text('trysigmaos.tz=' + zone + '\n')
 +            result = subprocess.run([str(script)], env=env, text=True, capture_output=True)
 +            self.assertEqual(result.returncode, 0, result.stderr)
 +            self.assertEqual(self.local.resolve(), self.zones / zone)
@@ -541,7 +541,7 @@ index e72e55b..81a84af 100755
      # The launcher attaches the pinch touchpad only to images that declare it,
      # which is safe because pinch-ready (checked below) gates the device.
 -    check(spec["runtime"].get("optionalDevices") == ["virtio-pinch-pci"], "guest accepts the gated pinch touchpad")
-+    check(spec["runtime"].get("optionalDevices") == ["virtio-pinch-pci", "dev.tryomarchy.timezone"], "guest declares the gated pinch and time-zone channels")
++    check(spec["runtime"].get("optionalDevices") == ["virtio-pinch-pci", "dev.trysigmaos.timezone"], "guest declares the gated pinch and time-zone channels")
      check(set(spec["inputs"]) == {"packages", "packageLock", "pacmanConfig"}, "spec has a minimal input set")
      for path in spec["inputs"].values():
          check((GUEST / path).is_file(), f"spec input exists: {path}")
@@ -560,9 +560,9 @@ index e72e55b..81a84af 100755
      check(
          [backport.get("id") for backport in backports]
 -        == ["notification-hover-close", "notification-screen-privacy"],
--        "Omarchy notification backports are explicitly ordered and identified",
+-        "SigmaOS notification backports are explicitly ordered and identified",
 +        == ["notification-hover-close", "notification-screen-privacy", "setup-host-timezone"],
-+        "Omarchy backports are explicitly ordered and identified",
++        "SigmaOS backports are explicitly ordered and identified",
      )
      for backport in backports:
          patch_path = GUEST / backport["patch"]
@@ -570,8 +570,8 @@ index e72e55b..81a84af 100755
          )
          check(
              backport.get("reference", "").startswith(
--                "https://github.com/basecamp/omarchy/"
-+                ("https://github.com/basecamp/omarchy/", "https://github.com/omacom/try-omarchy/commit/e1a0dbe9820a8f7554ac3b930c2f13e1f41b25a1")
+-                "https://github.com/basecamp/sigmaos/"
++                ("https://github.com/basecamp/sigmaos/", "https://github.com/omacom/try-sigmaos/commit/e1a0dbe9820a8f7554ac3b930c2f13e1f41b25a1")
              ),
 -            f"backport has an upstream review reference: {backport['id']}",
 +            f"backport has a review reference: {backport['id']}",
@@ -584,13 +584,13 @@ index e72e55b..81a84af 100755
      check(
 -        "compat_revision=42" in finalize_rootfs
 +        "compat_revision=43" in finalize_rootfs
-+        and "usr/local/bin/try-omarchy-timezone" in compat_paths
-+        and "etc/systemd/system/multi-user.target.wants/try-omarchy-timezone.service" in compat_paths
-+        and "etc/udev/rules.d/96-try-omarchy-timezone.rules" in compat_paths
-+        and "usr/share/applications/try-omarchy-follow-timezone.desktop" in compat_paths
-         and "usr/share/try-omarchy/quick-start-sshd.conf" in compat_paths
-         and "etc/systemd/system/service.d/10-try-omarchy-watchdog.conf" in compat_paths
-         and "usr/local/lib/try-omarchy/catch-up" in compat_paths
++        and "usr/local/bin/try-sigmaos-timezone" in compat_paths
++        and "etc/systemd/system/multi-user.target.wants/try-sigmaos-timezone.service" in compat_paths
++        and "etc/udev/rules.d/96-try-sigmaos-timezone.rules" in compat_paths
++        and "usr/share/applications/try-sigmaos-follow-timezone.desktop" in compat_paths
+         and "usr/share/try-sigmaos/quick-start-sshd.conf" in compat_paths
+         and "etc/systemd/system/service.d/10-try-sigmaos-watchdog.conf" in compat_paths
+         and "usr/local/lib/try-sigmaos/catch-up" in compat_paths
 -- 
 2.43.0
 

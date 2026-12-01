@@ -30,21 +30,21 @@ Copy the existing installation into a separate directory first. Keep the origina
 stopped and intact. Serve the candidate assets with:
 
 ```powershell
-py -m http.server 18080 --bind 127.0.0.1 --directory C:\TryOmarchyCandidateAssets
+py -m http.server 18080 --bind 127.0.0.1 --directory C:\TrySigmaOSCandidateAssets
 ```
 
 In another PowerShell window, use the hash from those same assets:
 
 ```powershell
-$assets = 'C:\TryOmarchyCandidateAssets'
+$assets = 'C:\TrySigmaOSCandidateAssets'
 $sumsHash = (Get-FileHash "$assets\SHA256SUMS" -Algorithm SHA256).Hash.ToLowerInvariant()
 $candidateArgs = @(
-  '-dir', 'C:\TryOmarchyCandidateTest',
+  '-dir', 'C:\TrySigmaOSCandidateTest',
   '-release', 'http://127.0.0.1:18080', '-sums-sha256', $sumsHash,
   '-runtime-release', 'http://127.0.0.1:18080', '-runtime-sums-sha256', $sumsHash,
   '-no-update'
 )
-& "$assets\TryOmarchy.exe" @candidateArgs
+& "$assets\TrySigmaOS.exe" @candidateArgs
 ```
 
 Repeat with an empty data directory for fresh-install acceptance. Check the
@@ -55,21 +55,21 @@ running QEMU path and hash to rule out an old `C:\WINQ-EMU` override.
 Test the channel first without hardware, then the real camera.
 
 ```powershell
-$env:TRYOMARCHY_FAKE_CAMERA = "1"   # synthetic frames
-& "$assets\TryOmarchy.exe" @candidateArgs
+$env:TRYSIGMAOS_FAKE_CAMERA = "1"   # synthetic frames
+& "$assets\TrySigmaOS.exe" @candidateArgs
 ```
 
-Inside Omarchy:
+Inside SigmaOS:
 
 ```sh
 ls -l /dev/video42
-journalctl --user -u omarchy-windows-camera-bridge -b
+journalctl --user -u sigmaos-windows-camera-bridge -b
 mpv av://v4l2:/dev/video42        # or any camera app; only run while testing
 ```
 
 - Expect: `/dev/video42` exists, the bridge logs the port and a start/stop cycle,
   and the app shows a moving bar.
-- Then run `Remove-Item Env:TRYOMARCHY_FAKE_CAMERA`, relaunch, and repeat with the real camera.
+- Then run `Remove-Item Env:TRYSIGMAOS_FAKE_CAMERA`, relaunch, and repeat with the real camera.
 - Expect: the app shows the real camera, and **the Windows camera indicator lights
   only while an app is using it** (on-demand), not while idle.
 - Watch the launcher log for `camera:` lines and Media Foundation errors.
@@ -111,7 +111,7 @@ not repeat module delivery. Preserve fixture hashes through upgrade and rollback
 
 ## 3. Pause on host sleep
 
-1. With Omarchy running, sleep Windows, wait, wake.
+1. With SigmaOS running, sleep Windows, wait, wake.
 2. Expect: the guest resumes, the clock is right, timers and animations are not
    stuck, and no window redraw loop starts.
 3. Check the launcher log for `power: paused the guest` and `power: resumed`.
@@ -138,7 +138,7 @@ Record: boot after a letter change, second-PC boot, and files surviving.
 
 ## 6. Multiple displays and mixed DPI
 
-With two monitors at different scale factors, move the Omarchy window between
+With two monitors at different scale factors, move the SigmaOS window between
 them and fullscreen on each.
 
 Record: guest resolution and Hyprland scale after each move, and whether the

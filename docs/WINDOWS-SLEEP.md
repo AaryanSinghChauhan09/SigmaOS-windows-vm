@@ -20,7 +20,7 @@ Each QMP step has its own two-second budget. A failed stop acknowledgement,
 pause confirmation, or resume confirmation retains a recovery obligation for
 that runtime. An interrupted monitor cannot prove intervening manual changes,
 so the launcher does not automatically resume over a replacement connection.
-Instead the tray shows **Omarchy paused after sleep**, offers **Resume Omarchy**,
+Instead the tray shows **SigmaOS paused after sleep**, offers **Resume SigmaOS**,
 and automatically saves diagnostics under the installation's `diagnostics`
 folder. The notice includes the snapshot path, or explains a snapshot failure.
 Resume inspects the same runtime before continuing it and confirms it is running.
@@ -64,7 +64,7 @@ Windows notification registration API. These checks do not suspend Windows.
 The [v0.6.1 record](evidence/V061-SIGNED-CANDIDATE-2026-09-29.md) proves the
 separate guest watchdog fix under a controlled five-minute freeze. It does
 not prove physical Modern Standby or resolve the XWayland authorization report.
-[#216](https://github.com/omacom/try-omarchy-windows/issues/216) stays open for
+[#216](https://github.com/omacom/try-sigmaos-windows/issues/216) stays open for
 the reporter's long-sleep result and X11 diagnostics if authentication fails.
 
 On an isolated candidate installation on an S0 Low Power Idle host, check:

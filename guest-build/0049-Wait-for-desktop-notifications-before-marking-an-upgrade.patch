@@ -5,30 +5,30 @@ Subject: [PATCH] Wait for desktop notifications before marking an upgrade
  notice delivered
 
 ---
- .../try-omarchy/show-factory-update-notice    | 16 ++++++--
+ .../try-sigmaos/show-factory-update-notice    | 16 ++++++--
  guest/scripts/finalize-rootfs.sh              |  2 +-
  guest/tests/test_overlay_scripts.py           | 41 +++++++++++++++++++
  guest/tests/verify.py                         |  2 +-
  4 files changed, 55 insertions(+), 6 deletions(-)
 
-diff --git a/guest/factory-overlay/usr/local/lib/try-omarchy/show-factory-update-notice b/guest/factory-overlay/usr/local/lib/try-omarchy/show-factory-update-notice
+diff --git a/guest/factory-overlay/usr/local/lib/try-sigmaos/show-factory-update-notice b/guest/factory-overlay/usr/local/lib/try-sigmaos/show-factory-update-notice
 index 7231b50..b09ed62 100755
---- a/guest/factory-overlay/usr/local/lib/try-omarchy/show-factory-update-notice
-+++ b/guest/factory-overlay/usr/local/lib/try-omarchy/show-factory-update-notice
-@@ -9,7 +9,15 @@ installed=$(pacman -Q try-omarchy-runtime | cut -d ' ' -f2)
+--- a/guest/factory-overlay/usr/local/lib/try-sigmaos/show-factory-update-notice
++++ b/guest/factory-overlay/usr/local/lib/try-sigmaos/show-factory-update-notice
+@@ -9,7 +9,15 @@ installed=$(pacman -Q try-sigmaos-runtime | cut -d ' ' -f2)
  [[ $(vercmp "$version" "$installed") -gt 0 ]] || exit 0
  [[ $(cat "$state" 2>/dev/null || true) != "$version" ]] || exit 0
  mkdir -p "$(dirname "$state")"
--notify-send -a "Try Omarchy" -u normal -t 20000 \
--  "Omarchy update available" \
--  "Your files and settings were preserved. Open Update > Omarchy to install the desktop update. You do not need to reset this installation."
+-notify-send -a "Try SigmaOS" -u normal -t 20000 \
+-  "SigmaOS update available" \
+-  "Your files and settings were preserved. Open Update > SigmaOS to install the desktop update. You do not need to reset this installation."
 -printf '%s\n' "$version" >"$state"
 +# The graphical session target can precede the shell's notification bus name.
 +# Retry startup failures, and mark the notice shown only after delivery succeeds.
 +for attempt in {1..20}; do
-+  if timeout 3 notify-send -a "Try Omarchy" -u normal -t 20000 \
-+    "Omarchy update available" \
-+    "Your files and settings were preserved. Open Update > Omarchy to install the desktop update. You do not need to reset this installation."; then
++  if timeout 3 notify-send -a "Try SigmaOS" -u normal -t 20000 \
++    "SigmaOS update available" \
++    "Your files and settings were preserved. Open Update > SigmaOS to install the desktop update. You do not need to reset this installation."; then
 +    printf '%s\n' "$version" >"$state"
 +    exit 0
 +  fi
@@ -45,7 +45,7 @@ index 87e13fe..1dda839 100755
  # applied to persistent disks created by an earlier launcher release.
 -compat_revision=15
 +compat_revision=16
- printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-omarchy/compat-version
+ printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-sigmaos/compat-version
  
  # Never let the container host's hardware autodetection remove the virtual
 diff --git a/guest/tests/test_overlay_scripts.py b/guest/tests/test_overlay_scripts.py
@@ -61,11 +61,11 @@ index 2137d09..91a429e 100644
 +class FactoryUpdateNoticeTests(OverlayCase):
 +    def setUp(self) -> None:
 +        super().setUp()
-+        self.script = OVERLAY / 'usr/local/lib/try-omarchy/show-factory-update-notice'
-+        self.state = self.home / '.local/state/try-omarchy/factory-update-notice-shown'
++        self.script = OVERLAY / 'usr/local/lib/try-sigmaos/show-factory-update-notice'
++        self.state = self.home / '.local/state/try-sigmaos/factory-update-notice-shown'
 +        self.fake('systemctl', 'exit 0')
 +        self.fake('python3', 'echo 4.0.3-3')
-+        self.fake('pacman', 'echo try-omarchy-runtime 4.0.3-2')
++        self.fake('pacman', 'echo try-sigmaos-runtime 4.0.3-2')
 +        self.fake('vercmp', 'echo 1')
 +        self.fake('sleep', 'exit 0')
 +        self.fake('notify-send', f'echo notice >>"{self.log}"')
@@ -107,9 +107,9 @@ index 8661553..3a48be5 100755
      check(
 -        "compat_revision=15" in finalize_rootfs
 +        "compat_revision=16" in finalize_rootfs
-         and "usr/local/lib/try-omarchy/catch-up" in finalize_rootfs
-         and "usr/share/try-omarchy/skel-fragments/hypr-monitors-qemu.append.lua" in finalize_rootfs
-         and "etc/systemd/user/omarchy-fcitx5.service.d/10-try-omarchy.conf" in finalize_rootfs
+         and "usr/local/lib/try-sigmaos/catch-up" in finalize_rootfs
+         and "usr/share/try-sigmaos/skel-fragments/hypr-monitors-qemu.append.lua" in finalize_rootfs
+         and "etc/systemd/user/sigmaos-fcitx5.service.d/10-try-sigmaos.conf" in finalize_rootfs
 -- 
 2.55.0
 

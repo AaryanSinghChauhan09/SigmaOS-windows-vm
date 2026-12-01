@@ -2,7 +2,7 @@
 
 Status: in progress. This is physical Windows acceptance of PR #110, not a
 release approval. The user selected the current launcher with runtime r7 and
-the corrected compatibility-19 guest-r2. Existing native Omarchy testing is
+the corrected compatibility-19 guest-r2. Existing native SigmaOS testing is
 outside this run's scope.
 
 Latest checkpoint: storage recovery and retained-source cleanup pass; runtime
@@ -34,9 +34,9 @@ Automated fixture passes do not close those implementation requirements.
 
 ## Candidate and evidence
 
-- Repository: `omacom/try-omarchy-windows`, branch `codex/full-feature-completion`.
+- Repository: `omacom/try-sigmaos-windows`, branch `codex/full-feature-completion`.
 - Starting commit: `a566995c6c60b7b7e98289eac44023632c28c43e`.
-- Local evidence/artifacts: `C:\cssi\try-omarchy-acceptance\2026-09-13`.
+- Local evidence/artifacts: `C:\cssi\try-sigmaos-acceptance\2026-09-13`.
 - Runtime build: `34729022320`, artifact `winq-emu-alpha10-source-build`.
 - Runtime ZIP SHA256: `d2a3c972d6837730ecb99f3b470af534f0dba8ca7faf3b2dc36be8adb5fbc3df`.
 - Guest build: `34731444397`, artifact `guest-candidate`.
@@ -44,7 +44,7 @@ Automated fixture passes do not close those implementation requirements.
 - Go 1.27.1 Windows AMD64 archive verified against go.dev SHA256:
   `a3911b5e0e1b1053f25ed0675f4c1c6aad1e2bfcf253df2b9be4caabd2edd95d`.
 
-The original `%LOCALAPPDATA%\TryOmarchy` installation is retained. No VM was
+The original `%LOCALAPPDATA%\TrySigmaOS` installation is retained. No VM was
 running at discovery. The two old executables in the repository were retained.
 Unsigned source candidates remain separate from signed release evidence.
 
@@ -98,7 +98,7 @@ harness preparation failure; the suite was restarted after extraction completed.
 
 The first complete Windows run passed 332 tests, skipped 16 and failed three
 saved-session RAM tests. The failures reported `Invalid argument` connecting to
-the real `%LOCALAPPDATA%\TryOmarchyIPC` directory. A diagnostic reproduced the
+the real `%LOCALAPPDATA%\TrySigmaOSIPC` directory. A diagnostic reproduced the
 failure with both QEMU and a direct Windows socket client. Moving the fixture
 IPC to its own temporary directory succeeded. The existing IPC directory's ACL
 includes restricted Codex identities. No ACL or production socket transport was
@@ -144,10 +144,10 @@ passes 20 consecutive connections (`qmp-pwsh-regression.txt`). Windows PowerShel
 
 An ephemeral SSH key and localhost port 2244 support test commands in the isolated
 guest. The private key is local test material, not evidence to upload. Persistent
-fixtures live in `/home/omarchy/Acceptance`; expected file hashes are recorded in
+fixtures live in `/home/sigmaos/Acceptance`; expected file hashes are recorded in
 `shared/guest-facts.txt`. Port 2244 was added through QMP for this boot and must be
 re-added or configured through `-ssh` on relaunch. The shared directory is
-`C:\cssi\try-omarchy-acceptance\2026-09-13\shared`.
+`C:\cssi\try-sigmaos-acceptance\2026-09-13\shared`.
 
 The confirmed 9p Unicode failure is still open. Creating `Clipboard ä¸ç` on
 Windows made `ls /mnt/host` fail with Input/output error. Renaming it to
@@ -476,7 +476,7 @@ listener. The monitor's subsequent missing-process error is an intentional-stop
 consequence, not a spontaneous crash or a one-hour pass. See
 r11-endurance-intentional-stop.json and the endurance samples/result files.
 
-The real move of fresh-r7 into Move 世界/TryOmarchy passed cancellation: the
+The real move of fresh-r7 into Move 世界/TrySigmaOS passed cancellation: the
 source remained, no destination was published and staging was empty. Retrying
 the full move completed copying but hit ERROR_DISK_FULL while reading the new
 disk for final verification. C: reports zero free bytes. The journal remains
@@ -507,7 +507,7 @@ After freeing space, fast-forward the local branch before recording more work.
 ### Storage recovery and r12 integrated retest
 
 The user removed the redundant 6,491,469,142-byte acceptance backup ZIP.
-Normal move recovery then verified and activated `Move 世界/TryOmarchy`.
+Normal move recovery then verified and activated `Move 世界/TrySigmaOS`.
 Launching through the old `fresh-r7` path followed its redirect, booted the
 moved guest, and verified both persistent fixture hashes. After clean shutdown,
 the product's move-cleanup operation removed the retained source. The journal
@@ -658,7 +658,7 @@ The native snapshot UI created and listed `r12 baseline 世界`, ID
 `184b4dabfb0abc1c2fbbecb75d30bb61`. The archive is 6,510,965,002 bytes with
 SHA256 `a8aada049e0590441473b90165872ca2ad61c487d81ae576baed95ba154dde88`.
 Restore as copy completed through the native folder picker into
-`C:\cssi\try-omarchy-acceptance\2026-09-13\OmarchySnapshot-20260913-140302`.
+`C:\cssi\try-sigmaos-acceptance\2026-09-13\SigmaOSSnapshot-20260913-140302`.
 An independent SHA256 of the restored 24 GiB disk matched the archive manifest:
 `f00885b1c334c2ced5087d6a735359b5b6558683c40cd84b68046bb4bafb953f`.
 The restored guest reached a visible desktop, systemd reported `running`, both
@@ -679,8 +679,8 @@ change occurred.
 
 To continue, reclaim the disposable copy above (and, if needed, the obsolete
 test-only `fresh` copy already identified in earlier cleanup requests), then
-verify actual free space again. Keep `Move 世界\TryOmarchy`, its completed
-checkpoint, and the original `%LOCALAPPDATA%\TryOmarchy` installation. Next:
+verify actual free space again. Keep `Move 世界\TrySigmaOS`, its completed
+checkpoint, and the original `%LOCALAPPDATA%\TrySigmaOS` installation. Next:
 write a post-snapshot marker in the moved guest, stop it, exercise active rollback,
 verify the marker disappears and the previous disk is retained, then run portable
 creation, boot, changed drive letter, update and recovery. Physical USB removal,
@@ -737,7 +737,7 @@ active disk SHA256 was exactly the snapshot hash
 The retained disk SHA256 exactly matched the pre-rollback hash
 `763b49f02584da4d6878b92dbfd798105182f3f1f7dc53c608fc354f6ded699d`.
 Retained data is under
-`Move 世界/TryOmarchy/.snapshot-rollback-bfece49d03232a236788356d7c5cbef0/data`.
+`Move 世界/TrySigmaOS/.snapshot-rollback-bfece49d03232a236788356d7c5cbef0/data`.
 The rolled-back guest booted (ID `8a3c7cf6-9c02-4529-8d5e-5d634bfb34c7`),
 the post-snapshot marker was absent, both permanent fixture hashes matched,
 and Hyprland was running. The screenshot shows its idle screensaver. The guest
@@ -1004,11 +1004,11 @@ workflow is run `34788070204`, building the same merged application source.
 
 ## Publication complete
 
-[v0.0.18-preview](https://github.com/omacom/try-omarchy-windows/releases/tag/v0.0.18-preview)
+[v0.0.18-preview](https://github.com/omacom/try-sigmaos-windows/releases/tag/v0.0.18-preview)
 was published at 2026-09-13 22:57:58 UTC and promoted to Latest. Release workflow
 `34788070204` passed every required step, including Windows race tests and vet,
 Azure signing, authenticated update metadata, and public tagged/Latest checks
-for both `omacom/try-omarchy-windows` and the redirected `tsouth89` repository.
+for both `omacom/try-sigmaos-windows` and the redirected `tsouth89` repository.
 All 17 release assets are present. Published notes include the remaining preview
 limitations and acknowledgments for external contributors and issue reporters.
 
@@ -1095,7 +1095,7 @@ Automatic review rejected a new cleanup command with only `blocked by policy`.
 It did not execute. Do not retry these additional targets through another tool,
 API, script or subset. All are relative to the September 13 acceptance root:
 
-- `Move 世界/TryOmarchy/checkpoints/184b4dabfb0abc1c2fbbecb75d30bb61`
+- `Move 世界/TrySigmaOS/checkpoints/184b4dabfb0abc1c2fbbecb75d30bb61`
 - `combined-r12-guest19`, `guest19-r2`
 - `runtime-r7`, `runtime-r8`, `runtime-r9`, `runtime-r13`, `runtime-utf8-experiment`
 - `runtime-artifacts`, `runtime-r8-artifacts`, `runtime-r9-artifacts`,

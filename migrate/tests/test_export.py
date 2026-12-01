@@ -10,7 +10,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from omarchy_import import export
+from sigmaos_import import export
 from tests import fixtures
 
 
@@ -32,7 +32,7 @@ class ExportCase(unittest.TestCase):
             status = export.main(["--root", str(self.root), "--yes", "--select", select,
                                   str(self.dest)])
         self.assertEqual(status, 0, output.getvalue())
-        archives = list(self.dest.glob("omarchy-export-*.tar.gz"))
+        archives = list(self.dest.glob("sigmaos-export-*.tar.gz"))
         self.assertEqual(len(archives), 1)
         self.assertEqual(list(self.dest.glob(".*partial")), [])
         return archives[0]
@@ -54,20 +54,20 @@ class ExportCase(unittest.TestCase):
 class ExportTests(ExportCase):
     def test_only_changes_and_their_defaults_are_packed(self):
         names = self.names(self.export())
-        home = "trial-root/home/omarchy"
-        for expected in ("import.sh", "try-omarchy-import.pyz", "README.txt", "export.json",
+        home = "trial-root/home/sigmaos"
+        for expected in ("import.sh", "try-sigmaos-import.pyz", "README.txt", "export.json",
                          "trial-root/etc/passwd", f"{home}/.config/hypr/bindings.lua",
                          f"{home}/.bashrc", f"{home}/.config/git/config",
                          f"{home}/Documents/resume.md",
                          "trial-root/etc/skel/.config/hypr/bindings.lua",
-                         "trial-root/usr/share/try-omarchy/packages.lock.txt",
-                         f"{home}/.local/state/omarchy/current/theme.name",
+                         "trial-root/usr/share/try-sigmaos/packages.lock.txt",
+                         f"{home}/.local/state/sigmaos/current/theme.name",
                          "trial-root/var/lib/pacman/local/cowsay-0-0/desc"):
             self.assertIn(expected, names)
-        for left_out in (f"{home}/.XCompose", f"{home}/.config/omarchy/branding/about.txt",
+        for left_out in (f"{home}/.XCompose", f"{home}/.config/sigmaos/branding/about.txt",
                          f"{home}/.config/hypr/monitors.lua",
-                         f"{home}/.local/state/omarchy/toggles/suspend-off",
-                         f"{home}/.local/state/omarchy/done/finalize-user",
+                         f"{home}/.local/state/sigmaos/toggles/suspend-off",
+                         f"{home}/.local/state/sigmaos/done/finalize-user",
                          f"{home}/Work/.mise.toml", f"{home}/.cache/thumbnails/a.png",
                          f"{home}/.ssh/id_ed25519", f"{home}/.config/chromium/Default/Bookmarks"):
             self.assertNotIn(left_out, names)
@@ -75,12 +75,12 @@ class ExportTests(ExportCase):
     def test_keys_and_browsers_only_when_picked_with_a_warning(self):
         archive = self.export("all")
         names = self.names(archive)
-        self.assertIn("trial-root/home/omarchy/.ssh/id_ed25519", names)
-        self.assertIn("trial-root/home/omarchy/.config/chromium/Default/Bookmarks", names)
+        self.assertIn("trial-root/home/sigmaos/.ssh/id_ed25519", names)
+        self.assertIn("trial-root/home/sigmaos/.config/chromium/Default/Bookmarks", names)
         root = self.extract(archive)
         self.assertTrue(json.loads((root / "export.json").read_text())["secrets"])
         self.assertIn("keep it private", (root / "README.txt").read_text())
-        self.assertEqual((root / "trial-root/home/omarchy/.ssh/id_ed25519").stat().st_mode & 0o777,
+        self.assertEqual((root / "trial-root/home/sigmaos/.ssh/id_ed25519").stat().st_mode & 0o777,
                          0o600)
 
     def test_nothing_is_left_when_the_export_fails(self):
@@ -95,9 +95,9 @@ class ExportTests(ExportCase):
 
     def test_a_browser_profile_brings_the_keyring(self):
         names = self.names(self.export("browser"))
-        self.assertIn("trial-root/home/omarchy/.config/chromium/Default/Bookmarks", names)
-        self.assertIn("trial-root/home/omarchy/.local/share/keyrings/Default_keyring.keyring", names)
-        self.assertNotIn("trial-root/home/omarchy/.ssh/id_ed25519", names)
+        self.assertIn("trial-root/home/sigmaos/.config/chromium/Default/Bookmarks", names)
+        self.assertIn("trial-root/home/sigmaos/.local/share/keyrings/Default_keyring.keyring", names)
+        self.assertNotIn("trial-root/home/sigmaos/.ssh/id_ed25519", names)
 
     def test_an_open_browser_is_left_out(self):
         self.running.return_value = {"chromium"}
@@ -115,13 +115,13 @@ class ExportTests(ExportCase):
 
         with mock.patch.object(export.Writer, "copy", racing_copy):
             names = self.names(self.export("settings,files"))
-        self.assertNotIn("trial-root/home/omarchy/Documents/resume.md", names)
-        self.assertIn("trial-root/home/omarchy/.bashrc", names)
+        self.assertNotIn("trial-root/home/sigmaos/Documents/resume.md", names)
+        self.assertIn("trial-root/home/sigmaos/.bashrc", names)
 
     def test_round_trip_through_the_bundled_importer(self):
         root = self.extract(self.export("all"))
         home, skel = fixtures.make_home(self.base)
-        environment = dict(os.environ, HOME=str(home), TRY_OMARCHY_IMPORT_SKEL=str(skel),
+        environment = dict(os.environ, HOME=str(home), TRY_SIGMAOS_IMPORT_SKEL=str(skel),
                            PATH="/usr/bin:/bin")
         result = subprocess.run(["bash", str(root / "import.sh"), "--yes", "--select",
                                  "settings,files,keys"], env=environment, capture_output=True,

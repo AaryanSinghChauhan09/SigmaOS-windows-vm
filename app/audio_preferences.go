@@ -102,17 +102,17 @@ func audioEnvironment(env []string, p audioPreferences, enabled, microphoneDisab
 	for _, item := range env {
 		key, _, _ := strings.Cut(item, "=")
 		switch strings.ToUpper(key) {
-		case "SDL_AUDIO_DEVICE_NAME", "OMARCHY_SDL_OUTPUT_DEVICE_NAME", "OMARCHY_SDL_INPUT_DEVICE_NAME", "OMARCHY_SDL_AUDIO_CONTROL_DIRECTORY":
+		case "SDL_AUDIO_DEVICE_NAME", "SIGMAOS_SDL_OUTPUT_DEVICE_NAME", "SIGMAOS_SDL_INPUT_DEVICE_NAME", "SIGMAOS_SDL_AUDIO_CONTROL_DIRECTORY":
 			continue
 		}
 		result = append(result, item)
 	}
 	if enabled {
 		if p.Output != "" {
-			result = append(result, "OMARCHY_SDL_OUTPUT_DEVICE_NAME="+p.Output)
+			result = append(result, "SIGMAOS_SDL_OUTPUT_DEVICE_NAME="+p.Output)
 		}
 		if p.Input != "" && !microphoneDisabled {
-			result = append(result, "OMARCHY_SDL_INPUT_DEVICE_NAME="+p.Input)
+			result = append(result, "SIGMAOS_SDL_INPUT_DEVICE_NAME="+p.Input)
 		}
 	}
 	return result

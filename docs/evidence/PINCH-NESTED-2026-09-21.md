@@ -8,14 +8,14 @@ The user authorized continuing remote work without requiring their participation
 
 | Artifact | SHA-256 |
 | --- | --- |
-| `TryOmarchy-pinch1.exe` | `bfbee4fcb41b54246d7c9fb2d839a4ff29345dc1721e25785bbd476d8737e51b` |
-| `TryOmarchy-pinch1-tests.exe` | `bc290a8784c38db8db38d0d9a491d01058df99379dfdea025b77e328744903d2` |
+| `TrySigmaOS-pinch1.exe` | `bfbee4fcb41b54246d7c9fb2d839a4ff29345dc1721e25785bbd476d8737e51b` |
+| `TrySigmaOS-pinch1-tests.exe` | `bc290a8784c38db8db38d0d9a491d01058df99379dfdea025b77e328744903d2` |
 | r17 `qemu-system-x86_64w.exe` | `c8eb534adb05d8117e89413e696f3005769f763c028ac77436999f5439030d31` |
 | Nested Linux kernel `7.2.6-arch2-1` | `a4671ce8cd648aaf5af83f9a65163c4d6c7083dd63099f16426bd1bd4f0c888f` |
 | Nested QEMU `11.1.1` | `87f21559c0449a475f5c514289ac121bf934263cbf7d2dfbb5a1d998028bbd85` |
 | Final diskless initramfs | `92b9758a2f38ba17fbffee741aff45ee3a39722d3df30bacab16f131ebb76e93` |
 
-Windows candidates are under `D:\TryOmarchy-Parity-20260921`; the new runtime is
+Windows candidates are under `D:\TrySigmaOS-Parity-20260921`; the new runtime is
 `pinch-runtime`. The previous `audio-runtime` remains intact. The r17 recipe adds
 patch `0014`; the public runtime/release lock has not changed. This is an isolated
 engineering build using the prior candidate's dependencies/firmware, not a signed
@@ -61,7 +61,7 @@ evidence but does not establish physical usability. The feature remains opt-in.
 
 ## Nested Linux acceptance
 
-The ordinary Omarchy user booted a diskless Linux `7.2.6-arch2-1` kernel and static
+The ordinary SigmaOS user booted a diskless Linux `7.2.6-arch2-1` kernel and static
 PID 1 using QEMU 11.1.1, `q35,accel=kvm`, `-cpu host`, one CPU and 256 MiB RAM.
 QMP reported both `present: true` and `enabled: true`; TCG fallback was forbidden.
 Both poweroff and reboot-request runs reached the readiness marker and exited
@@ -135,7 +135,7 @@ after inward pinch. No keyboard zoom shortcuts or CDP input injection were used.
 The browser test service was stopped afterward. Normal-user KVM HLT and both
 nested Linux exit modes passed again on this fresh guest and final runtime.
 
-Build output/cache remain under `/data/try-omarchy-pinch-build-20260921/`;
+Build output/cache remain under `/data/try-sigmaos-pinch-build-20260921/`;
 Windows retains the isolated `pinch-factory` test directory and on-demand task.
 
 ## Retained state and remaining gaps
@@ -146,8 +146,8 @@ with the original microphone setting. The guest's device-only pinch override and
 its backup remain, so the explicit experimental candidate can be retested.
 
 Private logs/binaries are retained under
-`~/Documents/Codex/2026-09-21/try-omarchy-pinch/`; Windows has the on-demand
-`TryOmarchy-Parity-PinchLaunch-20260921` and acceptance/injection tasks. None has
+`~/Documents/Codex/2026-09-21/try-sigmaos-pinch/`; Windows has the on-demand
+`TrySigmaOS-Parity-PinchLaunch-20260921` and acceptance/injection tasks. None has
 an automatic trigger. Review task actions before reuse; injection tasks move
 the cursor and temporarily change focus. No release was published. The source is retained on
 `codex/laptop-control-handoff`; see [the next-session handoff](../NEXT-SESSION.md).

@@ -9,16 +9,16 @@ Display sync now records the mode it applied under the runtime directory, and th
 ---
  .../hypr-monitors-qemu.append.lua             | 33 +++++++++++++
  guest/fragments/hypr-monitors-qemu.append.lua | 33 +++++++++++++
- .../usr/local/bin/omarchy-native-display-sync | 46 +++++++++++++++++++
+ .../usr/local/bin/sigmaos-native-display-sync | 46 +++++++++++++++++++
  guest/scripts/finalize-rootfs.sh              |  4 +-
  guest/tests/verify.py                         | 29 +++++++++++-
  5 files changed, 143 insertions(+), 2 deletions(-)
 
-diff --git a/guest/factory-overlay/usr/share/try-omarchy/skel-fragments/hypr-monitors-qemu.append.lua b/guest/factory-overlay/usr/share/try-omarchy/skel-fragments/hypr-monitors-qemu.append.lua
+diff --git a/guest/factory-overlay/usr/share/try-sigmaos/skel-fragments/hypr-monitors-qemu.append.lua b/guest/factory-overlay/usr/share/try-sigmaos/skel-fragments/hypr-monitors-qemu.append.lua
 index a4c1b3c..e388dce 100644
---- a/guest/factory-overlay/usr/share/try-omarchy/skel-fragments/hypr-monitors-qemu.append.lua
-+++ b/guest/factory-overlay/usr/share/try-omarchy/skel-fragments/hypr-monitors-qemu.append.lua
-@@ -28,8 +28,41 @@ local function omarchy_kernel_option_enabled(expected_option)
+--- a/guest/factory-overlay/usr/share/try-sigmaos/skel-fragments/hypr-monitors-qemu.append.lua
++++ b/guest/factory-overlay/usr/share/try-sigmaos/skel-fragments/hypr-monitors-qemu.append.lua
+@@ -28,8 +28,41 @@ local function sigmaos_kernel_option_enabled(expected_option)
    return false
  end
  
@@ -26,7 +26,7 @@ index a4c1b3c..e388dce 100644
 +-- one. Keep the mode display sync last applied from the window's EDID;
 +-- falling back to "preferred" changes the mode, which blanks the window and
 +-- can restore an older window size.
-+local function omarchy_synced_display_mode()
++local function sigmaos_synced_display_mode()
 +  if type(os) ~= "table" or type(os.getenv) ~= "function" or type(io) ~= "table" or type(io.open) ~= "function" then
 +    return nil
 +  end
@@ -35,7 +35,7 @@ index a4c1b3c..e388dce 100644
 +    return nil
 +  end
 +
-+  local opened, mode_file = pcall(io.open, runtime_dir .. "/try-omarchy/display-mode", "r")
++  local opened, mode_file = pcall(io.open, runtime_dir .. "/try-sigmaos/display-mode", "r")
 +  if not opened or not mode_file then
 +    return nil
 +  end
@@ -51,20 +51,20 @@ index a4c1b3c..e388dce 100644
 +  return mode, scale
 +end
 +
- if omarchy_kernel_option_enabled("omarchy.qemu=1") then
+ if sigmaos_kernel_option_enabled("sigmaos.qemu=1") then
    hl.config({ cursor = { invisible = false } })
-+  local synced_mode, synced_scale = omarchy_synced_display_mode()
++  local synced_mode, synced_scale = sigmaos_synced_display_mode()
 +  if synced_mode then
 +    hl.monitor({ output = "", mode = synced_mode, scale = synced_scale })
 +  end
-   o.exec_on_start("/usr/local/bin/omarchy-native-display-sync")
+   o.exec_on_start("/usr/local/bin/sigmaos-native-display-sync")
  end
  
 diff --git a/guest/fragments/hypr-monitors-qemu.append.lua b/guest/fragments/hypr-monitors-qemu.append.lua
 index a4c1b3c..e388dce 100644
 --- a/guest/fragments/hypr-monitors-qemu.append.lua
 +++ b/guest/fragments/hypr-monitors-qemu.append.lua
-@@ -28,8 +28,41 @@ local function omarchy_kernel_option_enabled(expected_option)
+@@ -28,8 +28,41 @@ local function sigmaos_kernel_option_enabled(expected_option)
    return false
  end
  
@@ -72,7 +72,7 @@ index a4c1b3c..e388dce 100644
 +-- one. Keep the mode display sync last applied from the window's EDID;
 +-- falling back to "preferred" changes the mode, which blanks the window and
 +-- can restore an older window size.
-+local function omarchy_synced_display_mode()
++local function sigmaos_synced_display_mode()
 +  if type(os) ~= "table" or type(os.getenv) ~= "function" or type(io) ~= "table" or type(io.open) ~= "function" then
 +    return nil
 +  end
@@ -81,7 +81,7 @@ index a4c1b3c..e388dce 100644
 +    return nil
 +  end
 +
-+  local opened, mode_file = pcall(io.open, runtime_dir .. "/try-omarchy/display-mode", "r")
++  local opened, mode_file = pcall(io.open, runtime_dir .. "/try-sigmaos/display-mode", "r")
 +  if not opened or not mode_file then
 +    return nil
 +  end
@@ -97,32 +97,32 @@ index a4c1b3c..e388dce 100644
 +  return mode, scale
 +end
 +
- if omarchy_kernel_option_enabled("omarchy.qemu=1") then
+ if sigmaos_kernel_option_enabled("sigmaos.qemu=1") then
    hl.config({ cursor = { invisible = false } })
-+  local synced_mode, synced_scale = omarchy_synced_display_mode()
++  local synced_mode, synced_scale = sigmaos_synced_display_mode()
 +  if synced_mode then
 +    hl.monitor({ output = "", mode = synced_mode, scale = synced_scale })
 +  end
-   o.exec_on_start("/usr/local/bin/omarchy-native-display-sync")
+   o.exec_on_start("/usr/local/bin/sigmaos-native-display-sync")
  end
  
-diff --git a/guest/native-overlay/usr/local/bin/omarchy-native-display-sync b/guest/native-overlay/usr/local/bin/omarchy-native-display-sync
+diff --git a/guest/native-overlay/usr/local/bin/sigmaos-native-display-sync b/guest/native-overlay/usr/local/bin/sigmaos-native-display-sync
 index 5c050cd..6877c5b 100755
---- a/guest/native-overlay/usr/local/bin/omarchy-native-display-sync
-+++ b/guest/native-overlay/usr/local/bin/omarchy-native-display-sync
+--- a/guest/native-overlay/usr/local/bin/sigmaos-native-display-sync
++++ b/guest/native-overlay/usr/local/bin/sigmaos-native-display-sync
 @@ -3,6 +3,9 @@
  set -euo pipefail
  
- drm_root=${OMARCHY_DISPLAY_SYNC_DRM_ROOT:-/sys/class/drm}
+ drm_root=${SIGMAOS_DISPLAY_SYNC_DRM_ROOT:-/sys/class/drm}
 +# The QEMU profile in monitors.lua reads the last applied mode from here, so a
 +# config reload keeps that mode instead of falling back to "preferred".
-+state_file=${OMARCHY_DISPLAY_SYNC_STATE:-${XDG_RUNTIME_DIR:-/run/user/$UID}/try-omarchy/display-mode}
++state_file=${SIGMAOS_DISPLAY_SYNC_STATE:-${XDG_RUNTIME_DIR:-/run/user/$UID}/try-sigmaos/display-mode}
  
  preferred_mode_from_edid() {
    python3 - "$1" <<'PY'
 @@ -272,11 +275,48 @@ apply_preferred_modes() {
      elif [[ $response != ok ]]; then
-       printf 'omarchy-native-display-sync: Hyprland rejected %s for %s: %s\n' \
+       printf 'sigmaos-native-display-sync: Hyprland rejected %s for %s: %s\n' \
          "$mode" "$output" "$response" >&2
 +    else
 +      record_mode "$mode" "$scale"
@@ -190,21 +190,21 @@ index 357cabe..a0f471c 100755
 --- a/guest/scripts/finalize-rootfs.sh
 +++ b/guest/scripts/finalize-rootfs.sh
 @@ -132,6 +132,7 @@ compat_paths=(
-   usr/src/try-omarchy-battery-1.0.0
-   etc/systemd/system/try-omarchy-catch-up.service
-   etc/systemd/system/multi-user.target.wants/try-omarchy-catch-up.service
-+  usr/local/bin/omarchy-native-display-sync
-   usr/share/try-omarchy/skel-fragments/hypr-monitors-qemu.append.lua
-   usr/share/try-omarchy/skel-fragments/hypr-input-pinch.append.lua
-   usr/share/try-omarchy/pinch-input.lua
-@@ -183,7 +184,8 @@ tar -C / -cf /usr/share/try-omarchy/compat-overlay.tar "${compat_paths[@]}"
+   usr/src/try-sigmaos-battery-1.0.0
+   etc/systemd/system/try-sigmaos-catch-up.service
+   etc/systemd/system/multi-user.target.wants/try-sigmaos-catch-up.service
++  usr/local/bin/sigmaos-native-display-sync
+   usr/share/try-sigmaos/skel-fragments/hypr-monitors-qemu.append.lua
+   usr/share/try-sigmaos/skel-fragments/hypr-input-pinch.append.lua
+   usr/share/try-sigmaos/pinch-input.lua
+@@ -183,7 +184,8 @@ tar -C / -cf /usr/share/try-sigmaos/compat-overlay.tar "${compat_paths[@]}"
  # Revision 33 exposes Windows audio endpoints in the guest PipeWire picker.
  # Revision 34 loads the pinch touchpad's device rules for existing users and
  # keeps the device ignored until every user's Hyprland config applies them.
 -compat_revision=34
 +# Revision 35 keeps the synced display mode across Hyprland config reloads.
 +compat_revision=35
- printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-omarchy/compat-version
+ printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-sigmaos/compat-version
  
  # Fail the build if DKMS or networking modules were not packaged for this kernel.
 diff --git a/guest/tests/verify.py b/guest/tests/verify.py
@@ -217,31 +217,31 @@ index b7b4ee4..c344a0d 100755
      check(
 -        "compat_revision=34" in finalize_rootfs
 +        "compat_revision=35" in finalize_rootfs
-         and "usr/local/lib/try-omarchy/catch-up" in compat_paths
-+        and "usr/local/bin/omarchy-native-display-sync" in compat_paths
-         and "usr/local/bin/omarchy-windows-audio-bridge" in compat_paths
-         and "etc/udev/rules.d/70-try-omarchy-audio.rules" in compat_paths
-         and 'ATTR{name}=="dev.tryomarchy.audio"' in read(GUEST / "factory-overlay/etc/udev/rules.d/70-try-omarchy-audio.rules")
+         and "usr/local/lib/try-sigmaos/catch-up" in compat_paths
++        and "usr/local/bin/sigmaos-native-display-sync" in compat_paths
+         and "usr/local/bin/sigmaos-windows-audio-bridge" in compat_paths
+         and "etc/udev/rules.d/70-try-sigmaos-audio.rules" in compat_paths
+         and 'ATTR{name}=="dev.trysigmaos.audio"' in read(GUEST / "factory-overlay/etc/udev/rules.d/70-try-sigmaos-audio.rules")
 @@ -424,6 +425,13 @@ def main() -> None:
-         read(GUEST / "factory-overlay/usr/share/try-omarchy/skel-fragments/hypr-monitors-qemu.append.lua") == monitor_fragment,
+         read(GUEST / "factory-overlay/usr/share/try-sigmaos/skel-fragments/hypr-monitors-qemu.append.lua") == monitor_fragment,
          "the compat overlay carries the current QEMU profile fragment",
      )
 +    check(
-+        'runtime_dir .. "/try-omarchy/display-mode"' in monitor_fragment
++        'runtime_dir .. "/try-sigmaos/display-mode"' in monitor_fragment
 +        and 'hl.monitor({ output = "", mode = synced_mode, scale = synced_scale })' in monitor_fragment
-+        and 'state_file=${OMARCHY_DISPLAY_SYNC_STATE:-${XDG_RUNTIME_DIR:-/run/user/$UID}/try-omarchy/display-mode}'
++        and 'state_file=${SIGMAOS_DISPLAY_SYNC_STATE:-${XDG_RUNTIME_DIR:-/run/user/$UID}/try-sigmaos/display-mode}'
 +        in read(display_sync),
 +        "QEMU profile keeps the synced display mode across config reloads",
 +    )
      check(
-         'omarchy_kernel_option_enabled("tryomarchy.render=cpu")' in monitor_fragment
+         'sigmaos_kernel_option_enabled("trysigmaos.render=cpu")' in monitor_fragment
          and "animations = { enabled = false }" in monitor_fragment,
 @@ -496,6 +504,8 @@ HOTPLUG=1
          environment["PATH"] = f"{fake_bin}:{environment['PATH']}"
          environment["HYPRCTL_LOG"] = str(reload_log)
-         environment["OMARCHY_DISPLAY_SYNC_DRM_ROOT"] = str(drm_root)
-+        state_file = temporary_path / "runtime/try-omarchy/display-mode"
-+        environment["OMARCHY_DISPLAY_SYNC_STATE"] = str(state_file)
+         environment["SIGMAOS_DISPLAY_SYNC_DRM_ROOT"] = str(drm_root)
++        state_file = temporary_path / "runtime/try-sigmaos/display-mode"
++        environment["SIGMAOS_DISPLAY_SYNC_STATE"] = str(state_file)
          subprocess.run(
              [str(display_sync), "--from-stdin"],
              input=events,

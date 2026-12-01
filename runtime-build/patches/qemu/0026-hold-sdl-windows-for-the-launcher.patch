@@ -12,22 +12,22 @@
 --- /dev/null
 +++ b/ui/sdl2-held-win32.h
 @@ -0,0 +1,99 @@
-+/* Display windows shown by the Try Omarchy launcher. SPDX-License-Identifier: GPL-2.0-or-later */
++/* Display windows shown by the Try SigmaOS launcher. SPDX-License-Identifier: GPL-2.0-or-later */
 +#ifndef SDL2_HELD_WIN32_H
 +#define SDL2_HELD_WIN32_H
 +#ifdef CONFIG_WIN32
 +/*
-+ * While Omarchy boots, the Try Omarchy launcher hides the display windows
++ * While SigmaOS boots, the Try SigmaOS launcher hides the display windows
 + * itself. Windows carries out those calls on this thread, which goes on
 + * setting up the machine for a second or more after it creates a window and
 + * handles no messages until then, so a window SDL showed at once stayed on
-+ * screen, empty, for that time. With OMARCHY_SDL_HOLD_WINDOWS_MS set, a
++ * screen, empty, for that time. With SIGMAOS_SDL_HOLD_WINDOWS_MS set, a
 + * display window is created hidden and marked with a window property, and
 + * the launcher shows it once it has hidden it its own way. A window nobody
 + * shows shows itself that many milliseconds after this thread first handled
 + * window messages for it, so it can never stay hidden.
 + */
-+static const WCHAR win_hold_property[] = L"TryOmarchy.HeldWindow";
++static const WCHAR win_hold_property[] = L"TrySigmaOS.HeldWindow";
 +
 +static HWND win_hold_hwnd(SDL_Window *window)
 +{
@@ -41,7 +41,7 @@
 +/* Window flags for a new window; QEMU's own hidden consoles stay as they are. */
 +static int win_hold_flags(struct sdl2_console *scon)
 +{
-+    const char *value = getenv("OMARCHY_SDL_HOLD_WINDOWS_MS");
++    const char *value = getenv("SIGMAOS_SDL_HOLD_WINDOWS_MS");
 +    int64_t ms;
 +
 +    scon->hold_ms = 0;

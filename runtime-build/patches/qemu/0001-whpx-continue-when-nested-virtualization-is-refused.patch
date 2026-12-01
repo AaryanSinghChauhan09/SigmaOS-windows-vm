@@ -7,7 +7,7 @@ irqchip is in use and the processor feature banks advertise
 NestedVirtSupport. Some hosts advertise it and then refuse the partition
 property with hr=0x80370302: Intel Core Ultra (Meteor Lake) laptops on
 Windows 11 23H2 and machines running the full Hyper-V feature set. The old
-code treated that as fatal, so Try Omarchy could not start at all on those
+code treated that as fatal, so Try SigmaOS could not start at all on those
 machines (issue #19). The guest never needs nested virtualization, so log a
 warning and keep going with the kernel irqchip intact. Chainfire's binary
 patch for QEMU 11.0.0 defuses the same branch.

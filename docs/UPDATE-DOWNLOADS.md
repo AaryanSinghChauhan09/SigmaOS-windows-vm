@@ -1,6 +1,6 @@
 # When the system update cannot download
 
-The launcher keeps retrying a failed network download while Omarchy runs. It
+The launcher keeps retrying a failed network download while SigmaOS runs. It
 waits 1, 2, 5 and 10 minutes between attempts, then 15 minutes. Partial downloads
 resume when the server supports them. The tray shows the download failure once
 per launch and shows Restart to update when the files are ready. Shutdown stops

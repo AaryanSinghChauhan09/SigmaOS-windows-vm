@@ -4,13 +4,13 @@ Date: Sat, 3 Oct 2026 08:30:38 -0400
 Subject: [PATCH] Mirror Windows battery physical details in the guest
 
 ---
- .../usr/local/lib/try-omarchy/agent           |   6 +
- .../usr/local/lib/try-omarchy/battery-apply   |  74 ++++-
- .../usr/local/lib/try-omarchy/catch-up        |   5 +
- .../local/lib/try-omarchy/update-battery-dkms |  32 ++
+ .../usr/local/lib/try-sigmaos/agent           |   6 +
+ .../usr/local/lib/try-sigmaos/battery-apply   |  74 ++++-
+ .../usr/local/lib/try-sigmaos/catch-up        |   5 +
+ .../local/lib/try-sigmaos/update-battery-dkms |  32 ++
  .../Makefile                                  |   0
  .../dkms.conf                                 |   2 +-
- .../try-omarchy-battery.c                     | 124 +++++++-
+ .../try-sigmaos-battery.c                     | 124 +++++++-
  guest/scripts/finalize-rootfs.sh              |   8 +-
  guest/tests/native-module/tob_parse_harness.c | 147 +++++++++
  guest/tests/test_battery_details.py           | 281 ++++++++++++++++++
@@ -18,47 +18,47 @@ Subject: [PATCH] Mirror Windows battery physical details in the guest
  guest/tests/test_overlay_scripts.py           |   3 +-
  guest/tests/verify.py                         |   2 +-
  13 files changed, 665 insertions(+), 21 deletions(-)
- create mode 100755 guest/factory-overlay/usr/local/lib/try-omarchy/update-battery-dkms
- rename guest/factory-overlay/usr/src/{try-omarchy-battery-1.0.0 => try-omarchy-battery-1.1.0}/Makefile (100%)
- rename guest/factory-overlay/usr/src/{try-omarchy-battery-1.0.0 => try-omarchy-battery-1.1.0}/dkms.conf (94%)
- rename guest/factory-overlay/usr/src/{try-omarchy-battery-1.0.0 => try-omarchy-battery-1.1.0}/try-omarchy-battery.c (69%)
+ create mode 100755 guest/factory-overlay/usr/local/lib/try-sigmaos/update-battery-dkms
+ rename guest/factory-overlay/usr/src/{try-sigmaos-battery-1.0.0 => try-sigmaos-battery-1.1.0}/Makefile (100%)
+ rename guest/factory-overlay/usr/src/{try-sigmaos-battery-1.0.0 => try-sigmaos-battery-1.1.0}/dkms.conf (94%)
+ rename guest/factory-overlay/usr/src/{try-sigmaos-battery-1.0.0 => try-sigmaos-battery-1.1.0}/try-sigmaos-battery.c (69%)
  create mode 100644 guest/tests/native-module/tob_parse_harness.c
  create mode 100644 guest/tests/test_battery_details.py
 
-diff --git a/guest/factory-overlay/usr/local/lib/try-omarchy/agent b/guest/factory-overlay/usr/local/lib/try-omarchy/agent
+diff --git a/guest/factory-overlay/usr/local/lib/try-sigmaos/agent b/guest/factory-overlay/usr/local/lib/try-sigmaos/agent
 index 00b6a0a..3d897fa 100755
---- a/guest/factory-overlay/usr/local/lib/try-omarchy/agent
-+++ b/guest/factory-overlay/usr/local/lib/try-omarchy/agent
+--- a/guest/factory-overlay/usr/local/lib/try-sigmaos/agent
++++ b/guest/factory-overlay/usr/local/lib/try-sigmaos/agent
 @@ -67,6 +67,10 @@ handle() {
-         printf '%s\n' "${line#apps }" | runuser -u omarchy -- "$app_sync" || echo 'could not sync approved Windows apps' >&2
+         printf '%s\n' "${line#apps }" | runuser -u sigmaos -- "$app_sync" || echo 'could not sync approved Windows apps' >&2
        fi
        ;;
 +    battery-details\ *)
-+      printf '%s\n' "${line#battery-details }" | /usr/local/lib/try-omarchy/battery-apply --details ||
++      printf '%s\n' "${line#battery-details }" | /usr/local/lib/try-sigmaos/battery-apply --details ||
 +        echo 'could not apply host battery details' >&2
 +      ;;
      battery\ *)
-       printf '%s\n' "${line#battery }" | /usr/local/lib/try-omarchy/battery-apply ||
+       printf '%s\n' "${line#battery }" | /usr/local/lib/try-sigmaos/battery-apply ||
          echo 'could not apply host battery state' >&2
 @@ -96,6 +100,8 @@ if [[ ${1:-} == --handle ]]; then
    exit 0
  fi
  
 +# A restarted agent may reconnect to an older launcher with no details message.
-+/usr/local/lib/try-omarchy/battery-apply --offline || true
++/usr/local/lib/try-sigmaos/battery-apply --offline || true
  while :; do
    exec 3<>"/dev/tcp/$host/$port" 2>/dev/null || { sleep 10; continue; }
    printf 'hello %s\n' "$version" >&3
-diff --git a/guest/factory-overlay/usr/local/lib/try-omarchy/battery-apply b/guest/factory-overlay/usr/local/lib/try-omarchy/battery-apply
+diff --git a/guest/factory-overlay/usr/local/lib/try-sigmaos/battery-apply b/guest/factory-overlay/usr/local/lib/try-sigmaos/battery-apply
 index 72a1e1a..7e3d8c3 100755
---- a/guest/factory-overlay/usr/local/lib/try-omarchy/battery-apply
-+++ b/guest/factory-overlay/usr/local/lib/try-omarchy/battery-apply
+--- a/guest/factory-overlay/usr/local/lib/try-sigmaos/battery-apply
++++ b/guest/factory-overlay/usr/local/lib/try-sigmaos/battery-apply
 @@ -7,10 +7,43 @@ from pathlib import Path
  import sys
  
- STATE = Path(os.environ.get("TRY_OMARCHY_BATTERY_STATE_FILE", "/sys/devices/platform/try-omarchy-battery/state"))
-+DETAILS = Path(os.environ.get("TRY_OMARCHY_BATTERY_DETAILS_FILE", "/run/try-omarchy/battery-details.json"))
- CACHE = Path(os.environ.get("TRY_OMARCHY_BATTERY_CACHE_FILE", "/run/try-omarchy/battery.json"))
+ STATE = Path(os.environ.get("TRY_SIGMAOS_BATTERY_STATE_FILE", "/sys/devices/platform/try-sigmaos-battery/state"))
++DETAILS = Path(os.environ.get("TRY_SIGMAOS_BATTERY_DETAILS_FILE", "/run/try-sigmaos/battery-details.json"))
+ CACHE = Path(os.environ.get("TRY_SIGMAOS_BATTERY_CACHE_FILE", "/run/try-sigmaos/battery.json"))
  STATES = {"charging", "discharging", "full", "not-charging", "unknown"}
  KEYS = {"type", "present", "percentage", "state", "acConnected", "timeToEmptySeconds", "timeToFullSeconds"}
  
@@ -164,36 +164,36 @@ index 72a1e1a..7e3d8c3 100755
          return 0
      except (OSError, ValueError, json.JSONDecodeError) as error:
          print(f"battery snapshot rejected: {error}", file=sys.stderr)
-diff --git a/guest/factory-overlay/usr/local/lib/try-omarchy/catch-up b/guest/factory-overlay/usr/local/lib/try-omarchy/catch-up
+diff --git a/guest/factory-overlay/usr/local/lib/try-sigmaos/catch-up b/guest/factory-overlay/usr/local/lib/try-sigmaos/catch-up
 index 2d5c638..c3950f7 100755
---- a/guest/factory-overlay/usr/local/lib/try-omarchy/catch-up
-+++ b/guest/factory-overlay/usr/local/lib/try-omarchy/catch-up
+--- a/guest/factory-overlay/usr/local/lib/try-sigmaos/catch-up
++++ b/guest/factory-overlay/usr/local/lib/try-sigmaos/catch-up
 @@ -39,6 +39,11 @@ if [[ -x $qol_installer ]] && { [[ ! $previous_revision =~ ^[0-9]+$ ]] || (( pre
    "$qol_installer" --homes "$homes"
  fi
  
-+battery_installer=${TRY_OMARCHY_BATTERY_INSTALLER:-/usr/local/lib/try-omarchy/update-battery-dkms}
++battery_installer=${TRY_SIGMAOS_BATTERY_INSTALLER:-/usr/local/lib/try-sigmaos/update-battery-dkms}
 +if [[ -x $battery_installer ]] && { [[ ! $previous_revision =~ ^[0-9]+$ ]] || (( previous_revision < 48 )); }; then
 +  "$battery_installer"
 +fi
 +
  strip_profile_block() {
-   # Drop our appended block so the remainder can be compared with Omarchy's own file.
-   sed '/^-- BEGIN OMARCHY QEMU PROFILE$/,/^-- END OMARCHY QEMU PROFILE$/d' "$1" | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}'
-diff --git a/guest/factory-overlay/usr/local/lib/try-omarchy/update-battery-dkms b/guest/factory-overlay/usr/local/lib/try-omarchy/update-battery-dkms
+   # Drop our appended block so the remainder can be compared with SigmaOS's own file.
+   sed '/^-- BEGIN SIGMAOS QEMU PROFILE$/,/^-- END SIGMAOS QEMU PROFILE$/d' "$1" | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}'
+diff --git a/guest/factory-overlay/usr/local/lib/try-sigmaos/update-battery-dkms b/guest/factory-overlay/usr/local/lib/try-sigmaos/update-battery-dkms
 new file mode 100755
 index 0000000..e038194
 --- /dev/null
-+++ b/guest/factory-overlay/usr/local/lib/try-omarchy/update-battery-dkms
++++ b/guest/factory-overlay/usr/local/lib/try-sigmaos/update-battery-dkms
 @@ -0,0 +1,32 @@
 +#!/bin/bash
 +# The initramfs already delivered the new module for the running kernel.
 +# Retire the old DKMS registration without losing that delivered copy.
 +set -euo pipefail
 +
-+root=${TRY_OMARCHY_BATTERY_ROOT:-}
++root=${TRY_SIGMAOS_BATTERY_ROOT:-}
 +kernel=$(uname -r)
-+module=$(modinfo -n try_omarchy_battery)
++module=$(modinfo -n try_sigmaos_battery)
 +backup=$(mktemp -d)
 +trap 'rm -rf "$backup"' EXIT
 +cp -a "$module" "$backup/module"
@@ -203,46 +203,46 @@ index 0000000..e038194
 +  depmod -a
 +}
 +trap 'restore_module; rm -rf "$backup"' EXIT
-+if [[ -d "$root"/var/lib/dkms/try-omarchy-battery/1.0.0 ]]; then
-+  dkms remove -m try-omarchy-battery -v 1.0.0 --all
++if [[ -d "$root"/var/lib/dkms/try-sigmaos-battery/1.0.0 ]]; then
++  dkms remove -m try-sigmaos-battery -v 1.0.0 --all
 +fi
 +# Old source must not be picked up again by the DKMS package hook.
-+rm -rf -- "$root/usr/src/try-omarchy-battery-1.0.0"
++rm -rf -- "$root/usr/src/try-sigmaos-battery-1.0.0"
 +restore_module
 +trap 'rm -rf "$backup"' EXIT
-+if [[ ! -e "$root"/var/lib/dkms/try-omarchy-battery/1.1.0/source ]]; then
-+  dkms add -m try-omarchy-battery -v 1.1.0
++if [[ ! -e "$root"/var/lib/dkms/try-sigmaos-battery/1.1.0/source ]]; then
++  dkms add -m try-sigmaos-battery -v 1.1.0
 +fi
-+# Headers can arrive later through Update > Omarchy. 0118's force-install
++# Headers can arrive later through Update > SigmaOS. 0118's force-install
 +# entry lets DKMS replace the delivered module when they do.
 +if [[ -d "$root"/usr/lib/modules/$kernel/build ]]; then
-+  dkms install -m try-omarchy-battery -v 1.1.0 -k "$kernel"
++  dkms install -m try-sigmaos-battery -v 1.1.0 -k "$kernel"
 +fi
-diff --git a/guest/factory-overlay/usr/src/try-omarchy-battery-1.0.0/Makefile b/guest/factory-overlay/usr/src/try-omarchy-battery-1.1.0/Makefile
+diff --git a/guest/factory-overlay/usr/src/try-sigmaos-battery-1.0.0/Makefile b/guest/factory-overlay/usr/src/try-sigmaos-battery-1.1.0/Makefile
 similarity index 100%
-rename from guest/factory-overlay/usr/src/try-omarchy-battery-1.0.0/Makefile
-rename to guest/factory-overlay/usr/src/try-omarchy-battery-1.1.0/Makefile
-diff --git a/guest/factory-overlay/usr/src/try-omarchy-battery-1.0.0/dkms.conf b/guest/factory-overlay/usr/src/try-omarchy-battery-1.1.0/dkms.conf
+rename from guest/factory-overlay/usr/src/try-sigmaos-battery-1.0.0/Makefile
+rename to guest/factory-overlay/usr/src/try-sigmaos-battery-1.1.0/Makefile
+diff --git a/guest/factory-overlay/usr/src/try-sigmaos-battery-1.0.0/dkms.conf b/guest/factory-overlay/usr/src/try-sigmaos-battery-1.1.0/dkms.conf
 similarity index 94%
-rename from guest/factory-overlay/usr/src/try-omarchy-battery-1.0.0/dkms.conf
-rename to guest/factory-overlay/usr/src/try-omarchy-battery-1.1.0/dkms.conf
+rename from guest/factory-overlay/usr/src/try-sigmaos-battery-1.0.0/dkms.conf
+rename to guest/factory-overlay/usr/src/try-sigmaos-battery-1.1.0/dkms.conf
 index 59ee2fd..9107c14 100644
---- a/guest/factory-overlay/usr/src/try-omarchy-battery-1.0.0/dkms.conf
-+++ b/guest/factory-overlay/usr/src/try-omarchy-battery-1.1.0/dkms.conf
+--- a/guest/factory-overlay/usr/src/try-sigmaos-battery-1.0.0/dkms.conf
++++ b/guest/factory-overlay/usr/src/try-sigmaos-battery-1.1.0/dkms.conf
 @@ -1,5 +1,5 @@
- PACKAGE_NAME="try-omarchy-battery"
+ PACKAGE_NAME="try-sigmaos-battery"
 -PACKAGE_VERSION="1.0.0"
 +PACKAGE_VERSION="1.1.0"
- BUILT_MODULE_NAME[0]="try_omarchy_battery"
+ BUILT_MODULE_NAME[0]="try_sigmaos_battery"
  DEST_MODULE_LOCATION[0]="/updates/dkms"
  AUTOINSTALL="yes"
-diff --git a/guest/factory-overlay/usr/src/try-omarchy-battery-1.0.0/try-omarchy-battery.c b/guest/factory-overlay/usr/src/try-omarchy-battery-1.1.0/try-omarchy-battery.c
+diff --git a/guest/factory-overlay/usr/src/try-sigmaos-battery-1.0.0/try-sigmaos-battery.c b/guest/factory-overlay/usr/src/try-sigmaos-battery-1.1.0/try-sigmaos-battery.c
 similarity index 69%
-rename from guest/factory-overlay/usr/src/try-omarchy-battery-1.0.0/try-omarchy-battery.c
-rename to guest/factory-overlay/usr/src/try-omarchy-battery-1.1.0/try-omarchy-battery.c
+rename from guest/factory-overlay/usr/src/try-sigmaos-battery-1.0.0/try-sigmaos-battery.c
+rename to guest/factory-overlay/usr/src/try-sigmaos-battery-1.1.0/try-sigmaos-battery.c
 index 39a1953..6ed3db5 100644
---- a/guest/factory-overlay/usr/src/try-omarchy-battery-1.0.0/try-omarchy-battery.c
-+++ b/guest/factory-overlay/usr/src/try-omarchy-battery-1.1.0/try-omarchy-battery.c
+--- a/guest/factory-overlay/usr/src/try-sigmaos-battery-1.0.0/try-sigmaos-battery.c
++++ b/guest/factory-overlay/usr/src/try-sigmaos-battery-1.1.0/try-sigmaos-battery.c
 @@ -18,6 +18,7 @@
   * power_supply_unregister() waits for readers holding tob_state_lock.
   */
@@ -463,7 +463,7 @@ index 39a1953..6ed3db5 100644
  	return 0;
  
 @@ -355,4 +465,4 @@ module_exit(tob_exit);
- MODULE_AUTHOR("Try Omarchy");
+ MODULE_AUTHOR("Try SigmaOS");
  MODULE_DESCRIPTION("Mirror the Windows host's battery as guest BAT0/ADP0");
  MODULE_LICENSE("GPL");
 -MODULE_VERSION("1.0.0");
@@ -473,39 +473,39 @@ index 89e1962..687b6f4 100755
 --- a/guest/scripts/finalize-rootfs.sh
 +++ b/guest/scripts/finalize-rootfs.sh
 @@ -145,7 +145,7 @@ compat_paths=(
-   etc/modules-load.d/95-try-omarchy-battery.conf
-   etc/UPower/UPower.conf.d/90-try-omarchy.conf
-   etc/systemd/system/service.d/10-try-omarchy-watchdog.conf
--  usr/src/try-omarchy-battery-1.0.0
-+  usr/src/try-omarchy-battery-1.1.0
-   usr/share/dkms/modules_to_force_install/try-omarchy
-   etc/systemd/system/try-omarchy-catch-up.service
-   etc/systemd/system/multi-user.target.wants/try-omarchy-catch-up.service
+   etc/modules-load.d/95-try-sigmaos-battery.conf
+   etc/UPower/UPower.conf.d/90-try-sigmaos.conf
+   etc/systemd/system/service.d/10-try-sigmaos-watchdog.conf
+-  usr/src/try-sigmaos-battery-1.0.0
++  usr/src/try-sigmaos-battery-1.1.0
+   usr/share/dkms/modules_to_force_install/try-sigmaos
+   etc/systemd/system/try-sigmaos-catch-up.service
+   etc/systemd/system/multi-user.target.wants/try-sigmaos-catch-up.service
 @@ -165,6 +165,7 @@ compat_paths=(
-   usr/local/bin/try-omarchy-export
-   usr/local/lib/try-omarchy/try-omarchy-import.pyz
-   usr/local/lib/try-omarchy/agent
-+  usr/local/lib/try-omarchy/update-battery-dkms
-   usr/local/lib/try-omarchy/battery-apply
-   usr/local/lib/try-omarchy/apply-host-locale
-   usr/local/lib/try-omarchy/catch-up
+   usr/local/bin/try-sigmaos-export
+   usr/local/lib/try-sigmaos/try-sigmaos-import.pyz
+   usr/local/lib/try-sigmaos/agent
++  usr/local/lib/try-sigmaos/update-battery-dkms
+   usr/local/lib/try-sigmaos/battery-apply
+   usr/local/lib/try-sigmaos/apply-host-locale
+   usr/local/lib/try-sigmaos/catch-up
 @@ -182,7 +183,7 @@ kernel_release=$(find /usr/lib/modules -mindepth 1 -maxdepth 1 -type d -printf '
  # Build the virtual battery against the exact image kernel. The complete
  # module tree is delivered by the normal external-kernel update path as well,
  # so an existing disk gets BAT0 without a factory reset.
--dkms install -m try-omarchy-battery -v 1.0.0 -k "$kernel_release"
-+dkms install -m try-omarchy-battery -v 1.1.0 -k "$kernel_release"
+-dkms install -m try-sigmaos-battery -v 1.0.0 -k "$kernel_release"
++dkms install -m try-sigmaos-battery -v 1.1.0 -k "$kernel_release"
  depmod -a "$kernel_release"
- modinfo -k "$kernel_release" try_omarchy_battery >/dev/null
- tar -C / -cf /usr/share/try-omarchy/compat-overlay.tar "${compat_paths[@]}"
-@@ -220,7 +221,8 @@ tar -C / -cf /usr/share/try-omarchy/compat-overlay.tar "${compat_paths[@]}"
+ modinfo -k "$kernel_release" try_sigmaos_battery >/dev/null
+ tar -C / -cf /usr/share/try-sigmaos/compat-overlay.tar "${compat_paths[@]}"
+@@ -220,7 +221,8 @@ tar -C / -cf /usr/share/try-sigmaos/compat-overlay.tar "${compat_paths[@]}"
  # delivered, so installing matching headers no longer prints install errors.
  # Revision 46 keeps the guest audio transport at unity volume.
  # Revision 47 brings guest quality-of-life fixes to matching defaults only.
 -compat_revision=47
 +# Revision 48 delivers physical battery details and the updated DKMS source.
 +compat_revision=48
- printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-omarchy/compat-version
+ printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-sigmaos/compat-version
  
  # Fail the build if DKMS or networking modules were not packaged for this kernel.
 diff --git a/guest/tests/native-module/tob_parse_harness.c b/guest/tests/native-module/tob_parse_harness.c
@@ -519,7 +519,7 @@ index 0000000..891f845
 + *
 + * The parser under test is NOT copied here. test_battery_details.py slices the
 + * struct, the status-token table and tob_parse() verbatim out of
-+ * guest/factory-overlay/usr/src/try-omarchy-battery-1.1.0/try-omarchy-battery.c into
++ * guest/factory-overlay/usr/src/try-sigmaos-battery-1.1.0/try-sigmaos-battery.c into
 + * tob_parse_extract.c, which this file compiles against the handful of kernel
 + * helpers the parser uses. A drift between the shipped module and the tested
 + * parser is therefore impossible.
@@ -694,11 +694,11 @@ index 0000000..1ee157b
 +
 +
 +GUEST = Path(__file__).resolve().parents[1]
-+MODULE_SOURCE = GUEST / "factory-overlay/usr/src/try-omarchy-battery-1.1.0/try-omarchy-battery.c"
++MODULE_SOURCE = GUEST / "factory-overlay/usr/src/try-sigmaos-battery-1.1.0/try-sigmaos-battery.c"
 +HARNESS = GUEST / "tests/native-module/tob_parse_harness.c"
-+BRIDGE_PATH = GUEST / "factory-overlay/usr/local/lib/try-omarchy/battery-apply"
++BRIDGE_PATH = GUEST / "factory-overlay/usr/local/lib/try-sigmaos/battery-apply"
 +
-+LOADER = SourceFileLoader("omarchy_native_battery_bridge", str(BRIDGE_PATH))
++LOADER = SourceFileLoader("sigmaos_native_battery_bridge", str(BRIDGE_PATH))
 +SPEC = importlib.util.spec_from_loader(LOADER.name, LOADER)
 +if SPEC is None or SPEC.loader is None:
 +    raise RuntimeError(f"cannot import {BRIDGE_PATH}")
@@ -817,9 +817,9 @@ index 0000000..1ee157b
 +    def test_details_survive_ticks_and_clear_on_absence_and_disconnect(self):
 +        with tempfile.TemporaryDirectory() as directory:
 +            base = Path(directory)
-+            env = dict(os.environ, TRY_OMARCHY_BATTERY_STATE_FILE=str(base / "state"),
-+                       TRY_OMARCHY_BATTERY_CACHE_FILE=str(base / "state.json"),
-+                       TRY_OMARCHY_BATTERY_DETAILS_FILE=str(base / "details.json"))
++            env = dict(os.environ, TRY_SIGMAOS_BATTERY_STATE_FILE=str(base / "state"),
++                       TRY_SIGMAOS_BATTERY_CACHE_FILE=str(base / "state.json"),
++                       TRY_SIGMAOS_BATTERY_DETAILS_FILE=str(base / "details.json"))
 +            state = {"type": "state", "present": True, "percentage": 57,
 +                     "state": "discharging", "acConnected": False,
 +                     "timeToEmptySeconds": 8100, "timeToFullSeconds": None}
@@ -874,29 +874,29 @@ index 0000000..1ee157b
 +        overlay = GUEST / "factory-overlay"
 +        finalize = (GUEST / "scripts/finalize-rootfs.sh").read_text()
 +        self.assertIn("compat_revision=48", finalize)
-+        self.assertIn("usr/src/try-omarchy-battery-1.1.0", finalize)
-+        self.assertIn("usr/local/lib/try-omarchy/update-battery-dkms", finalize)
++        self.assertIn("usr/src/try-sigmaos-battery-1.1.0", finalize)
++        self.assertIn("usr/local/lib/try-sigmaos/update-battery-dkms", finalize)
 +        self.assertIn('PACKAGE_VERSION="1.1.0"', (MODULE_SOURCE.parent / "dkms.conf").read_text())
-+        self.assertIn("try-omarchy-battery_version-override", (overlay / "usr/share/dkms/modules_to_force_install/try-omarchy").read_text())
-+        catch_up = (overlay / "usr/local/lib/try-omarchy/catch-up").read_text()
++        self.assertIn("try-sigmaos-battery_version-override", (overlay / "usr/share/dkms/modules_to_force_install/try-sigmaos").read_text())
++        catch_up = (overlay / "usr/local/lib/try-sigmaos/catch-up").read_text()
 +        self.assertIn("previous_revision < 48", catch_up)
 +
 +
 +class BatteryDKMSUpgradeTests(unittest.TestCase):
 +    def test_retires_old_source_and_preserves_delivered_module(self):
-+        helper = GUEST / "factory-overlay/usr/local/lib/try-omarchy/update-battery-dkms"
++        helper = GUEST / "factory-overlay/usr/local/lib/try-sigmaos/update-battery-dkms"
 +        for headers, fail_remove in ((False, False), (True, False), (True, True)):
 +            with self.subTest(headers=headers, fail_remove=fail_remove), tempfile.TemporaryDirectory() as directory:
 +                root = Path(directory)
 +                tools = root / "bin"
 +                tools.mkdir()
-+                module = root / "usr/lib/modules/test/updates/dkms/try_omarchy_battery.ko"
++                module = root / "usr/lib/modules/test/updates/dkms/try_sigmaos_battery.ko"
 +                module.parent.mkdir(parents=True)
 +                module.write_text("launcher module")
-+                old = root / "usr/src/try-omarchy-battery-1.0.0"
++                old = root / "usr/src/try-sigmaos-battery-1.0.0"
 +                old.mkdir(parents=True)
 +                (old / "dkms.conf").write_text("old source")
-+                (root / "var/lib/dkms/try-omarchy-battery/1.0.0").mkdir(parents=True)
++                (root / "var/lib/dkms/try-sigmaos-battery/1.0.0").mkdir(parents=True)
 +                if headers:
 +                    (root / "usr/lib/modules/test/build").mkdir()
 +                calls = root / "calls"
@@ -911,17 +911,17 @@ index 0000000..1ee157b
 +                     + f'if [[ $1 == remove ]]; then rm -f "{module}"; '
 +                     + ("exit 1; " if fail_remove else "") + "fi")
 +                result = subprocess.run([str(helper)], env=dict(os.environ, PATH=f"{tools}:" + os.environ["PATH"],
-+                                        TRY_OMARCHY_BATTERY_ROOT=str(root)), capture_output=True, text=True)
++                                        TRY_SIGMAOS_BATTERY_ROOT=str(root)), capture_output=True, text=True)
 +                self.assertEqual(result.returncode, int(fail_remove), result.stderr)
 +                self.assertEqual(module.read_text(), "launcher module")
 +                log = calls.read_text()
-+                self.assertIn("remove -m try-omarchy-battery -v 1.0.0 --all", log)
++                self.assertIn("remove -m try-sigmaos-battery -v 1.0.0 --all", log)
 +                self.assertEqual(old.exists(), fail_remove)
-+                self.assertEqual("add -m try-omarchy-battery -v 1.1.0" in log, not fail_remove)
-+                self.assertEqual("install -m try-omarchy-battery -v 1.1.0 -k test" in log, headers and not fail_remove)
++                self.assertEqual("add -m try-sigmaos-battery -v 1.1.0" in log, not fail_remove)
++                self.assertEqual("install -m try-sigmaos-battery -v 1.1.0 -k test" in log, headers and not fail_remove)
 +
 +    def test_catchup_retries_failure_and_runs_once(self):
-+        helper = GUEST / "factory-overlay/usr/local/lib/try-omarchy/catch-up"
++        helper = GUEST / "factory-overlay/usr/local/lib/try-sigmaos/catch-up"
 +        with tempfile.TemporaryDirectory() as directory:
 +            root = Path(directory)
 +            state = root / "state"
@@ -933,9 +933,9 @@ index 0000000..1ee157b
 +            installer = root / "installer"
 +            installer.write_text("#!/bin/bash\nexit 1\n")
 +            installer.chmod(0o755)
-+            env = dict(os.environ, TRY_OMARCHY_STATE_DIR=str(state), TRY_OMARCHY_COMPAT_VERSION=str(version),
-+                       TRY_OMARCHY_BATTERY_INSTALLER=str(installer), TRY_OMARCHY_HOMES=str(root / "homes"),
-+                       TRY_OMARCHY_QOL_INSTALLER=str(root / "absent"))
++            env = dict(os.environ, TRY_SIGMAOS_STATE_DIR=str(state), TRY_SIGMAOS_COMPAT_VERSION=str(version),
++                       TRY_SIGMAOS_BATTERY_INSTALLER=str(installer), TRY_SIGMAOS_HOMES=str(root / "homes"),
++                       TRY_SIGMAOS_QOL_INSTALLER=str(root / "absent"))
 +            result = subprocess.run([str(helper)], env=env, capture_output=True)
 +            self.assertEqual(result.returncode, 1)
 +            self.assertEqual(marker.read_text(), "47\n")
@@ -958,9 +958,9 @@ index d6d7d39..8def808 100644
          paths = finalize.split("compat_paths=(", 1)[1].split(")", 1)[0]
 -        self.assertIn("compat_revision=47", finalize)
 +        self.assertIn("compat_revision=48", finalize)
-         for path in ("usr/local/bin/omarchy-native-screensaver-text", "usr/local/lib/try-omarchy/install-guest-qol", "usr/share/try-omarchy/guest-qol", "usr/local/bin/omarchy-windows-audio-bridge"):
+         for path in ("usr/local/bin/sigmaos-native-screensaver-text", "usr/local/lib/try-sigmaos/install-guest-qol", "usr/share/try-sigmaos/guest-qol", "usr/local/bin/sigmaos-windows-audio-bridge"):
              self.assertIn(path, paths)
-         self.assertNotIn("etc/fonts/conf.d/30-try-omarchy.conf", paths)
+         self.assertNotIn("etc/fonts/conf.d/30-try-sigmaos.conf", paths)
 diff --git a/guest/tests/test_overlay_scripts.py b/guest/tests/test_overlay_scripts.py
 index a82ddd5..3ff1ca9 100644
 --- a/guest/tests/test_overlay_scripts.py
@@ -968,10 +968,10 @@ index a82ddd5..3ff1ca9 100644
 @@ -509,7 +509,8 @@ class BatteryTests(OverlayCase):
          state = self.root / "state"
          cache = self.root / "battery.json"
-         env = dict(self.env, TRY_OMARCHY_BATTERY_STATE_FILE=str(state),
--                   TRY_OMARCHY_BATTERY_CACHE_FILE=str(cache))
-+                   TRY_OMARCHY_BATTERY_CACHE_FILE=str(cache),
-+                   TRY_OMARCHY_BATTERY_DETAILS_FILE=str(self.root / "details.json"))
+         env = dict(self.env, TRY_SIGMAOS_BATTERY_STATE_FILE=str(state),
+-                   TRY_SIGMAOS_BATTERY_CACHE_FILE=str(cache))
++                   TRY_SIGMAOS_BATTERY_CACHE_FILE=str(cache),
++                   TRY_SIGMAOS_BATTERY_DETAILS_FILE=str(self.root / "details.json"))
          value = {"type": "state", "present": True, "percentage": 57,
                   "state": "discharging", "acConnected": False,
                   "timeToEmptySeconds": 8100, "timeToFullSeconds": None}
@@ -985,9 +985,9 @@ index d884569..ada8219 100755
      check(
 -        "compat_revision=47" in finalize_rootfs
 +        "compat_revision=48" in finalize_rootfs
-         and "usr/share/dkms/modules_to_force_install/try-omarchy" in compat_paths
-         and "usr/local/lib/try-omarchy/try-omarchy-import.pyz" in compat_paths
-         and "usr/local/bin/try-omarchy-timezone" in compat_paths
+         and "usr/share/dkms/modules_to_force_install/try-sigmaos" in compat_paths
+         and "usr/local/lib/try-sigmaos/try-sigmaos-import.pyz" in compat_paths
+         and "usr/local/bin/try-sigmaos-timezone" in compat_paths
 -- 
 2.43.0
 

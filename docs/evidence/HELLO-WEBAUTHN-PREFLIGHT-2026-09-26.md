@@ -1,9 +1,9 @@
 # Windows Hello WebAuthn preflight, September 26, 2026
 
-The AMD Windows 11 laptop ran `TryOmarchyWebAuthnPreflight.exe` (CI build,
+The AMD Windows 11 laptop ran `TrySigmaOSWebAuthnPreflight.exe` (CI build,
 SHA-256 `96d60b694e37766deccb928eb2c1ff8d1ae3d3d1c5d77fa2cfd5286f71b503c7`) as
 the signed-in owner. It created one platform credential for the placeholder
-relying party `preflight.try-omarchy.invalid`, requested two assertions with
+relying party `preflight.try-sigmaos.invalid`, requested two assertions with
 user verification required, then deleted the credential.
 
 - `webauthn.dll` reported API version 9 and a user-verifying platform

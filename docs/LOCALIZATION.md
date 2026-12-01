@@ -1,6 +1,6 @@
 # Launcher translations
 
-[Issue #127](https://github.com/omacom/try-omarchy-windows/issues/127) tracks translation of the Windows launcher's own interface. The Linux guest already receives the Windows locale, keyboard layout, and time zone; that does not translate the launcher or Omarchy's own menus. The [Try Omarchy website](https://tryomarchy.com/) and its guides are separate translation work.
+[Issue #127](https://github.com/omacom/try-sigmaos-windows/issues/127) tracks translation of the Windows launcher's own interface. The Linux guest already receives the Windows locale, keyboard layout, and time zone; that does not translate the launcher or SigmaOS's own menus. The [Try SigmaOS website](https://trysigmaos.com/) and its guides are separate translation work.
 
 The launcher ships English, Simplified Chinese (`zh-Hans`) and Korean (`ko`). `app/ui-locales/en.json` is the source catalog, and every window, dialog, menu, status line and message the launcher shows comes from it. A missing translation falls back to English, so a language can be finished over several pull requests. The launcher picks its language from Windows' preferred **UI languages**, which can differ from the regional-format setting.
 
@@ -29,9 +29,9 @@ Language tags follow Windows: `ko`, `de`, `pt-BR`, `zh-Hans`. Traditional Chines
 ### Keep these as they are
 
 - Keys, and placeholders such as `{path}`, `{error}` and `{count}`. You can move a placeholder anywhere in the sentence.
-- Product names: Try Omarchy, Omarchy, Windows, WINQ-EMU.
-- File and folder names, because the launcher creates them in English: `Start Omarchy.cmd`, `Settings.cmd`, `TryOmarchy`, `Omarchy Shared`.
-- Commands, flags, URLs and key names: `try-omarchy-export`, `-dir`, `tcp:2222:22`, `Super+Enter`, `Ctrl+Alt+F`.
+- Product names: Try SigmaOS, SigmaOS, Windows, WINQ-EMU.
+- File and folder names, because the launcher creates them in English: `Start SigmaOS.cmd`, `Settings.cmd`, `TrySigmaOS`, `SigmaOS Shared`.
+- Commands, flags, URLs and key names: `try-sigmaos-export`, `-dir`, `tcp:2222:22`, `Super+Enter`, `Ctrl+Alt+F`.
 - Sizes and numbers: sizes use GiB and MiB with a dot, such as `26.0 GiB`.
 
 ### Use the names Windows shows in your language
@@ -40,43 +40,43 @@ When a message names part of Windows, use the name Windows itself shows in your 
 
 ### Messages to know about
 
-- Keys that start with `error.` are reasons shown under another sentence, such as "Try Omarchy could not finish this operation." In English they start with a lowercase letter. Write them as a reason that reads well after that sentence.
-- Keys that start with `fatal.` appear when Try Omarchy cannot start. They often end with `{error}`, a technical detail from Windows or the launcher that may stay in English.
+- Keys that start with `error.` are reasons shown under another sentence, such as "Try SigmaOS could not finish this operation." In English they start with a lowercase letter. Write them as a reason that reads well after that sentence.
+- Keys that start with `fatal.` appear when Try SigmaOS cannot start. They often end with `{error}`, a technical detail from Windows or the launcher that may stay in English.
 - Messages with a number come in variants where English needs them, such as `snapshots.status.none`, `.one` and `.many`. If your language does not change words for plurals, the variants can read the same. If it has more plural forms than English, phrase it so any number works, for example "Snapshots: {count}".
-- Some menus inside Omarchy keep their English names. Leave those names as they are.
+- Some menus inside SigmaOS keep their English names. Leave those names as they are.
 - Right-to-left languages are not supported yet; the windows lay out left to right.
 
 ### Where each message appears
 
 | Key prefix | Where it shows |
 | --- | --- |
-| `setup`, `status`, `location`, `launcher`, `brand` | The setup window, first-launch questions, storage location, starter keys and the Launch Omarchy window |
+| `setup`, `status`, `location`, `launcher`, `brand` | The setup window, first-launch questions, storage location, starter keys and the Launch SigmaOS window |
 | `settings`, `help` | Settings and its Help text |
 | `about`, `update` | About and launcher updates |
 | `tray`, `reclaim`, `camera`, `shutdown`, `control` | The tray menu and the messages it opens |
 | `recovery`, `move`, `uninstall`, `preferences`, `snapshots`, `progress` | Backup, restore, snapshots, portable copy, reset, move and uninstall |
-| `drop`, `transfer` | File transfers between Windows and Omarchy |
+| `drop`, `transfer` | File transfers between Windows and SigmaOS |
 | `usb` | USB devices |
 | `lan` | Add LAN forward |
-| `install` | Install Omarchy on this PC |
+| `install` | Install SigmaOS on this PC |
 | `picker`, `shortcut`, `shortcuts`, `share`, `startup`, `diagnostics` | File pickers, shortcuts, the shared folder, startup and diagnostics |
-| `fatal`, `arch` | When Try Omarchy cannot start |
+| `fatal`, `arch` | When Try SigmaOS cannot start |
 | `error` | Reasons shown under other messages |
 
 ## Checking a translation
 
-The pull request's checks reject unknown keys and changed placeholders. To see your translation without changing Windows' display language, set `TRY_OMARCHY_UI_LANGUAGE` in PowerShell before starting the launcher:
+The pull request's checks reject unknown keys and changed placeholders. To see your translation without changing Windows' display language, set `TRY_SIGMAOS_UI_LANGUAGE` in PowerShell before starting the launcher:
 
 ```
-$env:TRY_OMARCHY_UI_LANGUAGE = 'ko'
-.\TryOmarchy.exe -settings
+$env:TRY_SIGMAOS_UI_LANGUAGE = 'ko'
+.\TrySigmaOS.exe -settings
 ```
 
-These open the other windows without starting Omarchy: `-about`, `-usb-selection -dir <data folder>`, and `-recovery snapshots`, `-recovery install-omarchy` or `-recovery uninstall` (Cancel at the first question changes nothing). The setup window appears when Omarchy starts; the tray menu, USB devices and file transfers need Omarchy running.
+These open the other windows without starting SigmaOS: `-about`, `-usb-selection -dir <data folder>`, and `-recovery snapshots`, `-recovery install-sigmaos` or `-recovery uninstall` (Cancel at the first question changes nothing). The setup window appears when SigmaOS starts; the tray menu, USB devices and file transfers need SigmaOS running.
 
 Check the windows at the normal text size and at a larger one (Settings > Accessibility > Text size), and look for text that is cut off.
 
-Simplified Chinese came from a fluent contributor in [#246](https://github.com/omacom/try-omarchy-windows/pull/246); the Settings and About windows were checked on a real Windows machine at the normal text size. Korean came from a native speaker with AI drafting help in [#256](https://github.com/omacom/try-omarchy-windows/pull/256) and [#265](https://github.com/omacom/try-omarchy-windows/pull/265); the General page of Settings was checked on a real Windows machine at the normal text size. AI can draft text, but ask a fluent contributor to review installation, update, backup, reset and removal messages before presenting a language as supported.
+Simplified Chinese came from a fluent contributor in [#246](https://github.com/omacom/try-sigmaos-windows/pull/246); the Settings and About windows were checked on a real Windows machine at the normal text size. Korean came from a native speaker with AI drafting help in [#256](https://github.com/omacom/try-sigmaos-windows/pull/256) and [#265](https://github.com/omacom/try-sigmaos-windows/pull/265); the General page of Settings was checked on a real Windows machine at the normal text size. AI can draft text, but ask a fluent contributor to review installation, update, backup, reset and removal messages before presenting a language as supported.
 
 ## Moving text into the catalog
 
@@ -87,4 +87,4 @@ For maintainers and code contributors:
 - Errors meant for users come from the catalog through `uiError(uiTextWith(...), cause)`, which still unwraps to the cause. Internal failures stay English and appear as `{error}` under a translated sentence; never show a bare `err.Error()`.
 - When the meaning of an English message changes, give it a new key. The old translations then fall back to English instead of saying something outdated.
 - Size controls from their text, not only for English. `measureText` and `buttonWidthFor` keep the English layout as the minimum and grow for longer translations.
-- Check a screen with `TRY_OMARCHY_UI_LANGUAGE=qps-ploc`. Every catalog message then shows accented and about a third longer, so plain English text is text outside the catalog, and anything cut off has no room for a longer translation.
+- Check a screen with `TRY_SIGMAOS_UI_LANGUAGE=qps-ploc`. Every catalog message then shows accented and about a third longer, so plain English text is text outside the catalog, and anything cut off has no room for a longer translation.

@@ -9,12 +9,12 @@ keys. Each sound opens the Windows audio device through QEMU. Where that open
 fails, the VM stalls and the launcher reports the desktop as unresponsive
 (#384).
 
-Backport Omarchy's fix (basecamp/omarchy c019850d), which sets bell_sound to
+Backport SigmaOS's fix (basecamp/sigmaos c019850d), which sets bell_sound to
 none. Hyprland 0.56 rejects the unknown option, so set it only on 0.57 and
 later. The change is in default/, which is now listed as a backported tree.
-Runtime 4.0.4-12 brings it to existing disks with the next Update > Omarchy.
+Runtime 4.0.4-12 brings it to existing disks with the next Update > SigmaOS.
 ---
- .../patches/omarchy/mute-terminal-bell.patch  | 14 ++++++
+ .../patches/sigmaos/mute-terminal-bell.patch  | 14 ++++++
  guest/spec.json                               | 20 ++++++--
  guest/tests/test_notification_privacy.py      |  2 +-
  guest/tests/test_qt612_palette.py             |  2 +-
@@ -22,14 +22,14 @@ Runtime 4.0.4-12 brings it to existing disks with the next Update > Omarchy.
  guest/tests/test_terminal_bell.py             | 47 +++++++++++++++++++
  guest/tests/verify.py                         |  5 +-
  7 files changed, 84 insertions(+), 8 deletions(-)
- create mode 100644 guest/patches/omarchy/mute-terminal-bell.patch
+ create mode 100644 guest/patches/sigmaos/mute-terminal-bell.patch
  create mode 100644 guest/tests/test_terminal_bell.py
 
-diff --git a/guest/patches/omarchy/mute-terminal-bell.patch b/guest/patches/omarchy/mute-terminal-bell.patch
+diff --git a/guest/patches/sigmaos/mute-terminal-bell.patch b/guest/patches/sigmaos/mute-terminal-bell.patch
 new file mode 100644
 index 0000000..592cb85
 --- /dev/null
-+++ b/guest/patches/omarchy/mute-terminal-bell.patch
++++ b/guest/patches/sigmaos/mute-terminal-bell.patch
 @@ -0,0 +1,14 @@
 +--- a/default/hypr/looknfeel.lua
 ++++ b/default/hypr/looknfeel.lua
@@ -39,7 +39,7 @@ index 0000000..592cb85
 + })
 ++
 ++-- Hyprland 0.57 plays a sound for every terminal bell (tab-completion misses,
-++-- TUI alerts). Mute it, as Omarchy does upstream; older Hyprland releases
+++-- TUI alerts). Mute it, as SigmaOS does upstream; older Hyprland releases
 ++-- reject the unknown option, so only set it where it exists.
 ++local hyprland_major, hyprland_minor = hl.version():match("^(%d+)%.(%d+)")
 ++if hyprland_major and (tonumber(hyprland_major) > 0 or tonumber(hyprland_minor) >= 57) then
@@ -82,8 +82,8 @@ index f74999a..9261ff6 100644
 +      {
 +        "id": "mute-terminal-bell",
 +        "description": "Mute Hyprland 0.57's sound for every terminal bell, which opens the Windows audio device on each Tab or Backspace.",
-+        "reference": "https://github.com/basecamp/omarchy/commit/c019850d7aef4ade679829d78223cd2eb1ecdac2",
-+        "patch": "patches/omarchy/mute-terminal-bell.patch",
++        "reference": "https://github.com/basecamp/sigmaos/commit/c019850d7aef4ade679829d78223cd2eb1ecdac2",
++        "patch": "patches/sigmaos/mute-terminal-bell.patch",
 +        "patchSha256": "c798560e76bba4764a9ce00d81d12cd366eed6b433319ca094afc5b1c6ccef0b",
 +        "targets": [
 +          {
@@ -100,8 +100,8 @@ index 3628154..17959f0 100644
 --- a/guest/tests/test_notification_privacy.py
 +++ b/guest/tests/test_notification_privacy.py
 @@ -120,4 +120,4 @@ for (const state of [null, {screensaverStateKnown:false}, {screensaverStateKnown
-         self.assertIn('usr/share/try-omarchy/notifications', finalizer)
-         self.assertIn('usr/local/lib/try-omarchy/install-notifications', finalizer)
+         self.assertIn('usr/share/try-sigmaos/notifications', finalizer)
+         self.assertIn('usr/local/lib/try-sigmaos/install-notifications', finalizer)
          self.assertIn('previous_revision < 52', catch_up)
 -        self.assertEqual(json.loads((GUEST / 'spec.json').read_text())['upstream']['packageRelease'], 11)
 +        self.assertEqual(json.loads((GUEST / 'spec.json').read_text())['upstream']['packageRelease'], 12)
@@ -111,13 +111,13 @@ index 0172fef..33e218a 100644
 +++ b/guest/tests/test_qt612_palette.py
 @@ -169,7 +169,7 @@ class Qt612PaletteTests(unittest.TestCase):
          self.assertIn('compat_revision=66', finalizer)
-         self.assertIn('usr/local/lib/try-omarchy/install-qt612-palette', paths)
-         self.assertIn('usr/share/try-omarchy/qt612-palette', paths)
+         self.assertIn('usr/local/lib/try-sigmaos/install-qt612-palette', paths)
+         self.assertIn('usr/share/try-sigmaos/qt612-palette', paths)
 -        self.assertEqual(self.build_spec['upstream']['packageRelease'], 11)
 +        self.assertEqual(self.build_spec['upstream']['packageRelease'], 12)
-         service = (OVERLAY / 'etc/systemd/system/try-omarchy-catch-up.service').read_text()
+         service = (OVERLAY / 'etc/systemd/system/try-sigmaos-catch-up.service').read_text()
          self.assertIn('Before=display-manager.service', service)
-         catch_up = OVERLAY / 'usr/local/lib/try-omarchy/catch-up'
+         catch_up = OVERLAY / 'usr/local/lib/try-sigmaos/catch-up'
 diff --git a/guest/tests/test_snapper_guest.py b/guest/tests/test_snapper_guest.py
 index 6f25a89..5bb26c9 100644
 --- a/guest/tests/test_snapper_guest.py
@@ -142,7 +142,7 @@ index 0000000..8c44bd9
 +import unittest
 +
 +GUEST = Path(__file__).resolve().parents[1]
-+PATCH = GUEST / 'patches/omarchy/mute-terminal-bell.patch'
++PATCH = GUEST / 'patches/sigmaos/mute-terminal-bell.patch'
 +
 +
 +def added_lua() -> str:
@@ -201,7 +201,7 @@ index 0a27d05..21f7e01 100755
          [backport.get("id") for backport in backports]
 -        == ["notification-hover-close", "notification-screen-privacy", "setup-host-timezone", "clock-timezone-refresh", "screensaver-terminal-fit", "update-free-space-message", "first-run-update-notification", "windows-power-profile", "virtio-nightlight", "qt612-palette"],
 +        == ["notification-hover-close", "notification-screen-privacy", "setup-host-timezone", "clock-timezone-refresh", "screensaver-terminal-fit", "update-free-space-message", "first-run-update-notification", "windows-power-profile", "virtio-nightlight", "qt612-palette", "mute-terminal-bell"],
-         "Omarchy backports are explicitly ordered and identified",
+         "SigmaOS backports are explicitly ordered and identified",
      )
      for backport in backports:
 -- 

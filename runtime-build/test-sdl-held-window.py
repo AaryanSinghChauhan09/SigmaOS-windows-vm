@@ -91,7 +91,7 @@ static int64_t clock_ms;
 static int shows, props, prop_fails;
 static const WCHAR *prop_name;
 static const char *getenv_mock(const char *name) {
-    assert(!strcmp(name, "OMARCHY_SDL_HOLD_WINDOWS_MS"));
+    assert(!strcmp(name, "SIGMAOS_SDL_HOLD_WINDOWS_MS"));
     return env;
 }
 #define getenv getenv_mock
@@ -198,7 +198,7 @@ int main(void) {
     assert(create(&scon) == 0 && !props && !shows);
     /* Held, then shown by the launcher: the mark goes, QEMU never shows it. */
     scon = fresh();
-    assert(create(&scon) == SDL_WINDOW_HIDDEN && props == 1 && !wcscmp(prop_name, L"TryOmarchy.HeldWindow"));
+    assert(create(&scon) == SDL_WINDOW_HIDDEN && props == 1 && !wcscmp(prop_name, L"TrySigmaOS.HeldWindow"));
     clock_ms = 5000;
     win_hold_poll(&scon);
     assert(scon.held_until == 15000 && !shows);

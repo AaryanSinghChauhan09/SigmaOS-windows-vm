@@ -5,30 +5,30 @@ Subject: [PATCH 119/119] Stop asking to reboot for a kernel the guest never
  boots
 
 ---
- guest/scripts/materialize-omarchy.sh | 9 +++++++++
+ guest/scripts/materialize-sigmaos.sh | 9 +++++++++
  guest/spec.json                      | 3 ++-
  guest/tests/verify.py                | 7 +++++++
  3 files changed, 18 insertions(+), 1 deletion(-)
 
-diff --git a/guest/scripts/materialize-omarchy.sh b/guest/scripts/materialize-omarchy.sh
+diff --git a/guest/scripts/materialize-sigmaos.sh b/guest/scripts/materialize-sigmaos.sh
 index e20ae3f..4d2a2d8 100755
---- a/guest/scripts/materialize-omarchy.sh
-+++ b/guest/scripts/materialize-omarchy.sh
+--- a/guest/scripts/materialize-sigmaos.sh
++++ b/guest/scripts/materialize-sigmaos.sh
 @@ -160,6 +160,15 @@ while IFS= read -r command; do
-   ln -s "/usr/bin/$name" "$omarchy_root/bin/$name"
+   ln -s "/usr/bin/$name" "$sigmaos_root/bin/$name"
  done < <(find "$source_dir/bin" -maxdepth 1 -type f | sort)
  
-+# Omarchy asks to reboot after an update whenever no installed kernel package
++# SigmaOS asks to reboot after an update whenever no installed kernel package
 +# matches the running kernel. Here the launcher supplies the kernel and the
 +# guest's linux package stays held, so on any disk older than its launcher that
-+# question came after every Update > Omarchy, and rebooting changed nothing.
-+restart_check="$root/usr/bin/omarchy-update-restart"
++# question came after every Update > SigmaOS, and rebooting changed nothing.
++restart_check="$root/usr/bin/sigmaos-update-restart"
 +grep -qx 'kernel_updated=true' "$restart_check" ||
-+  fail "Omarchy's kernel reboot check moved; review it before changing it: $restart_check"
-+sed -i 's|^kernel_updated=true$|kernel_updated=false # Try Omarchy: the launcher supplies the kernel|' "$restart_check"
++  fail "SigmaOS's kernel reboot check moved; review it before changing it: $restart_check"
++sed -i 's|^kernel_updated=true$|kernel_updated=false # Try SigmaOS: the launcher supplies the kernel|' "$restart_check"
 +
- # Seed new users exactly like omarchy-settings does, but keep the packaged
- # omarchy-nvim skeleton. The package seeds /etc/skel/.config/nvim, including
+ # Seed new users exactly like sigmaos-settings does, but keep the packaged
+ # sigmaos-nvim skeleton. The package seeds /etc/skel/.config/nvim, including
  # lua/plugins/theme.lua as a relative symlink to the active theme's generated
 diff --git a/guest/spec.json b/guest/spec.json
 index 1e44e42..5f80e31 100644
@@ -44,10 +44,10 @@ index 1e44e42..5f80e31 100644
        "fcitx5",
        "fcitx5-gtk",
 @@ -176,6 +176,7 @@
-       "bin/omarchy-provision-owner",
-       "bin/omarchy-provision-user",
-       "bin/omarchy-theme-set",
-+      "bin/omarchy-update-restart",
+       "bin/sigmaos-provision-owner",
+       "bin/sigmaos-provision-user",
+       "bin/sigmaos-theme-set",
++      "bin/sigmaos-update-restart",
        "config/foot/foot.ini",
        "config/hypr/hyprland.lua",
        "config/hypr/monitors.lua",
@@ -57,17 +57,17 @@ index 7bcd2bd..bf7a24d 100755
 +++ b/guest/tests/verify.py
 @@ -127,6 +127,13 @@ def main() -> None:
      check("factory-overlay" in configure and "native-overlay" in configure, "rootfs receives only native factory overlays")
-     check("omarchy-provision-owner.service" in configure, "first boot uses upstream owner provisioning")
-     materialize = read(GUEST / "scripts/materialize-omarchy.sh")
+     check("sigmaos-provision-owner.service" in configure, "first boot uses upstream owner provisioning")
+     materialize = read(GUEST / "scripts/materialize-sigmaos.sh")
 +    check(
 +        "grep -qx 'kernel_updated=true' \"$restart_check\" ||" in materialize
-+        and "s|^kernel_updated=true$|kernel_updated=false # Try Omarchy: the launcher supplies the kernel|" in materialize
-+        and materialize.index('restart_check="$root/usr/bin/omarchy-update-restart"')
++        and "s|^kernel_updated=true$|kernel_updated=false # Try SigmaOS: the launcher supplies the kernel|" in materialize
++        and materialize.index('restart_check="$root/usr/bin/sigmaos-update-restart"')
 +        > materialize.index('done < <(find "$source_dir/bin" -maxdepth 1 -type f | sort)'),
 +        "updates do not ask to reboot for a kernel the guest never boots",
 +    )
      check(
-         'install_file 0644 "$source_dir/default/hypr/toggles/flags.lua" "$root/etc/skel/.local/state/omarchy/toggles/hypr/flags.lua"' in materialize
+         'install_file 0644 "$source_dir/default/hypr/toggles/flags.lua" "$root/etc/skel/.local/state/sigmaos/toggles/hypr/flags.lua"' in materialize
          and 'copy_contents "$source_dir/default/hypr/toggles"' not in materialize,
 -- 
 2.56.0

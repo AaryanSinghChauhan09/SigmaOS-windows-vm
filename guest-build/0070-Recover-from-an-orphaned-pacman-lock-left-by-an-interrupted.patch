@@ -1,5 +1,5 @@
 From 0a0d3c57b165ba7233704ed51eb9c57fad1cc8e4 Mon Sep 17 00:00:00 2001
-From: Try Omarchy Release <actions@users.noreply.github.com>
+From: Try SigmaOS Release <actions@users.noreply.github.com>
 Date: Tue, 15 Sep 2026 21:44:09 -0400
 Subject: [PATCH] Recover from an orphaned pacman lock left by an interrupted
  update
@@ -14,51 +14,51 @@ no process holding it open, and an mtime that predates the current boot.
 Anything ambiguous is left untouched and logged. The recovery ships to
 existing disks through the compatibility overlay, so the revision moves to 23.
 ---
- .../try-omarchy-pacman-lock.service           |   1 +
- .../system/try-omarchy-pacman-lock.service    |  14 ++
- .../lib/try-omarchy/clear-stale-pacman-lock   | 121 ++++++++++++++++++
+ .../try-sigmaos-pacman-lock.service           |   1 +
+ .../system/try-sigmaos-pacman-lock.service    |  14 ++
+ .../lib/try-sigmaos/clear-stale-pacman-lock   | 121 ++++++++++++++++++
  guest/scripts/finalize-rootfs.sh              |   7 +-
  guest/tests/test_pacman_lock_recovery.py      | 116 +++++++++++++++++
  guest/tests/verify.py                         |  10 +-
  6 files changed, 267 insertions(+), 2 deletions(-)
- create mode 120000 guest/factory-overlay/etc/systemd/system/sysinit.target.wants/try-omarchy-pacman-lock.service
- create mode 100644 guest/factory-overlay/etc/systemd/system/try-omarchy-pacman-lock.service
- create mode 100755 guest/factory-overlay/usr/local/lib/try-omarchy/clear-stale-pacman-lock
+ create mode 120000 guest/factory-overlay/etc/systemd/system/sysinit.target.wants/try-sigmaos-pacman-lock.service
+ create mode 100644 guest/factory-overlay/etc/systemd/system/try-sigmaos-pacman-lock.service
+ create mode 100755 guest/factory-overlay/usr/local/lib/try-sigmaos/clear-stale-pacman-lock
  create mode 100644 guest/tests/test_pacman_lock_recovery.py
 
-diff --git a/guest/factory-overlay/etc/systemd/system/sysinit.target.wants/try-omarchy-pacman-lock.service b/guest/factory-overlay/etc/systemd/system/sysinit.target.wants/try-omarchy-pacman-lock.service
+diff --git a/guest/factory-overlay/etc/systemd/system/sysinit.target.wants/try-sigmaos-pacman-lock.service b/guest/factory-overlay/etc/systemd/system/sysinit.target.wants/try-sigmaos-pacman-lock.service
 new file mode 120000
 index 0000000..058241e
 --- /dev/null
-+++ b/guest/factory-overlay/etc/systemd/system/sysinit.target.wants/try-omarchy-pacman-lock.service
++++ b/guest/factory-overlay/etc/systemd/system/sysinit.target.wants/try-sigmaos-pacman-lock.service
 @@ -0,0 +1 @@
-+../try-omarchy-pacman-lock.service
++../try-sigmaos-pacman-lock.service
 \ No newline at end of file
-diff --git a/guest/factory-overlay/etc/systemd/system/try-omarchy-pacman-lock.service b/guest/factory-overlay/etc/systemd/system/try-omarchy-pacman-lock.service
+diff --git a/guest/factory-overlay/etc/systemd/system/try-sigmaos-pacman-lock.service b/guest/factory-overlay/etc/systemd/system/try-sigmaos-pacman-lock.service
 new file mode 100644
 index 0000000..7a1ac65
 --- /dev/null
-+++ b/guest/factory-overlay/etc/systemd/system/try-omarchy-pacman-lock.service
++++ b/guest/factory-overlay/etc/systemd/system/try-sigmaos-pacman-lock.service
 @@ -0,0 +1,14 @@
 +[Unit]
 +Description=Remove an orphaned pacman database lock from an interrupted update
 +DefaultDependencies=no
 +After=local-fs.target
-+Before=sysinit.target systemd-tmpfiles-setup.service try-omarchy-update-repository.service
++Before=sysinit.target systemd-tmpfiles-setup.service try-sigmaos-update-repository.service
 +ConditionPathExists=/var/lib/pacman/db.lck
 +
 +[Service]
 +Type=oneshot
-+ExecStart=/usr/local/lib/try-omarchy/clear-stale-pacman-lock
++ExecStart=/usr/local/lib/try-sigmaos/clear-stale-pacman-lock
 +RemainAfterExit=yes
 +
 +[Install]
 +WantedBy=sysinit.target
-diff --git a/guest/factory-overlay/usr/local/lib/try-omarchy/clear-stale-pacman-lock b/guest/factory-overlay/usr/local/lib/try-omarchy/clear-stale-pacman-lock
+diff --git a/guest/factory-overlay/usr/local/lib/try-sigmaos/clear-stale-pacman-lock b/guest/factory-overlay/usr/local/lib/try-sigmaos/clear-stale-pacman-lock
 new file mode 100755
 index 0000000..5785b9c
 --- /dev/null
-+++ b/guest/factory-overlay/usr/local/lib/try-omarchy/clear-stale-pacman-lock
++++ b/guest/factory-overlay/usr/local/lib/try-sigmaos/clear-stale-pacman-lock
 @@ -0,0 +1,121 @@
 +#!/usr/bin/env python3
 +"""Remove an orphaned pacman database lock left by an interrupted update.
@@ -66,7 +66,7 @@ index 0000000..5785b9c
 +pacman records an in-progress transaction with /var/lib/pacman/db.lck and
 +removes it on exit. A crash, reboot or killed terminal during an update can
 +leave the file behind, and every later update then fails with "unable to lock
-+database" until it is removed by hand (see try-omarchy-windows issue #90).
++database" until it is removed by hand (see try-sigmaos-windows issue #90).
 +
 +This runs once at early boot. It removes the lock only when all of the
 +following hold, which together prove the lock cannot belong to a live
@@ -166,16 +166,16 @@ index 0000000..5785b9c
 +    """Remove the lock when evaluate proves it stale; report in the journal."""
 +    remove, reason = evaluate(lock, proc, now_boot_time)
 +    if not remove:
-+        print(f"try-omarchy: leaving pacman lock {lock}: {reason}", flush=True)
++        print(f"try-sigmaos: leaving pacman lock {lock}: {reason}", flush=True)
 +        return False
 +    # Re-check the live conditions immediately before unlinking. A pacman that
 +    # started meanwhile cannot have created this file (it refuses to start while
 +    # the lock exists), so the file being removed is still the stale one.
 +    if running_pacman(proc) or lock_holder(lock, proc):
-+        print(f"try-omarchy: pacman became active; keeping {lock}", flush=True)
++        print(f"try-sigmaos: pacman became active; keeping {lock}", flush=True)
 +        return False
 +    os.unlink(lock)
-+    print(f"try-omarchy: removed stale pacman lock {lock} ({reason})", flush=True)
++    print(f"try-sigmaos: removed stale pacman lock {lock} ({reason})", flush=True)
 +    return True
 +
 +
@@ -186,14 +186,14 @@ index 21b0ba5..bc4dd7b 100755
 --- a/guest/scripts/finalize-rootfs.sh
 +++ b/guest/scripts/finalize-rootfs.sh
 @@ -93,6 +93,9 @@ compat_paths=(
-   usr/local/lib/try-omarchy/repair-browser-policy
-   etc/systemd/system/try-omarchy-browser-policy.service
-   etc/systemd/system/multi-user.target.wants/try-omarchy-browser-policy.service
-+  usr/local/lib/try-omarchy/clear-stale-pacman-lock
-+  etc/systemd/system/try-omarchy-pacman-lock.service
-+  etc/systemd/system/sysinit.target.wants/try-omarchy-pacman-lock.service
+   usr/local/lib/try-sigmaos/repair-browser-policy
+   etc/systemd/system/try-sigmaos-browser-policy.service
+   etc/systemd/system/multi-user.target.wants/try-sigmaos-browser-policy.service
++  usr/local/lib/try-sigmaos/clear-stale-pacman-lock
++  etc/systemd/system/try-sigmaos-pacman-lock.service
++  etc/systemd/system/sysinit.target.wants/try-sigmaos-pacman-lock.service
    etc/systemd/user/clipboard-bridge.service
-   etc/systemd/user/omarchy-fcitx5.service.d/10-try-omarchy.conf
+   etc/systemd/user/sigmaos-fcitx5.service.d/10-try-sigmaos.conf
    etc/systemd/user/graphical-session.target.wants/clipboard-bridge.service
 @@ -135,7 +138,9 @@ kernel_release=$(find /usr/lib/modules -mindepth 1 -maxdepth 1 -type d -printf '
  # Bump this revision whenever compat-overlay.tar changes in a way that must be
@@ -203,7 +203,7 @@ index 21b0ba5..bc4dd7b 100755
 +# Revision 23 carries the early-boot recovery for an orphaned pacman lock left
 +# by an interrupted package update.
 +compat_revision=23
- printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-omarchy/compat-version
+ printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-sigmaos/compat-version
  
  # Never let the container host's hardware autodetection remove the virtual
 diff --git a/guest/tests/test_pacman_lock_recovery.py b/guest/tests/test_pacman_lock_recovery.py
@@ -228,7 +228,7 @@ index 0000000..e234e5c
 +
 +SCRIPT = (
 +    Path(__file__).resolve().parents[1]
-+    / "factory-overlay/usr/local/lib/try-omarchy/clear-stale-pacman-lock"
++    / "factory-overlay/usr/local/lib/try-sigmaos/clear-stale-pacman-lock"
 +)
 +loader = importlib.machinery.SourceFileLoader("pacman_lock", str(SCRIPT))
 +spec = importlib.util.spec_from_loader(loader.name, loader)
@@ -338,22 +338,22 @@ index f6c3139..17730e5 100755
      check(
 -        "compat_revision=22" in finalize_rootfs
 +        "compat_revision=23" in finalize_rootfs
-         and "usr/local/lib/try-omarchy/catch-up" in compat_paths
-         and "usr/share/try-omarchy/skel-fragments/hypr-monitors-qemu.append.lua" in compat_paths
+         and "usr/local/lib/try-sigmaos/catch-up" in compat_paths
+         and "usr/share/try-sigmaos/skel-fragments/hypr-monitors-qemu.append.lua" in compat_paths
          and "etc/skel/.config/nvim/lua/plugins/theme.lua" in compat_paths
 @@ -279,6 +279,14 @@ def main() -> None:
          and "etc/systemd/user/graphical-session.target.wants/clipboard-bridge.service" in compat_paths,
          "launcher integration has an explicit revision for persistent-disk upgrades",
      )
 +    check(
-+        "usr/local/lib/try-omarchy/clear-stale-pacman-lock" in compat_paths
-+        and "etc/systemd/system/try-omarchy-pacman-lock.service" in compat_paths
-+        and "etc/systemd/system/sysinit.target.wants/try-omarchy-pacman-lock.service" in compat_paths
-+        and (GUEST / "factory-overlay/etc/systemd/system/sysinit.target.wants/try-omarchy-pacman-lock.service").is_symlink()
-+        and (GUEST / "factory-overlay/usr/local/lib/try-omarchy/clear-stale-pacman-lock").stat().st_mode & stat.S_IXUSR != 0,
++        "usr/local/lib/try-sigmaos/clear-stale-pacman-lock" in compat_paths
++        and "etc/systemd/system/try-sigmaos-pacman-lock.service" in compat_paths
++        and "etc/systemd/system/sysinit.target.wants/try-sigmaos-pacman-lock.service" in compat_paths
++        and (GUEST / "factory-overlay/etc/systemd/system/sysinit.target.wants/try-sigmaos-pacman-lock.service").is_symlink()
++        and (GUEST / "factory-overlay/usr/local/lib/try-sigmaos/clear-stale-pacman-lock").stat().st_mode & stat.S_IXUSR != 0,
 +        "orphaned pacman lock recovery reaches persistent disks created by older releases",
 +    )
-     catch_up = read(GUEST / "factory-overlay/usr/local/lib/try-omarchy/catch-up")
+     catch_up = read(GUEST / "factory-overlay/usr/local/lib/try-sigmaos/catch-up")
      check(
          "restore_nvim_theme_link" in catch_up
 -- 

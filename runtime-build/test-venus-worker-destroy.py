@@ -630,7 +630,7 @@ int main(void)
 '''
 
 include = ['-I', str(args.source / 'src/mesa'), '-I', str(args.source / 'src'), '-I', str(args.source)]
-with tempfile.TemporaryDirectory(prefix='tryomarchy-venus-worker-') as temporary:
+with tempfile.TemporaryDirectory(prefix='trysigmaos-venus-worker-') as temporary:
     test = Path(temporary)
     (test / 'test.c').write_text(harness, encoding='utf-8')
     binary = test / 'test.exe'

@@ -376,16 +376,16 @@ index 7aa9a6d..aa570e4 100755
    usr/local/bin/clipboard-bridge
    usr/local/bin/clipboard-files
 +  usr/local/bin/file-transfer
-   etc/systemd/system/try-omarchy-ready.service
-   etc/systemd/system/multi-user.target.wants/try-omarchy-ready.service
-   etc/systemd/system/try-omarchy-sshd.service
+   etc/systemd/system/try-sigmaos-ready.service
+   etc/systemd/system/multi-user.target.wants/try-sigmaos-ready.service
+   etc/systemd/system/try-sigmaos-sshd.service
 @@ -127,7 +128,7 @@ kernel_release=$(find /usr/lib/modules -mindepth 1 -maxdepth 1 -type d -printf '
  }
  # Bump this revision whenever compat-overlay.tar changes in a way that must be
  # applied to persistent disks created by an earlier launcher release.
 -compat_revision=18
 +compat_revision=19
- printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-omarchy/compat-version
+ printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-sigmaos/compat-version
  
  # Never let the container host's hardware autodetection remove the virtual
 diff --git a/guest/tests/test_file_transfer.py b/guest/tests/test_file_transfer.py
@@ -487,9 +487,9 @@ index aeca96d..ed72f30 100755
      check(
 -        "compat_revision=18" in finalize_rootfs
 +        "compat_revision=19" in finalize_rootfs
-         and "usr/local/lib/try-omarchy/catch-up" in finalize_rootfs
-         and "usr/share/try-omarchy/skel-fragments/hypr-monitors-qemu.append.lua" in finalize_rootfs
-         and "etc/systemd/user/omarchy-fcitx5.service.d/10-try-omarchy.conf" in finalize_rootfs
+         and "usr/local/lib/try-sigmaos/catch-up" in finalize_rootfs
+         and "usr/share/try-sigmaos/skel-fragments/hypr-monitors-qemu.append.lua" in finalize_rootfs
+         and "etc/systemd/user/sigmaos-fcitx5.service.d/10-try-sigmaos.conf" in finalize_rootfs
 -- 
 2.55.0
 

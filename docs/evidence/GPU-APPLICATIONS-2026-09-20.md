@@ -1,6 +1,6 @@
 # OpenGL application acceptance — 2026-09-20
 
-These checks ran inside the full Omarchy **QEMU guest on Windows**, first on a
+These checks ran inside the full SigmaOS **QEMU guest on Windows**, first on a
 disposable copy and then on the existing installed guest. They are separate from
 the [WSL feasibility experiment](../WSL-GPU-EXPERIMENT.md). WSL was used as a
 compiler for the custom Blender binary, not as its acceptance environment.
@@ -79,4 +79,4 @@ feature, material, add-on, compute workload or large production project.
   required; those unit tests are not hardware evidence.
 
 See [installation and rollback](../GPU-APPLICATIONS.md). User data and existing
-application entries are preserved; the profiles have distinct “(Omarchy)” names.
+application entries are preserved; the profiles have distinct “(SigmaOS)” names.

@@ -12,7 +12,7 @@ import (
 // hook thread:
 //
 //   - Title changes. QEMU's SDL frontend rewrites the title whenever its
-//     keyboard grab or run state changes ("QEMU (Try Omarchy-0) - Press
+//     keyboard grab or run state changes ("QEMU (Try SigmaOS-0) - Press
 //     Ctrl-Alt-G to exit grab", "... [Stopped]"), and the grab changes on every
 //     focus change. The right title goes back at once, and the display each
 //     renamed window shows is recorded so the title enforcer still recognises
@@ -20,7 +20,7 @@ import (
 //   - Shown, moved or resized. These wake the title enforcer, so a new window
 //     is placed right away instead of up to a second later, and a resize QEMU
 //     makes while the guest boots or shuts down is undone before it lingers.
-//     While Omarchy first boots, a window is made invisible as it is created,
+//     While SigmaOS first boots, a window is made invisible as it is created,
 //     and a window the runtime holds hidden is shown only after that
 //     (boot_curtain_windows.go).
 //   - Uncloaked. QEMU shows a held window with its first frame, and the

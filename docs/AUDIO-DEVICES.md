@@ -4,7 +4,7 @@
 **Devices**. Each direction can use **Windows default** or a device enumerated
 by the selected runtime's SDL library. The `v0.2.0` release applies choices at
 VM startup. The public `v0.3.0` release adds live switching with r20c: host
-Settings and Omarchy's guest audio switcher can change playback and recording
+Settings and SigmaOS's guest audio switcher can change playback and recording
 choices while the VM runs, and selected devices persist across guest reboots.
 The microphone access gate still applies at the next VM start.
 
@@ -16,7 +16,7 @@ runtime may also lack the patch.
 
 ## Behavior
 
-- Output and input use separate choices. Changing Try Omarchy's selection does
+- Output and input use separate choices. Changing Try SigmaOS's selection does
   not change the Windows system default or another application's route.
 - **Allow microphone access** remains the recording gate. Disabling it leaves
   playback enabled and prevents a saved microphone choice from enabling input.
@@ -56,7 +56,7 @@ launch. Unsupported runtimes retain the startup-only behavior above.
 
 The r20c runtime shipped as `runtime-v1-r20c` in `v0.3.0`. Its loopback-only
 virtio serial catalog and guest PipeWire service offer active Windows endpoints
-that SDL can identify unambiguously. Choosing one in Omarchy saves its stable
+that SDL can identify unambiguously. Choosing one in SigmaOS saves its stable
 endpoint ID and updates QEMU's live route; Settings choices are polled back into
 the guest. Microphone-off removes host input choices from the guest picker.
 The [signed and public acceptance record](evidence/V030-SIGNED-CANDIDATE-2026-09-24.md)
@@ -81,7 +81,7 @@ properties opens no playback or recording stream; rate failures do not stop boot
 
 The live-route runtime preserves its original callback format and QEMU's mixer
 buffers when reopening an endpoint. SDL/WASAPI converts to the new device format
-if a live selection, default change or hotplug changes its rate. Restart Omarchy
+if a live selection, default change or hotplug changes its rate. Restart SigmaOS
 to match that new rate directly. Changing QEMU's mixer format during a stream is
 not supported by the current control protocol. The same fixed-format reopen
 behavior exists in Mac's SDL route patch. Matching rates avoids one resampling
@@ -102,7 +102,7 @@ volume alone. The pinned WirePlumber 0.5.18 configuration has a
 which Pulse controls display as 40%. That leaves about 24 dB of attenuation when
 the visible route is at 100%, unless a saved transport volume overrides it.
 There is no explicit 40% or 50% volume command in the Windows guest patches.
-Omarchy uses a software ALSA mixer, so the transport volume remains a real gain.
+SigmaOS uses a software ALSA mixer, so the transport volume remains a real gain.
 
 Patch 0120 keeps the identified `VirtIO SoundCard` transport at unity while the
 route remaps are active. It preserves transport mute, visible route volume,
@@ -123,12 +123,12 @@ The read-only `probe-audio-sessions.exe QEMU_PID` helper now reports both sessio
 and endpoint volume/mute when their APIs succeed. Missing fields mean the API
 was unavailable, not unity gain.
 
-**Sync volume with Windows** is on by default in Settings. Omarchy's output
+**Sync volume with Windows** is on by default in Settings. SigmaOS's output
 slider, volume keys and mute control change the Windows default playback
 endpoint's master controls. Windows flyout, keyboard and application changes
-update Omarchy's slider and OSD. This also changes loudness for other Windows
+update SigmaOS's slider and OSD. This also changes loudness for other Windows
 applications on that endpoint. The control follows Windows' default playback
-device, even when Try Omarchy has a separately selected audio route. Per-app
+device, even when Try SigmaOS has a separately selected audio route. Per-app
 volumes, including the QEMU Windows session volume, keep their own settings.
 
 The audio bridge on port 4454 carries a separate sequenced volume state after
@@ -142,7 +142,7 @@ or re-enable, the current Windows state initializes the guest controls.
 Guest patch 0128 uses null sinks with `monitor.channel-volumes=false`. Their
 raw monitor streams feed the virtio sink at unity, bypassing the visible sinks'
 volume and mute. Windows applies those controls once. The feed stream names do
-not make Omarchy's DSP resolver skip the visible controls. The transport is
+not make SigmaOS's DSP resolver skip the visible controls. The transport is
 unmuted while sync owns it; orderly shutdown or disabling sync restores its
 previous mute when it is still unmuted. Patch 0120's transport-volume capture
 and restoration remain in place. Disabling sync restores the original remap
@@ -153,7 +153,7 @@ If the audio bridge disconnects, the guest immediately restores independent
 controls at the current guest volume and mute. Ten seconds without a host volume
 state has the same effect. Sync resumes after a capable host sends enabled state.
 The launcher sends disabled state when Windows playback controls are unavailable
-and retries them every three seconds. While sync is on, Omarchy volume above 100%
+and retries them every three seconds. While sync is on, SigmaOS volume above 100%
 is clamped to Windows' 100% master range.
 
 Older guests keep their independent controls because they do not request volume
@@ -163,7 +163,7 @@ saved in `desktop-preferences.json` and included in backups.
 
 This establishes and fixes a hidden transport gain in the source path, but does
 not prove that it was the reporter's saved state in
-[#277](https://github.com/omacom/try-omarchy-windows/issues/277). Confirm actual
+[#277](https://github.com/omacom/try-sigmaos-windows/issues/277). Confirm actual
 transport, route, application and host session levels on the affected laptop
 before treating that report as resolved.
 
@@ -180,7 +180,7 @@ For physical acceptance:
   and app gains. Set the visible route to 100% and verify transport unity. Check
   that ordinary guest volume/mute controls still work and bridge shutdown restores
   the prior transport gain without discarding manual changes.
-- Compare the same speech and music in Windows and Omarchy on the same endpoint,
+- Compare the same speech and music in Windows and SigmaOS on the same endpoint,
   with player normalization/enhancements accounted for and matching app levels.
   Begin at a comfortable Windows volume, then compare 100% levels. Run the session
   probe during playback to record QEMU session and endpoint gains, including the
@@ -204,9 +204,9 @@ routes, failed selections, failed defaults and invalid UTF-8.
 Native Windows tests use:
 
 ```powershell
-$env:TRYOMARCHY_UI_TEST='1'
-$env:TRYOMARCHY_LAUNCHER_TEST_EXE='<candidate launcher>'
-$env:TRYOMARCHY_AUDIO_TEST_QEMU='<runtime>\bin\qemu-system-x86_64w.exe'
+$env:TRYSIGMAOS_UI_TEST='1'
+$env:TRYSIGMAOS_LAUNCHER_TEST_EXE='<candidate launcher>'
+$env:TRYSIGMAOS_AUDIO_TEST_QEMU='<runtime>\bin\qemu-system-x86_64w.exe'
 & '<candidate tests>' -test.v '-test.run=TestNativeAudioDeviceEnumeration|TestAudio'
 ```
 

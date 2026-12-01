@@ -7,10 +7,10 @@ The runtime is unchanged: r20c, as in v0.3.0.
 
 ## Candidate
 
-- Draft built by [prepare run 36226773027](https://github.com/omacom/try-omarchy-windows/actions/runs/36226773027).
+- Draft built by [prepare run 36226773027](https://github.com/omacom/try-sigmaos-windows/actions/runs/36226773027).
   `SHA256SUMS` digest `f90e94a2b325e9048beb53459bf028cc008b5893c22787c0cbf406a54bb8cc02`.
   Its `build-spec.json` lists `virtio-pinch-pci` under `runtime.optionalDevices`.
-- Pin pushed to master as `e242d55`. The [signing-check run 36227414802](https://github.com/omacom/try-omarchy-windows/actions/runs/36227414802)
+- Pin pushed to master as `e242d55`. The [signing-check run 36227414802](https://github.com/omacom/try-sigmaos-windows/actions/runs/36227414802)
   produced the tested launcher, SHA-256
   `08bdd956467edd6c9f5a16e0337a56d224d7087055f7019faf9f35ec3c4305e0`.
   On the laptop, Authenticode was `Valid`, signer `CN=Brandon South`, and
@@ -25,7 +25,7 @@ rendering. The owner's real installation was not started or changed.
 ## Upgrade from v0.1.0 (copy 1)
 
 Copy 1 was a Robocopy of the clean v0.1.0 install at
-`D:\TryOmarchy-v0.1.0-20260922\clean` (223 files, 34,185,909,824 bytes on both
+`D:\TrySigmaOS-v0.1.0-20260922\clean` (223 files, 34,185,909,824 bytes on both
 sides). It had never answered the shared-folder question, so the launcher asked
 it; the test answered "Not now".
 
@@ -35,10 +35,10 @@ it; the test answered "Not now".
   r20c value `44e6e56f88fcac5567bfc3995aa5113135efe18b22cd2d0316eb30819c254447`.
 - Guest: kernel `7.2.7-arch1-1`, compat revision 34, `running` with 0 failed
   units. The existing disk keeps its own userspace (systemd 261.3).
-- `try-omarchy-pinch-ready` reported `pinch gestures are ready`; the udev
+- `try-sigmaos-pinch-ready` reported `pinch gestures are ready`; the udev
   properties of the pinch device had no `LIBINPUT_IGNORE_DEVICE`. Catch-up
   appended the guarded loader to `input.lua` once and kept
-  `input.lua.before-try-omarchy-pinch`. `hyprctl configerrors` was empty and the
+  `input.lua.before-try-sigmaos-pinch`. `hyprctl configerrors` was empty and the
   device list included `qemu-virtio-pinch-touchpad`.
 - The preserved marker `~/Documents/v010-clean-marker.txt` kept SHA-256
   `d7c3d98dd030ccf076e9bc8d1529ef6814c314704c610486d7256e93744e7ade`.
@@ -109,12 +109,12 @@ with 0 failed units and the unchanged marker hash, then powered off cleanly.
 
 ## Publication
 
-[Publish run 36259677015](https://github.com/omacom/try-omarchy-windows/actions/runs/36259677015)
+[Publish run 36259677015](https://github.com/omacom/try-sigmaos-windows/actions/runs/36259677015)
 signed, published and verified the release, then marked v0.4.0 Latest. The
 public launcher SHA-256 is
 `de64d114c6ab23a7ee9de75c16155894f89e93960df8f422e31415948fa94f24`; it is a
 separate signed build of the same commit as the tested candidate.
-`releases/latest/download/TryOmarchy.exe` and the tryomarchy.com download
+`releases/latest/download/TrySigmaOS.exe` and the trysigmaos.com download
 routes resolve to v0.4.0. The master CI pin check passed after publication.
 
 ## Not covered

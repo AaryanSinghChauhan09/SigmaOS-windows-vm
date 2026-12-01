@@ -28,10 +28,10 @@ ran as a temporary account with UID 1001, reading trial accounts with UID 1000.
 The engine was copied from the exact #242 guest candidate's export archive.
 Importer SHA-256: `f264926869533f869327ada2a449031f3a66284cb16a3fffb56f83c087ee5ef8`.
 
-- Automatic discovery found the default Windows trial, Omarchy 4.0.1. The import
+- Automatic discovery found the default Windows trial, SigmaOS 4.0.1. The import
   copied five changed files, left 121 unchanged defaults and installed the trial's
   mise tools. It exited 0; rerunning made no further changes.
-- The customized SD-card trial at `D:\TryOmarchy-v0.4.0-20260926\copy1` imported
+- The customized SD-card trial at `D:\TrySigmaOS-v0.4.0-20260926\copy1` imported
   123 changed files and left 146 unchanged defaults. It exited 0; rerunning made
   no further changes. All 112 checked data files matched the source byte for byte.
 - All 124 journaled regular files matched their recorded SHA-256 and were owned
@@ -44,7 +44,7 @@ Importer SHA-256: `f264926869533f869327ada2a449031f3a66284cb16a3fffb56f83c087ee5
   stopped and remains disabled at boot. Staged files in the owner's home were
   removed.
 
-Evidence is retained privately under `/data/try-omarchy-laptop-review-20260930/`.
+Evidence is retained privately under `/data/try-sigmaos-laptop-review-20260930/`.
 This checks importing on an existing dual-boot PC, not a fresh ISO installation,
 disk resizing, or login to the imported test desktop. The public curl command
 still requires a release publishing both importer assets.

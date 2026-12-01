@@ -6,7 +6,7 @@ still needs `-experimental-pinch`. No release was built or published.
 
 ## Candidate image
 
-CI run [36089724762](https://github.com/omacom/try-omarchy-windows/actions/runs/36089724762)
+CI run [36089724762](https://github.com/omacom/try-sigmaos-windows/actions/runs/36089724762)
 built the complete guest image from test branch
 `codex/pinch-guest-candidate-20260924` at `2b621fd505c5ba05d79b306cdb4770ad36295e03`.
 That branch is the lock refresh from #186 (patch `0092`) plus this change. The
@@ -25,14 +25,14 @@ image, and the return to the candidate.
 The v0.3.0 instant account starts with the unguarded loader from patch `0083`.
 The seed phase appended a personal `repeat_rate` line after it. After the
 upgrade, `input.lua` had exactly one guarded block, no unguarded loader, and the
-personal line in its original position. `input.lua.before-try-omarchy-pinch`
+personal line in its original position. `input.lua.before-try-sigmaos-pinch`
 matched the pre-upgrade file, catch-up recorded revision 34 and a per-user
-record, and `/run/try-omarchy/pinch-gestures` read `ready`.
+record, and `/run/try-sigmaos/pinch-gestures` read `ready`.
 
 A uinput device named `QEMU Virtio Pinch Touchpad` had no
 `LIBINPUT_IGNORE_DEVICE` property while the guest was ready. With
-`/run/try-omarchy/pinch-ready` removed and a udev change event, the property was
-`1`. After `try-omarchy-pinch-ready` ran again, it was gone. The `input.lua` hash
+`/run/try-sigmaos/pinch-ready` removed and a udev change event, the property was
+`1`. After `try-sigmaos-pinch-ready` ran again, it was gone. The `input.lua` hash
 stayed the same through the candidate reboot, the older image and the return.
 
 ## Fresh factory user
@@ -42,17 +42,17 @@ all five phases passed. The new account's `input.lua` already had the guarded
 block from the skeleton and stayed byte-identical, and no backup was made. The
 first boot's journal shows catch-up finishing at 5.5 seconds, before the account
 existed, then owner provisioning finishing at 13.44 seconds and
-`try-omarchy-pinch-ready` reporting `pinch gestures are ready` at 13.46 seconds.
+`try-sigmaos-pinch-ready` reporting `pinch gestures are ready` at 13.46 seconds.
 A new install therefore has pinch ready on its first boot. The uinput check
 passed here too.
 
 ## Existing laptop guest
 
 The AMD Windows 11 laptop's long-lived test guest at
-`D:\TryOmarchy-V1-20260919\polish-storage\moved` was created from an August 25
+`D:\TrySigmaOS-V1-20260919\polish-storage\moved` was created from an August 25
 factory image, before patch `0083`. On September 21 it got a hand-written
 device rule for pinch testing. For this check its `input.lua` was set back to
-that day's own backup, the untouched Omarchy default with SHA-256
+that day's own backup, the untouched SigmaOS default with SHA-256
 `1c3904e31df667d5bee09ddad3744365f1341e8a6833855d92872789dbe667f7`. The
 hand-written version is kept as `input.lua.manual-pinch-20260924`. A manifest of
 the 11 files under `~/.config/hypr` and `~/Documents` was recorded before a

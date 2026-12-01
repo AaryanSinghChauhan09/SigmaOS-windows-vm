@@ -3,20 +3,20 @@ From: Tyler South <tsouth2@gmail.com>
 Date: Sat, 26 Sep 2026 23:56:41 -0400
 Subject: [PATCH] Drag dropped files into the app under the pointer
 
-A Windows drop on an Omarchy app other than a Files folder used to stop at Downloads. The files still go to Downloads, and then a small overlay drag source (GTK 4 with gtk4-layer-shell, no keyboard focus) appears beside the drop point and asks the launcher for drop-drag over the agent port. The launcher presses on it through the virtual tablet and drags to the recorded drop point, so the app receives an ordinary Wayland drop of the files. The Downloads notice now only appears when that does not happen: the launcher refuses when the pointer moved, the window lost focus or the drop is old, and the helper gives up after a few seconds. Revision 38 delivers the helper to existing guests.
+A Windows drop on an SigmaOS app other than a Files folder used to stop at Downloads. The files still go to Downloads, and then a small overlay drag source (GTK 4 with gtk4-layer-shell, no keyboard focus) appears beside the drop point and asks the launcher for drop-drag over the agent port. The launcher presses on it through the virtual tablet and drags to the recorded drop point, so the app receives an ordinary Wayland drop of the files. The Downloads notice now only appears when that does not happen: the launcher refuses when the pointer moved, the window lost focus or the drop is old, and the helper gives up after a few seconds. Revision 38 delivers the helper to existing guests.
 ---
- .../usr/local/bin/try-omarchy-drop            | 99 ++++++++++++++++++-
- .../usr/local/lib/try-omarchy/drop-drag       | 81 +++++++++++++++
+ .../usr/local/bin/try-sigmaos-drop            | 99 ++++++++++++++++++-
+ .../usr/local/lib/try-sigmaos/drop-drag       | 81 +++++++++++++++
  guest/scripts/finalize-rootfs.sh              |  4 +-
  guest/tests/test_file_drop_target.py          | 60 +++++++++++
  guest/tests/verify.py                         |  4 +-
  5 files changed, 241 insertions(+), 7 deletions(-)
- create mode 100755 guest/factory-overlay/usr/local/lib/try-omarchy/drop-drag
+ create mode 100755 guest/factory-overlay/usr/local/lib/try-sigmaos/drop-drag
 
-diff --git a/guest/factory-overlay/usr/local/bin/try-omarchy-drop b/guest/factory-overlay/usr/local/bin/try-omarchy-drop
+diff --git a/guest/factory-overlay/usr/local/bin/try-sigmaos-drop b/guest/factory-overlay/usr/local/bin/try-sigmaos-drop
 index 6c1af6c..582bd17 100755
---- a/guest/factory-overlay/usr/local/bin/try-omarchy-drop
-+++ b/guest/factory-overlay/usr/local/bin/try-omarchy-drop
+--- a/guest/factory-overlay/usr/local/bin/try-sigmaos-drop
++++ b/guest/factory-overlay/usr/local/bin/try-sigmaos-drop
 @@ -84,7 +84,8 @@ def folder_from_windows(target, windows):
      return folders[0] if len(folders) == 1 else None
  
@@ -49,7 +49,7 @@ index 6c1af6c..582bd17 100755
      return folder_from_windows(target, windows)
  
  
-+DRAG_HELPER = Path('/usr/local/lib/try-omarchy/drop-drag')
++DRAG_HELPER = Path('/usr/local/lib/try-sigmaos/drop-drag')
 +LAYER_SHELL = Path('/usr/lib/libgtk4-layer-shell.so')
 +TABLET_MAX = 32767
 +SOURCE_OFFSET = 90
@@ -152,16 +152,16 @@ index 6c1af6c..582bd17 100755
      except Exception as error:
          notify('Could not copy files', str(error)[:250] + '. Original files are still on Windows.')
          raise
-diff --git a/guest/factory-overlay/usr/local/lib/try-omarchy/drop-drag b/guest/factory-overlay/usr/local/lib/try-omarchy/drop-drag
+diff --git a/guest/factory-overlay/usr/local/lib/try-sigmaos/drop-drag b/guest/factory-overlay/usr/local/lib/try-sigmaos/drop-drag
 new file mode 100755
 index 0000000..f7b8f31
 --- /dev/null
-+++ b/guest/factory-overlay/usr/local/lib/try-omarchy/drop-drag
++++ b/guest/factory-overlay/usr/local/lib/try-sigmaos/drop-drag
 @@ -0,0 +1,81 @@
 +#!/usr/bin/python3
 +"""Offer received files as a Wayland drag source next to a Windows drop point.
 +
-+try-omarchy-drop starts this with LD_PRELOAD set to gtk4-layer-shell, which
++try-sigmaos-drop starts this with LD_PRELOAD set to gtk4-layer-shell, which
 +must load before GTK connects to Wayland. It shows a small overlay that never
 +takes keyboard focus at the logical position X, Y and prints "ready". The
 +launcher then presses on it through the virtual tablet and drags to the drop
@@ -191,7 +191,7 @@ index 0000000..f7b8f31
 +    x, y = int(argv[1]), int(argv[2])
 +    files = [Gio.File.new_for_path(path) for path in argv[3:]]
 +    result = {"state": "cancelled"}
-+    app = Gtk.Application(application_id="org.tryomarchy.DropDrag", flags=Gio.ApplicationFlags.NON_UNIQUE)
++    app = Gtk.Application(application_id="org.trysigmaos.DropDrag", flags=Gio.ApplicationFlags.NON_UNIQUE)
 +
 +    def finish(state: str) -> None:
 +        if result["state"] == "cancelled" or state == "dropped":
@@ -202,7 +202,7 @@ index 0000000..f7b8f31
 +        window = Gtk.Window(application=application)
 +        LayerShell.init_for_window(window)
 +        LayerShell.set_layer(window, LayerShell.Layer.OVERLAY)
-+        LayerShell.set_namespace(window, "try-omarchy-drop-drag")
++        LayerShell.set_namespace(window, "try-sigmaos-drop-drag")
 +        LayerShell.set_keyboard_mode(window, LayerShell.KeyboardMode.NONE)
 +        LayerShell.set_exclusive_zone(window, -1)
 +        LayerShell.set_anchor(window, LayerShell.Edge.TOP, True)
@@ -244,21 +244,21 @@ index 5e4f3bf..3ce9fc0 100755
 --- a/guest/scripts/finalize-rootfs.sh
 +++ b/guest/scripts/finalize-rootfs.sh
 @@ -113,6 +113,7 @@ compat_paths=(
-   etc/modules-load.d/90-try-omarchy-camera.conf
-   etc/modprobe.d/90-try-omarchy-camera.conf
-   usr/local/bin/try-omarchy-drop
-+  usr/local/lib/try-omarchy/drop-drag
-   usr/local/bin/try-omarchy-host-settings
-   usr/share/applications/try-omarchy-host-settings.desktop
-   usr/local/bin/try-omarchy-windows-app
-@@ -193,7 +194,8 @@ tar -C / -cf /usr/share/try-omarchy/compat-overlay.tar "${compat_paths[@]}"
+   etc/modules-load.d/90-try-sigmaos-camera.conf
+   etc/modprobe.d/90-try-sigmaos-camera.conf
+   usr/local/bin/try-sigmaos-drop
++  usr/local/lib/try-sigmaos/drop-drag
+   usr/local/bin/try-sigmaos-host-settings
+   usr/share/applications/try-sigmaos-host-settings.desktop
+   usr/local/bin/try-sigmaos-windows-app
+@@ -193,7 +194,8 @@ tar -C / -cf /usr/share/try-sigmaos/compat-overlay.tar "${compat_paths[@]}"
  # Revision 35 keeps the synced display mode across Hyprland config reloads.
  # Revision 36 stages the opt-in Windows Hello sudo broker and its port rule.
  # Revision 37 adds the opt-in 1Password unlock agent that reuses the pairing.
 -compat_revision=37
 +# Revision 38 drags dropped files into the app under the pointer.
 +compat_revision=38
- printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-omarchy/compat-version
+ printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-sigmaos/compat-version
  
  # Fail the build if DKMS or networking modules were not packaged for this kernel.
 diff --git a/guest/tests/test_file_drop_target.py b/guest/tests/test_file_drop_target.py
@@ -280,7 +280,7 @@ index 29e1111..19790b7 100644
 +    def receive_onto_app(self, delivered):
 +        with tempfile.TemporaryDirectory() as tmp:
 +            root = Path(tmp)
-+            state = root / 'try-omarchy-clipboard'
++            state = root / 'try-sigmaos-clipboard'
 +            state.mkdir()
 +            request = state / 'incoming-drop-test'
 +            request.write_text('{}')
@@ -349,18 +349,18 @@ index 6c76068..49bfbd5 100755
      check(
 -        "compat_revision=37" in finalize_rootfs
 +        "compat_revision=38" in finalize_rootfs
-         and "usr/local/lib/try-omarchy/catch-up" in compat_paths
-         and "usr/local/bin/omarchy-native-display-sync" in compat_paths
-         and "usr/local/bin/omarchy-windows-audio-bridge" in compat_paths
+         and "usr/local/lib/try-sigmaos/catch-up" in compat_paths
+         and "usr/local/bin/sigmaos-native-display-sync" in compat_paths
+         and "usr/local/bin/sigmaos-windows-audio-bridge" in compat_paths
 @@ -321,6 +321,8 @@ def main() -> None:
      )
      check(
-         "usr/local/bin/try-omarchy-drop" in compat_paths
-+        and "usr/local/lib/try-omarchy/drop-drag" in compat_paths
-+        and (GUEST / "factory-overlay/usr/local/lib/try-omarchy/drop-drag").stat().st_mode & stat.S_IXUSR != 0
+         "usr/local/bin/try-sigmaos-drop" in compat_paths
++        and "usr/local/lib/try-sigmaos/drop-drag" in compat_paths
++        and (GUEST / "factory-overlay/usr/local/lib/try-sigmaos/drop-drag").stat().st_mode & stat.S_IXUSR != 0
          and "valid_drop_point" in read(GUEST / "factory-overlay/usr/local/bin/file-transfer")
          and "'--receive'" in read(GUEST / "factory-overlay/usr/local/bin/file-transfer")
-         and (GUEST / "factory-overlay/usr/local/bin/try-omarchy-drop").stat().st_mode & stat.S_IXUSR != 0,
+         and (GUEST / "factory-overlay/usr/local/bin/try-sigmaos-drop").stat().st_mode & stat.S_IXUSR != 0,
 -- 
 2.55.0
 

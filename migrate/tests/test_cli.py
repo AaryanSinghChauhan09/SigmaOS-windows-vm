@@ -7,8 +7,8 @@ import tempfile
 import unittest
 from unittest import mock
 
-from omarchy_import import cli, selection
-from omarchy_import.plan import Group, Inventory
+from sigmaos_import import cli, selection
+from sigmaos_import.plan import Group, Inventory
 from tests import fixtures
 
 
@@ -20,14 +20,14 @@ class CliCase(unittest.TestCase):
         self.root, self.trial_home = fixtures.make_trial(self.base)
         self.home, self.skel = fixtures.make_home(self.base)
         patcher = mock.patch.dict(os.environ, {"HOME": str(self.home),
-                                               "TRY_OMARCHY_IMPORT_SKEL": str(self.skel)})
+                                               "TRY_SIGMAOS_IMPORT_SKEL": str(self.skel)})
         patcher.start()
         self.addCleanup(patcher.stop)
         self.runner = fixtures.FakeRunner({
-            "pacman -Qq": "base\nomarchy\n",
+            "pacman -Qq": "base\nsigmaos\n",
             "pacman -Sl": "extra cowsay 3.8-1\n",
             "id -Gn": "ada wheel\n",
-        }, programs={"pacman", "yay", "omarchy-theme-set", "id", "getent", "systemctl"})
+        }, programs={"pacman", "yay", "sigmaos-theme-set", "id", "getent", "systemctl"})
 
     def main(self, *arguments):
         output = io.StringIO()
@@ -59,13 +59,13 @@ class CliTests(CliCase):
         commands = self.runner.commands()
         self.assertIn("pacman -S --needed --noconfirm -- cowsay", commands)
         self.assertIn("yay -S --needed --noconfirm -- figlet", commands)
-        self.assertIn("omarchy-theme-set gruvbox", commands)
+        self.assertIn("sigmaos-theme-set gruvbox", commands)
         self.assertIn("Log out and back in", output)
         # sudo forgets the password after the packages and before the theme
         # hooks the import brought can run.
         forget = commands.index("sudo -k")
         self.assertGreater(forget, commands.index("yay -S --needed --noconfirm -- figlet"))
-        self.assertLess(forget, commands.index("omarchy-theme-set gruvbox"))
+        self.assertLess(forget, commands.index("sigmaos-theme-set gruvbox"))
 
     def test_mise_runs_only_when_its_config_came_over(self):
         self.runner.programs.add("mise")
@@ -77,9 +77,9 @@ class CliTests(CliCase):
 
     def test_the_trials_background_follows_the_theme_switch(self):
         # The trial's background is one of the theme's own, which only shows
-        # up here once omarchy-theme-set has switched to that theme.
-        self.runner.programs.add("omarchy-theme-bg-set")
-        wanted = self.home / ".local/state/omarchy/current/theme/backgrounds/1-gruvbox.jpg"
+        # up here once sigmaos-theme-set has switched to that theme.
+        self.runner.programs.add("sigmaos-theme-bg-set")
+        wanted = self.home / ".local/state/sigmaos/current/theme/backgrounds/1-gruvbox.jpg"
         original = cli.packages.set_theme
 
         def set_theme(runner, theme):
@@ -89,13 +89,13 @@ class CliTests(CliCase):
         with mock.patch.object(cli.packages, "set_theme", set_theme):
             status, output = self.main("--yes", "--select", "theme")
         self.assertEqual(status, 0, output)
-        self.assertIn(f"omarchy-theme-bg-set {wanted}", self.runner.commands())
+        self.assertIn(f"sigmaos-theme-bg-set {wanted}", self.runner.commands())
 
     def test_theme_is_left_alone_when_it_is_already_current(self):
-        fixtures.write(self.home / ".local/state/omarchy/current/theme.name", b"gruvbox\n",
+        fixtures.write(self.home / ".local/state/sigmaos/current/theme.name", b"gruvbox\n",
                        fixtures.HOME_EDIT)
         self.main("--yes", "--select", "theme")
-        self.assertNotIn("omarchy-theme-set gruvbox", self.runner.commands())
+        self.assertNotIn("sigmaos-theme-set gruvbox", self.runner.commands())
 
     def test_incomplete_steps_make_the_exit_status_nonzero(self):
         self.runner.failing.add("yay -S")
@@ -113,7 +113,7 @@ class CliTests(CliCase):
         self.assertFalse((self.home / ".config/mise/config.toml").exists())
 
     def test_mounts_that_could_not_be_undone_are_reported(self):
-        from omarchy_import import attach
+        from sigmaos_import import attach
         errors = io.StringIO()
         original = attach.Session.close
 

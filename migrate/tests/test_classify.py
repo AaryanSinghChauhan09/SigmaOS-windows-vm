@@ -1,7 +1,7 @@
 import unittest
 
-from omarchy_import import classify
-from omarchy_import.classify import APPS, BROWSER, FILES, KEYS, SETTINGS, SKIP, Classifier, Place
+from sigmaos_import import classify
+from sigmaos_import.classify import APPS, BROWSER, FILES, KEYS, SETTINGS, SKIP, Classifier, Place
 
 
 class PlaceTests(unittest.TestCase):
@@ -47,8 +47,8 @@ class PlaceTests(unittest.TestCase):
         self.assertEqual(self.place(".local/share/nvim").kind, SKIP)
         self.assertEqual(self.place(".local/share/Steam").group, "apps/.local/share/Steam")
         self.assertEqual(self.place(".local/state/wireplumber").kind, SKIP)
-        self.assertEqual(self.place(".local/state/omarchy/toggles").kind, SETTINGS)
-        self.assertEqual(self.place(".local/state/omarchy/current").kind, SKIP)
+        self.assertEqual(self.place(".local/state/sigmaos/toggles").kind, SETTINGS)
+        self.assertEqual(self.place(".local/state/sigmaos/current").kind, SKIP)
         self.assertEqual(self.place(".var/app/com.spotify.Client").kind, APPS)
 
 
@@ -59,9 +59,9 @@ class OverrideTests(unittest.TestCase):
         self.app = Place(APPS, "apps/.config/Code", "Code")
 
     def test_try_only_and_hardware_files(self):
-        for relative in (".local/state/omarchy/toggles/suspend-off", ".config/hypr/monitors.lua",
+        for relative in (".local/state/sigmaos/toggles/suspend-off", ".config/hypr/monitors.lua",
                          ".ssh/authorized_keys",
-                         ".local/share/applications/try-omarchy-windows-"
+                         ".local/share/applications/try-sigmaos-windows-"
                          "0123456789abcdef0123456789abcdef.desktop"):
             self.assertEqual(self.classifier.override(relative, self.settings, "file").kind, SKIP,
                              relative)
@@ -85,7 +85,7 @@ class OverrideTests(unittest.TestCase):
         self.assertEqual(self.classifier.override(".gnupg/S.gpg-agent", Place(KEYS, "keys"),
                                                   "special").kind, SKIP)
         self.assertEqual(self.classifier.override(".config/x", self.settings, "symlink",
-                                                  "/usr/share/try-omarchy/pinch-input.lua").kind,
+                                                  "/usr/share/try-sigmaos/pinch-input.lua").kind,
                          SKIP)
 
 

@@ -1,6 +1,6 @@
 # Fullscreen display choice — September 23, 2026
 
-Issue [#168](https://github.com/omacom/try-omarchy-windows/issues/168)
+Issue [#168](https://github.com/omacom/try-sigmaos-windows/issues/168)
 reported that Immersive mode opens on the laptop's primary screen even when
 an external display is preferable. The source candidate adds a **Fullscreen
 display** choice to Settings > General and `-fullscreen-display` for scripted

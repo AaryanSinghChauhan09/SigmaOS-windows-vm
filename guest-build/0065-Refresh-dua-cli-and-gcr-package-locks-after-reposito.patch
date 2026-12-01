@@ -1,5 +1,5 @@
 From 973254527ad07cf72f46b738f45da0a64244037a Mon Sep 17 00:00:00 2001
-From: Try Omarchy Release <actions@users.noreply.github.com>
+From: Try SigmaOS Release <actions@users.noreply.github.com>
 Date: Sun, 13 Sep 2026 15:42:45 -0500
 Subject: [PATCH] Refresh dua-cli and gcr package locks after repository drift
 

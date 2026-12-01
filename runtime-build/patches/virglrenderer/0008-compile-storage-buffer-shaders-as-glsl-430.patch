@@ -13,9 +13,9 @@
     vrend_state.memobj_bgra_swap = !(bgra_swap && !strcmp(bgra_swap, "off"));
     virgl_info("imported BGRA memory object swizzle %s\n",
                vrend_state.memobj_bgra_swap ? "on" : "off");
-+   /* See vrend_convert_shader. TRYOMARCHY_SSBO_GLSL430=off keeps shaders
++   /* See vrend_convert_shader. TRYSIGMAOS_SSBO_GLSL430=off keeps shaders
 +    * with SSBOs at the GLSL version the rest of the shader needs, as before. */
-+   const char *ssbo_glsl430 = getenv("TRYOMARCHY_SSBO_GLSL430");
++   const char *ssbo_glsl430 = getenv("TRYSIGMAOS_SSBO_GLSL430");
 +   vrend_state.ssbo_glsl430 = !(ssbo_glsl430 && !strcmp(ssbo_glsl430, "off"));
 +   virgl_info("GLSL 4.30 for shaders with storage buffers %s\n",
 +              vrend_state.ssbo_glsl430 ? "on" : "off");

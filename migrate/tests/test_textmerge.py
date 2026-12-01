@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from omarchy_import import textmerge
+from sigmaos_import import textmerge
 from tests import fixtures
 
 
@@ -21,7 +21,7 @@ class StripTests(unittest.TestCase):
         self.assertEqual(textmerge.strip_try_blocks(legacy), fixtures.INPUT)
 
     def test_unterminated_block_is_left_alone(self):
-        data = fixtures.INPUT + b"-- BEGIN TRY OMARCHY PINCH DEVICE\nlocal x = 1\n"
+        data = fixtures.INPUT + b"-- BEGIN TRY SIGMAOS PINCH DEVICE\nlocal x = 1\n"
         self.assertEqual(textmerge.strip_try_blocks(data), data)
 
     def test_text_without_blocks_is_unchanged(self):
@@ -29,19 +29,19 @@ class StripTests(unittest.TestCase):
         self.assertEqual(textmerge.strip_try_blocks(data), data)
 
     def test_marker_in_the_middle_of_a_line_is_ignored(self):
-        data = b"x = 1 -- BEGIN TRY OMARCHY PINCH DEVICE\n-- END TRY OMARCHY PINCH DEVICE\n"
+        data = b"x = 1 -- BEGIN TRY SIGMAOS PINCH DEVICE\n-- END TRY SIGMAOS PINCH DEVICE\n"
         self.assertEqual(textmerge.strip_try_blocks(data), data)
 
 
 class RewriteTests(unittest.TestCase):
     def test_paths_are_rewritten_only_at_name_boundaries(self):
-        rewriter = textmerge.Rewriter("/home/omarchy", "/home/ada")
-        self.assertEqual(rewriter.text(b"cd /home/omarchy/Work; ls /home/omarchy\n"),
+        rewriter = textmerge.Rewriter("/home/sigmaos", "/home/ada")
+        self.assertEqual(rewriter.text(b"cd /home/sigmaos/Work; ls /home/sigmaos\n"),
                          b"cd /home/ada/Work; ls /home/ada\n")
-        self.assertEqual(rewriter.text(b"/home/omarchy2/x /home/omarchy.old"),
-                         b"/home/omarchy2/x /home/omarchy.old")
-        self.assertEqual(rewriter.path("/home/omarchy/.local/x"), "/home/ada/.local/x")
-        self.assertEqual(rewriter.path("/home/omarchyx"), "/home/omarchyx")
+        self.assertEqual(rewriter.text(b"/home/sigmaos2/x /home/sigmaos.old"),
+                         b"/home/sigmaos2/x /home/sigmaos.old")
+        self.assertEqual(rewriter.path("/home/sigmaos/.local/x"), "/home/ada/.local/x")
+        self.assertEqual(rewriter.path("/home/sigmaosx"), "/home/sigmaosx")
 
     def test_same_home_is_left_alone(self):
         rewriter = textmerge.Rewriter("/home/ada", "/home/ada")
@@ -49,11 +49,11 @@ class RewriteTests(unittest.TestCase):
         self.assertEqual(rewriter.text(b"/home/ada/x"), b"/home/ada/x")
 
     def test_bookmarks_lose_the_windows_share(self):
-        data = (b"file:///home/omarchy/Downloads Downloads\nfile:///mnt/host Windows\n"
-                b"file:///home/omarchy/Work Work\nfile:///home/omarchy/Workbench\n")
-        self.assertEqual(textmerge.clean_bookmarks(data, "/home/omarchy", {"Work"}),
-                         b"file:///home/omarchy/Downloads Downloads\n"
-                         b"file:///home/omarchy/Workbench\n")
+        data = (b"file:///home/sigmaos/Downloads Downloads\nfile:///mnt/host Windows\n"
+                b"file:///home/sigmaos/Work Work\nfile:///home/sigmaos/Workbench\n")
+        self.assertEqual(textmerge.clean_bookmarks(data, "/home/sigmaos", {"Work"}),
+                         b"file:///home/sigmaos/Downloads Downloads\n"
+                         b"file:///home/sigmaos/Workbench\n")
 
 
 class ListMergeTests(unittest.TestCase):

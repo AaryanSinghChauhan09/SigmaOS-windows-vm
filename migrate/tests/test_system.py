@@ -12,9 +12,9 @@ import tempfile
 import unittest
 from unittest import mock
 
-from omarchy_import import attach, cli
-from omarchy_import.system import Runner, find_tool
-from omarchy_import.ui import UI
+from sigmaos_import import attach, cli
+from sigmaos_import.system import Runner, find_tool
+from sigmaos_import.ui import UI
 from tests import fixtures
 from tests.test_cli import CliCase
 
@@ -30,11 +30,11 @@ OUTPUTS = {
     "pacman": 'case "$1" in -Sl) echo "extra cowsay 3.8-1";; esac\n',
     "losetup": 'case "$*" in *--show*) echo /dev/loop99;; esac\n',
     # Like the real one, it calls other commands through PATH.
-    "omarchy-theme-set": "hyprctl reload\n",
+    "sigmaos-theme-set": "hyprctl reload\n",
 }
-SYSTEM_TOOLS = ("pacman", "yay", "mise", "omarchy-theme-set", "omarchy-theme-bg-set", "hyprctl",
+SYSTEM_TOOLS = ("pacman", "yay", "mise", "sigmaos-theme-set", "sigmaos-theme-bg-set", "hyprctl",
                 "mount", "umount", "losetup", "dmsetup", "id", "getent", "systemctl")
-IMPORTED = ("sudo", "pacman", "yay", "mise", "omarchy-theme-set", "hyprctl", "mount", "umount",
+IMPORTED = ("sudo", "pacman", "yay", "mise", "sigmaos-theme-set", "hyprctl", "mount", "umount",
             "losetup", "dmsetup", "git", "gum", "less")
 
 
@@ -139,7 +139,7 @@ class ImportedHelpersTests(CliCase):
                 "system yay -S --needed --noconfirm -- figlet",
                 "system sudo -k",
                 "system mise install --yes",
-                "system omarchy-theme-set gruvbox",
+                "system sigmaos-theme-set gruvbox",
                 "system hyprctl reload",
                 f"system sudo -- {system}/umount {workdir}/trial-1",
                 f"system sudo -- {system}/losetup --detach /dev/loop99",
@@ -148,7 +148,7 @@ class ImportedHelpersTests(CliCase):
         forget = lines.index("system sudo -k")
         self.assertLess(lines.index("system yay -S --needed --noconfirm -- figlet"), forget)
         self.assertLess(forget, lines.index("system mise install --yes"))
-        self.assertLess(forget, lines.index("system omarchy-theme-set gruvbox"))
+        self.assertLess(forget, lines.index("system sigmaos-theme-set gruvbox"))
 
 
 if __name__ == "__main__":

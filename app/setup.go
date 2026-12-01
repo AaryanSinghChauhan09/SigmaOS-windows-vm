@@ -16,7 +16,7 @@ import (
 )
 
 // First-run machine setup: everything bootstrap.ps1 did, done by the app
-// itself so tryomarchy.com can honestly say "download one file and open it".
+// itself so trysigmaos.com can honestly say "download one file and open it".
 // Two machine-wide pieces are handled here:
 //
 //   - Windows Hypervisor Platform. Checked unprivileged via WinHvPlatform.dll
@@ -26,12 +26,12 @@ import (
 //     and Windows then needs its one restart.
 //   - QEMU. A portable WINQ-EMU tree (the validated GPU stack, same bin/
 //     layout as C:\WINQ-EMU) is downloaded from the release into
-//     %LOCALAPPDATA%\TryOmarchy\runtime, SHA256-verified like the image.
+//     %LOCALAPPDATA%\TrySigmaOS\runtime, SHA256-verified like the image.
 //     Existing installs (C:\WINQ-EMU, stock QEMU from the old bootstrap)
 //     still win, so nothing already set up changes behavior.
 
 const (
-	legacyRuntimeRelease  = "https://github.com/tsouth89/try-omarchy-windows/releases/download/v0.0.6-preview"
+	legacyRuntimeRelease  = "https://github.com/tsouth89/try-sigmaos-windows/releases/download/v0.0.6-preview"
 	legacyRuntimeManifest = "83f4a9cda6ee621c1e3ed756282aed18ca4dc719524d269ea6bbb76ff102229a"
 	legacyRuntimeArchive  = "bc4575388cb81caf2c55960d25484177253fc60a4c4faa58c30e884555d076c8"
 )

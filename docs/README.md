@@ -1,8 +1,8 @@
-# Try Omarchy for Windows guides
+# Try SigmaOS for Windows guides
 
 Start with the [quick start](../README.md#try-it). For supported hardware and current limits, read [App compatibility](COMPATIBILITY.md).
 
-## Using Omarchy
+## Using SigmaOS
 
 | Task | Guide |
 | --- | --- |
@@ -12,9 +12,9 @@ Start with the [quick start](../README.md#try-it). For supported hardware and cu
 | Update an existing Linux guest | [Guest upgrades](GUEST-UPGRADES.md) |
 | Back up, restore, or reset a guest | [Backup and recovery](BACKUP.md) |
 | Move an installation to another drive | [Moving an installation](MOVING.md) |
-| Install Omarchy for real and bring your trial along | [Moving to a real install](MIGRATION.md) |
+| Install SigmaOS for real and bring your trial along | [Moving to a real install](MIGRATION.md) |
 | Launch approved Windows apps | [Windows app bridge](WINDOWS-APP-BRIDGE.md) |
-| Open links from Windows in Omarchy | [Windows link bridge](WINDOWS-LINK-BRIDGE.md) |
+| Open links from Windows in SigmaOS | [Windows link bridge](WINDOWS-LINK-BRIDGE.md) |
 | Open shared files in Windows apps | [Windows file bridge](WINDOWS-FILE-BRIDGE.md) |
 | Approve `sudo` with Windows Hello | [Windows Hello for guest sudo](WINDOWS-HELLO.md) |
 | Zoom with a touchpad pinch | [Trackpad pinch](PINCH-ZOOM.md) |

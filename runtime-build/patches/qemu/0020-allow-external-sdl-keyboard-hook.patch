@@ -7,7 +7,7 @@
 +#ifdef _WIN32
 +    /* The launcher routes reserved keys itself and must leave other hooks in
 +     * the Windows chain. Mouse grabbing remains independent. */
-+    const char *external_keyboard = getenv("OMARCHY_SDL_EXTERNAL_KEYBOARD_HOOK");
++    const char *external_keyboard = getenv("SIGMAOS_SDL_EXTERNAL_KEYBOARD_HOOK");
 +    SDL_SetHintWithPriority(SDL_HINT_GRAB_KEYBOARD,
 +        external_keyboard && !strcmp(external_keyboard, "1") ? "0" : "1",
 +        SDL_HINT_OVERRIDE);

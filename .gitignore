@@ -9,8 +9,8 @@ dist/
 .wrangler/
 __pycache__/
 *.pyc
-/TryOmarchy*.exe
-/TryOmarchy*.exe.sha256
+/TrySigmaOS*.exe
+/TrySigmaOS*.exe.sha256
 /artifacts/
 /release-manifest/
 /release/

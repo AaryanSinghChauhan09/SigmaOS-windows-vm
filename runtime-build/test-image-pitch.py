@@ -112,7 +112,7 @@ static unsigned util_format_get_blocksize(unsigned format) { return format; }
 static int u_bit_scan(uint32_t *mask) { int i = __builtin_ctz(*mask); *mask &= *mask - 1; return i; }
 static const char *env_value;
 static const char *test_getenv(const char *name) {
-    assert(!strcmp(name, "TRYOMARCHY_PITCH_COPY")); return env_value;
+    assert(!strcmp(name, "TRYSIGMAOS_PITCH_COPY")); return env_value;
 }
 #define getenv(name) test_getenv(name)
 static unsigned copies, refreshes, flushes, barriers, copies_at_barrier;
@@ -260,7 +260,7 @@ int main(void) {
     return 0;
 }
 '''
-with tempfile.TemporaryDirectory(prefix='tryomarchy-image-pitch-') as temporary:
+with tempfile.TemporaryDirectory(prefix='trysigmaos-image-pitch-') as temporary:
     test = Path(temporary)
     (test / 'test.c').write_text(harness, encoding='utf-8')
     binary = test / 'test.exe'

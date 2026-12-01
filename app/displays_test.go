@@ -154,7 +154,7 @@ func TestRunningInstanceWindowsAreRecognised(t *testing.T) {
 		{"SDL_app", appTitle, true},
 		{"SDL_app", appTitle + " display 2", true},
 		{"SDL_app", "QEMU (" + appTitle + "-0) - Press Ctrl-Alt-G to exit grab", true},
-		{"TryOmarchySetup", appTitle, true},
+		{"TrySigmaOSSetup", appTitle, true},
 		{"SDL_app", "Some other SDL game", false},
 		{"Chrome_WidgetWin_1", appTitle + " - Chromium", false},
 	} {
@@ -216,7 +216,7 @@ func TestEachDisplayGetsATabletOnItsHead(t *testing.T) {
 					t.Fatalf("displays=%d gpu=%v: tablet %d is not JSON: %q", displays, gpu, head, tablet)
 				}
 				if device.Driver != "virtio-tablet-pci" || device.Display != "gpu0" || device.Head == nil || *device.Head != head ||
-					device.Serial != fmt.Sprintf("try-omarchy-head-%d", head) {
+					device.Serial != fmt.Sprintf("try-sigmaos-head-%d", head) {
 					t.Fatalf("displays=%d gpu=%v: tablet %d is %q", displays, gpu, head, tablet)
 				}
 				serials[device.Serial] = true

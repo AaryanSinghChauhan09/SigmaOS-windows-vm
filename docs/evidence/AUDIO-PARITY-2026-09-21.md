@@ -9,11 +9,11 @@ This extends [the launcher acceptance](MAC-PARITY-2026-09-21.md).
 
 | Artifact | SHA-256 |
 | --- | --- |
-| `TryOmarchy-audio4.exe` | `5781d3e3e1837dc7aa5c478c539e7695c840444f08c1c49569a602bb0b0bede1` |
-| `TryOmarchy-audio4-tests.exe` | `bbab520686f81c8092e05ef87ca887d6897c17e95efa6be910c426ff89bc3f74` |
+| `TrySigmaOS-audio4.exe` | `5781d3e3e1837dc7aa5c478c539e7695c840444f08c1c49569a602bb0b0bede1` |
+| `TrySigmaOS-audio4-tests.exe` | `bbab520686f81c8092e05ef87ca887d6897c17e95efa6be910c426ff89bc3f74` |
 | r16 engineering `qemu-system-x86_64w.exe` | `159473348c4933a08fc656e856064a77f3225687f4e19075737430e2364efb15` |
 
-Windows artifacts and logs are under `D:\TryOmarchy-Parity-20260921`.
+Windows artifacts and logs are under `D:\TrySigmaOS-Parity-20260921`.
 The runtime is `audio-runtime`, selected explicitly with `-winq`. It was built
 with isolated MSYS2 UCRT64 tools on D:, from the pinned QEMU/virglrenderer
 commits and patches in the r16 source lock. Ten source regression scripts and
@@ -85,10 +85,10 @@ were reset to Windows default. Other desktop preferences, the existing guest,
 public runtime, old candidates and recovery data were preserved. The artificial
 SDL environment override was removed from the launch script.
 
-The on-demand `TryOmarchy-Parity-AudioLaunch-20260921` task opens the tested
+The on-demand `TrySigmaOS-Parity-AudioLaunch-20260921` task opens the tested
 candidate against the existing guest with the explicit engineering runtime.
 It has no automatic trigger. Private logs and candidate binaries are also retained
-under `~/Documents/Codex/2026-09-21/try-omarchy-audio/` on the control machine.
+under `~/Documents/Codex/2026-09-21/try-sigmaos-audio/` on the control machine.
 Nothing was committed, pushed or published.
 
 The laptop can register a Precision Touchpad window, but a complete pinch bridge

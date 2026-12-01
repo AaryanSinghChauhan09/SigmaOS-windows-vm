@@ -5,7 +5,7 @@ The AMD Windows 11 laptop ran a launcher built from the live-forwards branch
 against the disposable v0.5.0 `fresh` test install. Its saved settings carried
 `tcp:2256:22` and an SSH key, and the launcher ran without `-forward` or `-ssh`,
 so the saved list applied. A small web server listened on guest port 8000.
-Settings were edited while Omarchy ran, and each check fetched
+Settings were edited while SigmaOS ran, and each check fetched
 `http://127.0.0.1:18090/` from Windows.
 
 | Change | Result | Launcher log |

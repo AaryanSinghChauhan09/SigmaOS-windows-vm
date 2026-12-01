@@ -16,7 +16,7 @@ index b8825db..5e6be7c 100644
 +++ b/guest/spec.json
 @@ -5,7 +5,7 @@
      "filesystem": "ext4",
-     "filesystemLabel": "omarchy-factory",
+     "filesystemLabel": "sigmaos-factory",
      "filesystemUuid": "89054943-1f4e-4f14-b934-d6db3fba4254",
 -    "sizeMiB": 7168,
 +    "sizeMiB": 8192,

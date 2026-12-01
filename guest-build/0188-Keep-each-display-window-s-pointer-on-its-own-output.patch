@@ -5,7 +5,7 @@ Subject: [PATCH] Keep each display window's pointer on its own output
 
 With more than one display, the launcher now gives every display window its
 own virtio tablet, bound to that window's head, with the serial
-try-omarchy-head-N for the window that shows Virtual-(N+1). QEMU reports a
+try-sigmaos-head-N for the window that shows Virtual-(N+1). QEMU reports a
 window's pointer as 0 to 100% of that window, and Hyprland spreads an
 absolute pointer over the box around all outputs. With one tablet, moving
 across window 1 crossed the whole layout, so the pointer was only on screen
@@ -17,7 +17,7 @@ that maps it onto its own output within that box. head-tablets computes the
 matrices from the monitors of the active seat0 session's Hyprland (not a
 nested one or another account's), by output name, with the output's position,
 mode, scale and rotation, and a mirror's tablet goes to its source. It
-writes them to /run/try-omarchy/head-tablets, where the new udev rule
+writes them to /run/try-sigmaos/head-tablets, where the new udev rule
 imports them, and announces a tablet again when its matrix changes, which is
 how libinput reads a new one. It looks again on Hyprland's monitor and
 config reload events, a few times after a GPU hotplug (a window resize
@@ -28,9 +28,9 @@ udev starts the helper for the first per-display tablet, so a guest with one
 display, or a launcher that gives one tablet, never runs it. Compatibility
 revision 75 delivers it to existing disks.
 ---
- .../system/try-omarchy-head-tablets.service   |   9 +
- .../rules.d/70-try-omarchy-head-tablets.rules |   6 +
- .../usr/local/lib/try-omarchy/head-tablets    | 386 ++++++++++++++++++
+ .../system/try-sigmaos-head-tablets.service   |   9 +
+ .../rules.d/70-try-sigmaos-head-tablets.rules |   6 +
+ .../usr/local/lib/try-sigmaos/head-tablets    | 386 ++++++++++++++++++
  guest/scripts/finalize-rootfs.sh              |   7 +-
  guest/tests/test_aquamarine_contract.py       |   2 +-
  guest/tests/test_battery_details.py           |   2 +-
@@ -51,49 +51,49 @@ revision 75 delivers it to existing disks.
  guest/tests/test_windows_volume_sync.py       |   2 +-
  guest/tests/verify.py                         |  12 +-
  22 files changed, 822 insertions(+), 18 deletions(-)
- create mode 100644 guest/factory-overlay/etc/systemd/system/try-omarchy-head-tablets.service
- create mode 100644 guest/factory-overlay/etc/udev/rules.d/70-try-omarchy-head-tablets.rules
- create mode 100755 guest/factory-overlay/usr/local/lib/try-omarchy/head-tablets
+ create mode 100644 guest/factory-overlay/etc/systemd/system/try-sigmaos-head-tablets.service
+ create mode 100644 guest/factory-overlay/etc/udev/rules.d/70-try-sigmaos-head-tablets.rules
+ create mode 100755 guest/factory-overlay/usr/local/lib/try-sigmaos/head-tablets
  create mode 100644 guest/tests/test_head_tablets.py
 
-diff --git a/guest/factory-overlay/etc/systemd/system/try-omarchy-head-tablets.service b/guest/factory-overlay/etc/systemd/system/try-omarchy-head-tablets.service
+diff --git a/guest/factory-overlay/etc/systemd/system/try-sigmaos-head-tablets.service b/guest/factory-overlay/etc/systemd/system/try-sigmaos-head-tablets.service
 new file mode 100644
 index 0000000..c6eeeba
 --- /dev/null
-+++ b/guest/factory-overlay/etc/systemd/system/try-omarchy-head-tablets.service
++++ b/guest/factory-overlay/etc/systemd/system/try-sigmaos-head-tablets.service
 @@ -0,0 +1,9 @@
 +[Unit]
-+Description=Keep each Try Omarchy display window's pointer on its own output
++Description=Keep each Try SigmaOS display window's pointer on its own output
 +# Started by the udev rule for the per-display tablets; a guest with one
 +# display never runs it.
 +
 +[Service]
-+ExecStart=/usr/local/lib/try-omarchy/head-tablets
++ExecStart=/usr/local/lib/try-sigmaos/head-tablets
 +Restart=on-failure
 +RestartSec=2
-diff --git a/guest/factory-overlay/etc/udev/rules.d/70-try-omarchy-head-tablets.rules b/guest/factory-overlay/etc/udev/rules.d/70-try-omarchy-head-tablets.rules
+diff --git a/guest/factory-overlay/etc/udev/rules.d/70-try-sigmaos-head-tablets.rules b/guest/factory-overlay/etc/udev/rules.d/70-try-sigmaos-head-tablets.rules
 new file mode 100644
 index 0000000..07d5e67
 --- /dev/null
-+++ b/guest/factory-overlay/etc/udev/rules.d/70-try-omarchy-head-tablets.rules
++++ b/guest/factory-overlay/etc/udev/rules.d/70-try-sigmaos-head-tablets.rules
 @@ -0,0 +1,6 @@
-+# With more than one display, Try Omarchy gives each display window its own
-+# virtual tablet, try-omarchy-head-N for the window showing Virtual-(N+1).
-+# try-omarchy-head-tablets writes the calibration that keeps each tablet on its
++# With more than one display, Try SigmaOS gives each display window its own
++# virtual tablet, try-sigmaos-head-N for the window showing Virtual-(N+1).
++# try-sigmaos-head-tablets writes the calibration that keeps each tablet on its
 +# own output and announces the tablet again whenever the layout changes.
-+ACTION!="remove", SUBSYSTEM=="input", KERNEL=="event*", ATTRS{name}=="QEMU Virtio Tablet", ATTRS{uniq}=="try-omarchy-head-[0-9]|try-omarchy-head-1[0-5]", TAG+="systemd", ENV{SYSTEMD_WANTS}+="try-omarchy-head-tablets.service"
-+ACTION!="remove", SUBSYSTEM=="input", KERNEL=="event*", ATTRS{name}=="QEMU Virtio Tablet", ATTRS{uniq}=="try-omarchy-head-[0-9]|try-omarchy-head-1[0-5]", TEST=="/run/try-omarchy/head-tablets/$attr{uniq}", IMPORT{file}="/run/try-omarchy/head-tablets/$attr{uniq}"
-diff --git a/guest/factory-overlay/usr/local/lib/try-omarchy/head-tablets b/guest/factory-overlay/usr/local/lib/try-omarchy/head-tablets
++ACTION!="remove", SUBSYSTEM=="input", KERNEL=="event*", ATTRS{name}=="QEMU Virtio Tablet", ATTRS{uniq}=="try-sigmaos-head-[0-9]|try-sigmaos-head-1[0-5]", TAG+="systemd", ENV{SYSTEMD_WANTS}+="try-sigmaos-head-tablets.service"
++ACTION!="remove", SUBSYSTEM=="input", KERNEL=="event*", ATTRS{name}=="QEMU Virtio Tablet", ATTRS{uniq}=="try-sigmaos-head-[0-9]|try-sigmaos-head-1[0-5]", TEST=="/run/try-sigmaos/head-tablets/$attr{uniq}", IMPORT{file}="/run/try-sigmaos/head-tablets/$attr{uniq}"
+diff --git a/guest/factory-overlay/usr/local/lib/try-sigmaos/head-tablets b/guest/factory-overlay/usr/local/lib/try-sigmaos/head-tablets
 new file mode 100755
 index 0000000..f450d34
 --- /dev/null
-+++ b/guest/factory-overlay/usr/local/lib/try-omarchy/head-tablets
++++ b/guest/factory-overlay/usr/local/lib/try-sigmaos/head-tablets
 @@ -0,0 +1,386 @@
 +#!/usr/bin/env python3
-+"""Keep the pointer of each Try Omarchy display window on its own output.
++"""Keep the pointer of each Try SigmaOS display window on its own output.
 +
 +With more than one display, the launcher gives every display window its own
-+virtual tablet. Its serial is try-omarchy-head-N for the window that shows
++virtual tablet. Its serial is try-sigmaos-head-N for the window that shows
 +Virtual-(N+1), and QEMU reports the pointer as 0 to 100% of that window.
 +Hyprland spreads an absolute pointer over the box around all outputs and has
 +no setting that binds a pointer device to one output, so each tablet gets a
@@ -123,7 +123,7 @@ index 0000000..f450d34
 +import time
 +
 +TABLET_NAME = "QEMU Virtio Tablet"
-+SERIAL_PREFIX = "try-omarchy-head-"
++SERIAL_PREFIX = "try-sigmaos-head-"
 +MAXIMUM_HEADS = 16
 +PROPERTY = "LIBINPUT_CALIBRATION_MATRIX"
 +IPC_TIMEOUT = 2
@@ -278,7 +278,7 @@ index 0000000..f450d34
 +                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 +
 +
-+def apply(matrices, tablets, state_dir="/run/try-omarchy/head-tablets",
++def apply(matrices, tablets, state_dir="/run/try-sigmaos/head-tablets",
 +          udev_data="/run/udev/data", announce=announce_again):
 +    """Write each head's matrix and re-announce only the tablets whose own
 +    matrix differs from the one udev last gave them. Announcing a tablet again
@@ -423,7 +423,7 @@ index 0000000..f450d34
 +    return tablets, instance
 +
 +
-+def watch(sys_root="/sys", runtime_root="/run/user", state_dir="/run/try-omarchy/head-tablets",
++def watch(sys_root="/sys", runtime_root="/run/user", state_dir="/run/try-sigmaos/head-tablets",
 +          udev_data="/run/udev/data", clock=time.monotonic):
 +    hotplug = open_hotplug()
 +    events, events_for = None, None
@@ -468,7 +468,7 @@ index 0000000..f450d34
 +
 +def main():
 +    try:
-+        return watch(os.environ.get("TRY_OMARCHY_SYSFS", "/sys"))
++        return watch(os.environ.get("TRY_SIGMAOS_SYSFS", "/sys"))
 +    except KeyboardInterrupt:
 +        return 0
 +
@@ -480,16 +480,16 @@ index 923f5df..c70936d 100755
 --- a/guest/scripts/finalize-rootfs.sh
 +++ b/guest/scripts/finalize-rootfs.sh
 @@ -194,6 +194,9 @@ compat_paths=(
-   usr/local/lib/try-omarchy/ghostty
-   usr/local/lib/try-omarchy/ghostty-gl
-   usr/local/lib/try-omarchy/ghostty-gl-probe
-+  usr/local/lib/try-omarchy/head-tablets
-+  etc/systemd/system/try-omarchy-head-tablets.service
-+  etc/udev/rules.d/70-try-omarchy-head-tablets.rules
-   usr/lib/systemd/user/try-omarchy-ghostty-gl.service
-   etc/systemd/user/app-com.mitchellh.ghostty.service.d/10-try-omarchy-gl.conf
-   etc/pacman.d/hooks/try-omarchy-ghostty-gl.hook
-@@ -293,7 +296,9 @@ tar -C / -cf /usr/share/try-omarchy/compat-overlay.tar "${compat_paths[@]}"
+   usr/local/lib/try-sigmaos/ghostty
+   usr/local/lib/try-sigmaos/ghostty-gl
+   usr/local/lib/try-sigmaos/ghostty-gl-probe
++  usr/local/lib/try-sigmaos/head-tablets
++  etc/systemd/system/try-sigmaos-head-tablets.service
++  etc/udev/rules.d/70-try-sigmaos-head-tablets.rules
+   usr/lib/systemd/user/try-sigmaos-ghostty-gl.service
+   etc/systemd/user/app-com.mitchellh.ghostty.service.d/10-try-sigmaos-gl.conf
+   etc/pacman.d/hooks/try-sigmaos-ghostty-gl.hook
+@@ -293,7 +296,9 @@ tar -C / -cf /usr/share/try-sigmaos/compat-overlay.tar "${compat_paths[@]}"
  # comment on the dmabuf quirk.
  # Revision 74 gives Ghostty the OpenGL 4.3 override on hosts whose renderer
  # offers only 4.2, through a wrapper link, its D-Bus service and a pacman hook.
@@ -497,7 +497,7 @@ index 923f5df..c70936d 100755
 +# Revision 75 keeps the pointer of each display window on its own output when
 +# the launcher shows more than one display.
 +compat_revision=75
- printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-omarchy/compat-version
+ printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-sigmaos/compat-version
  
  # Fail the build if DKMS or networking modules were not packaged for this kernel.
 diff --git a/guest/tests/test_aquamarine_contract.py b/guest/tests/test_aquamarine_contract.py
@@ -505,13 +505,13 @@ index 2e15176..14909ff 100644
 --- a/guest/tests/test_aquamarine_contract.py
 +++ b/guest/tests/test_aquamarine_contract.py
 @@ -76,7 +76,7 @@ class AquamarineContractTests(unittest.TestCase):
-         runtime = (GUEST / 'scripts/register-omarchy-runtime.sh').read_text()
+         runtime = (GUEST / 'scripts/register-sigmaos-runtime.sh').read_text()
          self.assertIn('depend = aquamarine>={version}', runtime)
          finalizer = (GUEST / 'scripts/finalize-rootfs.sh').read_text()
 -        self.assertIn('compat_revision=74', finalizer)
 +        self.assertIn('compat_revision=75', finalizer)
-         self.assertIn('cp /usr/share/try-omarchy/repo/*.pkg.tar.zst', finalizer)
-         self.assertIn('usr/share/try-omarchy/skel-fragments/hypr-monitors-qemu.append.lua', finalizer)
+         self.assertIn('cp /usr/share/try-sigmaos/repo/*.pkg.tar.zst', finalizer)
+         self.assertIn('usr/share/try-sigmaos/skel-fragments/hypr-monitors-qemu.append.lua', finalizer)
          repo = (GUEST / 'scripts/register-local-repository.sh').read_text()
 diff --git a/guest/tests/test_battery_details.py b/guest/tests/test_battery_details.py
 index fa35337..cd1a627 100644
@@ -523,8 +523,8 @@ index fa35337..cd1a627 100644
          finalize = (GUEST / "scripts/finalize-rootfs.sh").read_text()
 -        self.assertIn("compat_revision=74", finalize)
 +        self.assertIn("compat_revision=75", finalize)
-         self.assertIn("usr/src/try-omarchy-battery-1.1.0", finalize)
-         self.assertIn("usr/local/lib/try-omarchy/update-battery-dkms", finalize)
+         self.assertIn("usr/src/try-sigmaos-battery-1.1.0", finalize)
+         self.assertIn("usr/local/lib/try-sigmaos/update-battery-dkms", finalize)
          self.assertIn('PACKAGE_VERSION="1.1.0"', (MODULE_SOURCE.parent / "dkms.conf").read_text())
 diff --git a/guest/tests/test_clipboard_pull.py b/guest/tests/test_clipboard_pull.py
 index f40d296..c7a532c 100644
@@ -547,7 +547,7 @@ index 126fbb1..94e9395 100644
 -        self.assertIn('compat_revision=74', finalizer)
 +        self.assertIn('compat_revision=75', finalizer)
          for name in ['agent', 'compositor-health']:
-             self.assertIn('  usr/local/lib/try-omarchy/' + name, finalizer)
+             self.assertIn('  usr/local/lib/try-sigmaos/' + name, finalizer)
          self.assertTrue(HELPER.stat().st_mode & 0o111)
 diff --git a/guest/tests/test_desktop_drawn.py b/guest/tests/test_desktop_drawn.py
 index d28e3ef..86769f0 100644
@@ -561,7 +561,7 @@ index d28e3ef..86769f0 100644
 +        self.assertIn('compat_revision=75', finalizer)
          paths = finalizer.split('compat_paths=(', 1)[1].split(')', 1)[0].split()
          for name in ['agent', 'desktop-drawn']:
-             self.assertIn('usr/local/lib/try-omarchy/' + name, paths)
+             self.assertIn('usr/local/lib/try-sigmaos/' + name, paths)
 diff --git a/guest/tests/test_ghostty_gl.py b/guest/tests/test_ghostty_gl.py
 index 659d725..5d9d785 100644
 --- a/guest/tests/test_ghostty_gl.py
@@ -585,9 +585,9 @@ index 39989ea..7650898 100644
          paths = finalize.split("compat_paths=(", 1)[1].split(")", 1)[0]
 -        self.assertIn("compat_revision=74", finalize)
 +        self.assertIn("compat_revision=75", finalize)
-         for path in ("usr/local/bin/omarchy-native-screensaver-text", "usr/local/lib/try-omarchy/install-guest-qol", "usr/share/try-omarchy/guest-qol", "usr/local/bin/omarchy-windows-audio-bridge"):
+         for path in ("usr/local/bin/sigmaos-native-screensaver-text", "usr/local/lib/try-sigmaos/install-guest-qol", "usr/share/try-sigmaos/guest-qol", "usr/local/bin/sigmaos-windows-audio-bridge"):
              self.assertIn(path, paths)
-         self.assertNotIn("etc/fonts/conf.d/30-try-omarchy.conf", paths)
+         self.assertNotIn("etc/fonts/conf.d/30-try-sigmaos.conf", paths)
 diff --git a/guest/tests/test_head_tablets.py b/guest/tests/test_head_tablets.py
 new file mode 100644
 index 0000000..3393b59
@@ -609,9 +609,9 @@ index 0000000..3393b59
 +import unittest
 +
 +GUEST = Path(__file__).resolve().parents[1]
-+HELPER = GUEST / 'factory-overlay/usr/local/lib/try-omarchy/head-tablets'
-+RULES = GUEST / 'factory-overlay/etc/udev/rules.d/70-try-omarchy-head-tablets.rules'
-+UNIT = GUEST / 'factory-overlay/etc/systemd/system/try-omarchy-head-tablets.service'
++HELPER = GUEST / 'factory-overlay/usr/local/lib/try-sigmaos/head-tablets'
++RULES = GUEST / 'factory-overlay/etc/udev/rules.d/70-try-sigmaos-head-tablets.rules'
++UNIT = GUEST / 'factory-overlay/etc/systemd/system/try-sigmaos-head-tablets.service'
 +heads = importlib.machinery.SourceFileLoader('head_tablets', str(HELPER)).load_module()
 +
 +
@@ -790,16 +790,16 @@ index 0000000..3393b59
 +        self.temporary.cleanup()
 +
 +    def test_serials(self):
-+        self.assertEqual([heads.head_of(f'try-omarchy-head-{n}') for n in (0, 1, 15)], [0, 1, 15])
-+        for serial in ['', 'try-omarchy-head-', 'try-omarchy-head-16', 'try-omarchy-head-01',
-+                       'try-omarchy-head--1', 'try-omarchy-head-1/../2', 'try-omarchy-head-\u00b2', 'other-0']:
++        self.assertEqual([heads.head_of(f'try-sigmaos-head-{n}') for n in (0, 1, 15)], [0, 1, 15])
++        for serial in ['', 'try-sigmaos-head-', 'try-sigmaos-head-16', 'try-sigmaos-head-01',
++                       'try-sigmaos-head--1', 'try-sigmaos-head-1/../2', 'try-sigmaos-head-\u00b2', 'other-0']:
 +            self.assertIsNone(heads.head_of(serial), serial)
 +
 +    def test_finds_only_the_per_display_tablets(self):
-+        make_tablet(self.sys, 'event3', 'QEMU Virtio Tablet', 'try-omarchy-head-0', '13:67')
-+        make_tablet(self.sys, 'event4', 'QEMU Virtio Tablet', 'try-omarchy-head-1', '13:68')
++        make_tablet(self.sys, 'event3', 'QEMU Virtio Tablet', 'try-sigmaos-head-0', '13:67')
++        make_tablet(self.sys, 'event4', 'QEMU Virtio Tablet', 'try-sigmaos-head-1', '13:68')
 +        make_tablet(self.sys, 'event5', 'QEMU Virtio Tablet', '', '13:69')
-+        make_tablet(self.sys, 'event6', 'QEMU Virtio Keyboard', 'try-omarchy-head-2', '13:70')
++        make_tablet(self.sys, 'event6', 'QEMU Virtio Keyboard', 'try-sigmaos-head-2', '13:70')
 +        found = heads.head_tablets(str(self.sys))
 +        self.assertEqual({h: p.name for h, p in found.items()}, {0: 'event3', 1: 'event4'})
 +        # One display: a single tablet with no serial, so the helper has nothing to do.
@@ -807,9 +807,9 @@ index 0000000..3393b59
 +        self.assertEqual(heads.watch(str(self.root / 'empty'), str(self.root / 'run')), 0)
 +
 +    def test_announces_only_tablets_whose_matrix_changed(self):
-+        first = make_tablet(self.sys, 'event3', 'QEMU Virtio Tablet', 'try-omarchy-head-0', '13:67')
-+        second = make_tablet(self.sys, 'event4', 'QEMU Virtio Tablet', 'try-omarchy-head-1', '13:68')
-+        third = make_tablet(self.sys, 'event5', 'QEMU Virtio Tablet', 'try-omarchy-head-2', '13:69')
++        first = make_tablet(self.sys, 'event3', 'QEMU Virtio Tablet', 'try-sigmaos-head-0', '13:67')
++        second = make_tablet(self.sys, 'event4', 'QEMU Virtio Tablet', 'try-sigmaos-head-1', '13:68')
++        third = make_tablet(self.sys, 'event5', 'QEMU Virtio Tablet', 'try-sigmaos-head-2', '13:69')
 +        udev = self.root / 'udev'
 +        udev.mkdir()
 +        (udev / 'c13:67').write_text('E:ID_INPUT_MOUSE=1\nE:LIBINPUT_CALIBRATION_MATRIX=1 0 0 0 1 0\n')
@@ -817,19 +817,19 @@ index 0000000..3393b59
 +        (udev / 'c13:69').write_text('E:LIBINPUT_CALIBRATION_MATRIX=0.5 0 0 0 1 0\n')
 +        state = self.root / 'state'
 +        (state).mkdir()
-+        (state / 'try-omarchy-head-2').write_text('LIBINPUT_CALIBRATION_MATRIX=0.5 0 0 0 1 0\n')
++        (state / 'try-sigmaos-head-2').write_text('LIBINPUT_CALIBRATION_MATRIX=0.5 0 0 0 1 0\n')
 +        announced = []
 +        changed = heads.apply({0: '0.5 0 0 0 1 0', 1: '0.5 0 0.5 0 1 0'},
 +                              {0: first, 1: second, 2: third}, state, udev, announced.append)
 +        self.assertEqual(changed, [0, 2])
 +        self.assertEqual(announced, [first, third])
-+        self.assertEqual((state / 'try-omarchy-head-0').read_text(), 'LIBINPUT_CALIBRATION_MATRIX=0.5 0 0 0 1 0\n')
-+        self.assertEqual((state / 'try-omarchy-head-1').read_text(), 'LIBINPUT_CALIBRATION_MATRIX=0.5 0 0.5 0 1 0\n')
++        self.assertEqual((state / 'try-sigmaos-head-0').read_text(), 'LIBINPUT_CALIBRATION_MATRIX=0.5 0 0 0 1 0\n')
++        self.assertEqual((state / 'try-sigmaos-head-1').read_text(), 'LIBINPUT_CALIBRATION_MATRIX=0.5 0 0.5 0 1 0\n')
 +        # A head whose output is gone goes back to the plain tablet.
-+        self.assertFalse((state / 'try-omarchy-head-2').exists())
++        self.assertFalse((state / 'try-sigmaos-head-2').exists())
 +
 +    def test_announcing_again_removes_and_adds_the_device(self):
-+        event = make_tablet(self.sys, 'event3', 'QEMU Virtio Tablet', 'try-omarchy-head-0', '13:67')
++        event = make_tablet(self.sys, 'event3', 'QEMU Virtio Tablet', 'try-sigmaos-head-0', '13:67')
 +        written = []
 +        real_write = Path.write_text
 +
@@ -849,8 +849,8 @@ index 0000000..3393b59
 +        self.assertEqual(written, ['remove', 'add'])
 +
 +    def test_one_pass_against_hyprland(self):
-+        make_tablet(self.sys, 'event3', 'QEMU Virtio Tablet', 'try-omarchy-head-0', '13:67')
-+        make_tablet(self.sys, 'event4', 'QEMU Virtio Tablet', 'try-omarchy-head-1', '13:68')
++        make_tablet(self.sys, 'event3', 'QEMU Virtio Tablet', 'try-sigmaos-head-0', '13:67')
++        make_tablet(self.sys, 'event4', 'QEMU Virtio Tablet', 'try-sigmaos-head-1', '13:68')
 +        runtime = self.root / 'run/user'
 +        proc = self.root / 'proc'
 +        instance = hyprland(runtime, proc, os.getuid(), 'abc', 700, card=True)
@@ -884,7 +884,7 @@ index 0000000..3393b59
 +        self.assertEqual([p.name for p in announced], ['event3', 'event4'])
 +        expected = heads.calibrations(monitors, [0, 1])
 +        for head in (0, 1):
-+            self.assertEqual((state / f'try-omarchy-head-{head}').read_text(),
++            self.assertEqual((state / f'try-sigmaos-head-{head}').read_text(),
 +                             f'LIBINPUT_CALIBRATION_MATRIX={expected[head]}\n')
 +
 +    def reply_with(self, send):
@@ -929,7 +929,7 @@ index 0000000..3393b59
 +        self.assertLess(time.monotonic() - started, 2)
 +
 +    def test_no_hyprland_yet(self):
-+        make_tablet(self.sys, 'event3', 'QEMU Virtio Tablet', 'try-omarchy-head-0', '13:67')
++        make_tablet(self.sys, 'event3', 'QEMU Virtio Tablet', 'try-sigmaos-head-0', '13:67')
 +        announced = []
 +        tablets, used = heads.check(str(self.sys), str(self.root / 'run/user'), self.root / 'state',
 +                                    self.root / 'udev', announced.append, self.root / 'proc', logind(os.getuid()))
@@ -968,15 +968,15 @@ index 0000000..3393b59
 +            pattern = rule.split('ATTRS{uniq}=="')[1].split('"')[0]
 +            alternatives = pattern.split('|')
 +            for head in range(16):
-+                self.assertTrue(any(fnmatch.fnmatchcase(f'try-omarchy-head-{head}', p) for p in alternatives), head)
-+            for serial in ['try-omarchy-head-16', 'try-omarchy-head-', '', 'try-omarchy-head-1x']:
++                self.assertTrue(any(fnmatch.fnmatchcase(f'try-sigmaos-head-{head}', p) for p in alternatives), head)
++            for serial in ['try-sigmaos-head-16', 'try-sigmaos-head-', '', 'try-sigmaos-head-1x']:
 +                self.assertFalse(any(fnmatch.fnmatchcase(serial, p) for p in alternatives), serial)
 +        # The matrix is imported only when the helper wrote one; the service
 +        # is started for any per-display tablet.
-+        self.assertIn('TEST=="/run/try-omarchy/head-tablets/$attr{uniq}"', rules[1])
-+        self.assertIn('IMPORT{file}="/run/try-omarchy/head-tablets/$attr{uniq}"', rules[1])
-+        self.assertIn('ENV{SYSTEMD_WANTS}+="try-omarchy-head-tablets.service"', rules[0])
-+        self.assertIn('ExecStart=/usr/local/lib/try-omarchy/head-tablets\n', UNIT.read_text())
++        self.assertIn('TEST=="/run/try-sigmaos/head-tablets/$attr{uniq}"', rules[1])
++        self.assertIn('IMPORT{file}="/run/try-sigmaos/head-tablets/$attr{uniq}"', rules[1])
++        self.assertIn('ENV{SYSTEMD_WANTS}+="try-sigmaos-head-tablets.service"', rules[0])
++        self.assertIn('ExecStart=/usr/local/lib/try-sigmaos/head-tablets\n', UNIT.read_text())
 +        self.assertTrue(os.access(HELPER, os.X_OK))
 +
 +
@@ -989,7 +989,7 @@ index bc3e97d..e94a21d 100644
 @@ -133,7 +133,7 @@ class HoldTests(unittest.TestCase):
          finalize = (GUEST / 'scripts/finalize-rootfs.sh').read_text()
          paths = finalize.split('compat_paths=(', 1)[1].split(')', 1)[0].split()
-         self.assertIn('usr/local/lib/try-omarchy/hold-kernel-headers', paths)
+         self.assertIn('usr/local/lib/try-sigmaos/hold-kernel-headers', paths)
 -        self.assertIn('compat_revision=74', finalize)
 +        self.assertIn('compat_revision=75', finalize)
          self.assertTrue(os.access(HOLD, os.X_OK))
@@ -1005,16 +1005,16 @@ index 1c62a49..12de409 100644
          finalizer = (GUEST / 'scripts/finalize-rootfs.sh').read_text()
 -        self.assertIn('compat_revision=74', finalizer)
 +        self.assertIn('compat_revision=75', finalizer)
-         for path in ['usr/local/lib/try-omarchy/live-update', 'etc/pacman.d/hooks/00-try-omarchy-live-update.hook', 'etc/pacman.d/hooks/zz-try-omarchy-live-update.hook']:
+         for path in ['usr/local/lib/try-sigmaos/live-update', 'etc/pacman.d/hooks/00-try-sigmaos-live-update.hook', 'etc/pacman.d/hooks/zz-try-sigmaos-live-update.hook']:
              self.assertIn(path, finalizer)
-         pre = (GUEST / 'factory-overlay/etc/pacman.d/hooks/00-try-omarchy-live-update.hook').read_text()
+         pre = (GUEST / 'factory-overlay/etc/pacman.d/hooks/00-try-sigmaos-live-update.hook').read_text()
 diff --git a/guest/tests/test_native_nightlight.py b/guest/tests/test_native_nightlight.py
 index b74fda7..ea1eee9 100644
 --- a/guest/tests/test_native_nightlight.py
 +++ b/guest/tests/test_native_nightlight.py
 @@ -214,5 +214,5 @@ class PersistentNightlightTests(unittest.TestCase):
-         catch_up = (self.overlay / 'usr/local/lib/try-omarchy/catch-up').read_text()
-         for path in ['usr/local/bin/omarchy-native-nightlight', 'usr/local/share/try-omarchy/nightlight.frag', 'usr/local/lib/try-omarchy/install-nightlight', 'usr/share/try-omarchy/nightlight']:
+         catch_up = (self.overlay / 'usr/local/lib/try-sigmaos/catch-up').read_text()
+         for path in ['usr/local/bin/sigmaos-native-nightlight', 'usr/local/share/try-sigmaos/nightlight.frag', 'usr/local/lib/try-sigmaos/install-nightlight', 'usr/share/try-sigmaos/nightlight']:
              self.assertIn(path, finalizer)
 -        self.assertIn('compat_revision=74', finalizer)
 +        self.assertIn('compat_revision=75', finalizer)
@@ -1026,11 +1026,11 @@ index 71bb92e..2092766 100644
 @@ -116,7 +116,7 @@ for (const state of [null, {screensaverStateKnown:false}, {screensaverStateKnown
      def test_compatibility_overlay_and_catch_up_revision(self):
          finalizer = (GUEST / 'scripts/finalize-rootfs.sh').read_text()
-         catch_up = (GUEST / 'factory-overlay/usr/local/lib/try-omarchy/catch-up').read_text()
+         catch_up = (GUEST / 'factory-overlay/usr/local/lib/try-sigmaos/catch-up').read_text()
 -        self.assertIn('compat_revision=74', finalizer)
 +        self.assertIn('compat_revision=75', finalizer)
-         self.assertIn('usr/share/try-omarchy/notifications', finalizer)
-         self.assertIn('usr/local/lib/try-omarchy/install-notifications', finalizer)
+         self.assertIn('usr/share/try-sigmaos/notifications', finalizer)
+         self.assertIn('usr/local/lib/try-sigmaos/install-notifications', finalizer)
          self.assertIn('previous_revision < 52', catch_up)
 diff --git a/guest/tests/test_qt612_palette.py b/guest/tests/test_qt612_palette.py
 index 7cc9ea0..e739b15 100644
@@ -1042,22 +1042,22 @@ index 7cc9ea0..e739b15 100644
          paths = finalizer.split('compat_paths=(', 1)[1].split(')', 1)[0]
 -        self.assertIn('compat_revision=74', finalizer)
 +        self.assertIn('compat_revision=75', finalizer)
-         self.assertIn('usr/local/lib/try-omarchy/install-qt612-palette', paths)
-         self.assertIn('usr/share/try-omarchy/qt612-palette', paths)
+         self.assertIn('usr/local/lib/try-sigmaos/install-qt612-palette', paths)
+         self.assertIn('usr/share/try-sigmaos/qt612-palette', paths)
          self.assertEqual(self.build_spec['upstream']['packageRelease'], 16)
 diff --git a/guest/tests/test_refresh_pacman.py b/guest/tests/test_refresh_pacman.py
 index 5600629..5a843f5 100644
 --- a/guest/tests/test_refresh_pacman.py
 +++ b/guest/tests/test_refresh_pacman.py
 @@ -157,7 +157,7 @@ class BackportTests(unittest.TestCase):
-         copies = finalize.index('install -D -m 0644 "/usr/bin/$command" "/usr/share/try-omarchy/refresh-pacman/$command"')
-         self.assertLess(copies, finalize.index('tar -C / -cf /usr/share/try-omarchy/compat-overlay.tar'))
-         self.assertIn('for command in omarchy-refresh-pacman omarchy-reinstall-pkgs; do', finalize)
+         copies = finalize.index('install -D -m 0644 "/usr/bin/$command" "/usr/share/try-sigmaos/refresh-pacman/$command"')
+         self.assertLess(copies, finalize.index('tar -C / -cf /usr/share/try-sigmaos/compat-overlay.tar'))
+         self.assertIn('for command in sigmaos-refresh-pacman sigmaos-reinstall-pkgs; do', finalize)
 -        self.assertIn('compat_revision=74', finalize)
 +        self.assertIn('compat_revision=75', finalize)
          self.assertTrue(os.access(LAYER, os.X_OK))
          configure = (GUEST / 'scripts/configure-rootfs.sh').read_text()
-         self.assertIn('install -D -m 0644 /etc/pacman.d/mirrorlist "$root/usr/share/try-omarchy/arch-mirrorlist"',
+         self.assertIn('install -D -m 0644 /etc/pacman.d/mirrorlist "$root/usr/share/try-sigmaos/arch-mirrorlist"',
 diff --git a/guest/tests/test_snapper_guest.py b/guest/tests/test_snapper_guest.py
 index 6e8a748..95ca90d 100644
 --- a/guest/tests/test_snapper_guest.py
@@ -1080,7 +1080,7 @@ index 883b7ca..9f91b01 100644
 -        self.assertIn("compat_revision=74", finalizer)
 +        self.assertIn("compat_revision=75", finalizer)
          self.assertIn("# Revision 62 opens links from Windows for approved URL schemes.", finalizer)
-         for path in ("usr/local/lib/try-omarchy/url-schemes", "usr/local/lib/try-omarchy/agent"):
+         for path in ("usr/local/lib/try-sigmaos/url-schemes", "usr/local/lib/try-sigmaos/agent"):
              self.assertIn(path, paths)
 diff --git a/guest/tests/test_windows_volume_sync.py b/guest/tests/test_windows_volume_sync.py
 index dfa3013..2dff410 100644
@@ -1092,7 +1092,7 @@ index dfa3013..2dff410 100644
          finalize = (Path(__file__).resolve().parents[1] / "scripts/finalize-rootfs.sh").read_text()
 -        self.assertIn("compat_revision=74", finalize)
 +        self.assertIn("compat_revision=75", finalize)
-         self.assertIn("usr/local/bin/omarchy-windows-audio-bridge", finalize)
+         self.assertIn("usr/local/bin/sigmaos-windows-audio-bridge", finalize)
  
  
 diff --git a/guest/tests/verify.py b/guest/tests/verify.py
@@ -1104,16 +1104,16 @@ index c1b7f8a..2a2cc9c 100755
          "Ghostty gets the OpenGL 4.3 override where virgl offers only 4.2, on new and existing disks",
      )
 +    # With several displays each window's tablet is mapped to its own output.
-+    head_rules = read(GUEST / "factory-overlay/etc/udev/rules.d/70-try-omarchy-head-tablets.rules")
++    head_rules = read(GUEST / "factory-overlay/etc/udev/rules.d/70-try-sigmaos-head-tablets.rules")
 +    check(
-+        "usr/local/lib/try-omarchy/head-tablets" in compat_paths
-+        and "etc/systemd/system/try-omarchy-head-tablets.service" in compat_paths
-+        and "etc/udev/rules.d/70-try-omarchy-head-tablets.rules" in compat_paths
-+        and 'ENV{SYSTEMD_WANTS}+="try-omarchy-head-tablets.service"' in head_rules
-+        and 'IMPORT{file}="/run/try-omarchy/head-tablets/$attr{uniq}"' in head_rules,
++        "usr/local/lib/try-sigmaos/head-tablets" in compat_paths
++        and "etc/systemd/system/try-sigmaos-head-tablets.service" in compat_paths
++        and "etc/udev/rules.d/70-try-sigmaos-head-tablets.rules" in compat_paths
++        and 'ENV{SYSTEMD_WANTS}+="try-sigmaos-head-tablets.service"' in head_rules
++        and 'IMPORT{file}="/run/try-sigmaos/head-tablets/$attr{uniq}"' in head_rules,
 +        "each display window's pointer stays on its own output, on new and existing disks",
 +    )
-     watchdog_dropin = read(GUEST / "factory-overlay/etc/systemd/system/service.d/10-try-omarchy-watchdog.conf")
+     watchdog_dropin = read(GUEST / "factory-overlay/etc/systemd/system/service.d/10-try-sigmaos-watchdog.conf")
      check(
          "[Service]\nWatchdogSec=0\n" in watchdog_dropin,
          "system services run without watchdogs, which fire after Windows sleeps",
@@ -1122,8 +1122,8 @@ index c1b7f8a..2a2cc9c 100755
 -        "compat_revision=74" in finalize_rootfs
 +        "compat_revision=75" in finalize_rootfs
          and "usr/local/bin/mpv" in compat_paths
-         and "usr/share/dkms/modules_to_force_install/try-omarchy" in compat_paths
-         and "usr/local/lib/try-omarchy/try-omarchy-import.pyz" in compat_paths
+         and "usr/share/dkms/modules_to_force_install/try-sigmaos" in compat_paths
+         and "usr/local/lib/try-sigmaos/try-sigmaos-import.pyz" in compat_paths
 -- 
 2.56.1
 

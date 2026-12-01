@@ -2,13 +2,13 @@
 
 WSL exposes capabilities that the current QEMU graphics path does not, including
 NVIDIA CUDA. It is a candidate for GPU application support, **not a working
-replacement for the complete Omarchy guest**. There is no WSL backend in the
+replacement for the complete SigmaOS guest**. There is no WSL backend in the
 launcher in this branch. No physical GPU passthrough is implemented.
 
 ## Measured on 2026-09-20
 
 Windows 11 Pro 26200; i9-14900KF; RTX 5080; NVIDIA Windows driver 616.92.
-A separate `TryOmarchy-GPU-Lab` WSL2 distribution was cloned from an existing
+A separate `TrySigmaOS-GPU-Lab` WSL2 distribution was cloned from an existing
 Arch base. The original Arch distribution and QEMU installation were retained.
 Only the test distro received packages. No host drivers, Hyper-V policy, security
 settings or `.wslconfig` were changed.
@@ -71,7 +71,7 @@ is hardcoded. Raw reports contain local diagnostic output; inspect before sharin
 
 ## Requirements before shipping a GPU-sharing backend
 
-- Prove the complete Hyprland/Omarchy desktop, input, clipboard and lifecycle.
+- Prove the complete Hyprland/SigmaOS desktop, input, clipboard and lifecycle.
   WSLg currently fails the tested Hyprland backend requirements. Adding a distro
   launcher would not solve that compositor integration problem.
 - Probe capabilities separately: desktop rendering, OpenGL, Vulkan presentation,

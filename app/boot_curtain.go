@@ -7,7 +7,7 @@ import (
 	"time"
 )
 
-// While Omarchy boots, its window shows nothing worth looking at: firmware
+// While SigmaOS boots, its window shows nothing worth looking at: firmware
 // text, "Display output is not active", then black and Hyprland's empty grey
 // until the shell draws the wallpaper. The launcher keeps the window
 // invisible for that time and the setup window stays up with the starter
@@ -23,7 +23,7 @@ const (
 	// in on a Ryzen Embedded PC; a dark wallpaper adds the guest's 8 second
 	// wait. Lifting earlier would show a black desktop.
 	curtainDrawWait = 40 * time.Second
-	// After Omarchy reports that it is up, for a session that never starts
+	// After SigmaOS reports that it is up, for a session that never starts
 	// (a login screen, a broken config).
 	curtainSessionWait = 60 * time.Second
 	// From the start of the boot, whatever else happened.
@@ -105,7 +105,7 @@ type bootCurtainTimes struct {
 func (t bootCurtainTimes) liftReason(now time.Time) string {
 	switch {
 	case !t.session.IsZero() && !t.drawn.IsZero():
-		return "Omarchy reported its desktop drawn"
+		return "SigmaOS reported its desktop drawn"
 	case !t.session.IsZero() && now.Sub(t.session) >= curtainDrawWait:
 		return "the desktop session started a while ago and no drawn desktop was reported"
 	case !t.ready.IsZero() && t.session.IsZero() && now.Sub(t.ready) >= curtainSessionWait:
@@ -123,7 +123,7 @@ func (t bootCurtainTimes) liftReason(now time.Time) string {
 const curtainFrameWait = 2 * time.Second
 
 // curtainRevealDone reports whether the lift can hand over from the setup
-// window to Omarchy's: every window QEMU still has is no longer cloaked, or
+// window to SigmaOS's: every window QEMU still has is no longer cloaked, or
 // curtainFrameWait has passed since the lift. cloaked holds one entry per
 // window; a window whose state cannot be read counts as not cloaked.
 func curtainRevealDone(cloaked []bool, lifted, now time.Time) (done, late bool) {
@@ -275,7 +275,7 @@ func (l *lateReveals) takeShown(hwnd uintptr, cloakedByApp bool) (waiting, tab b
 	return l.take(hwnd)
 }
 
-// slowStart reports whether the setup window should say that Omarchy is
+// slowStart reports whether the setup window should say that SigmaOS is
 // taking longer than usual. Once the session has started, the curtain lifts
 // on the drawn report or curtainDrawWait later, both normal for the guest
 // that is running, so only a session that started late keeps the notice up:

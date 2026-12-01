@@ -2,7 +2,7 @@ sdl2: show a held window with its first frame
 
 Applies on top of 0029.
 
-While Omarchy boots, the launcher hides a held window with an empty window
+While SigmaOS boots, the launcher hides a held window with an empty window
 region, and nothing QEMU presents reaches a window with an empty region.
 When the curtain lifted, the window showed what its surface held from before
 the region went empty until QEMU's next frame: black, and on some GPUs a
@@ -93,7 +93,7 @@ refused uncloak is tried again on the next round.
  #ifdef CONFIG_WIN32
 +#include <dwmapi.h>
  /*
-  * While Omarchy boots, the Try Omarchy launcher hides the display windows
+  * While SigmaOS boots, the Try SigmaOS launcher hides the display windows
   * itself. Windows carries out those calls on this thread, which goes on
 @@ -41,6 +42,8 @@ static int win_hold_flags(struct sdl2_console *scon)
  }

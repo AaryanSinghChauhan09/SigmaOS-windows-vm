@@ -1,4 +1,4 @@
-From: Try Omarchy contributors
+From: Try SigmaOS contributors
 Subject: [PATCH] sdl: preserve precise wheels through virtio input
 
 Carry fractional SDL detents to Linux in 120 units per notch, with legacy

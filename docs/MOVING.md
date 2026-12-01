@@ -2,8 +2,8 @@
 
 This feature is being prepared for the next preview. It is not in v0.0.14.
 
-Close Omarchy, save any Settings changes, then open Settings and choose **Move…**.
-Choose a local drive or parent folder. Try Omarchy creates a `TryOmarchy` folder
+Close SigmaOS, save any Settings changes, then open Settings and choose **Move…**.
+Choose a local drive or parent folder. Try SigmaOS creates a `TrySigmaOS` folder
 there, checks space, and copies and verifies your installation before switching
 locations. An occupied destination is never replaced.
 
@@ -20,7 +20,7 @@ also follow the moved location. Use the current launcher after moving; older
 downloaded executables do not understand move history.
 
 Start the moved installation and check your files. After a successful guest boot,
-**Remove previous…** becomes available in Settings. Close Omarchy before using
+**Remove previous…** becomes available in Settings. Close SigmaOS before using
 it. This verifies the original again and removes only inventoried files. Changed
 files, additional streams, or unexpected content stop cleanup. The original
 continues to use disk space until cleanup completes. Finish this cleanup before
@@ -28,10 +28,10 @@ moving another installation or uninstalling the moved copy.
 
 ## Interrupted operations
 
-Copying can be cancelled. The original remains intact. Opening Try Omarchy after
+Copying can be cancelled. The original remains intact. Opening Try SigmaOS after
 an interrupted copy removes its staging files and continues with the original.
 
-Once copying and verification finish, Try Omarchy completes the location switch
+Once copying and verification finish, Try SigmaOS completes the location switch
 before accepting another operation. If this is interrupted, open the current
 launcher again to finish the switch. Reconnect any unavailable drive first.
 The launcher does not fall back to the retained original after activation,
@@ -42,7 +42,7 @@ are kept and reported instead of being recursively deleted. Keep the retained
 copy until you have checked the moved guest, even if copying completed without
 errors.
 
-Move history is stored separately in `%LOCALAPPDATA%\TryOmarchy-host`. Do not
+Move history is stored separately in `%LOCALAPPDATA%\TrySigmaOS-host`. Do not
 delete or edit it while a move or retained-copy cleanup is outstanding.
 
 ## Installations without a factory image

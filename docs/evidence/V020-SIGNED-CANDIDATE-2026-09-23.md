@@ -1,7 +1,7 @@
 # v0.2.0 signed candidate on the Windows laptop (September 23, 2026)
 
 The public release was still `v0.1.0` during this test. GitHub Actions
-prepared draft `v0.2.0` in [run 35861517038](https://github.com/omacom/try-omarchy-windows/actions/runs/35861517038),
+prepared draft `v0.2.0` in [run 35861517038](https://github.com/omacom/try-sigmaos-windows/actions/runs/35861517038),
 including a built guest and headless boot smoke. The draft manifest's SHA-256
 was `597eeb40999779319ddb81ab55ef51f0715ba982865e6fe4697db25abbea2824`.
 All eleven downloaded draft assets matched that manifest. The compressed guest
@@ -10,7 +10,7 @@ its decompressed SHA-256 was
 `02ff8a0e28ae4dc69bc54a4193adc73f6e089f11c6549346da3d78737397d119`.
 The release source pin was commit `1ae1a83a2185fdc5e63d5f08ade42d4508e2488e`.
 
-[Signing check 35862627687](https://github.com/omacom/try-omarchy-windows/actions/runs/35862627687)
+[Signing check 35862627687](https://github.com/omacom/try-sigmaos-windows/actions/runs/35862627687)
 produced the signed test launcher. Its SHA-256 was
 `f3c35ab82513a4f2d8dc6a7a4f946e6ae072784fcda95d0c5049ceaf34babd00`.
 Windows reported Authenticode `Valid`, FileVersion `v0.2.0`, and ProductVersion
@@ -38,7 +38,7 @@ not accepted without fingerprint verification.
 
 ## New product paths
 
-- `try-omarchy-host-settings` opened native Settings from the guest. Its new
+- `try-sigmaos-host-settings` opened native Settings from the guest. Its new
   fullscreen display and approved app controls were present. With the VM
   restored, the Settings window ranked above the VM in Windows z-order.
 - An approved Notepad ID appeared as a guest launcher entry. Invoking it from
@@ -54,7 +54,7 @@ The laptop had one active physical monitor, so target-monitor placement on a
 second screen was covered by Windows native display enumeration and local tests,
 not physical dual-monitor acceptance. The host had no enrolled Windows Hello
 device, second playback endpoint, or TAP bridge, so those separate feature
-issues remain open. The Intel/NVIDIA desktop was kept in Omarchy at the owner's
+issues remain open. The Intel/NVIDIA desktop was kept in SigmaOS at the owner's
 request. These limits do not imply a broad hardware release gate.
 
 ## Interrupted-update recovery
@@ -78,9 +78,9 @@ installation. They do not simulate every possible power-loss timing.
 
 ## Public release verification
 
-[Publish workflow 35867779077](https://github.com/omacom/try-omarchy-windows/actions/runs/35867779077)
+[Publish workflow 35867779077](https://github.com/omacom/try-sigmaos-windows/actions/runs/35867779077)
 passed signing and public tagged/Latest asset checks. The public
-[`v0.2.0` release](https://github.com/omacom/try-omarchy-windows/releases/tag/v0.2.0)
+[`v0.2.0` release](https://github.com/omacom/try-sigmaos-windows/releases/tag/v0.2.0)
 is neither draft nor prerelease and is the repository's `Latest` release. Its
 freshly signed launcher SHA-256 is
 `57f3b920f8384fb8eddd6715d4600b9ec11eb22a5323d1c6b377ad33cb7eaa8d`;
@@ -97,7 +97,7 @@ v0.2.0 confirmed after userspace reported ready`, and wrote the public
 `v0.2.0` URL and draft-identical manifest hash to its guest receipt. Systemd
 was `running`, the laptop battery was 99% `Charging`, and the preserved user
 file still matched its original SHA-256. That first boot selected the laptop's
-separately installed `C:\WINQ-EMU`, which Try Omarchy deliberately leaves
+separately installed `C:\WINQ-EMU`, which Try SigmaOS deliberately leaves
 user-managed. A controlled second launch forced the bundled runtime, downloaded
 public r19, and booted the GPU guest again with
 `-device virtio-balloon-pci,free-page-reporting=on`. The bundled QEMU SHA-256
@@ -110,4 +110,4 @@ runtime may lack the r19 free-page feature; the ordinary bundled path is the
 validated one. The guest powered off cleanly. Both disposable test copies and
 their on-demand Windows tasks were removed; the original clean installation
 remained present. Small candidate logs and checksums remain in the laptop's
-`D:\TryOmarchy-v0.2.0-20260923` evidence folder.
+`D:\TrySigmaOS-v0.2.0-20260923` evidence folder.

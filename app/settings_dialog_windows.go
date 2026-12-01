@@ -72,7 +72,7 @@ const (
 	settingsAltTabID             = 2126
 	settingsUSBSelectionID       = 2127
 	settingsVolumeSyncID         = 2128
-	settingsInstallOmarchyID     = 2130
+	settingsInstallSigmaOSID     = 2130
 	settingsLinkListID           = 2131
 	settingsLinkAllowID          = 2132
 	settingsLinkRevokeID         = 2133
@@ -293,7 +293,7 @@ func runLauncherSettings(path, dataDir string, portable, launcher bool, beforeRe
 	}
 	guard.Close()
 	hInst, _, _ := procGetModuleHandleW.Call(0)
-	className, _ := syscall.UTF16PtrFromString("TryOmarchySettings")
+	className, _ := syscall.UTF16PtrFromString("TrySigmaOSSettings")
 	var hwnd uintptr
 	var scroll settingsScroll
 	var hFull, hFullscreenDisplay, hStartAutomatically, hLaunchAtSignIn, hAltTab, hMem, hCPUs, hDisk, hShare, hShareOn, hFwd, hKey uintptr
@@ -765,8 +765,8 @@ func runLauncherSettings(path, dataDir string, portable, launcher bool, beforeRe
 				launchRecovery("reset")
 			case settingsUninstallID:
 				launchRecovery("uninstall")
-			case settingsInstallOmarchyID:
-				launchRecovery("install-omarchy")
+			case settingsInstallSigmaOSID:
+				launchRecovery("install-sigmaos")
 			}
 			return 0
 		case settingsRecoveryDone:
@@ -1356,7 +1356,7 @@ func runLauncherSettings(path, dataDir string, portable, launcher bool, beforeRe
 	}
 	y += 40 + grow
 	y = note(uiText("settings.recovery.install_help"), left, y, clientW-2*left, 20, 26)
-	_, grow = buttons(left, y, 26, 0, rowButton{uiText("settings.recovery.install"), 160, settingsInstallOmarchyID})
+	_, grow = buttons(left, y, 26, 0, rowButton{uiText("settings.recovery.install"), 160, settingsInstallSigmaOSID})
 	pages[3] = append(pages[3], scroll.controls...)
 	pageHeights[3] = y + 40 + grow
 	scroll.controls = nil

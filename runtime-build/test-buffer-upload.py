@@ -165,7 +165,7 @@ int main(void) {
     return 0;
 }
 '''
-with tempfile.TemporaryDirectory(prefix='tryomarchy-buffer-upload-') as temporary:
+with tempfile.TemporaryDirectory(prefix='trysigmaos-buffer-upload-') as temporary:
     test = Path(temporary)
     (test / 'test.c').write_text(harness, encoding='utf-8')
     for windows in (1, 0):

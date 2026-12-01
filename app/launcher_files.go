@@ -8,7 +8,7 @@ import (
 )
 
 const (
-	stableLauncherName  = "TryOmarchy.exe"
+	stableLauncherName  = "TrySigmaOS.exe"
 	shortcutOfferMarker = "shortcuts-offered-v1"
 )
 

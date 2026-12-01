@@ -7,7 +7,7 @@ Subject: [PATCH] Add native file drop transfer windows on the guest
  .../usr/local/bin/clipboard-bridge            |   7 +-
  .../usr/local/bin/file-transfer               |  45 ++++-
  .../usr/local/bin/file-transfer-window        | 174 ++++++++++++++++++
- .../try-omarchy-file-transfers.desktop        |   8 +
+ .../try-sigmaos-file-transfers.desktop        |   8 +
  guest/packages.lock.json                      |   2 +-
  guest/packages.txt                            |   2 +
  guest/scripts/finalize-rootfs.sh              |   2 +
@@ -15,7 +15,7 @@ Subject: [PATCH] Add native file drop transfer windows on the guest
  guest/tests/test_file_transfer_window.py      |  52 ++++++
  9 files changed, 297 insertions(+), 9 deletions(-)
  create mode 100755 guest/factory-overlay/usr/local/bin/file-transfer-window
- create mode 100644 guest/factory-overlay/usr/share/applications/try-omarchy-file-transfers.desktop
+ create mode 100644 guest/factory-overlay/usr/share/applications/try-sigmaos-file-transfers.desktop
  create mode 100644 guest/tests/test_file_transfer_window.py
 
 diff --git a/guest/factory-overlay/usr/local/bin/clipboard-bridge b/guest/factory-overlay/usr/local/bin/clipboard-bridge
@@ -171,13 +171,13 @@ index 0000000..4af1016
 +
 +class Transfers(Gtk.Application):
 +    def __init__(self):
-+        super().__init__(application_id='org.omarchy.FileTransfers', flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE)
++        super().__init__(application_id='org.sigmaos.FileTransfers', flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE)
 +        self.window = None
 +        self.worker = None
 +        self.pending = []
-+        self.state = Path(os.environ.get('XDG_RUNTIME_DIR', '/run/user/' + str(os.getuid()))) / 'try-omarchy-clipboard'
++        self.state = Path(os.environ.get('XDG_RUNTIME_DIR', '/run/user/' + str(os.getuid()))) / 'try-sigmaos-clipboard'
 +        self.state.mkdir(mode=0o700, parents=True, exist_ok=True)
-+        self.cache = Path(os.environ.get('XDG_CACHE_HOME', str(Path.home() / '.cache'))) / 'try-omarchy-transfers'
++        self.cache = Path(os.environ.get('XDG_CACHE_HOME', str(Path.home() / '.cache'))) / 'try-sigmaos-transfers'
 +        self.cache.mkdir(mode=0o700, parents=True, exist_ok=True)
 +
 +    def do_command_line(self, command):
@@ -200,7 +200,7 @@ index 0000000..4af1016
 +        if self.window:
 +            self.window.present()
 +            return
-+        self.window = Gtk.ApplicationWindow(application=self, title='Files between Windows and Omarchy', default_width=560, default_height=400)
++        self.window = Gtk.ApplicationWindow(application=self, title='Files between Windows and SigmaOS', default_width=560, default_height=400)
 +        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_top=20, margin_bottom=20, margin_start=20, margin_end=20)
 +        box.append(Gtk.Label(label='Drop files here to send them to Windows.\nDrag received files below into Files or another application.', wrap=True))
 +        target = Gtk.DropTarget.new(Gdk.FileList, Gdk.DragAction.COPY)
@@ -328,15 +328,15 @@ index 0000000..4af1016
 +
 +if __name__ == '__main__':
 +    sys.exit(Transfers().run(sys.argv))
-diff --git a/guest/factory-overlay/usr/share/applications/try-omarchy-file-transfers.desktop b/guest/factory-overlay/usr/share/applications/try-omarchy-file-transfers.desktop
+diff --git a/guest/factory-overlay/usr/share/applications/try-sigmaos-file-transfers.desktop b/guest/factory-overlay/usr/share/applications/try-sigmaos-file-transfers.desktop
 new file mode 100644
 index 0000000..7d8b6c9
 --- /dev/null
-+++ b/guest/factory-overlay/usr/share/applications/try-omarchy-file-transfers.desktop
++++ b/guest/factory-overlay/usr/share/applications/try-sigmaos-file-transfers.desktop
 @@ -0,0 +1,8 @@
 +[Desktop Entry]
 +Type=Application
-+Name=Files between Windows and Omarchy
++Name=Files between Windows and SigmaOS
 +Comment=Drop files to send them to Windows or receive files from Windows
 +Exec=file-transfer-window
 +Icon=folder-remote
@@ -383,10 +383,10 @@ index aa570e4..7d50139 100755
    usr/local/bin/clipboard-files
    usr/local/bin/file-transfer
 +  usr/local/bin/file-transfer-window
-+  usr/share/applications/try-omarchy-file-transfers.desktop
-   etc/systemd/system/try-omarchy-ready.service
-   etc/systemd/system/multi-user.target.wants/try-omarchy-ready.service
-   etc/systemd/system/try-omarchy-sshd.service
++  usr/share/applications/try-sigmaos-file-transfers.desktop
+   etc/systemd/system/try-sigmaos-ready.service
+   etc/systemd/system/multi-user.target.wants/try-sigmaos-ready.service
+   etc/systemd/system/try-sigmaos-sshd.service
 diff --git a/guest/tests/test_file_transfer.py b/guest/tests/test_file_transfer.py
 index 1825db4..3ed3142 100644
 --- a/guest/tests/test_file_transfer.py
@@ -424,7 +424,7 @@ index 0000000..986da3e
 +from unittest.mock import patch
 +
 +
-+@unittest.skipUnless(os.environ.get('TRYOMARCHY_GTK_TEST') == '1', 'native GTK desktop required')
++@unittest.skipUnless(os.environ.get('TRYSIGMAOS_GTK_TEST') == '1', 'native GTK desktop required')
 +class FileTransferWindowTests(unittest.TestCase):
 +    def test_native_drag_formats_and_drop_preserve_source(self):
 +        helper = Path(__file__).resolve().parents[1] / 'factory-overlay/usr/local/bin/file-transfer-window'
@@ -434,7 +434,7 @@ index 0000000..986da3e
 +        loader.exec_module(module)
 +        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, XDG_CACHE_HOME=tmp):
 +            app = module.Transfers()
-+            app.set_application_id('org.omarchy.FileTransfers.Test')
++            app.set_application_id('org.sigmaos.FileTransfers.Test')
 +            app.state = Path(tmp) / 'state'
 +            app.state.mkdir()
 +            app.register(None)

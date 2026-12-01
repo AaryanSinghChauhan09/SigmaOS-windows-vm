@@ -16,7 +16,7 @@ Subject: [PATCH] Deliver the guest cursor plane safely through updates
  guest/scripts/finalize-rootfs.sh              |   4 +-
  guest/scripts/register-aquamarine.sh          | 114 +++++++++++++++
  guest/scripts/register-local-repository.sh    |  18 ++-
- guest/scripts/register-omarchy-runtime.sh     |  11 +-
+ guest/scripts/register-sigmaos-runtime.sh     |  11 +-
  guest/scripts/write-provenance.py             |   6 +
  guest/spec.json                               |  18 ++-
  guest/tests/test_aquamarine_contract.py       |  86 ++++++++++++
@@ -48,7 +48,7 @@ index f75a47c..5b5e17f 100644
 +++ b/guest/Containerfile
 @@ -15,7 +15,7 @@ RUN pacman-key --init && pacman-key --populate archlinux && \
      pacman-key --lsign-key 40DFB630FF42BCFFB047046CF0134EE680CAC571 && \
-     rm /tmp/omarchy-pkgs.asc && \
+     rm /tmp/sigmaos-pkgs.asc && \
      pacman -Syu --noconfirm && \
 -    pacman -S --needed --noconfirm arch-install-scripts e2fsprogs git python zstd && \
 +    pacman -S --needed --noconfirm arch-install-scripts e2fsprogs gcc git python zstd && \
@@ -74,7 +74,7 @@ index 02edab5..f0e16f4 100644
 +Provenance records source/build pins and package/library digests.
 +
 +The local repository stays after Arch. Runtime `4.0.4-10` has a minimum
-+`aquamarine>=0.15.1-1.1` dependency, so the first Update > Omarchy on an old disk
++`aquamarine>=0.15.1-1.1` dependency, so the first Update > SigmaOS on an old disk
 +selects the local rebuild if Arch has not moved. Further normal updates keep
 +it while Arch is unchanged. A newer Arch package release or source version
 +wins normally, including a coordinated Hyprland/SONAME update; there is no
@@ -110,38 +110,38 @@ index 1196d82..6cdd032 100755
  output=$(mkdir -p "$output" && cd "$output" && pwd)
  work=$(mkdir -p "$work" && cd "$work" && pwd)
  if [[ -z $source_dir ]]; then
-@@ -239,6 +242,8 @@ arch-chroot "$root" /usr/bin/omarchy-apply-lock
- install -m 0644 "$root/etc/pam.d/omarchy-lock-password" \
-   "$root/usr/share/try-omarchy/omarchy-lock-password"
- printf '%s\n' etc/pam.d/omarchy-lock-password >>"$root/usr/share/try-omarchy/runtime-config-files"
+@@ -239,6 +242,8 @@ arch-chroot "$root" /usr/bin/sigmaos-apply-lock
+ install -m 0644 "$root/etc/pam.d/sigmaos-lock-password" \
+   "$root/usr/share/try-sigmaos/sigmaos-lock-password"
+ printf '%s\n' etc/pam.d/sigmaos-lock-password >>"$root/usr/share/try-sigmaos/runtime-config-files"
 +"$guest_dir/scripts/register-aquamarine.sh" \
 +  --root "$root" --work "$work" --spec "$spec" --pacman-config "$pacman_config"
- "$guest_dir/scripts/register-omarchy-runtime.sh" \
+ "$guest_dir/scripts/register-sigmaos-runtime.sh" \
    --root "$root" \
    --work "$work" \
-diff --git a/guest/factory-overlay/usr/share/try-omarchy/skel-fragments/hypr-monitors-qemu.append.lua b/guest/factory-overlay/usr/share/try-omarchy/skel-fragments/hypr-monitors-qemu.append.lua
+diff --git a/guest/factory-overlay/usr/share/try-sigmaos/skel-fragments/hypr-monitors-qemu.append.lua b/guest/factory-overlay/usr/share/try-sigmaos/skel-fragments/hypr-monitors-qemu.append.lua
 index 0727813..329129e 100644
---- a/guest/factory-overlay/usr/share/try-omarchy/skel-fragments/hypr-monitors-qemu.append.lua
-+++ b/guest/factory-overlay/usr/share/try-omarchy/skel-fragments/hypr-monitors-qemu.append.lua
+--- a/guest/factory-overlay/usr/share/try-sigmaos/skel-fragments/hypr-monitors-qemu.append.lua
++++ b/guest/factory-overlay/usr/share/try-sigmaos/skel-fragments/hypr-monitors-qemu.append.lua
 @@ -2,8 +2,8 @@
- -- BEGIN OMARCHY QEMU PROFILE
+ -- BEGIN SIGMAOS QEMU PROFILE
  -- QEMU publishes the live window's size and host refresh rate through Virtio
  -- GPU EDID. Quattro's preceding automatic monitor rule stays authoritative;
 --- keep the guest cursor visible because SDL displays the guest scanout
 --- directly (hiding it was a VNC-host assumption).
 +-- keep normal guest cursor visibility. The matching host runtime can display
 +-- guest-defined sprites independently from desktop frames.
- local function omarchy_kernel_option_enabled(expected_option)
+ local function sigmaos_kernel_option_enabled(expected_option)
    if type(io) ~= "table" or type(io.open) ~= "function" then
      return false
-@@ -90,7 +90,8 @@ local function omarchy_clean_scale(mode, requested)
+@@ -90,7 +90,8 @@ local function sigmaos_clean_scale(mode, requested)
  end
  
- if omarchy_kernel_option_enabled("omarchy.qemu=1") then
+ if sigmaos_kernel_option_enabled("sigmaos.qemu=1") then
 -  hl.config({ cursor = { invisible = false } })
 +  -- Virgl cursor GPU buffers arrive inverted; use a small CPU cursor buffer.
 +  hl.config({ cursor = { invisible = false, use_cpu_buffer = 1 } })
-   local synced_mode, synced_scale = omarchy_synced_display_mode()
+   local synced_mode, synced_scale = sigmaos_synced_display_mode()
    if synced_mode then
      -- A number the user set in this file is explicit intent and outranks
 diff --git a/guest/fragments/hypr-monitors-qemu.append.lua b/guest/fragments/hypr-monitors-qemu.append.lua
@@ -149,24 +149,24 @@ index 0727813..329129e 100644
 --- a/guest/fragments/hypr-monitors-qemu.append.lua
 +++ b/guest/fragments/hypr-monitors-qemu.append.lua
 @@ -2,8 +2,8 @@
- -- BEGIN OMARCHY QEMU PROFILE
+ -- BEGIN SIGMAOS QEMU PROFILE
  -- QEMU publishes the live window's size and host refresh rate through Virtio
  -- GPU EDID. Quattro's preceding automatic monitor rule stays authoritative;
 --- keep the guest cursor visible because SDL displays the guest scanout
 --- directly (hiding it was a VNC-host assumption).
 +-- keep normal guest cursor visibility. The matching host runtime can display
 +-- guest-defined sprites independently from desktop frames.
- local function omarchy_kernel_option_enabled(expected_option)
+ local function sigmaos_kernel_option_enabled(expected_option)
    if type(io) ~= "table" or type(io.open) ~= "function" then
      return false
-@@ -90,7 +90,8 @@ local function omarchy_clean_scale(mode, requested)
+@@ -90,7 +90,8 @@ local function sigmaos_clean_scale(mode, requested)
  end
  
- if omarchy_kernel_option_enabled("omarchy.qemu=1") then
+ if sigmaos_kernel_option_enabled("sigmaos.qemu=1") then
 -  hl.config({ cursor = { invisible = false } })
 +  -- Virgl cursor GPU buffers arrive inverted; use a small CPU cursor buffer.
 +  hl.config({ cursor = { invisible = false, use_cpu_buffer = 1 } })
-   local synced_mode, synced_scale = omarchy_synced_display_mode()
+   local synced_mode, synced_scale = sigmaos_synced_display_mode()
    if synced_mode then
      -- A number the user set in this file is explicit intent and outranks
 diff --git a/guest/packages.lock.json b/guest/packages.lock.json
@@ -338,7 +338,7 @@ diff --git a/guest/scripts/finalize-rootfs.sh b/guest/scripts/finalize-rootfs.sh
 index 05cdcea..046c988 100755
 --- a/guest/scripts/finalize-rootfs.sh
 +++ b/guest/scripts/finalize-rootfs.sh
-@@ -247,8 +247,8 @@ tar -C / -cf /usr/share/try-omarchy/compat-overlay.tar "${compat_paths[@]}"
+@@ -247,8 +247,8 @@ tar -C / -cf /usr/share/try-sigmaos/compat-overlay.tar "${compat_paths[@]}"
  # Revision 57 skips Snapper setup on the ext4 guest.
  # Revision 58 receives large clipboard frames without suffix-pattern stalls.
  # Revision 59 restores the Windows audio default when the QEMU transport is picked.
@@ -346,7 +346,7 @@ index 05cdcea..046c988 100755
 -compat_revision=60
 +# Revision 61 delivers the QEMU CPU cursor profile and patched package offer.
 +compat_revision=61
- printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-omarchy/compat-version
+ printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-sigmaos/compat-version
  
  # Fail the build if DKMS or networking modules were not packaged for this kernel.
 diff --git a/guest/scripts/register-aquamarine.sh b/guest/scripts/register-aquamarine.sh
@@ -406,7 +406,7 @@ index 0000000..231ad9c
 +# arch-chroot mounts a private /tmp. Stage under /var/tmp so the source and
 +# install tree remain visible across its mount setup and teardown.
 +install -d -m1777 "$root/var/tmp"
-+stage=$(mktemp -d "$root/var/tmp/try-omarchy-aquamarine.XXXXXX")
++stage=$(mktemp -d "$root/var/tmp/try-sigmaos-aquamarine.XXXXXX")
 +cleanup() { rm -rf "$stage"; }
 +trap cleanup EXIT
 +relative=${stage#"$root"}
@@ -437,7 +437,7 @@ index 0000000..231ad9c
 +replaced = {'pkgver', 'builddate', 'packager', 'size'}
 +lines = [line for line in lines if line.split(' = ', 1)[0] not in replaced and not line.startswith('#')]
 +size = sum(p.lstat().st_size for p in (stage / 'package/usr').rglob('*') if not p.is_dir())
-+lines += [f'pkgver = {sys.argv[3]}', f'builddate = {sys.argv[4]}', 'packager = Try Omarchy reproducible guest builder', f'size = {size}']
++lines += [f'pkgver = {sys.argv[3]}', f'builddate = {sys.argv[4]}', 'packager = Try SigmaOS reproducible guest builder', f'size = {size}']
 +(stage / 'package/.PKGINFO').write_text('\n'.join(lines) + '\n')
 +INFO
 +archive="$stage/aquamarine-$package_version-x86_64.pkg.tar.zst"
@@ -452,12 +452,12 @@ index 0000000..231ad9c
 +# private chroot-local directory; this probe never starts a compositor.
 +install -d -m0700 "$stage/runtime"
 +arch-chroot "$root" /usr/bin/env XDG_RUNTIME_DIR="$relative/runtime" /usr/bin/Hyprland --version >/dev/null
-+install -Dm0644 "$archive" "$root/usr/share/try-omarchy/repo/$(basename "$archive")"
++install -Dm0644 "$archive" "$root/usr/share/try-sigmaos/repo/$(basename "$archive")"
 +python3 - "$root" "$spec" "$archive" "$original" <<'PROVENANCE'
 +import hashlib, json, pathlib, sys
 +root, spec_path, archive, original = map(pathlib.Path, sys.argv[1:])
 +component = json.loads(spec_path.read_text())['supplyChain']['aquamarine']
-+path = root / 'usr/share/try-omarchy/provenance.json'
++path = root / 'usr/share/try-sigmaos/provenance.json'
 +payload = json.loads(path.read_text())
 +payload['aquamarine'].update({
 +    'installedLibrarySha256': hashlib.sha256((root / 'usr/lib' / component['soname']).read_bytes()).hexdigest(),
@@ -473,7 +473,7 @@ diff --git a/guest/scripts/register-local-repository.sh b/guest/scripts/register
 index 37d8521..d716ef6 100755
 --- a/guest/scripts/register-local-repository.sh
 +++ b/guest/scripts/register-local-repository.sh
-@@ -67,11 +67,23 @@ repo_dir="$root/usr/share/try-omarchy/repo"
+@@ -67,11 +67,23 @@ repo_dir="$root/usr/share/try-sigmaos/repo"
  shopt -s nullglob
  archives=("$repo_dir"/*.pkg.tar.zst)
  shopt -u nullglob
@@ -481,8 +481,8 @@ index 37d8521..d716ef6 100755
 +expected_names_text=$(python3 - "$spec" <<'PY_NAMES'
 +import json, sys
 +spec = json.load(open(sys.argv[1]))
-+print("try-omarchy-runtime")
-+print("try-omarchy-mise")
++print("try-sigmaos-runtime")
++print("try-sigmaos-mise")
 +if "aquamarine" in spec.get("supplyChain", {}):
 +    print("aquamarine")
 +PY_NAMES
@@ -491,19 +491,19 @@ index 37d8521..d716ef6 100755
 +expected_archive_count=${#expected_names[@]}
  (( ${#archives[@]} == expected_archive_count )) ||
    fail "local repository expected $expected_archive_count package archive(s), found ${#archives[@]}"
--[[ ${archives[*]} == *'/try-omarchy-runtime-'* ]] || fail "local repository is missing the Omarchy runtime"
--[[ ${archives[*]} == *'/try-omarchy-mise-'* ]] || fail "factory repository is missing pinned mise"
+-[[ ${archives[*]} == *'/try-sigmaos-runtime-'* ]] || fail "local repository is missing the SigmaOS runtime"
+-[[ ${archives[*]} == *'/try-sigmaos-mise-'* ]] || fail "factory repository is missing pinned mise"
 +for name in "${expected_names[@]}"; do
 +  matches=("$repo_dir/$name-"*.pkg.tar.zst)
 +  (( ${#matches[@]} == 1 )) && [[ -f ${matches[0]} ]] || fail "local repository needs exactly one $name archive"
 +done
  
- temporary=$(mktemp -d "$root/usr/share/try-omarchy/.repo-db.XXXXXX")
+ temporary=$(mktemp -d "$root/usr/share/try-sigmaos/.repo-db.XXXXXX")
  cleanup() {
-diff --git a/guest/scripts/register-omarchy-runtime.sh b/guest/scripts/register-omarchy-runtime.sh
+diff --git a/guest/scripts/register-sigmaos-runtime.sh b/guest/scripts/register-sigmaos-runtime.sh
 index 542e95b..cbeb2c6 100755
---- a/guest/scripts/register-omarchy-runtime.sh
-+++ b/guest/scripts/register-omarchy-runtime.sh
+--- a/guest/scripts/register-sigmaos-runtime.sh
++++ b/guest/scripts/register-sigmaos-runtime.sh
 @@ -167,7 +167,16 @@ import json
  import re
  import sys
@@ -536,7 +536,7 @@ index 8320e8e..ceeca26 100755
 +        contract = importlib.util.module_from_spec(contract_spec)
 +        contract_spec.loader.exec_module(contract)
 +        payload['aquamarine'] = contract.validate(args.spec)
-     source_digest = args.root / "usr/share/try-omarchy/upstream-tree.json"
+     source_digest = args.root / "usr/share/try-sigmaos/upstream-tree.json"
      if source_digest.exists():
          payload["normalizedUpstreamTree"] = json.loads(source_digest.read_text())
 diff --git a/guest/spec.json b/guest/spec.json
@@ -655,13 +655,13 @@ index 0000000..f7a8268
 +
 +    def test_delivery_registers_package_before_runtime_and_authenticates_offer(self):
 +        build = (GUEST / 'build.sh').read_text()
-+        self.assertLess(build.index('scripts/register-aquamarine.sh'), build.index('scripts/register-omarchy-runtime.sh'))
-+        runtime = (GUEST / 'scripts/register-omarchy-runtime.sh').read_text()
++        self.assertLess(build.index('scripts/register-aquamarine.sh'), build.index('scripts/register-sigmaos-runtime.sh'))
++        runtime = (GUEST / 'scripts/register-sigmaos-runtime.sh').read_text()
 +        self.assertIn('depend = aquamarine>={version}', runtime)
 +        finalizer = (GUEST / 'scripts/finalize-rootfs.sh').read_text()
 +        self.assertIn('compat_revision=61', finalizer)
-+        self.assertIn('cp /usr/share/try-omarchy/repo/*.pkg.tar.zst', finalizer)
-+        self.assertIn('usr/share/try-omarchy/skel-fragments/hypr-monitors-qemu.append.lua', finalizer)
++        self.assertIn('cp /usr/share/try-sigmaos/repo/*.pkg.tar.zst', finalizer)
++        self.assertIn('usr/share/try-sigmaos/skel-fragments/hypr-monitors-qemu.append.lua', finalizer)
 +        repo = (GUEST / 'scripts/register-local-repository.sh').read_text()
 +        self.assertIn('expected_archive_count=${#expected_names[@]}', repo)
 +        self.assertIn('print("aquamarine")', repo)
@@ -700,7 +700,7 @@ index 0000000..e30acf0
 +        for name in ('var/lib/pacman/local', 'var/lib/pacman/sync', 'var/cache/pacman/pkg', 'var/log', 'tmp'):
 +            (self.root / name).mkdir(parents=True, exist_ok=True)
 +        self.remote = self.base / 'arch'
-+        self.local = self.base / 'try-omarchy'
++        self.local = self.base / 'try-sigmaos'
 +        self.remote.mkdir(); self.local.mkdir()
 +        self.config = self.base / 'pacman.conf'
 +        self.config.write_text(f'''[options]
@@ -711,14 +711,14 @@ index 0000000..e30acf0
 +DisableSandbox
 +[arch]
 +Server = file://{self.remote}
-+[try-omarchy]
++[try-sigmaos]
 +Server = file://{self.local}
 +''')
 +        self.stock = self.package(self.remote, 'aquamarine', '0.15.1-1', 14)
 +        self.patched = self.package(self.local, 'aquamarine', '0.15.1-1.1', 14)
 +        self.old_hypr = self.package(self.remote, 'hyprland', '1-1', 14, consumer=True)
-+        self.old_runtime = self.package(self.local, 'try-omarchy-runtime', '4.0.4-9')
-+        self.package(self.local, 'try-omarchy-runtime', '4.0.4-10', runtime=True)
++        self.old_runtime = self.package(self.local, 'try-sigmaos-runtime', '4.0.4-9')
++        self.package(self.local, 'try-sigmaos-runtime', '4.0.4-10', runtime=True)
 +        self.install(self.stock, self.old_hypr, self.old_runtime)
 +        self.repositories()
 +
@@ -813,8 +813,8 @@ index 03ae873..1b51e57 100644
          finalize = (GUEST / "scripts/finalize-rootfs.sh").read_text()
 -        self.assertIn("compat_revision=60", finalize)
 +        self.assertIn("compat_revision=61", finalize)
-         self.assertIn("usr/src/try-omarchy-battery-1.1.0", finalize)
-         self.assertIn("usr/local/lib/try-omarchy/update-battery-dkms", finalize)
+         self.assertIn("usr/src/try-sigmaos-battery-1.1.0", finalize)
+         self.assertIn("usr/local/lib/try-sigmaos/update-battery-dkms", finalize)
          self.assertIn('PACKAGE_VERSION="1.1.0"', (MODULE_SOURCE.parent / "dkms.conf").read_text())
 diff --git a/guest/tests/test_clipboard_pull.py b/guest/tests/test_clipboard_pull.py
 index d4075c1..fdf2c44 100644
@@ -837,7 +837,7 @@ index 83380f8..642a3c4 100644
 -        self.assertIn('compat_revision=60', finalizer)
 +        self.assertIn('compat_revision=61', finalizer)
          for name in ['agent', 'compositor-health']:
-             self.assertIn('  usr/local/lib/try-omarchy/' + name, finalizer)
+             self.assertIn('  usr/local/lib/try-sigmaos/' + name, finalizer)
          self.assertTrue(HELPER.stat().st_mode & 0o111)
 diff --git a/guest/tests/test_guest_qol.py b/guest/tests/test_guest_qol.py
 index 3928f7d..f14e729 100644
@@ -849,9 +849,9 @@ index 3928f7d..f14e729 100644
          paths = finalize.split("compat_paths=(", 1)[1].split(")", 1)[0]
 -        self.assertIn("compat_revision=60", finalize)
 +        self.assertIn("compat_revision=61", finalize)
-         for path in ("usr/local/bin/omarchy-native-screensaver-text", "usr/local/lib/try-omarchy/install-guest-qol", "usr/share/try-omarchy/guest-qol", "usr/local/bin/omarchy-windows-audio-bridge"):
+         for path in ("usr/local/bin/sigmaos-native-screensaver-text", "usr/local/lib/try-sigmaos/install-guest-qol", "usr/share/try-sigmaos/guest-qol", "usr/local/bin/sigmaos-windows-audio-bridge"):
              self.assertIn(path, paths)
-         self.assertNotIn("etc/fonts/conf.d/30-try-omarchy.conf", paths)
+         self.assertNotIn("etc/fonts/conf.d/30-try-sigmaos.conf", paths)
 diff --git a/guest/tests/test_live_update.py b/guest/tests/test_live_update.py
 index 7e07194..15a39ba 100644
 --- a/guest/tests/test_live_update.py
@@ -862,16 +862,16 @@ index 7e07194..15a39ba 100644
          finalizer = (GUEST / 'scripts/finalize-rootfs.sh').read_text()
 -        self.assertIn('compat_revision=60', finalizer)
 +        self.assertIn('compat_revision=61', finalizer)
-         for path in ['usr/local/lib/try-omarchy/live-update', 'etc/pacman.d/hooks/00-try-omarchy-live-update.hook', 'etc/pacman.d/hooks/zz-try-omarchy-live-update.hook']:
+         for path in ['usr/local/lib/try-sigmaos/live-update', 'etc/pacman.d/hooks/00-try-sigmaos-live-update.hook', 'etc/pacman.d/hooks/zz-try-sigmaos-live-update.hook']:
              self.assertIn(path, finalizer)
-         pre = (GUEST / 'factory-overlay/etc/pacman.d/hooks/00-try-omarchy-live-update.hook').read_text()
+         pre = (GUEST / 'factory-overlay/etc/pacman.d/hooks/00-try-sigmaos-live-update.hook').read_text()
 diff --git a/guest/tests/test_native_nightlight.py b/guest/tests/test_native_nightlight.py
 index a8a2b93..6ea0ac9 100644
 --- a/guest/tests/test_native_nightlight.py
 +++ b/guest/tests/test_native_nightlight.py
 @@ -214,5 +214,5 @@ class PersistentNightlightTests(unittest.TestCase):
-         catch_up = (self.overlay / 'usr/local/lib/try-omarchy/catch-up').read_text()
-         for path in ['usr/local/bin/omarchy-native-nightlight', 'usr/local/share/try-omarchy/nightlight.frag', 'usr/local/lib/try-omarchy/install-nightlight', 'usr/share/try-omarchy/nightlight']:
+         catch_up = (self.overlay / 'usr/local/lib/try-sigmaos/catch-up').read_text()
+         for path in ['usr/local/bin/sigmaos-native-nightlight', 'usr/local/share/try-sigmaos/nightlight.frag', 'usr/local/lib/try-sigmaos/install-nightlight', 'usr/share/try-sigmaos/nightlight']:
              self.assertIn(path, finalizer)
 -        self.assertIn('compat_revision=60', finalizer)
 +        self.assertIn('compat_revision=61', finalizer)
@@ -883,11 +883,11 @@ index 2dd2b7a..774317e 100644
 @@ -116,8 +116,8 @@ for (const state of [null, {screensaverStateKnown:false}, {screensaverStateKnown
      def test_compatibility_overlay_and_catch_up_revision(self):
          finalizer = (GUEST / 'scripts/finalize-rootfs.sh').read_text()
-         catch_up = (GUEST / 'factory-overlay/usr/local/lib/try-omarchy/catch-up').read_text()
+         catch_up = (GUEST / 'factory-overlay/usr/local/lib/try-sigmaos/catch-up').read_text()
 -        self.assertIn('compat_revision=60', finalizer)
 +        self.assertIn('compat_revision=61', finalizer)
-         self.assertIn('usr/share/try-omarchy/notifications', finalizer)
-         self.assertIn('usr/local/lib/try-omarchy/install-notifications', finalizer)
+         self.assertIn('usr/share/try-sigmaos/notifications', finalizer)
+         self.assertIn('usr/local/lib/try-sigmaos/install-notifications', finalizer)
          self.assertIn('previous_revision < 52', catch_up)
 -        self.assertEqual(json.loads((GUEST / 'spec.json').read_text())['upstream']['packageRelease'], 9)
 +        self.assertEqual(json.loads((GUEST / 'spec.json').read_text())['upstream']['packageRelease'], 10)
@@ -913,7 +913,7 @@ index 3ff1ca9..b4afb4e 100644
 +        self.assertEqual(monitors.read_text(), "-- user cursor config\n")
 +
      def test_quick_start_disk_gets_key_only_ssh_once(self) -> None:
-         dropin = self.root / "sshd_config.d/90-try-omarchy-quick-start.conf"
+         dropin = self.root / "sshd_config.d/90-try-sigmaos-quick-start.conf"
          self.state.mkdir(parents=True)
 diff --git a/guest/tests/test_qt612_palette.py b/guest/tests/test_qt612_palette.py
 index c9ddfa2..79e5de2 100644
@@ -925,13 +925,13 @@ index c9ddfa2..79e5de2 100644
          paths = finalizer.split('compat_paths=(', 1)[1].split(')', 1)[0]
 -        self.assertIn('compat_revision=60', finalizer)
 +        self.assertIn('compat_revision=61', finalizer)
-         self.assertIn('usr/local/lib/try-omarchy/install-qt612-palette', paths)
-         self.assertIn('usr/share/try-omarchy/qt612-palette', paths)
+         self.assertIn('usr/local/lib/try-sigmaos/install-qt612-palette', paths)
+         self.assertIn('usr/share/try-sigmaos/qt612-palette', paths)
 -        self.assertEqual(self.build_spec['upstream']['packageRelease'], 9)
 +        self.assertEqual(self.build_spec['upstream']['packageRelease'], 10)
-         service = (OVERLAY / 'etc/systemd/system/try-omarchy-catch-up.service').read_text()
+         service = (OVERLAY / 'etc/systemd/system/try-sigmaos-catch-up.service').read_text()
          self.assertIn('Before=display-manager.service', service)
-         catch_up = OVERLAY / 'usr/local/lib/try-omarchy/catch-up'
+         catch_up = OVERLAY / 'usr/local/lib/try-sigmaos/catch-up'
 @@ -177,7 +177,7 @@ class Qt612PaletteTests(unittest.TestCase):
          self.assertLess(text.index('"$notifications_installer"'), text.index('"$palette_installer"'))
          self.assertLess(text.index('"$qol_installer"'), text.index('"$palette_installer"'))
@@ -954,7 +954,7 @@ index 528ad1e..6516413 100644
 @@ -103,3 +103,14 @@ exit 0''')
          self.assertNotEqual(result.returncode, 0)
          self.assertIn('package database has inconsistent ownership', result.stderr)
-         self.assertFalse((self.root / 'usr/share/try-omarchy/repo').exists())
+         self.assertFalse((self.root / 'usr/share/try-sigmaos/repo').exists())
 +
 +    def test_aquamarine_dependency_has_a_minimum_and_no_version_hold(self):
 +        spec = json.loads(self.spec.read_text())
@@ -988,7 +988,7 @@ index cc9e931..d2c3327 100644
          finalize = (Path(__file__).resolve().parents[1] / "scripts/finalize-rootfs.sh").read_text()
 -        self.assertIn("compat_revision=60", finalize)
 +        self.assertIn("compat_revision=61", finalize)
-         self.assertIn("usr/local/bin/omarchy-windows-audio-bridge", finalize)
+         self.assertIn("usr/local/bin/sigmaos-windows-audio-bridge", finalize)
  
  
 diff --git a/guest/tests/test_write_provenance.py b/guest/tests/test_write_provenance.py
@@ -1035,17 +1035,17 @@ index c703b65..780df10 100755
 -        "compat_revision=60" in finalize_rootfs
 +        "compat_revision=61" in finalize_rootfs
          and "usr/local/bin/mpv" in compat_paths
-         and "usr/share/dkms/modules_to_force_install/try-omarchy" in compat_paths
-         and "usr/local/lib/try-omarchy/try-omarchy-import.pyz" in compat_paths
+         and "usr/share/dkms/modules_to_force_install/try-sigmaos" in compat_paths
+         and "usr/local/lib/try-sigmaos/try-sigmaos-import.pyz" in compat_paths
 @@ -502,6 +502,11 @@ def main() -> None:
-         read(GUEST / "factory-overlay/usr/share/try-omarchy/skel-fragments/hypr-monitors-qemu.append.lua") == monitor_fragment,
+         read(GUEST / "factory-overlay/usr/share/try-sigmaos/skel-fragments/hypr-monitors-qemu.append.lua") == monitor_fragment,
          "the compat overlay carries the current QEMU profile fragment",
      )
 +    check(
-+        'if omarchy_kernel_option_enabled("omarchy.qemu=1") then' in monitor_fragment
++        'if sigmaos_kernel_option_enabled("sigmaos.qemu=1") then' in monitor_fragment
 +        and 'hl.config({ cursor = { invisible = false, use_cpu_buffer = 1 } })' in monitor_fragment,
 +        "only the QEMU profile enables the upright CPU cursor buffer",
 +    )
      check(
-         'runtime_dir .. "/try-omarchy/display-mode"' in monitor_fragment
+         'runtime_dir .. "/try-sigmaos/display-mode"' in monitor_fragment
          and 'hl.monitor({ output = "", mode = synced_mode, scale = synced_scale })' in monitor_fragment

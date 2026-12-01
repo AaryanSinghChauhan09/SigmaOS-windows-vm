@@ -1,13 +1,13 @@
 #!/bin/bash
 set -euxo pipefail
 [[ ! -e /var/lib/pacman/db.lck && ! -L /var/lib/pacman/db.lck ]]
-pacman -Q try-omarchy-runtime
+pacman -Q try-sigmaos-runtime
 sudo pacman -Dk > "$HOME/package-db-before.log" 2>&1 || true
 cat "$HOME/package-db-before.log"
 mkdir -p "$HOME/Documents"
 printf 'package recovery preservation fixture\n' > "$HOME/Documents/package-recovery.txt"
 sha256sum "$HOME/Documents/package-recovery.txt" > "$HOME/package-recovery.sha256"
-GUM_CONFIRM_TIMEOUT=1s omarchy-update -y > /tmp/package-recovery-update.log 2>&1 || { cat /tmp/package-recovery-update.log; exit 1; }
+GUM_CONFIRM_TIMEOUT=1s sigmaos-update -y > /tmp/package-recovery-update.log 2>&1 || { cat /tmp/package-recovery-update.log; exit 1; }
 cat /tmp/package-recovery-update.log
 [[ ! -e /var/lib/pacman/db.lck ]]
 sha256sum -c "$HOME/package-recovery.sha256"

@@ -3,10 +3,10 @@ From: Tyler South <tsouth2@gmail.com>
 Date: Sun, 8 Nov 2026 01:05:50 -0500
 Subject: [PATCH] Require Arch's aquamarine release so updates go through
 
-pacman upgrades aquamarine from the first repository that has it. Once Arch moved to 0.16.0-1, a disk with the 0.15.1-1.1 rebuild could never meet a runtime that requires the 0.16.0-1.1 rebuild, so Update > Omarchy failed. Require Arch's release instead. New images ship the rebuild; existing disks take Arch's release.
+pacman upgrades aquamarine from the first repository that has it. Once Arch moved to 0.16.0-1, a disk with the 0.15.1-1.1 rebuild could never meet a runtime that requires the 0.16.0-1.1 rebuild, so Update > SigmaOS failed. Require Arch's release instead. New images ship the rebuild; existing disks take Arch's release.
 ---
  guest/README.md                           | 10 +++---
- guest/scripts/register-omarchy-runtime.sh |  8 +++--
+ guest/scripts/register-sigmaos-runtime.sh |  8 +++--
  guest/tests/test_aquamarine_upgrade.py    | 39 ++++++++++++++++++++++-
  guest/tests/test_runtime_package.py       |  4 +--
  4 files changed, 52 insertions(+), 9 deletions(-)
@@ -20,7 +20,7 @@ index 9ae9727..36505fc 100644
  Provenance records source/build pins and package/library digests.
  
 -The local repository stays after Arch. Runtime `4.0.4-13` has a minimum
--`aquamarine>=0.16.0-1.1` dependency, so the first Update > Omarchy on an old disk
+-`aquamarine>=0.16.0-1.1` dependency, so the first Update > SigmaOS on an old disk
 -selects the local rebuild if Arch has not moved. Further normal updates keep
 -it while Arch is unchanged. A newer Arch package release or source version
 +The local repository stays after Arch. Runtime `4.0.4-13` requires at least
@@ -32,10 +32,10 @@ index 9ae9727..36505fc 100644
  wins normally, including a coordinated Hyprland/SONAME update; there is no
  IgnorePkg, exact-version hold, custom provider or pre-transaction replacement.
  The patch can disappear after that bump, restoring the previous in-frame cursor
-diff --git a/guest/scripts/register-omarchy-runtime.sh b/guest/scripts/register-omarchy-runtime.sh
+diff --git a/guest/scripts/register-sigmaos-runtime.sh b/guest/scripts/register-sigmaos-runtime.sh
 index cbeb2c6..a6df4b3 100755
---- a/guest/scripts/register-omarchy-runtime.sh
-+++ b/guest/scripts/register-omarchy-runtime.sh
+--- a/guest/scripts/register-sigmaos-runtime.sh
++++ b/guest/scripts/register-sigmaos-runtime.sh
 @@ -172,8 +172,12 @@ component = spec.get("supplyChain", {}).get("aquamarine")
  if component:
      # A minimum, never an equality or a custom provider, lets newer Arch
@@ -74,10 +74,10 @@ index e30acf0..8b73a85 100644
 +        self.package(self.remote, 'aquamarine', '0.16.0-1', 15)
 +        self.package(self.remote, 'hyprland', '2-1', 15, consumer=True)
 +        self.package(self.local, 'aquamarine', '0.16.0-1.1', 15)
-+        self.package(self.local, 'try-omarchy-runtime', '4.0.4-13', runtime=minimum)
-+        for old in self.local.glob('try-omarchy-runtime-4.0.4-10-*'): old.unlink()
++        self.package(self.local, 'try-sigmaos-runtime', '4.0.4-13', runtime=minimum)
++        for old in self.local.glob('try-sigmaos-runtime-4.0.4-10-*'): old.unlink()
 +        for old in self.local.glob('aquamarine-0.15.1-1.1-*'): old.unlink()
-+        for db in self.local.glob('try-omarchy.db*'): db.unlink()
++        for db in self.local.glob('try-sigmaos.db*'): db.unlink()
 +        self.repositories()
 +
 +    def test_rebuild_only_minimum_cannot_be_met_after_arch_moves(self):
@@ -94,7 +94,7 @@ index e30acf0..8b73a85 100644
 +        # that requires Arch's release. The update goes through.
 +        self.stage_repin('0.16.0-1')
 +        self.pacman('-Su')
-+        self.assertEqual(self.pacman('-Q', 'try-omarchy-runtime').strip(), 'try-omarchy-runtime 4.0.4-13')
++        self.assertEqual(self.pacman('-Q', 'try-sigmaos-runtime').strip(), 'try-sigmaos-runtime 4.0.4-13')
 +        self.assert_version('0.16.0-1', 15)
 +
 +    def test_new_image_keeps_the_rebuild_when_arch_is_unchanged(self):

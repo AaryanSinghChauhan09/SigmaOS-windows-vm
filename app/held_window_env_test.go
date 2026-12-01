@@ -59,7 +59,7 @@ func TestRuntimeShowsHeldWindowsWithFrame(t *testing.T) {
 func TestHeldWindowsEnvironment(t *testing.T) {
 	// A value left in the launcher's own environment never reaches QEMU, so a
 	// runtime is told to hold its windows only when the curtain will show them.
-	env := []string{"Path=example", heldWindowsEnv + "=5", "omarchy_sdl_hold_windows_ms=1"}
+	env := []string{"Path=example", heldWindowsEnv + "=5", "sigmaos_sdl_hold_windows_ms=1"}
 	if got, want := heldWindowsEnvironment(env, false), []string{"Path=example"}; !reflect.DeepEqual(got, want) {
 		t.Fatalf("off: got %v, want %v", got, want)
 	}

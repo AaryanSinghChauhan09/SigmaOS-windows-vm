@@ -1,20 +1,20 @@
-# try-omarchy-import
+# try-sigmaos-import
 
-The importer that brings a Try Omarchy trial into an installed Omarchy. It
-runs on the new Omarchy install, not in the guest and not on Windows. User
+The importer that brings a Try SigmaOS trial into an installed SigmaOS. It
+runs on the new SigmaOS install, not in the guest and not on Windows. User
 instructions are in [docs/MIGRATION.md](../docs/MIGRATION.md).
 
-It only uses the Python standard library (Omarchy ships Python for uwsm, ufw
-and Flatpak), plus tools every Omarchy install has: util-linux (`lsblk`,
+It only uses the Python standard library (SigmaOS ships Python for uwsm, ufw
+and Flatpak), plus tools every SigmaOS install has: util-linux (`lsblk`,
 `losetup`, `mount`), `dmsetup`, git (for three-way merges), gum (prompts) and
 sudo. Commands are only taken from the system folders (`/usr/bin`,
-`/usr/share/omarchy/bin` and the like) and run with a PATH of just those, so
+`/usr/share/sigmaos/bin` and the like) and run with a PATH of just those, so
 a script the import puts in `~/.local/bin` never runs in a tool's place.
 
 ## How it works
 
 1. **Find the trial.** It mounts each NTFS partition read-only with ntfs3 and
-   looks for `Users/*/AppData/Local/TryOmarchy/vm/disk.raw`, following
+   looks for `Users/*/AppData/Local/TrySigmaOS/vm/disk.raw`, following
    `data-location.json` to installs moved to another folder or drive. A drive
    Windows hibernated or left in Fast Startup is refused, because its files
    may be out of date.
@@ -32,32 +32,32 @@ a script the import puts in `~/.local/bin` never runs in a tool's place.
    hardware-specific files (`monitors.lua`) stay behind.
 4. **Plan** (`plan.py`) against the home directory on this computer. A file
    counts as untouched when it still equals the trial's `/etc/skel` copy, or
-   when it last changed (the later of ctime and mtime) before Omarchy
-   finished setting the account up (`~/.local/state/omarchy/done/finalize-user`).
+   when it last changed (the later of ctime and mtime) before SigmaOS
+   finished setting the account up (`~/.local/state/sigmaos/done/finalize-user`).
    The same rule decides whether this computer's copy is still a default.
    - Untouched in the trial: nothing to bring, this computer's newer default
      stays.
    - Changed in the trial, still a default here: the trial's version replaces
-     it. If the default changed between Omarchy versions, `git merge-file`
+     it. If the default changed between SigmaOS versions, `git merge-file`
      combines the user's changes with the newer default, using the trial's
      skeleton copy as the base. Where both touched the same lines, the user's
      lines win.
    - Changed on both sides: a conflict. By default the trial's version goes in
      place and this computer's goes to the backup. `--resolution keep` does
-     the opposite and writes `name.from-try-omarchy` next to it.
+     the opposite and writes `name.from-try-sigmaos` next to it.
    - Files in folders are never overwritten; a clash is written as
-     `name (from Try Omarchy).ext`.
+     `name (from Try SigmaOS).ext`.
    - List files (shell history, `known_hosts`, Files bookmarks) and the login
      keyring are merged entry by entry.
-   - Paths into the trial's home (`/home/omarchy/...`) are rewritten to the new
+   - Paths into the trial's home (`/home/sigmaos/...`) are rewritten to the new
      home in text files and symlinks.
 5. **Apply** (`apply.py`, `safefs.py`). Destination paths are reached from a
    descriptor of the home directory one component at a time with
    `O_NOFOLLOW`, so a symlinked parent never redirects a write. New files are
    written to a temporary name and linked into place; replacements are backed
-   up to `~/.local/share/try-omarchy-import/backups/<run>` first and renamed in
+   up to `~/.local/share/try-sigmaos-import/backups/<run>` first and renamed in
    only if the target still matches the plan. An append-only journal in
-   `~/.local/state/try-omarchy-import/journal.jsonl` lets a later run
+   `~/.local/state/try-sigmaos-import/journal.jsonl` lets a later run
    recognise its own work: it resumes after an interruption, never brings
    back a file the user deleted, never overwrites a later edit, and picks up
    files the user changed in the trial since the last import.
@@ -80,7 +80,7 @@ programs, so it does not make an untrusted trial safe.
 | File | Purpose |
 | --- | --- |
 | `cli.py` | Arguments and the interactive flow |
-| `locate.py` | Windows volumes, Try Omarchy data folders, ext4 superblock, hibernation |
+| `locate.py` | Windows volumes, Try SigmaOS data folders, ext4 superblock, hibernation |
 | `attach.py` | Read-only mounts, snapshot, ID mapping, cleanup |
 | `trial.py` | Account, versions, theme, packages, services from the trial root |
 | `classify.py` | Which group a path belongs to, and what stays behind |
@@ -107,8 +107,8 @@ cover the policy above, interrupted imports (a real SIGKILL mid-import), a Git
 workspace with staged, modified and untracked files, and the mount steps with
 a fake command runner.
 
-`build.py` writes a reproducible `try-omarchy-import.pyz` and
-`try-omarchy-import.sh`, the bootstrap behind the curl command. The bootstrap
+`build.py` writes a reproducible `try-sigmaos-import.pyz` and
+`try-sigmaos-import.sh`, the bootstrap behind the curl command. The bootstrap
 records the release tag and the `.pyz` digest, prefers a matching copy next to
 itself, and otherwise downloads the `.pyz` from the same release. The release
 workflow builds both into the guest draft and lists them in `SHA256SUMS`.
@@ -122,6 +122,6 @@ trial. `--dry-run --json` prints the plan without changing anything.
 The descriptor walk, the link-then-rename publication, the backup-before-
 replace rule and the resume rules (never recreate what the user deleted, never
 overwrite a later edit) follow the restore experiment in
-[omacom/omarchy-mac-installer](https://github.com/omacom/omarchy-mac-installer)
-(`explore/try-omarchy-migration`, commit 4b313ad), MIT licensed, copyright
+[omacom/sigmaos-mac-installer](https://github.com/omacom/sigmaos-mac-installer)
+(`explore/try-sigmaos-migration`, commit 4b313ad), MIT licensed, copyright
 David Heinemeier Hansson. See `THIRD_PARTY_NOTICES.md`.

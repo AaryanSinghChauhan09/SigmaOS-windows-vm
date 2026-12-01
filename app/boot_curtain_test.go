@@ -21,7 +21,7 @@ func TestBootCurtainLiftsWhenTheDesktopIsDrawn(t *testing.T) {
 		t.Fatal("waited past the draw wait for a guest that does not report the desktop")
 	}
 	times.drawn = boot.Add(50 * time.Second)
-	if reason := times.liftReason(boot.Add(50 * time.Second)); reason != "Omarchy reported its desktop drawn" {
+	if reason := times.liftReason(boot.Add(50 * time.Second)); reason != "SigmaOS reported its desktop drawn" {
 		t.Fatalf("stayed up or lifted %q with the desktop drawn", reason)
 	}
 }
@@ -33,7 +33,7 @@ func TestBootCurtainNeverLiftsOnADrawnReportBeforeTheSession(t *testing.T) {
 		t.Fatalf("lifted %q before the session started", reason)
 	}
 	early.session = boot.Add(30 * time.Second)
-	if reason := early.liftReason(boot.Add(30 * time.Second)); reason != "Omarchy reported its desktop drawn" {
+	if reason := early.liftReason(boot.Add(30 * time.Second)); reason != "SigmaOS reported its desktop drawn" {
 		t.Fatalf("got %q once the session started", reason)
 	}
 }
@@ -244,7 +244,7 @@ func TestFramePaintedRejectsShortBuffers(t *testing.T) {
 func TestBlankDesktopDue(t *testing.T) {
 	start := time.Unix(1000, 0)
 	if (bootCurtainTimes{}).blankDesktopDue(start.Add(time.Hour), blankDesktopLooks, 0) {
-		t.Fatal("asked before Omarchy reported ready")
+		t.Fatal("asked before SigmaOS reported ready")
 	}
 	ready := bootCurtainTimes{boot: start, ready: start}
 	if ready.blankDesktopDue(start.Add(blankDesktopWait-time.Second), blankDesktopLooks, 0) {

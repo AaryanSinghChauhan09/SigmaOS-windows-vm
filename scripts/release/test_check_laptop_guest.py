@@ -63,7 +63,7 @@ class AcceptanceTests(unittest.TestCase):
                 (root / "key").touch()
                 (root / "hosts").touch()
                 (root / "baseline.json").write_text(json.dumps(baseline))
-                argv = ["check", "verify", "--host", "omarchy@127.0.0.1", "--port", "2222",
+                argv = ["check", "verify", "--host", "sigmaos@127.0.0.1", "--port", "2222",
                         "--key", str(root/"key"), "--known-hosts", str(root/"hosts"), "--run-id", "test",
                         "--output", str(root/"result.json"), "--baseline", str(root/"baseline.json")]
                 with mock.patch.object(laptop.sys, "argv", argv), mock.patch.object(laptop.subprocess, "run") as ssh:

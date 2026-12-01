@@ -1,8 +1,8 @@
 # Preview 20 candidate, September 19, 2026
 
 Guest and unsigned launcher source: `946521b4afeab02a6dcd6e3d8f02acc37553c507`,
-[PR #136](https://github.com/omacom/try-omarchy-windows/pull/136).
-Guest compatibility: **29**. [v0.0.20-preview](https://github.com/omacom/try-omarchy-windows/releases/tag/v0.0.20-preview)
+[PR #136](https://github.com/omacom/try-sigmaos-windows/pull/136).
+Guest compatibility: **29**. [v0.0.20-preview](https://github.com/omacom/try-sigmaos-windows/releases/tag/v0.0.20-preview)
 was published and promoted to Latest on September 19 at 21:38 UTC.
 Compatibility 29 supersedes the earlier v20 images.
 
@@ -25,7 +25,7 @@ Compatibility 29 supersedes the earlier v20 images.
 
 ## Verified
 
-- [Full candidate CI](https://github.com/omacom/try-omarchy-windows/actions/runs/35469290827)
+- [Full candidate CI](https://github.com/omacom/try-sigmaos-windows/actions/runs/35469290827)
   passed Linux/Windows tests, guest contract checks, the complete guest build and
   a fresh KVM boot. All 157 guest tests passed locally with native GTK enabled.
 - The exact rebuilt guest passed a five-boot sequence: v19 seed, upgrade,
@@ -73,7 +73,7 @@ Compatibility 29 supersedes the earlier v20 images.
   Authenticode and the signed update metadata matched the production public key.
   This diagnostic launcher identifies as v19. Its app code is unchanged in #136.
 - The final v20 signing check from `98cce48131f1b0efa057c46d560a63cbb1bbfa3e`
-  passed in [run 35470601017](https://github.com/omacom/try-omarchy-windows/actions/runs/35470601017).
+  passed in [run 35470601017](https://github.com/omacom/try-sigmaos-windows/actions/runs/35470601017).
   Windows verified Authenticode and version `v0.0.20-preview`; the update metadata
   signature matched the production key. The signed launcher reached the GPU
   desktop, captured 30 distinct camera frames, and delivered a native file drop
@@ -105,7 +105,7 @@ Normal use is accepted; headphone switching has no separate explicit confirmatio
 This does not count as sleep/wake acceptance for v1.
 
 The correction merged as `e1341df`; `98cce48` pins the accepted payload. Final
-signed v20 acceptance passed. [Publication run 35470832033](https://github.com/omacom/try-omarchy-windows/actions/runs/35470832033)
+signed v20 acceptance passed. [Publication run 35470832033](https://github.com/omacom/try-sigmaos-windows/actions/runs/35470832033)
 passed Windows race tests, signing, payload verification, tagged and Latest
 downloads, and both signed update feeds through the current and legacy repository
 URLs. The public manifest matches the embedded pin. Both public metadata signatures

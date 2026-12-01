@@ -12,7 +12,7 @@ renderer = (args.source / 'src/vrend/vrend_renderer.c').read_text(encoding='utf-
 shader = (args.source / 'src/vrend/vrend_shader.c').read_text(encoding='utf-8')
 
 # The switch is read once at init, next to the other runtime switches.
-init_start = renderer.index('const char *ssbo_glsl430 = getenv("TRYOMARCHY_SSBO_GLSL430");')
+init_start = renderer.index('const char *ssbo_glsl430 = getenv("TRYSIGMAOS_SSBO_GLSL430");')
 init = renderer[init_start:renderer.index(';', renderer.index('vrend_state.ssbo_glsl430 =', init_start)) + 1]
 assert 'grctx->shader_cfg.ssbo_glsl430 = vrend_state.ssbo_glsl430;' in renderer
 
@@ -124,7 +124,7 @@ int main(void)
     return 0;
 }
 '''
-with tempfile.TemporaryDirectory(prefix='tryomarchy-ssbo-glsl430-') as temporary:
+with tempfile.TemporaryDirectory(prefix='trysigmaos-ssbo-glsl430-') as temporary:
     test = Path(temporary)
     (test / 'test.c').write_text(harness, encoding='utf-8')
     binary = test / 'test.exe'

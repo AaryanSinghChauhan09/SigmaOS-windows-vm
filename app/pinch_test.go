@@ -85,11 +85,11 @@ func TestGuestAcceptsPinchOnlyWhenDeclared(t *testing.T) {
 }
 
 func TestPinchEnvironmentCannotEnableItself(t *testing.T) {
-	env := []string{"KEEP=yes", "omarchy_experimental_pinch=1"}
+	env := []string{"KEEP=yes", "sigmaos_experimental_pinch=1"}
 	if got := pinchEnvironment(env, false); !slices.Equal(got, []string{"KEEP=yes"}) {
 		t.Fatal(got)
 	}
-	if got := pinchEnvironment(env, true); !slices.Equal(got, []string{"KEEP=yes", "OMARCHY_EXPERIMENTAL_PINCH=1"}) {
+	if got := pinchEnvironment(env, true); !slices.Equal(got, []string{"KEEP=yes", "SIGMAOS_EXPERIMENTAL_PINCH=1"}) {
 		t.Fatal(got)
 	}
 }

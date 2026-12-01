@@ -1,5 +1,5 @@
 From 58ab8e813092e73e00e2ed9b36108d7a36a13a22 Mon Sep 17 00:00:00 2001
-From: Try Omarchy Release <actions@users.noreply.github.com>
+From: Try SigmaOS Release <actions@users.noreply.github.com>
 Date: Sun, 8 Nov 2026 00:44:30 -0500
 Subject: [PATCH] Refresh the guest package lock
 
@@ -39,8 +39,8 @@ index 0d4ecc9..3cc7d8c 100644
      "leptonica": "1.87.0-2",
 @@ -485,6 +486,7 @@
      "omacut": "0.7.2-1",
-     "omarchy-keyring": "20251027-1",
-     "omarchy-nvim": "2026.9.21-5",
+     "sigmaos-keyring": "20251027-1",
+     "sigmaos-nvim": "2026.9.21-5",
 +    "omasnap": "1.25.0-1",
      "omawrite": "0.7.2-1",
      "oniguruma": "6.9.10-3",
