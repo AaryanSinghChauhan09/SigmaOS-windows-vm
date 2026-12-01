@@ -663,8 +663,8 @@ index 0000000..026967f
 +  // JSONC menu definitions. The shell parses both at startup and merges
 +  // the user file on top of the defaults, so the keybind → IPC → visible
 +  // path doesn't have to shell out to bash + jq on every open.
-+  property string defaultMenuPath: omarchyPath + "/default/omarchy/omarchy-menu.jsonc"
-+  property string userMenuPath: Quickshell.env("HOME") + "/.config/omarchy/extensions/omarchy-menu.jsonc"
++  property string defaultMenuPath: omarchyPath + "/default/omarchy/sigmaos-menu.jsonc"
++  property string userMenuPath: Quickshell.env("HOME") + "/.config/omarchy/extensions/sigmaos-menu.jsonc"
 +  property var defaultMenuItems: []
 +  property var userMenuItems: []
 +  property bool opened: false
@@ -1533,7 +1533,7 @@ index 0000000..026967f
 +  }
 +
 +  // The JSONC sources are watched so live edits to the default file (or the
-+  // user extension at ~/.config/omarchy/extensions/omarchy-menu.jsonc) take
++  // user extension at ~/.config/omarchy/extensions/sigmaos-menu.jsonc) take
 +  // effect without restarting the shell.
 +  FileView {
 +    id: defaultMenuFile
@@ -1635,7 +1635,7 @@ index 0000000..026967f
 +    visible: root.opened && root.rowsLoaded
 +    anchors { top: true; bottom: true; left: true; right: true }
 +    color: "transparent"
-+    WlrLayershell.namespace: "omarchy-menu"
++    WlrLayershell.namespace: "sigmaos-menu"
 +    WlrLayershell.layer: WlrLayer.Overlay
 +    WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 +    exclusionMode: ExclusionMode.Ignore
@@ -2096,8 +2096,8 @@ index 0000000..67db16e
 +  // JSONC menu definitions. The shell parses both at startup and merges
 +  // the user file on top of the defaults, so the keybind → IPC → visible
 +  // path doesn't have to shell out to bash + jq on every open.
-+  property string defaultMenuPath: omarchyPath + "/default/omarchy/omarchy-menu.jsonc"
-+  property string userMenuPath: Quickshell.env("HOME") + "/.config/omarchy/extensions/omarchy-menu.jsonc"
++  property string defaultMenuPath: omarchyPath + "/default/omarchy/sigmaos-menu.jsonc"
++  property string userMenuPath: Quickshell.env("HOME") + "/.config/omarchy/extensions/sigmaos-menu.jsonc"
 +  property var defaultMenuItems: []
 +  property var userMenuItems: []
 +  property bool opened: false
@@ -2966,7 +2966,7 @@ index 0000000..67db16e
 +  }
 +
 +  // The JSONC sources are watched so live edits to the default file (or the
-+  // user extension at ~/.config/omarchy/extensions/omarchy-menu.jsonc) take
++  // user extension at ~/.config/omarchy/extensions/sigmaos-menu.jsonc) take
 +  // effect without restarting the shell.
 +  FileView {
 +    id: defaultMenuFile
@@ -3068,7 +3068,7 @@ index 0000000..67db16e
 +    visible: root.opened && root.rowsLoaded
 +    anchors { top: true; bottom: true; left: true; right: true }
 +    color: "transparent"
-+    WlrLayershell.namespace: "omarchy-menu"
++    WlrLayershell.namespace: "sigmaos-menu"
 +    WlrLayershell.layer: WlrLayer.Overlay
 +    WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 +    exclusionMode: ExclusionMode.Ignore
@@ -4632,8 +4632,8 @@ index 0000000..044d4bb
 +  // JSONC menu definitions. The shell parses both at startup and merges
 +  // the user file on top of the defaults, so the keybind → IPC → visible
 +  // path doesn't have to shell out to bash + jq on every open.
-+  property string defaultMenuPath: omarchyPath + "/default/omarchy/omarchy-menu.jsonc"
-+  property string userMenuPath: Quickshell.env("HOME") + "/.config/omarchy/extensions/omarchy-menu.jsonc"
++  property string defaultMenuPath: omarchyPath + "/default/omarchy/sigmaos-menu.jsonc"
++  property string userMenuPath: Quickshell.env("HOME") + "/.config/omarchy/extensions/sigmaos-menu.jsonc"
 +  property var defaultMenuItems: []
 +  property var userMenuItems: []
 +  property bool opened: false
@@ -5502,7 +5502,7 @@ index 0000000..044d4bb
 +  }
 +
 +  // The JSONC sources are watched so live edits to the default file (or the
-+  // user extension at ~/.config/omarchy/extensions/omarchy-menu.jsonc) take
++  // user extension at ~/.config/omarchy/extensions/sigmaos-menu.jsonc) take
 +  // effect without restarting the shell.
 +  FileView {
 +    id: defaultMenuFile
@@ -5604,7 +5604,7 @@ index 0000000..044d4bb
 +    visible: root.opened && root.rowsLoaded
 +    anchors { top: true; bottom: true; left: true; right: true }
 +    color: "transparent"
-+    WlrLayershell.namespace: "omarchy-menu"
++    WlrLayershell.namespace: "sigmaos-menu"
 +    WlrLayershell.layer: WlrLayer.Overlay
 +    WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 +    exclusionMode: ExclusionMode.Ignore
@@ -6811,8 +6811,8 @@ index 0000000..1d62027
 +  // JSONC menu definitions. The shell parses both at startup and merges
 +  // the user file on top of the defaults, so the keybind → IPC → visible
 +  // path doesn't have to shell out to bash + jq on every open.
-+  property string defaultMenuPath: omarchyPath + "/default/omarchy/omarchy-menu.jsonc"
-+  property string userMenuPath: Quickshell.env("HOME") + "/.config/omarchy/extensions/omarchy-menu.jsonc"
++  property string defaultMenuPath: omarchyPath + "/default/omarchy/sigmaos-menu.jsonc"
++  property string userMenuPath: Quickshell.env("HOME") + "/.config/omarchy/extensions/sigmaos-menu.jsonc"
 +  property var defaultMenuItems: []
 +  property var userMenuItems: []
 +  property bool opened: false
@@ -7681,7 +7681,7 @@ index 0000000..1d62027
 +  }
 +
 +  // The JSONC sources are watched so live edits to the default file (or the
-+  // user extension at ~/.config/omarchy/extensions/omarchy-menu.jsonc) take
++  // user extension at ~/.config/omarchy/extensions/sigmaos-menu.jsonc) take
 +  // effect without restarting the shell.
 +  FileView {
 +    id: defaultMenuFile
@@ -7783,7 +7783,7 @@ index 0000000..1d62027
 +    visible: root.opened && root.rowsLoaded
 +    anchors { top: true; bottom: true; left: true; right: true }
 +    color: "transparent"
-+    WlrLayershell.namespace: "omarchy-menu"
++    WlrLayershell.namespace: "sigmaos-menu"
 +    WlrLayershell.layer: WlrLayer.Overlay
 +    WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 +    exclusionMode: ExclusionMode.Ignore
