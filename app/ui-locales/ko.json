@@ -7,7 +7,7 @@
   "update.notice.download_failed": "Try SigmaOS가 SigmaOS 시스템 업데이트를 다운로드하지 못했습니다. github.com 연결을 확인하세요. 다음에 SigmaOS를 시작할 때 다시 시도합니다.",
   "update.restart.confirm": "SigmaOS를 종료하고 다시 시작하여 확인된 업데이트를 적용할까요? 먼저 작업을 저장하세요.",
   "about.title": "Try SigmaOS 정보",
-  "about.body": "Try SigmaOS {version}\n\nWindows에서 SigmaOS 데스크톱을 실행합니다. SigmaOS를 정상 종료하면 파일이 유지됩니다.\n\n@martiano가 처음 만들었고 Omacom이 관리합니다.\n\n웹사이트: {website}\n소스, 도움말, 문제 신고: {source}\n\nMIT 라이선스로 공개된 오픈 소스입니다. SigmaOS, Arch Linux, QEMU로 만들었습니다.\n\n런처 업데이트와 Linux 업데이트는 별개입니다. Linux 패키지와 SigmaOS는 데스크톱 안에서 Update > SigmaOS로 업데이트하세요.",
+  "about.body": "Try SigmaOS {version}\n\nWindows에서 SigmaOS 데스크톱을 실행합니다. SigmaOS를 정상 종료하면 파일이 유지됩니다.\n\n@martiano가 처음 만들었고 AaryanSinghChauhan09이 관리합니다.\n\n웹사이트: {website}\n소스, 도움말, 문제 신고: {source}\n\nMIT 라이선스로 공개된 오픈 소스입니다. SigmaOS, Arch Linux, QEMU로 만들었습니다.\n\n런처 업데이트와 Linux 업데이트는 별개입니다. Linux 패키지와 SigmaOS는 데스크톱 안에서 Update > SigmaOS로 업데이트하세요.",
   "about.check_updates": "런처 업데이트 확인",
   "about.open_website": "Try SigmaOS 웹사이트 열기",
   "about.open_support": "소스 및 지원 페이지 열기",

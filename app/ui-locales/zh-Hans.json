@@ -7,7 +7,7 @@
   "update.notice.download_failed": "Try SigmaOS 无法下载 SigmaOS 系统更新。请检查与 github.com 的连接；下次启动 SigmaOS 时会再次尝试。",
   "update.restart.confirm": "关闭 SigmaOS 并重启以应用已验证的更新吗？请先保存正在进行的工作。",
   "about.title": "关于 Try SigmaOS",
-  "about.body": "Try SigmaOS {version}\n\n在 Windows 上运行 SigmaOS 桌面环境。正常关闭 SigmaOS 后，保存在其中的文件仍会保留，下次启动可继续使用。\n\n最初由 @martiano 创建。由 Omacom 维护。\n\n网站：{website}\n源代码、帮助和问题反馈：{source}\n\n本项目基于 MIT 许可证开源，使用 SigmaOS、Arch Linux 和 QEMU 构建。\n\n启动器更新与 Linux 更新相互独立。Linux 软件包和 SigmaOS 请在桌面环境中使用“Update > SigmaOS”。",
+  "about.body": "Try SigmaOS {version}\n\n在 Windows 上运行 SigmaOS 桌面环境。正常关闭 SigmaOS 后，保存在其中的文件仍会保留，下次启动可继续使用。\n\n最初由 @martiano 创建。由 AaryanSinghChauhan09 维护。\n\n网站：{website}\n源代码、帮助和问题反馈：{source}\n\n本项目基于 MIT 许可证开源，使用 SigmaOS、Arch Linux 和 QEMU 构建。\n\n启动器更新与 Linux 更新相互独立。Linux 软件包和 SigmaOS 请在桌面环境中使用“Update > SigmaOS”。",
   "about.check_updates": "检查启动器更新",
   "about.open_website": "打开 Try SigmaOS 网站",
   "about.open_support": "打开源代码与支持页面",

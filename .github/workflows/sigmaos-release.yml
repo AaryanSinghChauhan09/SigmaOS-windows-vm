@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   upgrade:
-    if: github.repository == 'omacom/try-omarchy-windows'
+    if: github.repository == 'AaryanSinghChauhan09/try-sigmaos-windows'
     runs-on: ubuntu-latest
     timeout-minutes: 240
     steps:

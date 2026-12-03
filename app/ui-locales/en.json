@@ -7,7 +7,7 @@
   "update.notice.download_failed": "Try SigmaOS could not download the SigmaOS system update. Check your connection to github.com; it will try again the next time SigmaOS starts.",
   "update.restart.confirm": "Shut down SigmaOS and restart to apply the verified update? Save your work first.",
   "about.title": "About Try SigmaOS",
-  "about.body": "Try SigmaOS {version}\n\nRun the SigmaOS desktop on Windows. Your files persist between sessions.\n\nOriginally created by @martiano. Maintained under Omacom.\n\nWebsite: {website}\nSource, help and issue reporting: {source}\n\nOpen source under the MIT License. Built with SigmaOS, Arch Linux and QEMU.\n\nLauncher updates and Linux updates are separate. For Linux packages and SigmaOS, use Update > SigmaOS inside the desktop.",
+  "about.body": "Try SigmaOS {version}\n\nRun the SigmaOS desktop on Windows. Your files persist between sessions.\n\nOriginally created by @martiano. Maintained under AaryanSinghChauhan09.\n\nWebsite: {website}\nSource, help and issue reporting: {source}\n\nOpen source under the MIT License. Built with SigmaOS, Arch Linux and QEMU.\n\nLauncher updates and Linux updates are separate. For Linux packages and SigmaOS, use Update > SigmaOS inside the desktop.",
   "about.check_updates": "Check for launcher updates",
   "about.open_website": "Open Try SigmaOS website",
   "about.open_support": "Open source and support",
