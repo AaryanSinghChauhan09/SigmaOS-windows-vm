@@ -154,7 +154,7 @@ jobs:
       RELEASE_TAG: ${{ inputs.release_tag }}
       # Keep the redirected legacy URL for the first release after transfer so
       # v0.0.7 can authenticate and install its bridge update.
-      UPDATE_RELEASE_REPOSITORY: tsouth89/try-sigmaos-windows
+      UPDATE_RELEASE_REPOSITORY: tsouth89/try-omarchy-windows
       TRYSIGMAOS_UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
     steps:
       - name: Check out source
@@ -247,7 +247,7 @@ jobs:
       AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
       AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
       # Change this to AaryanSinghChauhan09/sigmaos-win after the bridge release is public.
-      UPDATE_RELEASE_REPOSITORY: tsouth89/try-sigmaos-windows
+      UPDATE_RELEASE_REPOSITORY: tsouth89/try-omarchy-windows
       TRYSIGMAOS_UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
     steps:
       - name: Check out source
@@ -396,7 +396,7 @@ jobs:
         shell: pwsh
         run: |
           scripts/release/verify-public.ps1 -Tag $env:RELEASE_TAG
-          scripts/release/verify-public.ps1 -Tag $env:RELEASE_TAG -Repository tsouth89/try-sigmaos-windows
+          scripts/release/verify-public.ps1 -Tag $env:RELEASE_TAG -Repository tsouth89/try-omarchy-windows
 
       - name: Promote newer releases without replacing stable with preview
         id: promote
@@ -420,4 +420,4 @@ jobs:
         shell: pwsh
         run: |
           scripts/release/verify-public.ps1 -Tag $env:RELEASE_TAG -Latest
-          scripts/release/verify-public.ps1 -Tag $env:RELEASE_TAG -Latest -Repository tsouth89/try-sigmaos-windows
+          scripts/release/verify-public.ps1 -Tag $env:RELEASE_TAG -Latest -Repository tsouth89/try-omarchy-windows

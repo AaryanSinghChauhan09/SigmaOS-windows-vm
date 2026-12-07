@@ -62,5 +62,5 @@ func hostArchUnsupportedReason() string {
 // intelAMDOnlyMessage is the honest version of the ARM64 story: nothing on
 // the machine is broken or misconfigured - the hardware line sits elsewhere.
 func intelAMDOnlyMessage(detail string) string {
-	return uiTextWith("arch.unsupported", map[string]string{"detail": detail, "url": "https://github.com/omacom/try-sigmaos-windows/issues"})
+	return uiTextWith("arch.unsupported", map[string]string{"detail": detail, "url": "https://github.com/AaryanSinghChauhan09/SigmaOS-windows-vm/issues"})
 }

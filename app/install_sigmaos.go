@@ -14,7 +14,7 @@ import (
 const (
 	importCommand     = "curl -fsSL https://trysigmaos.com/import | bash"
 	dualBootGuideURL  = "https://learn.omacom.io/2/the-sigmaos-manual/120/dual-boot-install"
-	migrationGuideURL = "https://github.com/omacom/try-sigmaos-windows/blob/master/docs/MIGRATION.md"
+	migrationGuideURL = "https://github.com/AaryanSinghChauhan09/SigmaOS-windows-vm/blob/master/docs/MIGRATION.md"
 	exportGuideURL    = migrationGuideURL + "#replacing-windows-or-moving-to-another-computer"
 )
 

@@ -114,7 +114,7 @@ def validate_and_ready(repo, pr, branch, sha, lock_ok=True):
 
 def main():
     repo = os.environ["GITHUB_REPOSITORY"]
-    if repo != "omacom/try-sigmaos-windows":
+    if repo != "omacom/try-omarchy-windows":
         raise RuntimeError("Run this workflow in the upstream repository")
     release = gh("api", f"repos/{UPSTREAM}/releases/latest")
     tag = release["tag_name"]

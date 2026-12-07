@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   upgrade:
-    if: github.repository == 'AaryanSinghChauhan09/try-sigmaos-windows'
+    if: github.repository == 'AaryanSinghChauhan09/SigmaOS-windows-vm'
     runs-on: ubuntu-latest
     timeout-minutes: 240
     steps:

@@ -9,7 +9,7 @@ import (
 	"time"
 )
 
-const projectURL = "https://github.com/omacom/try-sigmaos-windows"
+const projectURL = "https://github.com/AaryanSinghChauhan09/SigmaOS-windows-vm"
 const websiteURL = "https://trysigmaos.com"
 
 func runAbout() {

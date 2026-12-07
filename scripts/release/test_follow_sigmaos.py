@@ -124,7 +124,7 @@ class MergeGateTests(unittest.TestCase):
 
 class IdempotenceTests(unittest.TestCase):
     def test_existing_proposal_is_never_overwritten(self):
-        with patch.dict(follow.os.environ, {"GITHUB_REPOSITORY": "omacom/try-sigmaos-windows"}), patch.object(
+        with patch.dict(follow.os.environ, {"GITHUB_REPOSITORY": "omacom/try-omarchy-windows"}), patch.object(
             follow, "gh", side_effect=[{"tag_name": "v4.5.0"}, [{"url": "existing-pr", "state": "CLOSED"}]]
         ), patch.object(follow, "run") as run, patch.object(follow, "summary"):
             follow.main()
@@ -132,14 +132,14 @@ class IdempotenceTests(unittest.TestCase):
 
     def test_fork_pr_with_same_branch_name_is_ignored(self):
         fork_pr = [{"url": "fork-pr", "state": "CLOSED", "isCrossRepository": True}]
-        with patch.dict(follow.os.environ, {"GITHUB_REPOSITORY": "omacom/try-sigmaos-windows"}), patch.object(
+        with patch.dict(follow.os.environ, {"GITHUB_REPOSITORY": "omacom/try-omarchy-windows"}), patch.object(
             follow, "gh", side_effect=[{"tag_name": "v4.5.0"}, fork_pr]
         ), patch.object(follow, "run", return_value="abc\trefs/heads/sigmaos-release/v4.5.0") as run, patch.object(follow, "summary"):
             follow.main()
         run.assert_called_once_with("git", "ls-remote", "--heads", "origin", "refs/heads/sigmaos-release/v4.5.0")
 
     def test_leftover_branch_without_pr_is_not_pushed_again(self):
-        with patch.dict(follow.os.environ, {"GITHUB_REPOSITORY": "omacom/try-sigmaos-windows"}), patch.object(
+        with patch.dict(follow.os.environ, {"GITHUB_REPOSITORY": "omacom/try-omarchy-windows"}), patch.object(
             follow, "gh", side_effect=[{"tag_name": "v4.5.0"}, []]
         ), patch.object(follow, "run", return_value="abc\trefs/heads/sigmaos-release/v4.5.0") as run, patch.object(follow, "summary") as summary:
             follow.main()
@@ -147,7 +147,7 @@ class IdempotenceTests(unittest.TestCase):
         self.assertIn("already exists without a PR", summary.call_args.args[0])
 
     def test_forks_cannot_publish_or_merge(self):
-        with patch.dict(follow.os.environ, {"GITHUB_REPOSITORY": "fork/try-sigmaos-windows"}), patch.object(follow, "gh") as gh:
+        with patch.dict(follow.os.environ, {"GITHUB_REPOSITORY": "fork/try-omarchy-windows"}), patch.object(follow, "gh") as gh:
             with self.assertRaises(RuntimeError):
                 follow.main()
         gh.assert_not_called()

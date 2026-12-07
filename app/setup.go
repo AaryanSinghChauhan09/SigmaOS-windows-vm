@@ -31,7 +31,7 @@ import (
 //     still win, so nothing already set up changes behavior.
 
 const (
-	legacyRuntimeRelease  = "https://github.com/tsouth89/try-sigmaos-windows/releases/download/v0.0.6-preview"
+	legacyRuntimeRelease  = "https://github.com/tsouth89/try-omarchy-windows/releases/download/v0.0.6-preview"
 	legacyRuntimeManifest = "83f4a9cda6ee621c1e3ed756282aed18ca4dc719524d269ea6bbb76ff102229a"
 	legacyRuntimeArchive  = "bc4575388cb81caf2c55960d25484177253fc60a4c4faa58c30e884555d076c8"
 )

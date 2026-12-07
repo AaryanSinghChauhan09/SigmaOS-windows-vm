@@ -51,7 +51,7 @@ func registerUninstallEntry(target, dir string) error {
 		"InstallLocation": dir,
 		"DisplayIcon":     target + ",0",
 		"UninstallString": uninstallCommand(target, dir),
-		"URLInfoAbout":    "https://github.com/omacom/try-sigmaos-windows",
+		"URLInfoAbout":    "https://github.com/AaryanSinghChauhan09/SigmaOS-windows-vm",
 		"InstallDate":     time.Now().Format("20060102"),
 	}
 	for name, value := range values {
