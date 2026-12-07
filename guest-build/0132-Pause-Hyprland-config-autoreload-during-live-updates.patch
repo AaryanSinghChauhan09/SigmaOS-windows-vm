@@ -4,9 +4,9 @@ Date: Mon, 5 Oct 2026 00:06:17 -0400
 Subject: [PATCH] Keep live update autoreload hooks best effort
 
 ---
- .../hooks/00-try-sigmaos-live-update.hook     |  10 +
- .../hooks/zz-try-sigmaos-live-update.hook     |  10 +
- .../usr/local/lib/try-sigmaos/live-update     | 193 ++++++++++++++++++
+ .../hooks/00-try-omarchy-live-update.hook     |  10 +
+ .../hooks/zz-try-omarchy-live-update.hook     |  10 +
+ .../usr/local/lib/try-omarchy/live-update     | 193 ++++++++++++++++++
  guest/scripts/finalize-rootfs.sh              |   6 +-
  guest/tests/test_battery_details.py           |   2 +-
  guest/tests/test_compositor_health.py         |   2 +-
@@ -17,48 +17,48 @@ Subject: [PATCH] Keep live update autoreload hooks best effort
  guest/tests/test_windows_volume_sync.py       |   2 +-
  guest/tests/verify.py                         |   2 +-
  12 files changed, 413 insertions(+), 8 deletions(-)
- create mode 100644 guest/factory-overlay/etc/pacman.d/hooks/00-try-sigmaos-live-update.hook
- create mode 100644 guest/factory-overlay/etc/pacman.d/hooks/zz-try-sigmaos-live-update.hook
- create mode 100755 guest/factory-overlay/usr/local/lib/try-sigmaos/live-update
+ create mode 100644 guest/factory-overlay/etc/pacman.d/hooks/00-try-omarchy-live-update.hook
+ create mode 100644 guest/factory-overlay/etc/pacman.d/hooks/zz-try-omarchy-live-update.hook
+ create mode 100755 guest/factory-overlay/usr/local/lib/try-omarchy/live-update
  create mode 100644 guest/tests/test_live_update.py
 
-diff --git a/guest/factory-overlay/etc/pacman.d/hooks/00-try-sigmaos-live-update.hook b/guest/factory-overlay/etc/pacman.d/hooks/00-try-sigmaos-live-update.hook
+diff --git a/guest/factory-overlay/etc/pacman.d/hooks/00-try-omarchy-live-update.hook b/guest/factory-overlay/etc/pacman.d/hooks/00-try-omarchy-live-update.hook
 new file mode 100644
 index 0000000..a1a1ef5
 --- /dev/null
-+++ b/guest/factory-overlay/etc/pacman.d/hooks/00-try-sigmaos-live-update.hook
++++ b/guest/factory-overlay/etc/pacman.d/hooks/00-try-omarchy-live-update.hook
 @@ -0,0 +1,10 @@
 +[Trigger]
 +Operation = Install
 +Operation = Upgrade
 +Type = Path
-+Target = usr/share/sigmaos/*
++Target = usr/share/omarchy/*
 +
 +[Action]
 +Description = Pause Hyprland config autoreload
 +When = PreTransaction
-+Exec = /usr/local/lib/try-sigmaos/live-update pre
-diff --git a/guest/factory-overlay/etc/pacman.d/hooks/zz-try-sigmaos-live-update.hook b/guest/factory-overlay/etc/pacman.d/hooks/zz-try-sigmaos-live-update.hook
++Exec = /usr/local/lib/try-omarchy/live-update pre
+diff --git a/guest/factory-overlay/etc/pacman.d/hooks/zz-try-omarchy-live-update.hook b/guest/factory-overlay/etc/pacman.d/hooks/zz-try-omarchy-live-update.hook
 new file mode 100644
 index 0000000..1b298d6
 --- /dev/null
-+++ b/guest/factory-overlay/etc/pacman.d/hooks/zz-try-sigmaos-live-update.hook
++++ b/guest/factory-overlay/etc/pacman.d/hooks/zz-try-omarchy-live-update.hook
 @@ -0,0 +1,10 @@
 +[Trigger]
 +Operation = Install
 +Operation = Upgrade
 +Type = Path
-+Target = usr/share/sigmaos/*
++Target = usr/share/omarchy/*
 +
 +[Action]
 +Description = Restore Hyprland config autoreload
 +When = PostTransaction
-+Exec = /usr/local/lib/try-sigmaos/live-update post
-diff --git a/guest/factory-overlay/usr/local/lib/try-sigmaos/live-update b/guest/factory-overlay/usr/local/lib/try-sigmaos/live-update
++Exec = /usr/local/lib/try-omarchy/live-update post
+diff --git a/guest/factory-overlay/usr/local/lib/try-omarchy/live-update b/guest/factory-overlay/usr/local/lib/try-omarchy/live-update
 new file mode 100755
 index 0000000..3f4c4b9
 --- /dev/null
-+++ b/guest/factory-overlay/usr/local/lib/try-sigmaos/live-update
++++ b/guest/factory-overlay/usr/local/lib/try-omarchy/live-update
 @@ -0,0 +1,193 @@
 +#!/usr/bin/python3 -I
 +"""Keep every running Hyprland config intact across pacman extraction."""
@@ -72,7 +72,7 @@ index 0000000..3f4c4b9
 +import sys
 +import time
 +
-+STATE = Path('/run/try-sigmaos/live-update')
++STATE = Path('/run/try-omarchy/live-update')
 +OPTION = 'misc:disable_autoreload'
 +
 +
@@ -215,7 +215,7 @@ index 0000000..3f4c4b9
 +            # Outside pacman's process group: killing the updater or pacman
 +            # cannot kill the cleanup worker along with the transaction.
 +            run('/usr/bin/systemd-run', '--quiet', '--collect',
-+                '--service-type=exec', f'--unit=try-sigmaos-live-update-{pid}-{started}',
++                '--service-type=exec', f'--unit=try-omarchy-live-update-{pid}-{started}',
 +                '/usr/bin/python3', '-I', str(Path(__file__).resolve()),
 +                'watch', str(pid), started, str(state))
 +            launched = True
@@ -230,7 +230,7 @@ index 0000000..3f4c4b9
 +                if launched:
 +                    wait(state, 'done', seconds=30)
 +            except Exception as cleanup_error:
-+                print(f'Try SigmaOS live update: cleanup: {cleanup_error}', file=sys.stderr)
++                print(f'Try Omarchy live update: cleanup: {cleanup_error}', file=sys.stderr)
 +            raise
 +    elif sys.argv[1] == 'post':
 +        if state.is_dir():
@@ -246,7 +246,7 @@ index 0000000..3f4c4b9
 +    try:
 +        main()
 +    except Exception as error:
-+        print(f'Try SigmaOS live update: {error}; package update will continue', file=sys.stderr)
++        print(f'Try Omarchy live update: {error}; package update will continue', file=sys.stderr)
 +        return 0 if sys.argv[1:2] in (['pre'], ['post']) else 1
 +    return 0
 +
@@ -257,24 +257,24 @@ diff --git a/guest/scripts/finalize-rootfs.sh b/guest/scripts/finalize-rootfs.sh
 index aebeca9..5ab94a1 100755
 --- a/guest/scripts/finalize-rootfs.sh
 +++ b/guest/scripts/finalize-rootfs.sh
-@@ -73,6 +73,9 @@ version = subprocess.check_output(["pacman", "-Q", "try-sigmaos-runtime"], text=
+@@ -73,6 +73,9 @@ version = subprocess.check_output(["pacman", "-Q", "try-omarchy-runtime"], text=
  UPDATE_MANIFEST
  
  compat_paths=(
-+  usr/local/lib/try-sigmaos/live-update
-+  etc/pacman.d/hooks/00-try-sigmaos-live-update.hook
-+  etc/pacman.d/hooks/zz-try-sigmaos-live-update.hook
-   usr/local/bin/sigmaos-native-nightlight
-   usr/local/share/try-sigmaos/nightlight.frag
-   usr/local/lib/try-sigmaos/install-nightlight
-@@ -235,7 +238,8 @@ tar -C / -cf /usr/share/try-sigmaos/compat-overlay.tar "${compat_paths[@]}"
++  usr/local/lib/try-omarchy/live-update
++  etc/pacman.d/hooks/00-try-omarchy-live-update.hook
++  etc/pacman.d/hooks/zz-try-omarchy-live-update.hook
+   usr/local/bin/omarchy-native-nightlight
+   usr/local/share/try-omarchy/nightlight.frag
+   usr/local/lib/try-omarchy/install-nightlight
+@@ -235,7 +238,8 @@ tar -C / -cf /usr/share/try-omarchy/compat-overlay.tar "${compat_paths[@]}"
  # Revision 51 delivers the VM night-light shader and guarded defaults.
  # Revision 52 repairs popup privacy using the private authentication state.
  # Revision 53 delivers bounded compositor health probes through the agent.
 -compat_revision=53
 +# Revision 54 pauses config autoreload during live package updates.
 +compat_revision=54
- printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-sigmaos/compat-version
+ printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-omarchy/compat-version
  
  # Fail the build if DKMS or networking modules were not packaged for this kernel.
 diff --git a/guest/tests/test_battery_details.py b/guest/tests/test_battery_details.py
@@ -287,8 +287,8 @@ index b4beb68..2a677db 100644
          finalize = (GUEST / "scripts/finalize-rootfs.sh").read_text()
 -        self.assertIn("compat_revision=53", finalize)
 +        self.assertIn("compat_revision=54", finalize)
-         self.assertIn("usr/src/try-sigmaos-battery-1.1.0", finalize)
-         self.assertIn("usr/local/lib/try-sigmaos/update-battery-dkms", finalize)
+         self.assertIn("usr/src/try-omarchy-battery-1.1.0", finalize)
+         self.assertIn("usr/local/lib/try-omarchy/update-battery-dkms", finalize)
          self.assertIn('PACKAGE_VERSION="1.1.0"', (MODULE_SOURCE.parent / "dkms.conf").read_text())
 diff --git a/guest/tests/test_compositor_health.py b/guest/tests/test_compositor_health.py
 index 3c1411a..f93f9e2 100644
@@ -301,7 +301,7 @@ index 3c1411a..f93f9e2 100644
 -        self.assertIn('compat_revision=53', finalizer)
 +        self.assertIn('compat_revision=54', finalizer)
          for name in ['agent', 'compositor-health']:
-             self.assertIn('  usr/local/lib/try-sigmaos/' + name, finalizer)
+             self.assertIn('  usr/local/lib/try-omarchy/' + name, finalizer)
          self.assertTrue(HELPER.stat().st_mode & 0o111)
 diff --git a/guest/tests/test_guest_qol.py b/guest/tests/test_guest_qol.py
 index f6bbe85..78b36c6 100644
@@ -313,9 +313,9 @@ index f6bbe85..78b36c6 100644
          paths = finalize.split("compat_paths=(", 1)[1].split(")", 1)[0]
 -        self.assertIn("compat_revision=53", finalize)
 +        self.assertIn("compat_revision=54", finalize)
-         for path in ("usr/local/bin/sigmaos-native-screensaver-text", "usr/local/lib/try-sigmaos/install-guest-qol", "usr/share/try-sigmaos/guest-qol", "usr/local/bin/sigmaos-windows-audio-bridge"):
+         for path in ("usr/local/bin/omarchy-native-screensaver-text", "usr/local/lib/try-omarchy/install-guest-qol", "usr/share/try-omarchy/guest-qol", "usr/local/bin/omarchy-windows-audio-bridge"):
              self.assertIn(path, paths)
-         self.assertNotIn("etc/fonts/conf.d/30-try-sigmaos.conf", paths)
+         self.assertNotIn("etc/fonts/conf.d/30-try-omarchy.conf", paths)
 diff --git a/guest/tests/test_live_update.py b/guest/tests/test_live_update.py
 new file mode 100644
 index 0000000..c8bb26b
@@ -334,7 +334,7 @@ index 0000000..c8bb26b
 +from unittest.mock import patch
 +
 +GUEST = Path(__file__).resolve().parents[1]
-+HELPER = GUEST / 'factory-overlay/usr/local/lib/try-sigmaos/live-update'
++HELPER = GUEST / 'factory-overlay/usr/local/lib/try-omarchy/live-update'
 +loader = importlib.machinery.SourceFileLoader('live_update', str(HELPER))
 +spec = importlib.util.spec_from_loader(loader.name, loader)
 +live = importlib.util.module_from_spec(spec)
@@ -501,11 +501,11 @@ index 0000000..c8bb26b
 +    def test_delivery_and_best_effort_hook(self):
 +        finalizer = (GUEST / 'scripts/finalize-rootfs.sh').read_text()
 +        self.assertIn('compat_revision=54', finalizer)
-+        for path in ['usr/local/lib/try-sigmaos/live-update', 'etc/pacman.d/hooks/00-try-sigmaos-live-update.hook', 'etc/pacman.d/hooks/zz-try-sigmaos-live-update.hook']:
++        for path in ['usr/local/lib/try-omarchy/live-update', 'etc/pacman.d/hooks/00-try-omarchy-live-update.hook', 'etc/pacman.d/hooks/zz-try-omarchy-live-update.hook']:
 +            self.assertIn(path, finalizer)
-+        pre = (GUEST / 'factory-overlay/etc/pacman.d/hooks/00-try-sigmaos-live-update.hook').read_text()
++        pre = (GUEST / 'factory-overlay/etc/pacman.d/hooks/00-try-omarchy-live-update.hook').read_text()
 +        self.assertNotIn('AbortOnFail', pre)
-+        self.assertIn('Target = usr/share/sigmaos/*', pre)
++        self.assertIn('Target = usr/share/omarchy/*', pre)
 +
 +
 +if __name__ == '__main__':
@@ -515,8 +515,8 @@ index f9fd719..ac34166 100644
 --- a/guest/tests/test_native_nightlight.py
 +++ b/guest/tests/test_native_nightlight.py
 @@ -214,5 +214,5 @@ class PersistentNightlightTests(unittest.TestCase):
-         catch_up = (self.overlay / 'usr/local/lib/try-sigmaos/catch-up').read_text()
-         for path in ['usr/local/bin/sigmaos-native-nightlight', 'usr/local/share/try-sigmaos/nightlight.frag', 'usr/local/lib/try-sigmaos/install-nightlight', 'usr/share/try-sigmaos/nightlight']:
+         catch_up = (self.overlay / 'usr/local/lib/try-omarchy/catch-up').read_text()
+         for path in ['usr/local/bin/omarchy-native-nightlight', 'usr/local/share/try-omarchy/nightlight.frag', 'usr/local/lib/try-omarchy/install-nightlight', 'usr/share/try-omarchy/nightlight']:
              self.assertIn(path, finalizer)
 -        self.assertIn('compat_revision=53', finalizer)
 +        self.assertIn('compat_revision=54', finalizer)
@@ -528,11 +528,11 @@ index a167e07..a9bab09 100644
 @@ -116,7 +116,7 @@ for (const state of [null, {screensaverStateKnown:false}, {screensaverStateKnown
      def test_compatibility_overlay_and_catch_up_revision(self):
          finalizer = (GUEST / 'scripts/finalize-rootfs.sh').read_text()
-         catch_up = (GUEST / 'factory-overlay/usr/local/lib/try-sigmaos/catch-up').read_text()
+         catch_up = (GUEST / 'factory-overlay/usr/local/lib/try-omarchy/catch-up').read_text()
 -        self.assertIn('compat_revision=53', finalizer)
 +        self.assertIn('compat_revision=54', finalizer)
-         self.assertIn('usr/share/try-sigmaos/notifications', finalizer)
-         self.assertIn('usr/local/lib/try-sigmaos/install-notifications', finalizer)
+         self.assertIn('usr/share/try-omarchy/notifications', finalizer)
+         self.assertIn('usr/local/lib/try-omarchy/install-notifications', finalizer)
          self.assertIn('previous_revision < 52', catch_up)
 diff --git a/guest/tests/test_windows_volume_sync.py b/guest/tests/test_windows_volume_sync.py
 index 6358861..dd75ab4 100644
@@ -544,7 +544,7 @@ index 6358861..dd75ab4 100644
          finalize = (Path(__file__).resolve().parents[1] / "scripts/finalize-rootfs.sh").read_text()
 -        self.assertIn("compat_revision=53", finalize)
 +        self.assertIn("compat_revision=54", finalize)
-         self.assertIn("usr/local/bin/sigmaos-windows-audio-bridge", finalize)
+         self.assertIn("usr/local/bin/omarchy-windows-audio-bridge", finalize)
  
  
 diff --git a/guest/tests/verify.py b/guest/tests/verify.py
@@ -558,8 +558,8 @@ index 7893229..f73d3c9 100755
 -        "compat_revision=53" in finalize_rootfs
 +        "compat_revision=54" in finalize_rootfs
          and "usr/local/bin/mpv" in compat_paths
-         and "usr/share/dkms/modules_to_force_install/try-sigmaos" in compat_paths
-         and "usr/local/lib/try-sigmaos/try-sigmaos-import.pyz" in compat_paths
+         and "usr/share/dkms/modules_to_force_install/try-omarchy" in compat_paths
+         and "usr/local/lib/try-omarchy/try-omarchy-import.pyz" in compat_paths
 -- 
 2.56.0
 

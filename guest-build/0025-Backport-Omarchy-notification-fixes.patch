@@ -1,24 +1,24 @@
 From 1e7622a76d828553149589520a889f764e03045f Mon Sep 17 00:00:00 2001
 From: Tyler South <tsouth2@gmail.com>
 Date: Wed, 2 Sep 2026 21:09:51 -0400
-Subject: [PATCH] Backport SigmaOS notification fixes
+Subject: [PATCH] Backport Omarchy notification fixes
 
 ---
  guest/README.md                               |   6 +
  guest/build.sh                                |   1 +
- .../sigmaos/notification-hover-close.patch    |  37 ++++
- .../sigmaos/notification-screen-privacy.patch | 107 ++++++++++
- guest/scripts/apply-sigmaos-backports.py      | 195 ++++++++++++++++++
+ .../omarchy/notification-hover-close.patch    |  37 ++++
+ .../omarchy/notification-screen-privacy.patch | 107 ++++++++++
+ guest/scripts/apply-omarchy-backports.py      | 195 ++++++++++++++++++
  guest/scripts/write-provenance.py             |  54 ++++-
  guest/spec.json                               |  42 +++-
- guest/tests/test_apply_sigmaos_backports.py   | 140 +++++++++++++
+ guest/tests/test_apply_omarchy_backports.py   | 140 +++++++++++++
  guest/tests/test_write_provenance.py          | 129 ++++++++++++
  guest/tests/verify.py                         |  55 +++++
  10 files changed, 761 insertions(+), 5 deletions(-)
- create mode 100644 guest/patches/sigmaos/notification-hover-close.patch
- create mode 100644 guest/patches/sigmaos/notification-screen-privacy.patch
- create mode 100755 guest/scripts/apply-sigmaos-backports.py
- create mode 100644 guest/tests/test_apply_sigmaos_backports.py
+ create mode 100644 guest/patches/omarchy/notification-hover-close.patch
+ create mode 100644 guest/patches/omarchy/notification-screen-privacy.patch
+ create mode 100755 guest/scripts/apply-omarchy-backports.py
+ create mode 100644 guest/tests/test_apply_omarchy_backports.py
  create mode 100644 guest/tests/test_write_provenance.py
 
 diff --git a/guest/README.md b/guest/README.md
@@ -29,7 +29,7 @@ index 9a40764..1f29e91 100644
  package set. Source repositories, commits, downloads, versions, and hashes are
  reviewed inputs rather than floating build dependencies.
  
-+The SigmaOS shell includes two narrowly scoped fixes reviewed upstream after
++The Omarchy shell includes two narrowly scoped fixes reviewed upstream after
 +4.0.2: notification cards regain their hover-close control, and notification
 +contents stay hidden while the session is locked or showing the screensaver.
 +Each backport pins its patch plus the exact before and after file digests in
@@ -45,16 +45,16 @@ index 558573a..edb24fb 100755
 @@ -219,6 +219,7 @@ while [[ $staged_parent != "$root" ]]; do
  done
  
- "$guest_dir/scripts/materialize-sigmaos.sh" --root "$root" --source "$source_dir" --spec "$spec"
-+python3 "$guest_dir/scripts/apply-sigmaos-backports.py" --root "$root" --spec "$spec"
+ "$guest_dir/scripts/materialize-omarchy.sh" --root "$root" --source "$source_dir" --spec "$spec"
++python3 "$guest_dir/scripts/apply-omarchy-backports.py" --root "$root" --spec "$spec"
  "$guest_dir/scripts/configure-rootfs.sh" --root "$root" --spec "$spec"
- "$guest_dir/scripts/register-sigmaos-runtime.sh" \
+ "$guest_dir/scripts/register-omarchy-runtime.sh" \
    --root "$root" \
-diff --git a/guest/patches/sigmaos/notification-hover-close.patch b/guest/patches/sigmaos/notification-hover-close.patch
+diff --git a/guest/patches/omarchy/notification-hover-close.patch b/guest/patches/omarchy/notification-hover-close.patch
 new file mode 100644
 index 0000000..dfe4efc
 --- /dev/null
-+++ b/guest/patches/sigmaos/notification-hover-close.patch
++++ b/guest/patches/omarchy/notification-hover-close.patch
 @@ -0,0 +1,37 @@
 +diff --git i/shell/plugins/notifications/components/NotificationCard.qml w/shell/plugins/notifications/components/NotificationCard.qml
 +index 15adcfe..64e3870 100644
@@ -93,11 +93,11 @@ index 0000000..dfe4efc
 ++      onClicked: root.closeRequested()
 ++    }
 ++  }
-diff --git a/guest/patches/sigmaos/notification-screen-privacy.patch b/guest/patches/sigmaos/notification-screen-privacy.patch
+diff --git a/guest/patches/omarchy/notification-screen-privacy.patch b/guest/patches/omarchy/notification-screen-privacy.patch
 new file mode 100644
 index 0000000..13037b6
 --- /dev/null
-+++ b/guest/patches/sigmaos/notification-screen-privacy.patch
++++ b/guest/patches/omarchy/notification-screen-privacy.patch
 @@ -0,0 +1,107 @@
 +diff --git i/shell/plugins/notifications/Service.qml w/shell/plugins/notifications/Service.qml
 +index 0122310..72f10b2 100644
@@ -109,8 +109,8 @@ index 0000000..13037b6
 ++  // screensaver or secure lock covers the session, and resume their remaining
 ++  // lifetime only once the user can see them again. Startup remains private
 ++  // until the idle service reconciles windows that predate a shell reload.
-++  readonly property var idleService: shell ? shell.firstPartyServiceFor("sigmaos.idle") : null
-++  readonly property var lockService: shell ? shell.firstPartyServiceFor("sigmaos.lock") : null
+++  readonly property var idleService: shell ? shell.firstPartyServiceFor("omarchy.idle") : null
+++  readonly property var lockService: shell ? shell.firstPartyServiceFor("omarchy.lock") : null
 ++  readonly property bool screenObscured:
 ++    !idleService
 ++    || !idleService.screensaverStateKnown
@@ -206,14 +206,14 @@ index 0000000..13037b6
 ++  }
 +@@ -333,0 +402 @@ Item {
 ++    screensaverStateProbe.running = true
-diff --git a/guest/scripts/apply-sigmaos-backports.py b/guest/scripts/apply-sigmaos-backports.py
+diff --git a/guest/scripts/apply-omarchy-backports.py b/guest/scripts/apply-omarchy-backports.py
 new file mode 100755
 index 0000000..841f49a
 --- /dev/null
-+++ b/guest/scripts/apply-sigmaos-backports.py
++++ b/guest/scripts/apply-omarchy-backports.py
 @@ -0,0 +1,195 @@
 +#!/usr/bin/env python3
-+"""Apply reviewed backports to a staged, already-verified SigmaOS tree."""
++"""Apply reviewed backports to a staged, already-verified Omarchy tree."""
 +
 +from __future__ import annotations
 +
@@ -228,7 +228,7 @@ index 0000000..841f49a
 +
 +
 +def fail(message: str) -> None:
-+    raise SystemExit(f"apply-sigmaos-backports: {message}")
++    raise SystemExit(f"apply-omarchy-backports: {message}")
 +
 +
 +def sha256(path: Path) -> str:
@@ -250,12 +250,12 @@ index 0000000..841f49a
 +    return candidate
 +
 +
-+def staged_target_file(root: Path, sigmaos_root: Path, relative: str) -> Path:
++def staged_target_file(root: Path, omarchy_root: Path, relative: str) -> Path:
 +    logical = PurePosixPath(relative)
 +    if logical.is_absolute() or ".." in logical.parts or logical.as_posix() != relative:
 +        fail(f"unsafe target path: {relative}")
 +
-+    candidate = sigmaos_root.joinpath(*logical.parts)
++    candidate = omarchy_root.joinpath(*logical.parts)
 +    if candidate.is_symlink():
 +        link = PurePosixPath(os.readlink(candidate))
 +        if not link.is_absolute() or ".." in link.parts:
@@ -291,7 +291,7 @@ index 0000000..841f49a
 +        )
 +
 +
-+def apply_backport(spec_dir: Path, root: Path, sigmaos_root: Path, backport: dict) -> None:
++def apply_backport(spec_dir: Path, root: Path, omarchy_root: Path, backport: dict) -> None:
 +    if not isinstance(backport, dict):
 +        fail("backport metadata must contain JSON objects")
 +    backport_id = str(backport.get("id", ""))
@@ -320,12 +320,12 @@ index 0000000..841f49a
 +        relative = str(target.get("path", ""))
 +        if relative in target_paths:
 +            fail(f"backport {backport_id} repeats target: {relative}")
-+        target_path = staged_target_file(root, sigmaos_root, relative)
++        target_path = staged_target_file(root, omarchy_root, relative)
 +        verify_target(target_path, target, "beforeSha256", backport_id)
 +        target_paths[relative] = target_path
 +
 +    # Patch isolated regular-file copies so package-path symlinks such as
-+    # /usr/share/sigmaos/bin/* remain intact and no undeclared staged file can
++    # /usr/share/omarchy/bin/* remain intact and no undeclared staged file can
 +    # be changed by a reviewed patch.
 +    with tempfile.TemporaryDirectory() as temporary:
 +        patch_root = Path(temporary)
@@ -374,7 +374,7 @@ index 0000000..841f49a
 +                patch_root.joinpath(*PurePosixPath(relative).parts),
 +                target_path,
 +            )
-+    print(f"Applied SigmaOS backport {backport_id}")
++    print(f"Applied Omarchy backport {backport_id}")
 +
 +
 +def main() -> None:
@@ -389,9 +389,9 @@ index 0000000..841f49a
 +    if not spec.is_file():
 +        fail(f"spec not found: {spec}")
 +    root = args.root.resolve()
-+    sigmaos_root = root / "usr/share/sigmaos"
-+    if not sigmaos_root.is_dir():
-+        fail(f"materialized SigmaOS tree not found: {sigmaos_root}")
++    omarchy_root = root / "usr/share/omarchy"
++    if not omarchy_root.is_dir():
++        fail(f"materialized Omarchy tree not found: {omarchy_root}")
 +
 +    try:
 +        build_spec = json.loads(spec.read_text(encoding="utf-8"))
@@ -402,7 +402,7 @@ index 0000000..841f49a
 +        fail("authenticity.backports must be an array")
 +
 +    for backport in backports:
-+        apply_backport(spec.parent, root, sigmaos_root, backport)
++        apply_backport(spec.parent, root, omarchy_root, backport)
 +
 +
 +if __name__ == "__main__":
@@ -428,12 +428,12 @@ index 0fefa8e..3a791b8 100755
 +    return hashlib.sha256(path.read_bytes()).hexdigest()
 +
 +
-+def installed_target_file(root: Path, sigmaos: Path, relative: str) -> Path:
++def installed_target_file(root: Path, omarchy: Path, relative: str) -> Path:
 +    logical = PurePosixPath(relative)
 +    if logical.is_absolute() or ".." in logical.parts or logical.as_posix() != relative:
 +        raise SystemExit(f"unsafe backport target path: {relative}")
 +
-+    installed = sigmaos.joinpath(*logical.parts)
++    installed = omarchy.joinpath(*logical.parts)
 +    if installed.is_symlink():
 +        link = PurePosixPath(os.readlink(installed))
 +        if not link.is_absolute() or ".." in link.parts:
@@ -456,9 +456,9 @@ index 0fefa8e..3a791b8 100755
      args = parser.parse_args()
  
      spec = json.loads(args.spec.read_text())
--    sigmaos = args.root / "usr/share/sigmaos"
+-    omarchy = args.root / "usr/share/omarchy"
 +    root = args.root.resolve()
-+    sigmaos = root / "usr/share/sigmaos"
++    omarchy = root / "usr/share/omarchy"
 +    authenticity = spec["authenticity"]
 +    verbatim_trees = authenticity["verbatimRuntimeTrees"]
 +    backported_trees = authenticity.get("backportedRuntimeTrees", [])
@@ -468,11 +468,11 @@ index 0fefa8e..3a791b8 100755
      trees = {}
 -    for name in spec["authenticity"]["verbatimRuntimeTrees"]:
 +    for name in verbatim_trees + backported_trees:
-         installed = sigmaos / name
+         installed = omarchy / name
          if not installed.exists():
              raise SystemExit(f"missing installed authenticity tree: {installed}")
          trees[name] = digest_path(installed)
-     trees["themes"] = digest_path(sigmaos / "themes")
+     trees["themes"] = digest_path(omarchy / "themes")
  
 +    backports = authenticity.get("backports", [])
 +    for backport in backports:
@@ -481,14 +481,14 @@ index 0fefa8e..3a791b8 100755
 +        if patch_digest != backport["patchSha256"]:
 +            raise SystemExit(f"backport patch digest mismatch: {backport['id']}")
 +        for target in backport["targets"]:
-+            installed = installed_target_file(root, sigmaos, target["path"])
++            installed = installed_target_file(root, omarchy, target["path"])
 +            if digest_file(installed) != target["afterSha256"]:
 +                raise SystemExit(f"backport target digest mismatch: {backport['id']} {target['path']}")
 +
      payload = {
          "schemaVersion": 1,
--        "claim": "Desktop runtime copied from the pinned Basecamp SigmaOS source; web changes are user-level overrides.",
-+        "claim": "Desktop runtime derived from pinned Basecamp SigmaOS source plus the enumerated reviewed backports.",
+-        "claim": "Desktop runtime copied from the pinned Basecamp Omarchy source; web changes are user-level overrides.",
++        "claim": "Desktop runtime derived from pinned Basecamp Omarchy source plus the enumerated reviewed backports.",
          "upstream": spec["upstream"],
          "includedThemes": spec["themes"],
 +        "verbatimRuntimeTrees": verbatim_trees,
@@ -496,7 +496,7 @@ index 0fefa8e..3a791b8 100755
 +        "backports": backports,
          "sha256Trees": trees,
      }
-     source_digest = args.root / "usr/share/try-sigmaos/upstream-tree.json"
+     source_digest = args.root / "usr/share/try-omarchy/upstream-tree.json"
 diff --git a/guest/spec.json b/guest/spec.json
 index 2f68213..a4f2d4a 100644
 --- a/guest/spec.json
@@ -515,8 +515,8 @@ index 2f68213..a4f2d4a 100644
 +      {
 +        "id": "notification-hover-close",
 +        "description": "Restore the upstream hover-revealed notification dismiss control omitted from v4.0.2.",
-+        "reference": "https://github.com/basecamp/sigmaos/commit/9b72edcc94513cba016f145b1ac4ffdaea54b577",
-+        "patch": "patches/sigmaos/notification-hover-close.patch",
++        "reference": "https://github.com/basecamp/omarchy/commit/9b72edcc94513cba016f145b1ac4ffdaea54b577",
++        "patch": "patches/omarchy/notification-hover-close.patch",
 +        "patchSha256": "d6f5bb507bf7bee10df310bf5fe5218ec3bf9ca7e134896ee3b8527ca4a85312",
 +        "targets": [
 +          {
@@ -529,8 +529,8 @@ index 2f68213..a4f2d4a 100644
 +      {
 +        "id": "notification-screen-privacy",
 +        "description": "Hide and pause notification popups while the screensaver or lock surface obscures the session.",
-+        "reference": "https://github.com/basecamp/sigmaos/pull/8247",
-+        "patch": "patches/sigmaos/notification-screen-privacy.patch",
++        "reference": "https://github.com/basecamp/omarchy/pull/8247",
++        "patch": "patches/omarchy/notification-screen-privacy.patch",
 +        "patchSha256": "7f2cc8ee87a2d0cd6e2daa0e58b2509bf3550b3cd98eb1f3764245d77891b47b",
 +        "targets": [
 +          {
@@ -548,9 +548,9 @@ index 2f68213..a4f2d4a 100644
 +    ],
      "requiredPaths": [
        "LICENSE",
-       "bin/sigmaos",
+       "bin/omarchy",
 @@ -102,6 +139,9 @@
-       "install/provisioning/sigmaos-provision-owner.service",
+       "install/provisioning/omarchy-provision-owner.service",
        "install/provisioning/setup-form.sh",
        "install/user/all.sh",
 +      "shell/plugins/notifications/components/NotificationCard.qml",
@@ -559,11 +559,11 @@ index 2f68213..a4f2d4a 100644
        "shell/shell.qml",
        "themes/tokyo-night/colors.toml",
        "version"
-diff --git a/guest/tests/test_apply_sigmaos_backports.py b/guest/tests/test_apply_sigmaos_backports.py
+diff --git a/guest/tests/test_apply_omarchy_backports.py b/guest/tests/test_apply_omarchy_backports.py
 new file mode 100644
 index 0000000..377f3ab
 --- /dev/null
-+++ b/guest/tests/test_apply_sigmaos_backports.py
++++ b/guest/tests/test_apply_omarchy_backports.py
 @@ -0,0 +1,140 @@
 +from __future__ import annotations
 +
@@ -576,14 +576,14 @@ index 0000000..377f3ab
 +
 +
 +GUEST = Path(__file__).resolve().parents[1]
-+SCRIPT = GUEST / "scripts/apply-sigmaos-backports.py"
++SCRIPT = GUEST / "scripts/apply-omarchy-backports.py"
 +
 +
 +def digest(payload: bytes) -> str:
 +    return hashlib.sha256(payload).hexdigest()
 +
 +
-+class ApplySigmaOSBackportsTests(unittest.TestCase):
++class ApplyOmarchyBackportsTests(unittest.TestCase):
 +    before = b"before\n"
 +    after = b"after\n"
 +    patch = b"""\
@@ -598,7 +598,7 @@ index 0000000..377f3ab
 +    def fixture(self, temporary: str) -> tuple[Path, Path, Path]:
 +        base = Path(temporary)
 +        root = base / "root"
-+        target = root / "usr/share/sigmaos/example.txt"
++        target = root / "usr/share/omarchy/example.txt"
 +        target.parent.mkdir(parents=True)
 +        target.write_bytes(self.before)
 +        patch = base / "example.patch"
@@ -657,7 +657,7 @@ index 0000000..377f3ab
 +            self.assertIn("patch digest mismatch", result.stderr)
 +            self.assertEqual(target.read_bytes(), self.before)
 +
-+    def test_rejects_a_target_outside_the_sigmaos_tree(self) -> None:
++    def test_rejects_a_target_outside_the_omarchy_tree(self) -> None:
 +        with tempfile.TemporaryDirectory() as temporary:
 +            root, spec, target = self.fixture(temporary)
 +            payload = json.loads(spec.read_text(encoding="utf-8"))
@@ -672,7 +672,7 @@ index 0000000..377f3ab
 +        with tempfile.TemporaryDirectory() as temporary:
 +            root, spec, target = self.fixture(temporary)
 +            target.unlink()
-+            target = root / "usr/share/sigmaos/bin/example"
++            target = root / "usr/share/omarchy/bin/example"
 +            target.parent.mkdir()
 +            command = root / "usr/bin/example"
 +            command.parent.mkdir(parents=True)
@@ -733,14 +733,14 @@ index 0000000..17ab34c
 +    def fixture(self, temporary: str) -> tuple[Path, Path, Path, Path]:
 +        base = Path(temporary)
 +        root = base / "root"
-+        sigmaos = root / "usr/share/sigmaos"
-+        (sigmaos / "bin").mkdir(parents=True)
-+        (sigmaos / "bin/example").write_bytes(b"verbatim\n")
-+        target = sigmaos / "shell/example.qml"
++        omarchy = root / "usr/share/omarchy"
++        (omarchy / "bin").mkdir(parents=True)
++        (omarchy / "bin/example").write_bytes(b"verbatim\n")
++        target = omarchy / "shell/example.qml"
 +        target.parent.mkdir()
 +        target.write_bytes(b"patched\n")
-+        (sigmaos / "themes").mkdir()
-+        (sigmaos / "themes/example").write_bytes(b"theme\n")
++        (omarchy / "themes").mkdir()
++        (omarchy / "themes/example").write_bytes(b"theme\n")
 +
 +        patch = base / "example.patch"
 +        patch.write_bytes(b"reviewed patch\n")
@@ -816,7 +816,7 @@ index 0000000..17ab34c
 +    def test_verifies_a_staged_root_command_through_its_package_path_symlink(self) -> None:
 +        with tempfile.TemporaryDirectory() as temporary:
 +            root, spec, _, output = self.fixture(temporary)
-+            package_path = root / "usr/share/sigmaos/bin/example"
++            package_path = root / "usr/share/omarchy/bin/example"
 +            package_path.unlink()
 +            command = root / "usr/bin/example"
 +            command.parent.mkdir(parents=True)
@@ -861,7 +861,7 @@ index c9c3bad..fee12fc 100755
 +    check(
 +        [backport.get("id") for backport in backports]
 +        == ["notification-hover-close", "notification-screen-privacy"],
-+        "SigmaOS notification backports are explicitly ordered and identified",
++        "Omarchy notification backports are explicitly ordered and identified",
 +    )
 +    for backport in backports:
 +        patch_path = GUEST / backport["patch"]
@@ -873,7 +873,7 @@ index c9c3bad..fee12fc 100755
 +        )
 +        check(
 +            backport.get("reference", "").startswith(
-+                "https://github.com/basecamp/sigmaos/"
++                "https://github.com/basecamp/omarchy/"
 +            ),
 +            f"backport has an upstream review reference: {backport['id']}",
 +        )
@@ -897,11 +897,11 @@ index c9c3bad..fee12fc 100755
      )
 +    build = read(GUEST / "build.sh")
 +    check(
-+        "apply-sigmaos-backports.py" in build
-+        and build.index("materialize-sigmaos.sh")
-+        < build.index("apply-sigmaos-backports.py")
++        "apply-omarchy-backports.py" in build
++        and build.index("materialize-omarchy.sh")
++        < build.index("apply-omarchy-backports.py")
 +        < build.index("configure-rootfs.sh"),
-+        "reviewed SigmaOS backports apply only to the verified staged source",
++        "reviewed Omarchy backports apply only to the verified staged source",
 +    )
 +    provenance_writer = read(GUEST / "scripts/write-provenance.py")
 +    check(
@@ -912,7 +912,7 @@ index c9c3bad..fee12fc 100755
 +    )
      zram_override = read(
          GUEST
-         / "factory-overlay/etc/systemd/zram-generator.conf.d/99-try-sigmaos.conf"
+         / "factory-overlay/etc/systemd/zram-generator.conf.d/99-try-omarchy.conf"
 -- 
 2.55.0
 

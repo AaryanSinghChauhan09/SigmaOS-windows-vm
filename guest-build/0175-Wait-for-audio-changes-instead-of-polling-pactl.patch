@@ -12,15 +12,15 @@ safety net. A subscription that ends is restarted after a second, and
 the check that follows catches what it missed. Compatibility revision 69
 delivers the bridge to existing disks.
 ---
- .../local/bin/sigmaos-windows-audio-bridge    | 147 ++++++++++++++++-
+ .../local/bin/omarchy-windows-audio-bridge    | 147 ++++++++++++++++-
  guest/scripts/finalize-rootfs.sh              |   1 +
  guest/tests/test_windows_audio_bridge.py      | 151 ++++++++++++++++++
  3 files changed, 292 insertions(+), 7 deletions(-)
 
-diff --git a/guest/factory-overlay/usr/local/bin/sigmaos-windows-audio-bridge b/guest/factory-overlay/usr/local/bin/sigmaos-windows-audio-bridge
+diff --git a/guest/factory-overlay/usr/local/bin/omarchy-windows-audio-bridge b/guest/factory-overlay/usr/local/bin/omarchy-windows-audio-bridge
 index d2c48eb..a8d81f4 100755
---- a/guest/factory-overlay/usr/local/bin/sigmaos-windows-audio-bridge
-+++ b/guest/factory-overlay/usr/local/bin/sigmaos-windows-audio-bridge
+--- a/guest/factory-overlay/usr/local/bin/omarchy-windows-audio-bridge
++++ b/guest/factory-overlay/usr/local/bin/omarchy-windows-audio-bridge
 @@ -8,6 +8,7 @@ import json
  import math
  import os
@@ -232,13 +232,13 @@ diff --git a/guest/scripts/finalize-rootfs.sh b/guest/scripts/finalize-rootfs.sh
 index aa5d195..0be6005 100755
 --- a/guest/scripts/finalize-rootfs.sh
 +++ b/guest/scripts/finalize-rootfs.sh
-@@ -258,6 +258,7 @@ tar -C / -cf /usr/share/try-sigmaos/compat-overlay.tar "${compat_paths[@]}"
+@@ -258,6 +258,7 @@ tar -C / -cf /usr/share/try-omarchy/compat-overlay.tar "${compat_paths[@]}"
  # Revision 67 offers aquamarine 0.16.0 with the cursor hotspot patch.
- # Revision 68 offers the SigmaOS 4.5.0 runtime and mise 2026.10.25.
+ # Revision 68 offers the Omarchy 4.5.0 runtime and mise 2026.10.25.
  # Revision 69 delivers the clipboard bridge that types Windows text.
 +# It also delivers the audio bridge that waits on PipeWire events.
  compat_revision=69
- printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-sigmaos/compat-version
+ printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-omarchy/compat-version
  
 diff --git a/guest/tests/test_windows_audio_bridge.py b/guest/tests/test_windows_audio_bridge.py
 index 78f76d3..4375de6 100644

@@ -1,7 +1,7 @@
 From a35182fdc94f558d01086e82831b291476b41bbb Mon Sep 17 00:00:00 2001
 From: Tyler South <tsouth2@gmail.com>
 Date: Wed, 2 Sep 2026 13:39:52 -0400
-Subject: [PATCH 13/13] Refresh guest package lock for SigmaOS 4.0.2 and the
+Subject: [PATCH 13/13] Refresh guest package lock for Omarchy 4.0.2 and the
  capture tools
 
 ---
@@ -114,7 +114,7 @@ index 79e2aa8..9e3c425 100644
      "ocl-icd": "2.3.5-1",
 +    "omacalc": "0.2.2-1",
 +    "omacut": "0.4.0-1",
-     "sigmaos-keyring": "20251027-1",
+     "omarchy-keyring": "20251027-1",
 +    "omawrite": "0.5.0-1",
      "onetbb": "2023.1.0-1",
      "oniguruma": "6.9.10-1",

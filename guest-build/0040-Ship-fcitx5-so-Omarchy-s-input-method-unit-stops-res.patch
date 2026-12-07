@@ -1,9 +1,9 @@
 From 2fb46c9412d95195fdc4f9725ffda92929d6a972 Mon Sep 17 00:00:00 2001
 From: Tyler South <tsouth2@gmail.com>
 Date: Sat, 5 Sep 2026 12:21:17 -0400
-Subject: [PATCH] Ship fcitx5 so SigmaOS's input method unit stops restarting
+Subject: [PATCH] Ship fcitx5 so Omarchy's input method unit stops restarting
 
-Upstream SigmaOS enables sigmaos-fcitx5.service for every user with Restart=always, and the image did not carry fcitx5, so the unit failed and restarted every two seconds for the life of every session and the CapsLock compose sequences never worked. Add fcitx5 with its GTK and Qt modules and lock them.
+Upstream Omarchy enables omarchy-fcitx5.service for every user with Restart=always, and the image did not carry fcitx5, so the unit failed and restarted every two seconds for the life of every session and the CapsLock compose sequences never worked. Add fcitx5 with its GTK and Qt modules and lock them.
 ---
  guest/packages.lock.json | 8 +++++++-
  guest/packages.txt       | 3 +++

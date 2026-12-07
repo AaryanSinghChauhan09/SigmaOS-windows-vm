@@ -9,7 +9,7 @@ would cut pacman off mid-transaction (#359). While pacman holds its lock
 and is running, the probe now reports busy instead of unresponsive.
 Revision 63 delivers the helper to existing disks.
 ---
- .../local/lib/try-sigmaos/compositor-health   | 21 +++++++++++++--
+ .../local/lib/try-omarchy/compositor-health   | 21 +++++++++++++--
  guest/scripts/finalize-rootfs.sh              |  3 ++-
  guest/tests/test_aquamarine_contract.py       |  2 +-
  guest/tests/test_battery_details.py           |  2 +-
@@ -26,10 +26,10 @@ Revision 63 delivers the helper to existing disks.
  guest/tests/verify.py                         |  2 +-
  15 files changed, 57 insertions(+), 18 deletions(-)
 
-diff --git a/guest/factory-overlay/usr/local/lib/try-sigmaos/compositor-health b/guest/factory-overlay/usr/local/lib/try-sigmaos/compositor-health
+diff --git a/guest/factory-overlay/usr/local/lib/try-omarchy/compositor-health b/guest/factory-overlay/usr/local/lib/try-omarchy/compositor-health
 index e38adfc..d724985 100755
---- a/guest/factory-overlay/usr/local/lib/try-sigmaos/compositor-health
-+++ b/guest/factory-overlay/usr/local/lib/try-sigmaos/compositor-health
+--- a/guest/factory-overlay/usr/local/lib/try-omarchy/compositor-health
++++ b/guest/factory-overlay/usr/local/lib/try-omarchy/compositor-health
 @@ -7,8 +7,23 @@ import pathlib
  import pwd
  import subprocess
@@ -70,14 +70,14 @@ diff --git a/guest/scripts/finalize-rootfs.sh b/guest/scripts/finalize-rootfs.sh
 index 2dd5a66..372a935 100755
 --- a/guest/scripts/finalize-rootfs.sh
 +++ b/guest/scripts/finalize-rootfs.sh
-@@ -250,7 +250,8 @@ tar -C / -cf /usr/share/try-sigmaos/compat-overlay.tar "${compat_paths[@]}"
+@@ -250,7 +250,8 @@ tar -C / -cf /usr/share/try-omarchy/compat-overlay.tar "${compat_paths[@]}"
  # Revision 59 restores the Windows audio default when the QEMU transport is picked.
  # Revision 61 delivers the QEMU CPU cursor profile and patched package offer.
  # Revision 62 opens links from Windows for approved URL schemes.
 -compat_revision=62
 +# Revision 63 reports a slow compositor as busy during package updates.
 +compat_revision=63
- printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-sigmaos/compat-version
+ printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-omarchy/compat-version
  
  # Fail the build if DKMS or networking modules were not packaged for this kernel.
 diff --git a/guest/tests/test_aquamarine_contract.py b/guest/tests/test_aquamarine_contract.py
@@ -85,13 +85,13 @@ index 73a5911..92cd926 100644
 --- a/guest/tests/test_aquamarine_contract.py
 +++ b/guest/tests/test_aquamarine_contract.py
 @@ -76,7 +76,7 @@ class AquamarineContractTests(unittest.TestCase):
-         runtime = (GUEST / 'scripts/register-sigmaos-runtime.sh').read_text()
+         runtime = (GUEST / 'scripts/register-omarchy-runtime.sh').read_text()
          self.assertIn('depend = aquamarine>={version}', runtime)
          finalizer = (GUEST / 'scripts/finalize-rootfs.sh').read_text()
 -        self.assertIn('compat_revision=62', finalizer)
 +        self.assertIn('compat_revision=63', finalizer)
-         self.assertIn('cp /usr/share/try-sigmaos/repo/*.pkg.tar.zst', finalizer)
-         self.assertIn('usr/share/try-sigmaos/skel-fragments/hypr-monitors-qemu.append.lua', finalizer)
+         self.assertIn('cp /usr/share/try-omarchy/repo/*.pkg.tar.zst', finalizer)
+         self.assertIn('usr/share/try-omarchy/skel-fragments/hypr-monitors-qemu.append.lua', finalizer)
          repo = (GUEST / 'scripts/register-local-repository.sh').read_text()
 diff --git a/guest/tests/test_battery_details.py b/guest/tests/test_battery_details.py
 index 15084d5..5c14816 100644
@@ -103,8 +103,8 @@ index 15084d5..5c14816 100644
          finalize = (GUEST / "scripts/finalize-rootfs.sh").read_text()
 -        self.assertIn("compat_revision=62", finalize)
 +        self.assertIn("compat_revision=63", finalize)
-         self.assertIn("usr/src/try-sigmaos-battery-1.1.0", finalize)
-         self.assertIn("usr/local/lib/try-sigmaos/update-battery-dkms", finalize)
+         self.assertIn("usr/src/try-omarchy-battery-1.1.0", finalize)
+         self.assertIn("usr/local/lib/try-omarchy/update-battery-dkms", finalize)
          self.assertIn('PACKAGE_VERSION="1.1.0"', (MODULE_SOURCE.parent / "dkms.conf").read_text())
 diff --git a/guest/tests/test_clipboard_pull.py b/guest/tests/test_clipboard_pull.py
 index 45b9b0e..72865bc 100644
@@ -157,7 +157,7 @@ index 4715b0e..82d5bf4 100644
 -        self.assertIn('compat_revision=62', finalizer)
 +        self.assertIn('compat_revision=63', finalizer)
          for name in ['agent', 'compositor-health']:
-             self.assertIn('  usr/local/lib/try-sigmaos/' + name, finalizer)
+             self.assertIn('  usr/local/lib/try-omarchy/' + name, finalizer)
          self.assertTrue(HELPER.stat().st_mode & 0o111)
 diff --git a/guest/tests/test_guest_qol.py b/guest/tests/test_guest_qol.py
 index ec88687..355d868 100644
@@ -169,9 +169,9 @@ index ec88687..355d868 100644
          paths = finalize.split("compat_paths=(", 1)[1].split(")", 1)[0]
 -        self.assertIn("compat_revision=62", finalize)
 +        self.assertIn("compat_revision=63", finalize)
-         for path in ("usr/local/bin/sigmaos-native-screensaver-text", "usr/local/lib/try-sigmaos/install-guest-qol", "usr/share/try-sigmaos/guest-qol", "usr/local/bin/sigmaos-windows-audio-bridge"):
+         for path in ("usr/local/bin/omarchy-native-screensaver-text", "usr/local/lib/try-omarchy/install-guest-qol", "usr/share/try-omarchy/guest-qol", "usr/local/bin/omarchy-windows-audio-bridge"):
              self.assertIn(path, paths)
-         self.assertNotIn("etc/fonts/conf.d/30-try-sigmaos.conf", paths)
+         self.assertNotIn("etc/fonts/conf.d/30-try-omarchy.conf", paths)
 diff --git a/guest/tests/test_live_update.py b/guest/tests/test_live_update.py
 index 9efe36d..76ef7e4 100644
 --- a/guest/tests/test_live_update.py
@@ -182,16 +182,16 @@ index 9efe36d..76ef7e4 100644
          finalizer = (GUEST / 'scripts/finalize-rootfs.sh').read_text()
 -        self.assertIn('compat_revision=62', finalizer)
 +        self.assertIn('compat_revision=63', finalizer)
-         for path in ['usr/local/lib/try-sigmaos/live-update', 'etc/pacman.d/hooks/00-try-sigmaos-live-update.hook', 'etc/pacman.d/hooks/zz-try-sigmaos-live-update.hook']:
+         for path in ['usr/local/lib/try-omarchy/live-update', 'etc/pacman.d/hooks/00-try-omarchy-live-update.hook', 'etc/pacman.d/hooks/zz-try-omarchy-live-update.hook']:
              self.assertIn(path, finalizer)
-         pre = (GUEST / 'factory-overlay/etc/pacman.d/hooks/00-try-sigmaos-live-update.hook').read_text()
+         pre = (GUEST / 'factory-overlay/etc/pacman.d/hooks/00-try-omarchy-live-update.hook').read_text()
 diff --git a/guest/tests/test_native_nightlight.py b/guest/tests/test_native_nightlight.py
 index 331d686..26f5650 100644
 --- a/guest/tests/test_native_nightlight.py
 +++ b/guest/tests/test_native_nightlight.py
 @@ -214,5 +214,5 @@ class PersistentNightlightTests(unittest.TestCase):
-         catch_up = (self.overlay / 'usr/local/lib/try-sigmaos/catch-up').read_text()
-         for path in ['usr/local/bin/sigmaos-native-nightlight', 'usr/local/share/try-sigmaos/nightlight.frag', 'usr/local/lib/try-sigmaos/install-nightlight', 'usr/share/try-sigmaos/nightlight']:
+         catch_up = (self.overlay / 'usr/local/lib/try-omarchy/catch-up').read_text()
+         for path in ['usr/local/bin/omarchy-native-nightlight', 'usr/local/share/try-omarchy/nightlight.frag', 'usr/local/lib/try-omarchy/install-nightlight', 'usr/share/try-omarchy/nightlight']:
              self.assertIn(path, finalizer)
 -        self.assertIn('compat_revision=62', finalizer)
 +        self.assertIn('compat_revision=63', finalizer)
@@ -203,11 +203,11 @@ index 1e038a7..6764722 100644
 @@ -116,7 +116,7 @@ for (const state of [null, {screensaverStateKnown:false}, {screensaverStateKnown
      def test_compatibility_overlay_and_catch_up_revision(self):
          finalizer = (GUEST / 'scripts/finalize-rootfs.sh').read_text()
-         catch_up = (GUEST / 'factory-overlay/usr/local/lib/try-sigmaos/catch-up').read_text()
+         catch_up = (GUEST / 'factory-overlay/usr/local/lib/try-omarchy/catch-up').read_text()
 -        self.assertIn('compat_revision=62', finalizer)
 +        self.assertIn('compat_revision=63', finalizer)
-         self.assertIn('usr/share/try-sigmaos/notifications', finalizer)
-         self.assertIn('usr/local/lib/try-sigmaos/install-notifications', finalizer)
+         self.assertIn('usr/share/try-omarchy/notifications', finalizer)
+         self.assertIn('usr/local/lib/try-omarchy/install-notifications', finalizer)
          self.assertIn('previous_revision < 52', catch_up)
 diff --git a/guest/tests/test_qt612_palette.py b/guest/tests/test_qt612_palette.py
 index b5ebda9..bc3db65 100644
@@ -219,8 +219,8 @@ index b5ebda9..bc3db65 100644
          paths = finalizer.split('compat_paths=(', 1)[1].split(')', 1)[0]
 -        self.assertIn('compat_revision=62', finalizer)
 +        self.assertIn('compat_revision=63', finalizer)
-         self.assertIn('usr/local/lib/try-sigmaos/install-qt612-palette', paths)
-         self.assertIn('usr/share/try-sigmaos/qt612-palette', paths)
+         self.assertIn('usr/local/lib/try-omarchy/install-qt612-palette', paths)
+         self.assertIn('usr/share/try-omarchy/qt612-palette', paths)
          self.assertEqual(self.build_spec['upstream']['packageRelease'], 10)
 diff --git a/guest/tests/test_snapper_guest.py b/guest/tests/test_snapper_guest.py
 index dacfd17..e181fe8 100644
@@ -244,7 +244,7 @@ index 44764fb..c46c28d 100644
 -        self.assertIn("compat_revision=62", finalizer)
 +        self.assertIn("compat_revision=63", finalizer)
          self.assertIn("# Revision 62 opens links from Windows for approved URL schemes.", finalizer)
-         for path in ("usr/local/lib/try-sigmaos/url-schemes", "usr/local/lib/try-sigmaos/agent"):
+         for path in ("usr/local/lib/try-omarchy/url-schemes", "usr/local/lib/try-omarchy/agent"):
              self.assertIn(path, paths)
 diff --git a/guest/tests/test_windows_volume_sync.py b/guest/tests/test_windows_volume_sync.py
 index 2deea89..ae53511 100644
@@ -256,7 +256,7 @@ index 2deea89..ae53511 100644
          finalize = (Path(__file__).resolve().parents[1] / "scripts/finalize-rootfs.sh").read_text()
 -        self.assertIn("compat_revision=62", finalize)
 +        self.assertIn("compat_revision=63", finalize)
-         self.assertIn("usr/local/bin/sigmaos-windows-audio-bridge", finalize)
+         self.assertIn("usr/local/bin/omarchy-windows-audio-bridge", finalize)
  
  
 diff --git a/guest/tests/verify.py b/guest/tests/verify.py
@@ -270,8 +270,8 @@ index e0ca1f0..1637379 100755
 -        "compat_revision=62" in finalize_rootfs
 +        "compat_revision=63" in finalize_rootfs
          and "usr/local/bin/mpv" in compat_paths
-         and "usr/share/dkms/modules_to_force_install/try-sigmaos" in compat_paths
-         and "usr/local/lib/try-sigmaos/try-sigmaos-import.pyz" in compat_paths
+         and "usr/share/dkms/modules_to_force_install/try-omarchy" in compat_paths
+         and "usr/local/lib/try-omarchy/try-omarchy-import.pyz" in compat_paths
 -- 
 2.43.0
 

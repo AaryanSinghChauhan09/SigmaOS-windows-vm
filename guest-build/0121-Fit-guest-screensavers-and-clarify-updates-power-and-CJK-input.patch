@@ -5,32 +5,32 @@ Subject: [PATCH 1/3] Fit guest screensavers and clarify updates, power and CJK
  input
 
 ---
- .../etc/fonts/conf.d/30-try-sigmaos.conf      |  84 ++++++++++
- .../local/bin/sigmaos-native-screensaver-text |  44 +++++
+ .../etc/fonts/conf.d/30-try-omarchy.conf      |  84 ++++++++++
+ .../local/bin/omarchy-native-screensaver-text |  44 +++++
  .../chromium-flags-wayland-ime.append.conf    |   1 +
  guest/fragments/fcitx5-profile.ini            |  19 +++
  guest/packages.txt                            |   1 +
  .../first-run-update-notification.patch       |  10 ++
- .../sigmaos/screensaver-terminal-fit.patch    |  39 +++++
- .../sigmaos/update-free-space-message.patch   |  15 ++
- .../sigmaos/windows-power-profile.patch       | 152 ++++++++++++++++++
+ .../omarchy/screensaver-terminal-fit.patch    |  39 +++++
+ .../omarchy/update-free-space-message.patch   |  15 ++
+ .../omarchy/windows-power-profile.patch       | 152 ++++++++++++++++++
  guest/scripts/configure-rootfs.sh             |   5 +
  guest/spec.json                               |  79 ++++++++-
  11 files changed, 446 insertions(+), 3 deletions(-)
- create mode 100644 guest/factory-overlay/etc/fonts/conf.d/30-try-sigmaos.conf
- create mode 100755 guest/factory-overlay/usr/local/bin/sigmaos-native-screensaver-text
+ create mode 100644 guest/factory-overlay/etc/fonts/conf.d/30-try-omarchy.conf
+ create mode 100755 guest/factory-overlay/usr/local/bin/omarchy-native-screensaver-text
  create mode 100644 guest/fragments/chromium-flags-wayland-ime.append.conf
  create mode 100644 guest/fragments/fcitx5-profile.ini
- create mode 100644 guest/patches/sigmaos/first-run-update-notification.patch
- create mode 100644 guest/patches/sigmaos/screensaver-terminal-fit.patch
- create mode 100644 guest/patches/sigmaos/update-free-space-message.patch
- create mode 100644 guest/patches/sigmaos/windows-power-profile.patch
+ create mode 100644 guest/patches/omarchy/first-run-update-notification.patch
+ create mode 100644 guest/patches/omarchy/screensaver-terminal-fit.patch
+ create mode 100644 guest/patches/omarchy/update-free-space-message.patch
+ create mode 100644 guest/patches/omarchy/windows-power-profile.patch
 
-diff --git a/guest/factory-overlay/etc/fonts/conf.d/30-try-sigmaos.conf b/guest/factory-overlay/etc/fonts/conf.d/30-try-sigmaos.conf
+diff --git a/guest/factory-overlay/etc/fonts/conf.d/30-try-omarchy.conf b/guest/factory-overlay/etc/fonts/conf.d/30-try-omarchy.conf
 new file mode 100644
 index 0000000..534d9ca
 --- /dev/null
-+++ b/guest/factory-overlay/etc/fonts/conf.d/30-try-sigmaos.conf
++++ b/guest/factory-overlay/etc/fonts/conf.d/30-try-omarchy.conf
 @@ -0,0 +1,84 @@
 +<?xml version="1.0"?>
 +<!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
@@ -116,11 +116,11 @@ index 0000000..534d9ca
 +    </edit>
 +  </match>
 +</fontconfig>
-diff --git a/guest/factory-overlay/usr/local/bin/sigmaos-native-screensaver-text b/guest/factory-overlay/usr/local/bin/sigmaos-native-screensaver-text
+diff --git a/guest/factory-overlay/usr/local/bin/omarchy-native-screensaver-text b/guest/factory-overlay/usr/local/bin/omarchy-native-screensaver-text
 new file mode 100755
 index 0000000..b7d28e9
 --- /dev/null
-+++ b/guest/factory-overlay/usr/local/bin/sigmaos-native-screensaver-text
++++ b/guest/factory-overlay/usr/local/bin/omarchy-native-screensaver-text
 @@ -0,0 +1,44 @@
 +#!/usr/bin/env python3
 +"""Keep screensaver text inside the live terminal, including small VM windows."""
@@ -141,7 +141,7 @@ index 0000000..b7d28e9
 +    try:
 +        text = Path(sys.argv[1]).read_text()
 +    except (OSError, UnicodeError):
-+        text = "SigmaOS\n"
++        text = "Omarchy\n"
 +    try:
 +        # Background shell commands can inherit /dev/null on stdin. The
 +        # controlling terminal still has the live window dimensions.
@@ -160,7 +160,7 @@ index 0000000..b7d28e9
 +    if (not any(line.strip() for line in lines)
 +            or len(lines) > size.lines
 +            or max((columns(line) for line in lines), default=0) > size.columns):
-+        text = "SigmaOS"[:max(1, size.columns)] + "\n"
++        text = "Omarchy"[:max(1, size.columns)] + "\n"
 +    print(text, end="")
 +
 +
@@ -210,37 +210,37 @@ index c21b655..8b9df7f 100644
  fcitx5-gtk
  fcitx5-qt
  fd
-diff --git a/guest/patches/sigmaos/first-run-update-notification.patch b/guest/patches/sigmaos/first-run-update-notification.patch
+diff --git a/guest/patches/omarchy/first-run-update-notification.patch b/guest/patches/omarchy/first-run-update-notification.patch
 new file mode 100644
 index 0000000..ba25dad
 --- /dev/null
-+++ b/guest/patches/sigmaos/first-run-update-notification.patch
++++ b/guest/patches/omarchy/first-run-update-notification.patch
 @@ -0,0 +1,10 @@
 +--- a/install/user/first-run/wifi.sh
 ++++ b/install/user/first-run/wifi.sh
 +@@ -1,5 +1,6 @@
 + notify_update() {
-+-  sigmaos-notification-send -u critical -g  "Update System" "Click to update the system." \
-++  sigmaos-notification-send -u normal -g  "Update packages and finish setup" \
-++    "Try SigmaOS manages supported Linux packages. Click to update them." \
-+     --exec sigmaos-launch-floating-terminal-with-presentation sigmaos-update
++-  omarchy-notification-send -u critical -g  "Update System" "Click to update the system." \
+++  omarchy-notification-send -u normal -g  "Update packages and finish setup" \
+++    "Try Omarchy manages supported Linux packages. Click to update them." \
++     --exec omarchy-launch-floating-terminal-with-presentation omarchy-update
 + }
 + 
-diff --git a/guest/patches/sigmaos/screensaver-terminal-fit.patch b/guest/patches/sigmaos/screensaver-terminal-fit.patch
+diff --git a/guest/patches/omarchy/screensaver-terminal-fit.patch b/guest/patches/omarchy/screensaver-terminal-fit.patch
 new file mode 100644
 index 0000000..a17852a
 --- /dev/null
-+++ b/guest/patches/sigmaos/screensaver-terminal-fit.patch
++++ b/guest/patches/omarchy/screensaver-terminal-fit.patch
 @@ -0,0 +1,39 @@
-+--- a/bin/sigmaos-screensaver
-++++ b/bin/sigmaos-screensaver
++--- a/bin/omarchy-screensaver
+++++ b/bin/omarchy-screensaver
 +@@ -8,7 +8,7 @@
 + 
 + exit_screensaver() {
 +   hyprctl eval 'hl.config({ cursor = { invisible = false } })' &>/dev/null || hyprctl keyword cursor:invisible false &>/dev/null || true
 +-  pkill -x ttfx 2>/dev/null
 ++  [[ -z ${effect_pid:-} ]] || kill "$effect_pid" 2>/dev/null || true
-+   pkill -f '[o]rg.sigmaos.screensaver' 2>/dev/null
++   pkill -f '[o]rg.omarchy.screensaver' 2>/dev/null
 +   exit 0
 + }
 +@@ -19,8 +19,6 @@
@@ -256,8 +256,8 @@ index 0000000..a17852a
 + wait_for_terminal_resize
 + 
 + while true; do
-+-  ttfx -i ~/.config/sigmaos/branding/screensaver.txt \
-++  ttfx <<< "$(/usr/local/bin/sigmaos-native-screensaver-text ~/.config/sigmaos/branding/screensaver.txt)" \
++-  ttfx -i ~/.config/omarchy/branding/screensaver.txt \
+++  ttfx <<< "$(/usr/local/bin/omarchy-native-screensaver-text ~/.config/omarchy/branding/screensaver.txt)" \
 +     --frame-rate 120 --canvas-width 0 --canvas-height 0 --reuse-canvas --anchor-canvas c --anchor-text c\
 +     --random-effect --no-eol --no-restore-cursor &
 + 
@@ -271,35 +271,35 @@ index 0000000..a17852a
 +   done
 ++  wait "$effect_pid" || sleep 1
 + done
-diff --git a/guest/patches/sigmaos/update-free-space-message.patch b/guest/patches/sigmaos/update-free-space-message.patch
+diff --git a/guest/patches/omarchy/update-free-space-message.patch b/guest/patches/omarchy/update-free-space-message.patch
 new file mode 100644
 index 0000000..c9d4627
 --- /dev/null
-+++ b/guest/patches/sigmaos/update-free-space-message.patch
++++ b/guest/patches/omarchy/update-free-space-message.patch
 @@ -0,0 +1,15 @@
-+--- a/bin/sigmaos-update-requires-free-space
-++++ b/bin/sigmaos-update-requires-free-space
++--- a/bin/omarchy-update-requires-free-space
+++++ b/bin/omarchy-update-requires-free-space
 +@@ -11,6 +11,12 @@
 +   [[ $available_bytes =~ ^[0-9]+$ ]] &&
 +   (( available_bytes < 10 * 1024 * 1024 * 1024 )); then
-+   echo "You need at least 10 GiB free to safely update SigmaOS."
-++  echo "This is free space inside the SigmaOS disk, not on your PC."
++   echo "You need at least 10 GiB free to safely update Omarchy."
+++  echo "This is free space inside the Omarchy disk, not on your PC."
 ++  echo
 ++  df -h / 2>/dev/null || true
 ++  echo
 ++  echo "Free space with: sudo pacman -Scc or remove unused packages."
-++  echo "Or increase Disk capacity (GiB) in Try SigmaOS Settings > General > Storage and relaunch."
+++  echo "Or increase Disk capacity (GiB) in Try Omarchy Settings > General > Storage and relaunch."
 +   exit 1
 + else
 +   exit 0
-diff --git a/guest/patches/sigmaos/windows-power-profile.patch b/guest/patches/sigmaos/windows-power-profile.patch
+diff --git a/guest/patches/omarchy/windows-power-profile.patch b/guest/patches/omarchy/windows-power-profile.patch
 new file mode 100644
 index 0000000..f83dcf4
 --- /dev/null
-+++ b/guest/patches/sigmaos/windows-power-profile.patch
++++ b/guest/patches/omarchy/windows-power-profile.patch
 @@ -0,0 +1,152 @@
-+--- a/bin/sigmaos-powerprofiles-list
-++++ b/bin/sigmaos-powerprofiles-list
++--- a/bin/omarchy-powerprofiles-list
+++++ b/bin/omarchy-powerprofiles-list
 +@@ -8,10 +8,9 @@
 +   exit 1
 + fi
@@ -317,22 +317,22 @@ index 0000000..f83dcf4
 ++else
 ++  printf 'default\n'
 ++fi
-+--- a/bin/sigmaos-powerprofiles-set
-++++ b/bin/sigmaos-powerprofiles-set
++--- a/bin/omarchy-powerprofiles-set
+++++ b/bin/omarchy-powerprofiles-set
 +@@ -1,63 +1,27 @@
 + #!/bin/bash
 + 
-+-# sigmaos:summary=Set and remember the power profile for AC or battery use
-+-# sigmaos:args=[autodetect|ac|battery] [power-saver|balanced|performance]
-++# sigmaos:summary=Report the VM power profile managed by Windows
-++# sigmaos:args=[autodetect|ac|battery] [default]
++-# omarchy:summary=Set and remember the power profile for AC or battery use
++-# omarchy:args=[autodetect|ac|battery] [power-saver|balanced|performance]
+++# omarchy:summary=Report the VM power profile managed by Windows
+++# omarchy:args=[autodetect|ac|battery] [default]
 + 
 + action="${1:-autodetect}"
 + requested_profile="${2:-}"
 + 
 + usage() {
-+-  echo "Usage: sigmaos-powerprofiles-set [autodetect|ac|battery] [power-saver|balanced|performance]" >&2
-++  echo "Usage: sigmaos-powerprofiles-set [autodetect|ac|battery] [default]" >&2
++-  echo "Usage: omarchy-powerprofiles-set [autodetect|ac|battery] [power-saver|balanced|performance]" >&2
+++  echo "Usage: omarchy-powerprofiles-set [autodetect|ac|battery] [default]" >&2
 +   exit 1
 + }
 + 
@@ -353,13 +353,13 @@ index 0000000..f83dcf4
 +   *) usage ;;
 + esac
 + 
-+-mapfile -t profiles < <(sigmaos-powerprofiles-list)
++-mapfile -t profiles < <(omarchy-powerprofiles-list)
 +-
 +-profile_available() {
 +-  [[ " ${profiles[*]} " == *" $1 "* ]]
 +-}
 +-
-+-state_dir="${SIGMAOS_POWERPROFILES_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/sigmaos/powerprofiles}"
++-state_dir="${OMARCHY_POWERPROFILES_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/powerprofiles}"
 +-state_file="$state_dir/$action"
 +-
 ++# Startup and AC transitions are no-ops. The guest cannot select a Windows mode.
@@ -395,13 +395,13 @@ index 0000000..f83dcf4
 +--- a/shell/plugins/menu/Menu.qml
 ++++ b/shell/plugins/menu/Menu.qml
 +@@ -274,9 +274,9 @@
-+       actionFor: function(value) { return "sigmaos-font-set " + Util.shellQuote(value) }
++       actionFor: function(value) { return "omarchy-font-set " + Util.shellQuote(value) }
 +     },
 +     "power-profiles": {
-+-      script: "current=$(powerprofilesctl get 2>/dev/null); sigmaos-powerprofiles-list 2>/dev/null | while read -r p; do [[ -z $p ]] && continue; printf '%s\\t%s\\t%s\\n' \"$p\" \"$p\" \"$current\"; done",
++-      script: "current=$(powerprofilesctl get 2>/dev/null); omarchy-powerprofiles-list 2>/dev/null | while read -r p; do [[ -z $p ]] && continue; printf '%s\\t%s\\t%s\\n' \"$p\" \"$p\" \"$current\"; done",
 ++      script: "printf 'Managed by Windows\\tdefault\\tdefault\\n'",
 +       icon: "\udb81\udc0b",
-+-      actionFor: function(value) { return "sigmaos-powerprofiles-set autodetect " + Util.shellQuote(value) }
++-      actionFor: function(value) { return "omarchy-powerprofiles-set autodetect " + Util.shellQuote(value) }
 ++      actionFor: function(value) { return "" }
 +     }
 +   })
@@ -422,7 +422,7 @@ index 0000000..f83dcf4
 +   function setProfile(profile) {
 +-    if (!profile || actionProc.running) return
 ++    if (managedByWindows || !profile || actionProc.running) return
-+     actionProc.command = ["sigmaos-powerprofiles-set", root.discharging ? "battery" : "ac", profile]
++     actionProc.command = ["omarchy-powerprofiles-set", root.discharging ? "battery" : "ac", profile]
 +     actionProc.running = true
 +   }
 +@@ -480,10 +481,10 @@
@@ -455,7 +455,7 @@ index 02e11ab..9087636 100755
 --- a/guest/scripts/configure-rootfs.sh
 +++ b/guest/scripts/configure-rootfs.sh
 @@ -78,6 +78,11 @@ SYSTEM_PATHS
- chmod 0755 "$root/usr/local/bin/sigmaos-native-display-sync"
+ chmod 0755 "$root/usr/local/bin/omarchy-native-display-sync"
  cat "$guest_dir/fragments/hypr-monitors-qemu.append.lua" >>"$root/etc/skel/.config/hypr/monitors.lua"
  
 +chromium_flags="$root/etc/skel/.config/chromium-flags.conf"
@@ -515,12 +515,12 @@ index 5f80e31..3b8e5de 100644
 +      {
 +        "id": "screensaver-terminal-fit",
 +        "description": "Fit screensaver branding to the terminal and track the launched effect.",
-+        "reference": "https://github.com/omacom/try-sigmaos/commit/6bb13591f954df193430a5c0cc7eab650af5111d",
-+        "patch": "patches/sigmaos/screensaver-terminal-fit.patch",
++        "reference": "https://github.com/omacom/try-omarchy/commit/6bb13591f954df193430a5c0cc7eab650af5111d",
++        "patch": "patches/omarchy/screensaver-terminal-fit.patch",
 +        "patchSha256": "c915013c163d97d794393ea7945357cbe6a1c98d55e93cd72dc248aa3f13498e",
 +        "targets": [
 +          {
-+            "path": "bin/sigmaos-screensaver",
++            "path": "bin/omarchy-screensaver",
 +            "beforeSha256": "9ad1b57d322b5ed04112824ef48c98b7f14f1f08a60b583395558afbfd9fb7d2",
 +            "afterSha256": "364921e409c890e500f832437fbd986464ca36dce8d811f8ad63b940855338d5"
 +          }
@@ -529,12 +529,12 @@ index 5f80e31..3b8e5de 100644
 +      {
 +        "id": "update-free-space-message",
 +        "description": "Explain guest disk free space and Windows disk growth.",
-+        "reference": "https://github.com/omacom/try-sigmaos/commit/a3a85e3e94f9cef5bf1b42c029434b0622e9ce9c",
-+        "patch": "patches/sigmaos/update-free-space-message.patch",
++        "reference": "https://github.com/omacom/try-omarchy/commit/a3a85e3e94f9cef5bf1b42c029434b0622e9ce9c",
++        "patch": "patches/omarchy/update-free-space-message.patch",
 +        "patchSha256": "0f0089aa7e86d32af3e3917c7b2e4d367c576076e0e6ffe38b300b90899216bc",
 +        "targets": [
 +          {
-+            "path": "bin/sigmaos-update-requires-free-space",
++            "path": "bin/omarchy-update-requires-free-space",
 +            "beforeSha256": "50a5ddef021dac5e79f789a53643fa91a6b8d7193b4d27786516d142525eca93",
 +            "afterSha256": "c9b0349d3a13980b382a89d41bedb407ec0572121f04315fdbccdb7885eab7a0"
 +          }
@@ -543,8 +543,8 @@ index 5f80e31..3b8e5de 100644
 +      {
 +        "id": "first-run-update-notification",
 +        "description": "Offer first-run package updates with normal urgency.",
-+        "reference": "https://github.com/omacom/try-sigmaos/commit/e546fee9aa3ed15739c8fc5b7eaa1c5f235cee7b",
-+        "patch": "patches/sigmaos/first-run-update-notification.patch",
++        "reference": "https://github.com/omacom/try-omarchy/commit/e546fee9aa3ed15739c8fc5b7eaa1c5f235cee7b",
++        "patch": "patches/omarchy/first-run-update-notification.patch",
 +        "patchSha256": "a2d980ec3c2720e2eabf84c22b18763a5b61ed2eb79b5a0a16d510ccf20f8444",
 +        "targets": [
 +          {
@@ -557,17 +557,17 @@ index 5f80e31..3b8e5de 100644
 +      {
 +        "id": "windows-power-profile",
 +        "description": "Show Windows-managed power policy instead of Linux profiles.",
-+        "reference": "https://github.com/omacom/try-sigmaos/commit/78346907a266ea6532e1685165a5d060f8838858",
-+        "patch": "patches/sigmaos/windows-power-profile.patch",
++        "reference": "https://github.com/omacom/try-omarchy/commit/78346907a266ea6532e1685165a5d060f8838858",
++        "patch": "patches/omarchy/windows-power-profile.patch",
 +        "patchSha256": "5a3adf777acfdc3e6ad90476a486bc79c25362a52a32b76ced654eb63d451388",
 +        "targets": [
 +          {
-+            "path": "bin/sigmaos-powerprofiles-list",
++            "path": "bin/omarchy-powerprofiles-list",
 +            "beforeSha256": "3d2e4b3d5ad974aa78c97a653d3fe937bd263063369a57f14918748502d1f609",
 +            "afterSha256": "d27a9b6f2988719db911585f971d8963ad6da7f70210941a3f4734d8e90d921c"
 +          },
 +          {
-+            "path": "bin/sigmaos-powerprofiles-set",
++            "path": "bin/omarchy-powerprofiles-set",
 +            "beforeSha256": "4595bb75e4000e2fc01bd3c7f1e578d07aecfa54e9dcd4e2d32d653c35bc66a9",
 +            "afterSha256": "715bbefd4fdb3eff368dce4c8a3fd87b219976fa5de453e04afd48ea786488ce"
 +          },

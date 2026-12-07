@@ -1,28 +1,28 @@
 From a14823a1d8a76f82245a13274d93a1f10aa18684 Mon Sep 17 00:00:00 2001
 From: Tyler South <tsouth2@gmail.com>
 Date: Sat, 12 Sep 2026 03:29:51 -0400
-Subject: [PATCH] Update the guest to SigmaOS 4.0.3 and repair system
+Subject: [PATCH] Update the guest to Omarchy 4.0.3 and repair system
  integration
 
 ---
  guest/build.sh                                |  13 +++
- .../try-sigmaos-browser-policy.service        |   1 +
- .../system/try-sigmaos-browser-policy.service |  13 +++
- .../lib/try-sigmaos/repair-browser-policy     |  22 ++++
+ .../try-omarchy-browser-policy.service        |   1 +
+ .../system/try-omarchy-browser-policy.service |  13 +++
+ .../lib/try-omarchy/repair-browser-policy     |  22 ++++
  guest/packages.lock.json                      |  91 ++++++++--------
  guest/packages.txt                            |   2 +
- .../sigmaos/notification-screen-privacy.patch | 100 ++++++++++++++----
+ .../omarchy/notification-screen-privacy.patch | 100 ++++++++++++++----
  guest/scripts/finalize-rootfs.sh              |  10 +-
- guest/scripts/materialize-sigmaos.sh          |  29 +++++
+ guest/scripts/materialize-omarchy.sh          |  29 +++++
  guest/scripts/pack-image.sh                   |   5 +
- guest/scripts/register-sigmaos-runtime.sh     |  16 ++-
+ guest/scripts/register-omarchy-runtime.sh     |  16 ++-
  guest/spec.json                               |  16 +--
  guest/tests/test_pack_lock.py                 |  40 +++++++
  guest/tests/verify.py                         |   2 +-
  14 files changed, 285 insertions(+), 75 deletions(-)
- create mode 120000 guest/factory-overlay/etc/systemd/system/multi-user.target.wants/try-sigmaos-browser-policy.service
- create mode 100644 guest/factory-overlay/etc/systemd/system/try-sigmaos-browser-policy.service
- create mode 100755 guest/factory-overlay/usr/local/lib/try-sigmaos/repair-browser-policy
+ create mode 120000 guest/factory-overlay/etc/systemd/system/multi-user.target.wants/try-omarchy-browser-policy.service
+ create mode 100644 guest/factory-overlay/etc/systemd/system/try-omarchy-browser-policy.service
+ create mode 100755 guest/factory-overlay/usr/local/lib/try-omarchy/repair-browser-policy
  create mode 100644 guest/tests/test_pack_lock.py
 
 diff --git a/guest/build.sh b/guest/build.sh
@@ -31,13 +31,13 @@ index edb24fb..3e325cb 100755
 +++ b/guest/build.sh
 @@ -220,6 +220,19 @@ done
  
- "$guest_dir/scripts/materialize-sigmaos.sh" --root "$root" --source "$source_dir" --spec "$spec"
- python3 "$guest_dir/scripts/apply-sigmaos-backports.py" --root "$root" --spec "$spec"
+ "$guest_dir/scripts/materialize-omarchy.sh" --root "$root" --source "$source_dir" --spec "$spec"
+ python3 "$guest_dir/scripts/apply-omarchy-backports.py" --root "$root" --spec "$spec"
 +# Parse changed QML after applying backports. A digest proves identity, not
 +# valid QML; zero-context patches previously put statements outside handlers.
 +while IFS= read -r relative; do
 +  arch-chroot "$root" /usr/lib/qt6/bin/qmlformat --ignore-settings \
-+    "/usr/share/sigmaos/$relative" >/dev/null
++    "/usr/share/omarchy/$relative" >/dev/null
 +done < <(python3 - "$spec" <<'QML'
 +import json, sys
 +spec = json.load(open(sys.argv[1]))
@@ -47,50 +47,50 @@ index edb24fb..3e325cb 100755
 +QML
 +)
  "$guest_dir/scripts/configure-rootfs.sh" --root "$root" --spec "$spec"
- "$guest_dir/scripts/register-sigmaos-runtime.sh" \
+ "$guest_dir/scripts/register-omarchy-runtime.sh" \
    --root "$root" \
-diff --git a/guest/factory-overlay/etc/systemd/system/multi-user.target.wants/try-sigmaos-browser-policy.service b/guest/factory-overlay/etc/systemd/system/multi-user.target.wants/try-sigmaos-browser-policy.service
+diff --git a/guest/factory-overlay/etc/systemd/system/multi-user.target.wants/try-omarchy-browser-policy.service b/guest/factory-overlay/etc/systemd/system/multi-user.target.wants/try-omarchy-browser-policy.service
 new file mode 120000
 index 0000000..12de554
 --- /dev/null
-+++ b/guest/factory-overlay/etc/systemd/system/multi-user.target.wants/try-sigmaos-browser-policy.service
++++ b/guest/factory-overlay/etc/systemd/system/multi-user.target.wants/try-omarchy-browser-policy.service
 @@ -0,0 +1 @@
-+../try-sigmaos-browser-policy.service
++../try-omarchy-browser-policy.service
 \ No newline at end of file
-diff --git a/guest/factory-overlay/etc/systemd/system/try-sigmaos-browser-policy.service b/guest/factory-overlay/etc/systemd/system/try-sigmaos-browser-policy.service
+diff --git a/guest/factory-overlay/etc/systemd/system/try-omarchy-browser-policy.service b/guest/factory-overlay/etc/systemd/system/try-omarchy-browser-policy.service
 new file mode 100644
 index 0000000..baed05a
 --- /dev/null
-+++ b/guest/factory-overlay/etc/systemd/system/try-sigmaos-browser-policy.service
++++ b/guest/factory-overlay/etc/systemd/system/try-omarchy-browser-policy.service
 @@ -0,0 +1,13 @@
 +[Unit]
-+Description=Repair Try SigmaOS Chromium theme policy setup
++Description=Repair Try Omarchy Chromium theme policy setup
 +Before=display-manager.service
 +After=local-fs.target
-+ConditionPathExists=/usr/share/try-sigmaos/sigmaos-theme-browser
++ConditionPathExists=/usr/share/try-omarchy/omarchy-theme-browser
 +
 +[Service]
 +Type=oneshot
-+ExecStart=/usr/local/lib/try-sigmaos/repair-browser-policy
++ExecStart=/usr/local/lib/try-omarchy/repair-browser-policy
 +RemainAfterExit=yes
 +
 +[Install]
 +WantedBy=multi-user.target
-diff --git a/guest/factory-overlay/usr/local/lib/try-sigmaos/repair-browser-policy b/guest/factory-overlay/usr/local/lib/try-sigmaos/repair-browser-policy
+diff --git a/guest/factory-overlay/usr/local/lib/try-omarchy/repair-browser-policy b/guest/factory-overlay/usr/local/lib/try-omarchy/repair-browser-policy
 new file mode 100755
 index 0000000..fd7695d
 --- /dev/null
-+++ b/guest/factory-overlay/usr/local/lib/try-sigmaos/repair-browser-policy
++++ b/guest/factory-overlay/usr/local/lib/try-omarchy/repair-browser-policy
 @@ -0,0 +1,22 @@
 +#!/bin/bash
 +# Repair the omitted Chromium setup on older writable guests. Run before SDDM
 +# so no desktop process can race the creation of machine policy directories.
 +set -euo pipefail
 +
-+rule=/etc/sudoers.d/sigmaos-theme-browser
-+source_rule=/usr/share/try-sigmaos/sigmaos-theme-browser
-+[[ -x /usr/bin/sigmaos-theme-set-browser-policy ]] || exit 0
-+[[ -f /usr/share/sigmaos/install/helpers/browser-policy.sh ]] || exit 0
++rule=/etc/sudoers.d/omarchy-theme-browser
++source_rule=/usr/share/try-omarchy/omarchy-theme-browser
++[[ -x /usr/bin/omarchy-theme-set-browser-policy ]] || exit 0
++[[ -f /usr/share/omarchy/install/helpers/browser-policy.sh ]] || exit 0
 +if [[ ! -e $rule && ! -L $rule ]]; then
 +  visudo -cf "$source_rule"
 +  install -d -m 0750 -o root -g root /etc/sudoers.d
@@ -98,8 +98,8 @@ index 0000000..fd7695d
 +fi
 +# The helper hardens ancestors and creates the managed directory, just as the
 +# upstream installer does. It preserves existing root-owned policy files.
-+export SIGMAOS_PATH=/usr/share/sigmaos
-+source "$SIGMAOS_PATH/install/helpers/browser-policy.sh"
++export OMARCHY_PATH=/usr/share/omarchy
++source "$OMARCHY_PATH/install/helpers/browser-policy.sh"
 +if ! browser_policy_dir_hardened /etc/chromium/policies/managed ||
 +   ! browser_policy_parents_hardened /etc/chromium/policies/managed; then
 +  browser_policy_setup_dir /etc/chromium/policies/managed
@@ -416,8 +416,8 @@ diff --git a/guest/packages.txt b/guest/packages.txt
 index 8146172..3b86a52 100644
 --- a/guest/packages.txt
 +++ b/guest/packages.txt
-@@ -57,9 +57,11 @@ sigmaos-keyring
- sigmaos-nvim
+@@ -57,9 +57,11 @@ omarchy-keyring
+ omarchy-nvim
  omawrite
  pacman-contrib
 +pamixer
@@ -428,10 +428,10 @@ index 8146172..3b86a52 100644
  plocate
  polkit
  python
-diff --git a/guest/patches/sigmaos/notification-screen-privacy.patch b/guest/patches/sigmaos/notification-screen-privacy.patch
+diff --git a/guest/patches/omarchy/notification-screen-privacy.patch b/guest/patches/omarchy/notification-screen-privacy.patch
 index 13037b6..abe9751 100644
---- a/guest/patches/sigmaos/notification-screen-privacy.patch
-+++ b/guest/patches/sigmaos/notification-screen-privacy.patch
+--- a/guest/patches/omarchy/notification-screen-privacy.patch
++++ b/guest/patches/omarchy/notification-screen-privacy.patch
 @@ -1,8 +1,11 @@
 -diff --git i/shell/plugins/notifications/Service.qml w/shell/plugins/notifications/Service.qml
 +diff --git a/shell/plugins/notifications/Service.qml b/shell/plugins/notifications/Service.qml
@@ -464,7 +464,7 @@ index 13037b6..abe9751 100644
  +      visible: popupModel.count > 0 && !service.screenObscured
 -@@ -1015 +1028 @@ Item {
 + 
-+       WlrLayershell.namespace: "sigmaos-notifications"
++       WlrLayershell.namespace: "omarchy-notifications"
 +       WlrLayershell.layer: WlrLayer.Overlay
 +@@ -1012,7 +1025,7 @@ Item {
 + 
@@ -587,7 +587,7 @@ index 25c91fc..c4b2cf6 100755
  }
  
 +# Run the same Chromium policy setup as upstream before first login.
-+SIGMAOS_PATH=/usr/share/sigmaos bash -c 'source "$SIGMAOS_PATH/install/config/browser-policy.sh"'
++OMARCHY_PATH=/usr/share/omarchy bash -c 'source "$OMARCHY_PATH/install/config/browser-policy.sh"'
 +visudo -c
 +
  locale-gen
@@ -597,12 +597,12 @@ index 25c91fc..c4b2cf6 100755
  # export, lifecycle, and readiness behavior without touching user data or
  # attempting a full package upgrade.
  compat_paths=(
-+  usr/share/try-sigmaos/sigmaos-theme-browser
-+  usr/local/lib/try-sigmaos/repair-browser-policy
-+  etc/systemd/system/try-sigmaos-browser-policy.service
-+  etc/systemd/system/multi-user.target.wants/try-sigmaos-browser-policy.service
++  usr/share/try-omarchy/omarchy-theme-browser
++  usr/local/lib/try-omarchy/repair-browser-policy
++  etc/systemd/system/try-omarchy-browser-policy.service
++  etc/systemd/system/multi-user.target.wants/try-omarchy-browser-policy.service
    etc/systemd/user/clipboard-bridge.service
-   etc/systemd/user/sigmaos-fcitx5.service.d/10-try-sigmaos.conf
+   etc/systemd/user/omarchy-fcitx5.service.d/10-try-omarchy.conf
    etc/systemd/user/graphical-session.target.wants/clipboard-bridge.service
 @@ -90,7 +98,7 @@ kernel_release=$(find /usr/lib/modules -mindepth 1 -maxdepth 1 -type d -printf '
  }
@@ -610,45 +610,45 @@ index 25c91fc..c4b2cf6 100755
  # applied to persistent disks created by an earlier launcher release.
 -compat_revision=12
 +compat_revision=13
- printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-sigmaos/compat-version
+ printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-omarchy/compat-version
  
  # Never let the container host's hardware autodetection remove the virtual
-diff --git a/guest/scripts/materialize-sigmaos.sh b/guest/scripts/materialize-sigmaos.sh
+diff --git a/guest/scripts/materialize-omarchy.sh b/guest/scripts/materialize-omarchy.sh
 index c741e76..6114c74 100755
---- a/guest/scripts/materialize-sigmaos.sh
-+++ b/guest/scripts/materialize-sigmaos.sh
-@@ -201,6 +201,35 @@ install_file 0644 "$source_dir/default/fonts/sigmaos/sigmaos.ttf" "$root/usr/sha
- install_file 0644 "$source_dir/etc/profile.d/sigmaos.sh" "$root/etc/profile.d/sigmaos.sh"
+--- a/guest/scripts/materialize-omarchy.sh
++++ b/guest/scripts/materialize-omarchy.sh
+@@ -201,6 +201,35 @@ install_file 0644 "$source_dir/default/fonts/omarchy/omarchy.ttf" "$root/usr/sha
+ install_file 0644 "$source_dir/etc/profile.d/omarchy.sh" "$root/etc/profile.d/omarchy.sh"
  install_file 0644 "$source_dir/etc/fastfetch/config.jsonc" "$root/etc/fastfetch/config.jsonc"
  
 +# These upstream system defaults are needed by menu actions and security
 +# fixes even though this guest does not run the bare-metal installer.
 +# Keep the list explicit: bootloader, hardware and Docker settings are not VM defaults.
 +managed_configs=(
-+  sudoers.d/sigmaos-theme-browser
-+  sudoers.d/sigmaos-dns
-+  sudoers.d/sigmaos-tzupdate
-+  sudoers.d/sigmaos-passwd-tries
-+  tmpfiles.d/sigmaos-nopasswd-sudo.conf
++  sudoers.d/omarchy-theme-browser
++  sudoers.d/omarchy-dns
++  sudoers.d/omarchy-tzupdate
++  sudoers.d/omarchy-passwd-tries
++  tmpfiles.d/omarchy-nopasswd-sudo.conf
 +  xdg/kitty/kitty.conf
-+  mise/conf.d/sigmaos.toml
++  mise/conf.d/omarchy.toml
 +  systemd/system/plocate-updatedb.service.d/ac-only.conf
 +  systemd/resolved.conf.d/10-disable-multicast.conf
-+  sysctl.d/90-sigmaos-file-watchers.conf
-+  systemd/user.conf.d/20-sigmaos-nofile.conf
-+  systemd/system.conf.d/20-sigmaos-nofile.conf
++  sysctl.d/90-omarchy-file-watchers.conf
++  systemd/user.conf.d/20-omarchy-nofile.conf
++  systemd/system.conf.d/20-omarchy-nofile.conf
 +)
-+mkdir -p "$root/usr/share/try-sigmaos"
-+: >"$root/usr/share/try-sigmaos/runtime-config-files"
++mkdir -p "$root/usr/share/try-omarchy"
++: >"$root/usr/share/try-omarchy/runtime-config-files"
 +for relative in "${managed_configs[@]}"; do
 +  mode=0644
 +  [[ $relative != sudoers.d/* ]] || mode=0440
 +  install_file "$mode" "$source_dir/etc/$relative" "$root/etc/$relative"
-+  printf 'etc/%s\n' "$relative" >>"$root/usr/share/try-sigmaos/runtime-config-files"
++  printf 'etc/%s\n' "$relative" >>"$root/usr/share/try-omarchy/runtime-config-files"
 +done
 +# Existing guests receive the narrow browser repair through the compatibility
 +# overlay; leave any administrator-supplied sudoers file untouched.
-+install_file 0440 "$source_dir/etc/sudoers.d/sigmaos-theme-browser" "$root/usr/share/try-sigmaos/sigmaos-theme-browser"
++install_file 0440 "$source_dir/etc/sudoers.d/omarchy-theme-browser" "$root/usr/share/try-omarchy/omarchy-theme-browser"
 +
  # Preserve the application metadata and artwork used by Quickshell's real app
  # provider. A single scalable hicolor location works for these demo assets.
@@ -669,10 +669,10 @@ index f77abcb..114e865 100755
  size_mib=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["image"]["sizeMiB"])' "$spec")
  label=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["image"]["filesystemLabel"])' "$spec")
  uuid=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["image"]["filesystemUuid"])' "$spec")
-diff --git a/guest/scripts/register-sigmaos-runtime.sh b/guest/scripts/register-sigmaos-runtime.sh
+diff --git a/guest/scripts/register-omarchy-runtime.sh b/guest/scripts/register-omarchy-runtime.sh
 index 1c9887f..7270d41 100755
---- a/guest/scripts/register-sigmaos-runtime.sh
-+++ b/guest/scripts/register-sigmaos-runtime.sh
+--- a/guest/scripts/register-omarchy-runtime.sh
++++ b/guest/scripts/register-omarchy-runtime.sh
 @@ -107,7 +107,15 @@ for command in "${runtime_commands[@]}"; do
    cp -a "$command" "$stage/usr/bin/$(basename "$command")"
  done
@@ -684,19 +684,19 @@ index 1c9887f..7270d41 100755
 +  [[ $relative == etc/* && $relative != *..* ]] || fail "unsafe runtime config path"
 +  mkdir -p "$stage/$(dirname "$relative")"
 +  cp -a "$root/$relative" "$stage/$relative"
-+done <"$root/usr/share/try-sigmaos/runtime-config-files"
++done <"$root/usr/share/try-omarchy/runtime-config-files"
 +
 +installed_size=$(python3 - "$stage" <<'PY'
  import os
  import pathlib
  import sys
 @@ -134,6 +142,10 @@ license = MIT
- provides = sigmaos=$version
+ provides = omarchy=$version
  EOF
  
 +while IFS= read -r relative; do
 +  printf 'backup = %s\n' "$relative" >>"$stage/.PKGINFO"
-+done <"$root/usr/share/try-sigmaos/runtime-config-files"
++done <"$root/usr/share/try-omarchy/runtime-config-files"
 +
  archive="$stage/$package_name-$package_version-any.pkg.tar.zst"
  tar \
@@ -718,7 +718,7 @@ index a4f2d4a..3b75c6b 100644
      }
    },
    "upstream": {
--    "repository": "https://github.com/basecamp/sigmaos",
+-    "repository": "https://github.com/basecamp/omarchy",
 -    "commit": "346e69e1cec6c4e8924531874af6ba010a1bc99e",
 -    "tree": "24ff1b25bf85aeffa234c95c3474b7703a062c08",
 -    "treeSha256": "677f90b302dc1c622a3342ca2929084475caafb12db62790f13a9f4aea8f49ae",
@@ -733,8 +733,8 @@ index a4f2d4a..3b75c6b 100644
      "license": "MIT"
 @@ -104,7 +104,7 @@
          "description": "Hide and pause notification popups while the screensaver or lock surface obscures the session.",
-         "reference": "https://github.com/basecamp/sigmaos/pull/8247",
-         "patch": "patches/sigmaos/notification-screen-privacy.patch",
+         "reference": "https://github.com/basecamp/omarchy/pull/8247",
+         "patch": "patches/omarchy/notification-screen-privacy.patch",
 -        "patchSha256": "7f2cc8ee87a2d0cd6e2daa0e58b2509bf3550b3cd98eb1f3764245d77891b47b",
 +        "patchSha256": "6724fee7fe5f6873f1014658f75992b97b7d6a0b85aa2e36c244c97a8c435c81",
          "targets": [
@@ -807,9 +807,9 @@ index 3c830f8..a1e081e 100755
      check(
 -        "compat_revision=12" in finalize_rootfs
 +        "compat_revision=13" in finalize_rootfs
-         and "usr/local/lib/try-sigmaos/catch-up" in finalize_rootfs
-         and "usr/share/try-sigmaos/skel-fragments/hypr-monitors-qemu.append.lua" in finalize_rootfs
-         and "etc/systemd/user/sigmaos-fcitx5.service.d/10-try-sigmaos.conf" in finalize_rootfs
+         and "usr/local/lib/try-omarchy/catch-up" in finalize_rootfs
+         and "usr/share/try-omarchy/skel-fragments/hypr-monitors-qemu.append.lua" in finalize_rootfs
+         and "etc/systemd/user/omarchy-fcitx5.service.d/10-try-omarchy.conf" in finalize_rootfs
 -- 
 2.55.0
 

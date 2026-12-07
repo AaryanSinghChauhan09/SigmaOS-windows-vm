@@ -18,7 +18,7 @@ index dff959b..2ca46af 100755
  
 -def clipboard_receive(ticket, state, host='10.0.2.2', port=4452):
 +def transfer_cache():
-     cache = Path(os.environ.get('XDG_CACHE_HOME', str(Path.home() / '.cache'))) / 'try-sigmaos-transfers'
+     cache = Path(os.environ.get('XDG_CACHE_HOME', str(Path.home() / '.cache'))) / 'try-omarchy-transfers'
      plain_path(cache)
      cache.mkdir(mode=0o700, parents=True, exist_ok=True)
 +    return cache
@@ -72,7 +72,7 @@ index 3ed3142..ebabac1 100644
 +                self.assertTrue(checked)
 +                self.assertTrue(all(path.is_relative_to(cache) for path in checked))
 +                self.assertEqual(list(state.iterdir()), [])
-+                self.assertEqual(list((cache / 'try-sigmaos-transfers').iterdir()), [])
++                self.assertEqual(list((cache / 'try-omarchy-transfers').iterdir()), [])
 +                self.assertEqual(source.read_bytes(), b'original contents')
 +
      def test_large_round_trip(self):

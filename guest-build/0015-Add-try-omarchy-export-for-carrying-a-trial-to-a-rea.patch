@@ -1,42 +1,42 @@
 From 25739168fe018e3fbd5a1473cf0201157d3839ae Mon Sep 17 00:00:00 2001
 From: Tyler South <tsouth2@gmail.com>
 Date: Wed, 2 Sep 2026 13:57:33 -0400
-Subject: [PATCH] Add try-sigmaos-export for carrying a trial to a real install
+Subject: [PATCH] Add try-omarchy-export for carrying a trial to a real install
 
 Archives ~/.config and the other home configuration, the current theme,
 and the packages added beyond the factory image (split into repository and
-AUR lists), with a restore.sh that replays them on a bare-metal SigmaOS
+AUR lists), with a restore.sh that replays them on a bare-metal Omarchy
 install. Writes to the Windows share when mounted. Keys, password stores,
 browser profiles, and caches stay out.
 ---
- .../usr/local/bin/try-sigmaos-export          | 157 ++++++++++++++++++
+ .../usr/local/bin/try-omarchy-export          | 157 ++++++++++++++++++
  guest/tests/verify.py                         |  10 ++
  2 files changed, 167 insertions(+)
- create mode 100755 guest/factory-overlay/usr/local/bin/try-sigmaos-export
+ create mode 100755 guest/factory-overlay/usr/local/bin/try-omarchy-export
 
-diff --git a/guest/factory-overlay/usr/local/bin/try-sigmaos-export b/guest/factory-overlay/usr/local/bin/try-sigmaos-export
+diff --git a/guest/factory-overlay/usr/local/bin/try-omarchy-export b/guest/factory-overlay/usr/local/bin/try-omarchy-export
 new file mode 100755
 index 0000000..cca469b
 --- /dev/null
-+++ b/guest/factory-overlay/usr/local/bin/try-sigmaos-export
++++ b/guest/factory-overlay/usr/local/bin/try-omarchy-export
 @@ -0,0 +1,157 @@
 +#!/bin/bash
-+# Export the parts of this trial worth carrying to a real SigmaOS install:
++# Export the parts of this trial worth carrying to a real Omarchy install:
 +# configuration under the home directory, the current theme, and the packages
 +# added on top of the factory image. Writes one archive with a restore script
 +# inside it, to the shared Windows folder when one is mounted, otherwise to
 +# the home directory. Secrets are left out on purpose.
 +#
-+# Usage: try-sigmaos-export [DESTINATION-DIRECTORY]
++# Usage: try-omarchy-export [DESTINATION-DIRECTORY]
 +set -euo pipefail
 +
 +usage() {
-+  echo "Usage: try-sigmaos-export [DESTINATION-DIRECTORY]"
++  echo "Usage: try-omarchy-export [DESTINATION-DIRECTORY]"
 +  echo "Default destination: /mnt/host when the Windows share is mounted, else \$HOME."
 +}
 +
 +fail() {
-+  echo "try-sigmaos-export: $*" >&2
++  echo "try-omarchy-export: $*" >&2
 +  exit 1
 +}
 +
@@ -57,17 +57,17 @@ index 0000000..cca469b
 +fi
 +[[ -d $destination && -w $destination ]] || fail "destination is not a writable directory: $destination"
 +
-+factory_lock=/usr/share/try-sigmaos/packages.lock.txt
++factory_lock=/usr/share/try-omarchy/packages.lock.txt
 +[[ -f $factory_lock ]] || fail "factory package list not found: $factory_lock"
 +
 +stamp=$(date +%Y%m%d-%H%M%S)
-+name="sigmaos-export-$stamp"
++name="omarchy-export-$stamp"
 +work=$(mktemp -d)
 +trap 'rm -rf "$work"' EXIT
 +stage="$work/$name"
 +mkdir -p "$stage/home" "$stage/packages"
 +
-+# Configuration. Everything under ~/.config and ~/.local/share/sigmaos, the
++# Configuration. Everything under ~/.config and ~/.local/share/omarchy, the
 +# shell dotfiles, and the user's local binaries. Never ~/.ssh, ~/.gnupg,
 +# browser profiles, password stores, or caches: those either hold secrets or
 +# are rebuilt on the new machine.
@@ -77,7 +77,7 @@ index 0000000..cca469b
 +  mkdir -p "$stage/home/$(dirname "$relative")"
 +  cp -a "$HOME/$relative" "$stage/home/$relative"
 +}
-+for item in .config .local/share/sigmaos .local/bin .bashrc .bash_profile .zshrc .zprofile .profile .gitconfig .tmux.conf .vimrc .inputrc; do
++for item in .config .local/share/omarchy .local/bin .bashrc .bash_profile .zshrc .zprofile .profile .gitconfig .tmux.conf .vimrc .inputrc; do
 +  copy_home "$item"
 +done
 +for secret in .config/gcloud .config/op .config/1Password .config/chromium .config/BraveSoftware .config/google-chrome .config/Signal .config/discord .config/Bitwarden .config/keepassxc .config/Code/User/globalStorage .config/herdr/secrets; do
@@ -87,10 +87,10 @@ index 0000000..cca469b
 +
 +# Theme name, so restore can select it without depending on symlink layout.
 +theme=""
-+if [[ -f $HOME/.local/state/sigmaos/current/theme.name ]]; then
-+  theme=$(<"$HOME/.local/state/sigmaos/current/theme.name")
-+elif command -v sigmaos-theme-current >/dev/null; then
-+  theme=$(sigmaos-theme-current 2>/dev/null || true)
++if [[ -f $HOME/.local/state/omarchy/current/theme.name ]]; then
++  theme=$(<"$HOME/.local/state/omarchy/current/theme.name")
++elif command -v omarchy-theme-current >/dev/null; then
++  theme=$(omarchy-theme-current 2>/dev/null || true)
 +  theme=${theme//$'\n'/}
 +fi
 +printf '%s\n' "$theme" >"$stage/theme"
@@ -107,10 +107,10 @@ index 0000000..cca469b
 +
 +cat >"$stage/manifest.json" <<EOF
 +{
-+  "kind": "try-sigmaos-export",
++  "kind": "try-omarchy-export",
 +  "schemaVersion": 1,
 +  "created": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
-+  "sigmaosVersion": "$(cat /usr/share/sigmaos/version 2>/dev/null || echo unknown)",
++  "omarchyVersion": "$(cat /usr/share/omarchy/version 2>/dev/null || echo unknown)",
 +  "user": "$(id -un)",
 +  "theme": "$theme",
 +  "repoPackages": $(wc -l <"$stage/packages/repo.txt"),
@@ -120,12 +120,12 @@ index 0000000..cca469b
 +
 +cat >"$stage/restore.sh" <<'RESTORE'
 +#!/bin/bash
-+# Restore a Try SigmaOS export on a real SigmaOS install. Run it as the user
++# Restore a Try Omarchy export on a real Omarchy install. Run it as the user
 +# who should receive the configuration, from the extracted export directory.
-+# It backs up anything it replaces under ~/.sigmaos-restore-backup/<time>.
++# It backs up anything it replaces under ~/.omarchy-restore-backup/<time>.
 +set -euo pipefail
 +here=$(cd "$(dirname "$0")" && pwd)
-+backup="$HOME/.sigmaos-restore-backup/$(date +%Y%m%d-%H%M%S)"
++backup="$HOME/.omarchy-restore-backup/$(date +%Y%m%d-%H%M%S)"
 +mkdir -p "$backup"
 +
 +# Dotfiles are replaced as units. ~/.config and ~/.local/share are merged one
@@ -162,9 +162,9 @@ index 0000000..cca469b
 +fi
 +
 +theme=$(<"$here/theme")
-+if [[ -n $theme ]] && command -v sigmaos-theme-set >/dev/null; then
++if [[ -n $theme ]] && command -v omarchy-theme-set >/dev/null; then
 +  echo "Selecting theme $theme"
-+  sigmaos-theme-set "$theme" || echo "Theme $theme is not installed here; pick it from the SigmaOS menu" >&2
++  omarchy-theme-set "$theme" || echo "Theme $theme is not installed here; pick it from the Omarchy menu" >&2
 +fi
 +echo "Done. Log out and back in to load the restored configuration."
 +RESTORE
@@ -176,7 +176,7 @@ index 0000000..cca469b
 +echo "  theme: ${theme:-unknown}"
 +echo "  repository packages added: $(wc -l <"$stage/packages/repo.txt")"
 +echo "  AUR packages added: $(wc -l <"$stage/packages/aur.txt")"
-+echo "On a real SigmaOS install: extract it and run $name/restore.sh"
++echo "On a real Omarchy install: extract it and run $name/restore.sh"
 diff --git a/guest/tests/verify.py b/guest/tests/verify.py
 index a304319..2159022 100755
 --- a/guest/tests/verify.py
@@ -185,7 +185,7 @@ index a304319..2159022 100755
          "the sshd request is per boot and leaves sshd configuration alone",
      )
  
-+    exporter = GUEST / "factory-overlay/usr/local/bin/try-sigmaos-export"
++    exporter = GUEST / "factory-overlay/usr/local/bin/try-omarchy-export"
 +    export_text = read(exporter)
 +    check(
 +        exporter.stat().st_mode & stat.S_IXUSR != 0

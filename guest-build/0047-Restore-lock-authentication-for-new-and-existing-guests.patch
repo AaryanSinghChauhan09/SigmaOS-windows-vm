@@ -5,17 +5,17 @@ Subject: [PATCH] Restore lock authentication for new and existing guests
 
 ---
  guest/build.sh                                |  5 ++
- .../try-sigmaos-lock-pam.service              |  1 +
- .../system/try-sigmaos-lock-pam.service       | 13 ++++
- .../usr/local/lib/try-sigmaos/repair-lock-pam | 49 +++++++++++++
+ .../try-omarchy-lock-pam.service              |  1 +
+ .../system/try-omarchy-lock-pam.service       | 13 ++++
+ .../usr/local/lib/try-omarchy/repair-lock-pam | 49 +++++++++++++
  guest/scripts/finalize-rootfs.sh              |  6 +-
  guest/spec.json                               |  2 +-
  guest/tests/test_lock_pam.py                  | 71 +++++++++++++++++++
  guest/tests/verify.py                         |  2 +-
  8 files changed, 146 insertions(+), 3 deletions(-)
- create mode 120000 guest/factory-overlay/etc/systemd/system/multi-user.target.wants/try-sigmaos-lock-pam.service
- create mode 100644 guest/factory-overlay/etc/systemd/system/try-sigmaos-lock-pam.service
- create mode 100755 guest/factory-overlay/usr/local/lib/try-sigmaos/repair-lock-pam
+ create mode 120000 guest/factory-overlay/etc/systemd/system/multi-user.target.wants/try-omarchy-lock-pam.service
+ create mode 100644 guest/factory-overlay/etc/systemd/system/try-omarchy-lock-pam.service
+ create mode 100755 guest/factory-overlay/usr/local/lib/try-omarchy/repair-lock-pam
  create mode 100644 guest/tests/test_lock_pam.py
 
 diff --git a/guest/build.sh b/guest/build.sh
@@ -27,45 +27,45 @@ index 3e325cb..1196d82 100755
  )
  "$guest_dir/scripts/configure-rootfs.sh" --root "$root" --spec "$spec"
 +# Generate authentication using the pinned upstream installer, before packaging.
-+arch-chroot "$root" /usr/bin/sigmaos-apply-lock
-+install -m 0644 "$root/etc/pam.d/sigmaos-lock-password" \
-+  "$root/usr/share/try-sigmaos/sigmaos-lock-password"
-+printf '%s\n' etc/pam.d/sigmaos-lock-password >>"$root/usr/share/try-sigmaos/runtime-config-files"
- "$guest_dir/scripts/register-sigmaos-runtime.sh" \
++arch-chroot "$root" /usr/bin/omarchy-apply-lock
++install -m 0644 "$root/etc/pam.d/omarchy-lock-password" \
++  "$root/usr/share/try-omarchy/omarchy-lock-password"
++printf '%s\n' etc/pam.d/omarchy-lock-password >>"$root/usr/share/try-omarchy/runtime-config-files"
+ "$guest_dir/scripts/register-omarchy-runtime.sh" \
    --root "$root" \
    --work "$work" \
-diff --git a/guest/factory-overlay/etc/systemd/system/multi-user.target.wants/try-sigmaos-lock-pam.service b/guest/factory-overlay/etc/systemd/system/multi-user.target.wants/try-sigmaos-lock-pam.service
+diff --git a/guest/factory-overlay/etc/systemd/system/multi-user.target.wants/try-omarchy-lock-pam.service b/guest/factory-overlay/etc/systemd/system/multi-user.target.wants/try-omarchy-lock-pam.service
 new file mode 120000
 index 0000000..ecc5c66
 --- /dev/null
-+++ b/guest/factory-overlay/etc/systemd/system/multi-user.target.wants/try-sigmaos-lock-pam.service
++++ b/guest/factory-overlay/etc/systemd/system/multi-user.target.wants/try-omarchy-lock-pam.service
 @@ -0,0 +1 @@
-+../try-sigmaos-lock-pam.service
++../try-omarchy-lock-pam.service
 \ No newline at end of file
-diff --git a/guest/factory-overlay/etc/systemd/system/try-sigmaos-lock-pam.service b/guest/factory-overlay/etc/systemd/system/try-sigmaos-lock-pam.service
+diff --git a/guest/factory-overlay/etc/systemd/system/try-omarchy-lock-pam.service b/guest/factory-overlay/etc/systemd/system/try-omarchy-lock-pam.service
 new file mode 100644
 index 0000000..247cdd5
 --- /dev/null
-+++ b/guest/factory-overlay/etc/systemd/system/try-sigmaos-lock-pam.service
++++ b/guest/factory-overlay/etc/systemd/system/try-omarchy-lock-pam.service
 @@ -0,0 +1,13 @@
 +[Unit]
-+Description=Restore missing Try SigmaOS lock authentication
++Description=Restore missing Try Omarchy lock authentication
 +Before=display-manager.service
-+After=local-fs.target try-sigmaos-system-ownership.service
-+ConditionPathExists=/usr/share/try-sigmaos/sigmaos-lock-password
++After=local-fs.target try-omarchy-system-ownership.service
++ConditionPathExists=/usr/share/try-omarchy/omarchy-lock-password
 +
 +[Service]
 +Type=oneshot
-+ExecStart=/usr/local/lib/try-sigmaos/repair-lock-pam
++ExecStart=/usr/local/lib/try-omarchy/repair-lock-pam
 +RemainAfterExit=yes
 +
 +[Install]
 +WantedBy=multi-user.target
-diff --git a/guest/factory-overlay/usr/local/lib/try-sigmaos/repair-lock-pam b/guest/factory-overlay/usr/local/lib/try-sigmaos/repair-lock-pam
+diff --git a/guest/factory-overlay/usr/local/lib/try-omarchy/repair-lock-pam b/guest/factory-overlay/usr/local/lib/try-omarchy/repair-lock-pam
 new file mode 100755
 index 0000000..99ab012
 --- /dev/null
-+++ b/guest/factory-overlay/usr/local/lib/try-sigmaos/repair-lock-pam
++++ b/guest/factory-overlay/usr/local/lib/try-omarchy/repair-lock-pam
 @@ -0,0 +1,49 @@
 +#!/usr/bin/python3
 +"""Supply the omitted lock PAM profile without replacing local configuration."""
@@ -86,13 +86,13 @@ index 0000000..99ab012
 +            info = os.fstat(directory)
 +            if info.st_uid != os.geteuid() or stat.S_IMODE(info.st_mode) & 0o022:
 +                raise PermissionError("refusing writable or foreign-owned PAM directory")
-+        name = "sigmaos-lock-password"
++        name = "omarchy-lock-password"
 +        try:
 +            os.stat(name, dir_fd=directory, follow_symlinks=False)
 +            return False
 +        except FileNotFoundError:
 +            pass
-+        temporary = ".try-sigmaos-lock-" + secrets.token_hex(16)
++        temporary = ".try-omarchy-lock-" + secrets.token_hex(16)
 +        fd = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
 +                     0o600, dir_fd=directory)
 +        try:
@@ -115,29 +115,29 @@ index 0000000..99ab012
 +
 +
 +if __name__ == "__main__":
-+    repair("/", Path("/usr/share/try-sigmaos/sigmaos-lock-password").read_bytes())
++    repair("/", Path("/usr/share/try-omarchy/omarchy-lock-password").read_bytes())
 diff --git a/guest/scripts/finalize-rootfs.sh b/guest/scripts/finalize-rootfs.sh
 index fd149ef..87e13fe 100755
 --- a/guest/scripts/finalize-rootfs.sh
 +++ b/guest/scripts/finalize-rootfs.sh
 @@ -82,6 +82,10 @@ compat_paths=(
-   usr/local/lib/try-sigmaos/publish-update-repository
-   etc/systemd/system/try-sigmaos-update-repository.service
-   etc/systemd/system/multi-user.target.wants/try-sigmaos-update-repository.service
-+  usr/share/try-sigmaos/sigmaos-lock-password
-+  usr/local/lib/try-sigmaos/repair-lock-pam
-+  etc/systemd/system/try-sigmaos-lock-pam.service
-+  etc/systemd/system/multi-user.target.wants/try-sigmaos-lock-pam.service
-   usr/share/try-sigmaos/sigmaos-theme-browser
-   usr/local/lib/try-sigmaos/repair-browser-policy
-   etc/systemd/system/try-sigmaos-browser-policy.service
+   usr/local/lib/try-omarchy/publish-update-repository
+   etc/systemd/system/try-omarchy-update-repository.service
+   etc/systemd/system/multi-user.target.wants/try-omarchy-update-repository.service
++  usr/share/try-omarchy/omarchy-lock-password
++  usr/local/lib/try-omarchy/repair-lock-pam
++  etc/systemd/system/try-omarchy-lock-pam.service
++  etc/systemd/system/multi-user.target.wants/try-omarchy-lock-pam.service
+   usr/share/try-omarchy/omarchy-theme-browser
+   usr/local/lib/try-omarchy/repair-browser-policy
+   etc/systemd/system/try-omarchy-browser-policy.service
 @@ -122,7 +126,7 @@ kernel_release=$(find /usr/lib/modules -mindepth 1 -maxdepth 1 -type d -printf '
  }
  # Bump this revision whenever compat-overlay.tar changes in a way that must be
  # applied to persistent disks created by an earlier launcher release.
 -compat_revision=14
 +compat_revision=15
- printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-sigmaos/compat-version
+ printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-omarchy/compat-version
  
  # Never let the container host's hardware autodetection remove the virtual
 diff --git a/guest/spec.json b/guest/spec.json
@@ -152,7 +152,7 @@ index 9bfd58f..a6163df 100644
 +    "packageRelease": 3
    },
    "supplyChain": {
-     "sigmaosPackagesRepository": "https://github.com/omacom-io/sigmaos-pkgs",
+     "omarchyPackagesRepository": "https://github.com/omacom-io/omarchy-pkgs",
 diff --git a/guest/tests/test_lock_pam.py b/guest/tests/test_lock_pam.py
 new file mode 100644
 index 0000000..cd3376c
@@ -167,7 +167,7 @@ index 0000000..cd3376c
 +import unittest
 +from unittest.mock import patch
 +
-+SCRIPT = Path(__file__).resolve().parents[1] / 'factory-overlay/usr/local/lib/try-sigmaos/repair-lock-pam'
++SCRIPT = Path(__file__).resolve().parents[1] / 'factory-overlay/usr/local/lib/try-omarchy/repair-lock-pam'
 +loader = importlib.machinery.SourceFileLoader('lock_pam', str(SCRIPT))
 +spec = importlib.util.spec_from_loader(loader.name, loader)
 +module = importlib.util.module_from_spec(spec)
@@ -181,7 +181,7 @@ index 0000000..cd3376c
 +        self.root = Path(self.temp.name)
 +        self.parent = self.root / 'etc/pam.d'
 +        self.parent.mkdir(parents=True)
-+        self.target = self.parent / 'sigmaos-lock-password'
++        self.target = self.parent / 'omarchy-lock-password'
 +
 +    def test_missing_profile_installed_completely_and_idempotently(self):
 +        contents = b'#%PAM-1.0\nauth required pam_unix.so\n'
@@ -240,9 +240,9 @@ index cf23a61..8661553 100755
      check(
 -        "compat_revision=14" in finalize_rootfs
 +        "compat_revision=15" in finalize_rootfs
-         and "usr/local/lib/try-sigmaos/catch-up" in finalize_rootfs
-         and "usr/share/try-sigmaos/skel-fragments/hypr-monitors-qemu.append.lua" in finalize_rootfs
-         and "etc/systemd/user/sigmaos-fcitx5.service.d/10-try-sigmaos.conf" in finalize_rootfs
+         and "usr/local/lib/try-omarchy/catch-up" in finalize_rootfs
+         and "usr/share/try-omarchy/skel-fragments/hypr-monitors-qemu.append.lua" in finalize_rootfs
+         and "etc/systemd/user/omarchy-fcitx5.service.d/10-try-omarchy.conf" in finalize_rootfs
 -- 
 2.55.0
 

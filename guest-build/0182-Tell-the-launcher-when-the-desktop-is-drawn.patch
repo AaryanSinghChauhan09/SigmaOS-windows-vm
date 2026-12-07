@@ -3,12 +3,12 @@ From: Tyler South <tsouth2@gmail.com>
 Date: Sat, 14 Nov 2026 12:14:25 -0500
 Subject: [PATCH] Tell the launcher when the desktop is drawn
 
-The launcher hides its window while SigmaOS starts and shows it on a timer, which with CPU rendering showed a black window for up to 12 seconds. The agent now runs desktop-drawn for each launcher connection and says "desktop drawn" once per session. It watches Hyprland's layers over the compositor's own sockets until, on the first monitor, the shell's wallpaper layer and bar are mapped and its black startup cover is gone. The shell lifts that cover after 10 seconds even when the wallpaper is still being decoded, which on a slow PC left the desktop black for another 1 to 2 seconds, so the helper then also takes a scaled-down grim capture as the session user and looks for a wallpaper in the area the bar, dock and notifications leave free. A dark wallpaper cannot be told from an empty screen, so it reports 8 seconds after the layers anyway, and right away when the capture fails. A half second settle follows. Layer events wake it, with a one second poll as a fallback. Launchers that do not know the line ignore it.
+The launcher hides its window while Omarchy starts and shows it on a timer, which with CPU rendering showed a black window for up to 12 seconds. The agent now runs desktop-drawn for each launcher connection and says "desktop drawn" once per session. It watches Hyprland's layers over the compositor's own sockets until, on the first monitor, the shell's wallpaper layer and bar are mapped and its black startup cover is gone. The shell lifts that cover after 10 seconds even when the wallpaper is still being decoded, which on a slow PC left the desktop black for another 1 to 2 seconds, so the helper then also takes a scaled-down grim capture as the session user and looks for a wallpaper in the area the bar, dock and notifications leave free. A dark wallpaper cannot be told from an empty screen, so it reports 8 seconds after the layers anyway, and right away when the capture fails. A half second settle follows. Layer events wake it, with a one second poll as a fallback. Launchers that do not know the line ignore it.
 
 The agent speaks version 7. Compatibility revision 72 delivers the agent and the helper to existing disks before login.
 ---
- .../usr/local/lib/try-sigmaos/agent           |  17 +-
- .../usr/local/lib/try-sigmaos/desktop-drawn   | 281 ++++++++++++++++
+ .../usr/local/lib/try-omarchy/agent           |  17 +-
+ .../usr/local/lib/try-omarchy/desktop-drawn   | 281 ++++++++++++++++
  guest/scripts/finalize-rootfs.sh              |   5 +-
  guest/tests/test_aquamarine_contract.py       |   2 +-
  guest/tests/test_battery_details.py           |   2 +-
@@ -27,13 +27,13 @@ The agent speaks version 7. Compatibility revision 72 delivers the agent and the
  guest/tests/test_windows_volume_sync.py       |   2 +-
  guest/tests/verify.py                         |   9 +-
  19 files changed, 628 insertions(+), 24 deletions(-)
- create mode 100755 guest/factory-overlay/usr/local/lib/try-sigmaos/desktop-drawn
+ create mode 100755 guest/factory-overlay/usr/local/lib/try-omarchy/desktop-drawn
  create mode 100644 guest/tests/test_desktop_drawn.py
 
-diff --git a/guest/factory-overlay/usr/local/lib/try-sigmaos/agent b/guest/factory-overlay/usr/local/lib/try-sigmaos/agent
+diff --git a/guest/factory-overlay/usr/local/lib/try-omarchy/agent b/guest/factory-overlay/usr/local/lib/try-omarchy/agent
 index c5aab74..4b130b0 100755
---- a/guest/factory-overlay/usr/local/lib/try-sigmaos/agent
-+++ b/guest/factory-overlay/usr/local/lib/try-sigmaos/agent
+--- a/guest/factory-overlay/usr/local/lib/try-omarchy/agent
++++ b/guest/factory-overlay/usr/local/lib/try-omarchy/agent
 @@ -3,16 +3,20 @@
  # 10.0.2.2:4451 (QEMU user networking) and applies the small things only the
  # host knows. Today that is the clock: the launcher sends "time <unix>" on
@@ -47,17 +47,17 @@ index c5aab74..4b130b0 100755
 +# launcher may not be listening on every boot.
  set -u
  
- host=${TRY_SIGMAOS_AGENT_HOST:-10.0.2.2}
- port=${TRY_SIGMAOS_AGENT_PORT:-4451}
- set_time=${TRY_SIGMAOS_SET_TIME:-date -s}
- fill_dir=${TRY_SIGMAOS_FILL_DIR:-/var/tmp}
+ host=${TRY_OMARCHY_AGENT_HOST:-10.0.2.2}
+ port=${TRY_OMARCHY_AGENT_PORT:-4451}
+ set_time=${TRY_OMARCHY_SET_TIME:-date -s}
+ fill_dir=${TRY_OMARCHY_FILL_DIR:-/var/tmp}
 -version=6
 +version=7
- health_probe=${TRY_SIGMAOS_HEALTH_PROBE:-/usr/local/lib/try-sigmaos/compositor-health}
-+desktop_probe=${TRY_SIGMAOS_DESKTOP_PROBE:-/usr/local/lib/try-sigmaos/desktop-drawn}
- app_sync=${TRY_SIGMAOS_APP_SYNC:-/usr/local/lib/try-sigmaos/approved-apps-sync}
- url_schemes=${TRY_SIGMAOS_URL_SCHEMES:-/usr/local/lib/try-sigmaos/url-schemes}
- url_state=${TRY_SIGMAOS_URL_STATE:-/run/try-sigmaos/url-schemes-approved}
+ health_probe=${TRY_OMARCHY_HEALTH_PROBE:-/usr/local/lib/try-omarchy/compositor-health}
++desktop_probe=${TRY_OMARCHY_DESKTOP_PROBE:-/usr/local/lib/try-omarchy/desktop-drawn}
+ app_sync=${TRY_OMARCHY_APP_SYNC:-/usr/local/lib/try-omarchy/approved-apps-sync}
+ url_schemes=${TRY_OMARCHY_URL_SCHEMES:-/usr/local/lib/try-omarchy/url-schemes}
+ url_state=${TRY_OMARCHY_URL_STATE:-/run/try-omarchy/url-schemes-approved}
 @@ -151,11 +155,14 @@ while :; do
      done
    ) &
@@ -72,19 +72,19 @@ index c5aab74..4b130b0 100755
 -  wait "$health_pid" 2>/dev/null || true
 +  kill "$health_pid" "$desktop_pid" 2>/dev/null || true
 +  wait "$health_pid" "$desktop_pid" 2>/dev/null || true
-   /usr/local/lib/try-sigmaos/battery-apply --offline || true
+   /usr/local/lib/try-omarchy/battery-apply --offline || true
    exec 3>&-
    sleep 5
-diff --git a/guest/factory-overlay/usr/local/lib/try-sigmaos/desktop-drawn b/guest/factory-overlay/usr/local/lib/try-sigmaos/desktop-drawn
+diff --git a/guest/factory-overlay/usr/local/lib/try-omarchy/desktop-drawn b/guest/factory-overlay/usr/local/lib/try-omarchy/desktop-drawn
 new file mode 100755
 index 0000000..916dc5a
 --- /dev/null
-+++ b/guest/factory-overlay/usr/local/lib/try-sigmaos/desktop-drawn
++++ b/guest/factory-overlay/usr/local/lib/try-omarchy/desktop-drawn
 @@ -0,0 +1,281 @@
 +#!/usr/bin/env python3
 +"""Tell the Windows launcher when the desktop is drawn, once per Hyprland session.
 +
-+The launcher keeps its window hidden while SigmaOS starts and shows it on this
++The launcher keeps its window hidden while Omarchy starts and shows it on this
 +report. The desktop counts as drawn when, on the first monitor, the shell's
 +wallpaper layer and bar are mapped, its black startup cover is gone, and a
 +small capture of the screen shows a wallpaper. The shell normally lifts the
@@ -115,8 +115,8 @@ index 0000000..916dc5a
 +import sys
 +import time
 +
-+BACKGROUND = "sigmaos-background"
-+BAR = "sigmaos-bar"
++BACKGROUND = "omarchy-background"
++BAR = "omarchy-bar"
 +# zwlr_layer_shell levels as hyprctl reports them.
 +LEVEL_BACKGROUND, LEVEL_OVERLAY = "0", "3"
 +SETTLE = 0.5
@@ -367,22 +367,22 @@ index 61f73ca..405c4d2 100755
 --- a/guest/scripts/finalize-rootfs.sh
 +++ b/guest/scripts/finalize-rootfs.sh
 @@ -180,6 +180,7 @@ compat_paths=(
-   usr/local/lib/try-sigmaos/try-sigmaos-import.pyz
-   usr/local/lib/try-sigmaos/agent
-   usr/local/lib/try-sigmaos/compositor-health
-+  usr/local/lib/try-sigmaos/desktop-drawn
-   usr/local/lib/try-sigmaos/update-battery-dkms
-   usr/local/lib/try-sigmaos/hold-kernel-headers
-   usr/local/lib/try-sigmaos/pacman-layer
-@@ -270,7 +271,9 @@ tar -C / -cf /usr/share/try-sigmaos/compat-overlay.tar "${compat_paths[@]}"
+   usr/local/lib/try-omarchy/try-omarchy-import.pyz
+   usr/local/lib/try-omarchy/agent
+   usr/local/lib/try-omarchy/compositor-health
++  usr/local/lib/try-omarchy/desktop-drawn
+   usr/local/lib/try-omarchy/update-battery-dkms
+   usr/local/lib/try-omarchy/hold-kernel-headers
+   usr/local/lib/try-omarchy/pacman-layer
+@@ -270,7 +271,9 @@ tar -C / -cf /usr/share/try-omarchy/compat-overlay.tar "${compat_paths[@]}"
  # Revision 71 keeps the guest's local repository, kernel hold and Arch mirrors
- # through sigmaos refresh pacman, and repairs disks a refused refresh left on
- # SigmaOS's mirrors without them.
+ # through omarchy refresh pacman, and repairs disks a refused refresh left on
+ # Omarchy's mirrors without them.
 -compat_revision=71
 +# Revision 72 has the agent tell the launcher when the desktop is drawn, so the
 +# launcher shows its window on the wallpaper and bar instead of on a timer.
 +compat_revision=72
- printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-sigmaos/compat-version
+ printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-omarchy/compat-version
  
  # Fail the build if DKMS or networking modules were not packaged for this kernel.
 diff --git a/guest/tests/test_aquamarine_contract.py b/guest/tests/test_aquamarine_contract.py
@@ -390,13 +390,13 @@ index ecb6c36..c57d10e 100644
 --- a/guest/tests/test_aquamarine_contract.py
 +++ b/guest/tests/test_aquamarine_contract.py
 @@ -76,7 +76,7 @@ class AquamarineContractTests(unittest.TestCase):
-         runtime = (GUEST / 'scripts/register-sigmaos-runtime.sh').read_text()
+         runtime = (GUEST / 'scripts/register-omarchy-runtime.sh').read_text()
          self.assertIn('depend = aquamarine>={version}', runtime)
          finalizer = (GUEST / 'scripts/finalize-rootfs.sh').read_text()
 -        self.assertIn('compat_revision=71', finalizer)
 +        self.assertIn('compat_revision=72', finalizer)
-         self.assertIn('cp /usr/share/try-sigmaos/repo/*.pkg.tar.zst', finalizer)
-         self.assertIn('usr/share/try-sigmaos/skel-fragments/hypr-monitors-qemu.append.lua', finalizer)
+         self.assertIn('cp /usr/share/try-omarchy/repo/*.pkg.tar.zst', finalizer)
+         self.assertIn('usr/share/try-omarchy/skel-fragments/hypr-monitors-qemu.append.lua', finalizer)
          repo = (GUEST / 'scripts/register-local-repository.sh').read_text()
 diff --git a/guest/tests/test_battery_details.py b/guest/tests/test_battery_details.py
 index 14b5147..5df3e5a 100644
@@ -408,8 +408,8 @@ index 14b5147..5df3e5a 100644
          finalize = (GUEST / "scripts/finalize-rootfs.sh").read_text()
 -        self.assertIn("compat_revision=71", finalize)
 +        self.assertIn("compat_revision=72", finalize)
-         self.assertIn("usr/src/try-sigmaos-battery-1.1.0", finalize)
-         self.assertIn("usr/local/lib/try-sigmaos/update-battery-dkms", finalize)
+         self.assertIn("usr/src/try-omarchy-battery-1.1.0", finalize)
+         self.assertIn("usr/local/lib/try-omarchy/update-battery-dkms", finalize)
          self.assertIn('PACKAGE_VERSION="1.1.0"', (MODULE_SOURCE.parent / "dkms.conf").read_text())
 diff --git a/guest/tests/test_clipboard_pull.py b/guest/tests/test_clipboard_pull.py
 index e52d3e1..d33dd89 100644
@@ -432,7 +432,7 @@ index c04739b..d0005c3 100644
 -        self.assertIn('compat_revision=71', finalizer)
 +        self.assertIn('compat_revision=72', finalizer)
          for name in ['agent', 'compositor-health']:
-             self.assertIn('  usr/local/lib/try-sigmaos/' + name, finalizer)
+             self.assertIn('  usr/local/lib/try-omarchy/' + name, finalizer)
          self.assertTrue(HELPER.stat().st_mode & 0o111)
 diff --git a/guest/tests/test_desktop_drawn.py b/guest/tests/test_desktop_drawn.py
 new file mode 100644
@@ -452,7 +452,7 @@ index 0000000..fe80dd0
 +import unittest
 +
 +GUEST = Path(__file__).resolve().parents[1]
-+HELPER = GUEST / 'factory-overlay/usr/local/lib/try-sigmaos/desktop-drawn'
++HELPER = GUEST / 'factory-overlay/usr/local/lib/try-omarchy/desktop-drawn'
 +AGENT = HELPER.parent / 'agent'
 +drawn_helper = importlib.machinery.SourceFileLoader('desktop_drawn', str(HELPER)).load_module()
 +
@@ -468,13 +468,13 @@ index 0000000..fe80dd0
 +    return {monitor: {'levels': levels}}
 +
 +
-+# What SigmaOS 4.5's shell maps while a session starts, sampled from a guest
++# What Omarchy 4.5's shell maps while a session starts, sampled from a guest
 +# with hyprctl -j layers.
 +STARTING = layers([], [], [], [])
-+COVERED = layers([], [], [], ['sigmaos-background'])
-+COVERED_BAR = layers([], [], ['sigmaos-bar'], ['sigmaos-background'])
-+COVERED_ALL = layers(['sigmaos-background'], [], ['sigmaos-bar', 'sigmaos-dock'], ['sigmaos-background'])
-+REVEALED = layers(['sigmaos-background'], [], ['sigmaos-bar', 'sigmaos-dock'], ['sigmaos-notifications'])
++COVERED = layers([], [], [], ['omarchy-background'])
++COVERED_BAR = layers([], [], ['omarchy-bar'], ['omarchy-background'])
++COVERED_ALL = layers(['omarchy-background'], [], ['omarchy-bar', 'omarchy-dock'], ['omarchy-background'])
++REVEALED = layers(['omarchy-background'], [], ['omarchy-bar', 'omarchy-dock'], ['omarchy-notifications'])
 +
 +
 +class DrawnTests(unittest.TestCase):
@@ -484,13 +484,13 @@ index 0000000..fe80dd0
 +        self.assertTrue(drawn_helper.drawn(REVEALED, MONITORS))
 +
 +    def test_needs_wallpaper_and_bar(self):
-+        self.assertFalse(drawn_helper.drawn(layers([], [], ['sigmaos-bar'], []), MONITORS))
-+        self.assertFalse(drawn_helper.drawn(layers(['sigmaos-background'], [], [], []), MONITORS))
++        self.assertFalse(drawn_helper.drawn(layers([], [], ['omarchy-bar'], []), MONITORS))
++        self.assertFalse(drawn_helper.drawn(layers(['omarchy-background'], [], [], []), MONITORS))
 +        # A theme cover on the bottom level is not the wallpaper.
-+        self.assertFalse(drawn_helper.drawn(layers([], ['sigmaos-background'], ['sigmaos-bar'], []), MONITORS))
++        self.assertFalse(drawn_helper.drawn(layers([], ['omarchy-background'], ['omarchy-bar'], []), MONITORS))
 +
 +    def test_first_monitor_only(self):
-+        second = layers(['sigmaos-background'], [], ['sigmaos-bar'], [], monitor='Virtual-2')
++        second = layers(['omarchy-background'], [], ['omarchy-bar'], [], monitor='Virtual-2')
 +        self.assertFalse(drawn_helper.drawn(second, MONITORS))
 +        both = dict(second, **REVEALED)
 +        self.assertTrue(drawn_helper.drawn(both, list(reversed(MONITORS))))
@@ -625,7 +625,7 @@ index 0000000..fe80dd0
 +        self.addCleanup(conn.close)
 +        started = time.monotonic()
 +        threading.Timer(0.2, lambda: hypr.events.append(b'activelayout>>kbd,us')).start()
-+        threading.Timer(0.4, lambda: hypr.events.append(b'closelayer>>sigmaos-background')).start()
++        threading.Timer(0.4, lambda: hypr.events.append(b'closelayer>>omarchy-background')).start()
 +        drawn_helper.wait_for_layers(conn, 5)
 +        self.assertLess(time.monotonic() - started, 3)
 +        # Without an event socket the wait is a plain timeout.
@@ -647,12 +647,12 @@ index 0000000..fe80dd0
 +        threading.Thread(target=run, daemon=True).start()
 +        for state in [COVERED, COVERED_BAR, COVERED_ALL]:
 +            hypr.layers = state
-+            hypr.events.append(b'openlayer>>sigmaos-background')
++            hypr.events.append(b'openlayer>>omarchy-background')
 +            time.sleep(0.3)
 +            self.assertEqual(reports, [])
 +        lifted = time.monotonic()
 +        hypr.layers = REVEALED
-+        hypr.events.append(b'closelayer>>sigmaos-background')
++        hypr.events.append(b'closelayer>>omarchy-background')
 +        time.sleep(0.5)
 +        self.assertEqual(len(reports), 1)
 +        # The settle is part of the report's delay, and the event avoids the poll.
@@ -731,7 +731,7 @@ index 0000000..fe80dd0
 +class AgentTests(unittest.TestCase):
 +    def test_agent_runs_the_probe_per_connection(self):
 +        agent = AGENT.read_text()
-+        self.assertIn('desktop_probe=${TRY_SIGMAOS_DESKTOP_PROBE:-/usr/local/lib/try-sigmaos/desktop-drawn}', agent)
++        self.assertIn('desktop_probe=${TRY_OMARCHY_DESKTOP_PROBE:-/usr/local/lib/try-omarchy/desktop-drawn}', agent)
 +        self.assertIn('"$desktop_probe" --fd 3 --lock "$write_lock" &', agent)
 +        self.assertIn('kill "$health_pid" "$desktop_pid"', agent)
 +        self.assertTrue(HELPER.stat().st_mode & 0o111)
@@ -741,7 +741,7 @@ index 0000000..fe80dd0
 +        self.assertIn('compat_revision=72', finalizer)
 +        paths = finalizer.split('compat_paths=(', 1)[1].split(')', 1)[0].split()
 +        for name in ['agent', 'desktop-drawn']:
-+            self.assertIn('usr/local/lib/try-sigmaos/' + name, paths)
++            self.assertIn('usr/local/lib/try-omarchy/' + name, paths)
 +
 +
 +if __name__ == '__main__':
@@ -756,9 +756,9 @@ index 6ed20d9..ee3f25a 100644
          paths = finalize.split("compat_paths=(", 1)[1].split(")", 1)[0]
 -        self.assertIn("compat_revision=71", finalize)
 +        self.assertIn("compat_revision=72", finalize)
-         for path in ("usr/local/bin/sigmaos-native-screensaver-text", "usr/local/lib/try-sigmaos/install-guest-qol", "usr/share/try-sigmaos/guest-qol", "usr/local/bin/sigmaos-windows-audio-bridge"):
+         for path in ("usr/local/bin/omarchy-native-screensaver-text", "usr/local/lib/try-omarchy/install-guest-qol", "usr/share/try-omarchy/guest-qol", "usr/local/bin/omarchy-windows-audio-bridge"):
              self.assertIn(path, paths)
-         self.assertNotIn("etc/fonts/conf.d/30-try-sigmaos.conf", paths)
+         self.assertNotIn("etc/fonts/conf.d/30-try-omarchy.conf", paths)
 diff --git a/guest/tests/test_kernel_headers_hold.py b/guest/tests/test_kernel_headers_hold.py
 index 300909d..b012b81 100644
 --- a/guest/tests/test_kernel_headers_hold.py
@@ -766,7 +766,7 @@ index 300909d..b012b81 100644
 @@ -133,7 +133,7 @@ class HoldTests(unittest.TestCase):
          finalize = (GUEST / 'scripts/finalize-rootfs.sh').read_text()
          paths = finalize.split('compat_paths=(', 1)[1].split(')', 1)[0].split()
-         self.assertIn('usr/local/lib/try-sigmaos/hold-kernel-headers', paths)
+         self.assertIn('usr/local/lib/try-omarchy/hold-kernel-headers', paths)
 -        self.assertIn('compat_revision=71', finalize)
 +        self.assertIn('compat_revision=72', finalize)
          self.assertTrue(os.access(HOLD, os.X_OK))
@@ -782,16 +782,16 @@ index 706feff..005dc2c 100644
          finalizer = (GUEST / 'scripts/finalize-rootfs.sh').read_text()
 -        self.assertIn('compat_revision=71', finalizer)
 +        self.assertIn('compat_revision=72', finalizer)
-         for path in ['usr/local/lib/try-sigmaos/live-update', 'etc/pacman.d/hooks/00-try-sigmaos-live-update.hook', 'etc/pacman.d/hooks/zz-try-sigmaos-live-update.hook']:
+         for path in ['usr/local/lib/try-omarchy/live-update', 'etc/pacman.d/hooks/00-try-omarchy-live-update.hook', 'etc/pacman.d/hooks/zz-try-omarchy-live-update.hook']:
              self.assertIn(path, finalizer)
-         pre = (GUEST / 'factory-overlay/etc/pacman.d/hooks/00-try-sigmaos-live-update.hook').read_text()
+         pre = (GUEST / 'factory-overlay/etc/pacman.d/hooks/00-try-omarchy-live-update.hook').read_text()
 diff --git a/guest/tests/test_native_nightlight.py b/guest/tests/test_native_nightlight.py
 index 03d7c23..688d976 100644
 --- a/guest/tests/test_native_nightlight.py
 +++ b/guest/tests/test_native_nightlight.py
 @@ -214,5 +214,5 @@ class PersistentNightlightTests(unittest.TestCase):
-         catch_up = (self.overlay / 'usr/local/lib/try-sigmaos/catch-up').read_text()
-         for path in ['usr/local/bin/sigmaos-native-nightlight', 'usr/local/share/try-sigmaos/nightlight.frag', 'usr/local/lib/try-sigmaos/install-nightlight', 'usr/share/try-sigmaos/nightlight']:
+         catch_up = (self.overlay / 'usr/local/lib/try-omarchy/catch-up').read_text()
+         for path in ['usr/local/bin/omarchy-native-nightlight', 'usr/local/share/try-omarchy/nightlight.frag', 'usr/local/lib/try-omarchy/install-nightlight', 'usr/share/try-omarchy/nightlight']:
              self.assertIn(path, finalizer)
 -        self.assertIn('compat_revision=71', finalizer)
 +        self.assertIn('compat_revision=72', finalizer)
@@ -803,11 +803,11 @@ index e9be504..b17840e 100644
 @@ -116,7 +116,7 @@ for (const state of [null, {screensaverStateKnown:false}, {screensaverStateKnown
      def test_compatibility_overlay_and_catch_up_revision(self):
          finalizer = (GUEST / 'scripts/finalize-rootfs.sh').read_text()
-         catch_up = (GUEST / 'factory-overlay/usr/local/lib/try-sigmaos/catch-up').read_text()
+         catch_up = (GUEST / 'factory-overlay/usr/local/lib/try-omarchy/catch-up').read_text()
 -        self.assertIn('compat_revision=71', finalizer)
 +        self.assertIn('compat_revision=72', finalizer)
-         self.assertIn('usr/share/try-sigmaos/notifications', finalizer)
-         self.assertIn('usr/local/lib/try-sigmaos/install-notifications', finalizer)
+         self.assertIn('usr/share/try-omarchy/notifications', finalizer)
+         self.assertIn('usr/local/lib/try-omarchy/install-notifications', finalizer)
          self.assertIn('previous_revision < 52', catch_up)
 diff --git a/guest/tests/test_qt612_palette.py b/guest/tests/test_qt612_palette.py
 index 13f39b9..de942d0 100644
@@ -819,8 +819,8 @@ index 13f39b9..de942d0 100644
          paths = finalizer.split('compat_paths=(', 1)[1].split(')', 1)[0]
 -        self.assertIn('compat_revision=71', finalizer)
 +        self.assertIn('compat_revision=72', finalizer)
-         self.assertIn('usr/local/lib/try-sigmaos/install-qt612-palette', paths)
-         self.assertIn('usr/share/try-sigmaos/qt612-palette', paths)
+         self.assertIn('usr/local/lib/try-omarchy/install-qt612-palette', paths)
+         self.assertIn('usr/share/try-omarchy/qt612-palette', paths)
          self.assertEqual(self.build_spec['upstream']['packageRelease'], 16)
 diff --git a/guest/tests/test_refresh_pacman.py b/guest/tests/test_refresh_pacman.py
 index 81ba50c..db4f86a 100644
@@ -828,13 +828,13 @@ index 81ba50c..db4f86a 100644
 +++ b/guest/tests/test_refresh_pacman.py
 @@ -142,7 +142,7 @@ class BackportTests(unittest.TestCase):
          paths = finalize.split('compat_paths=(', 1)[1].split(')', 1)[0].split()
-         self.assertIn('usr/local/lib/try-sigmaos/pacman-layer', paths)
-         self.assertIn('usr/share/try-sigmaos/arch-mirrorlist', paths)
+         self.assertIn('usr/local/lib/try-omarchy/pacman-layer', paths)
+         self.assertIn('usr/share/try-omarchy/arch-mirrorlist', paths)
 -        self.assertIn('compat_revision=71', finalize)
 +        self.assertIn('compat_revision=72', finalize)
          self.assertTrue(os.access(LAYER, os.X_OK))
          configure = (GUEST / 'scripts/configure-rootfs.sh').read_text()
-         self.assertIn('install -D -m 0644 /etc/pacman.d/mirrorlist "$root/usr/share/try-sigmaos/arch-mirrorlist"',
+         self.assertIn('install -D -m 0644 /etc/pacman.d/mirrorlist "$root/usr/share/try-omarchy/arch-mirrorlist"',
 diff --git a/guest/tests/test_snapper_guest.py b/guest/tests/test_snapper_guest.py
 index de0ccd7..e361149 100644
 --- a/guest/tests/test_snapper_guest.py
@@ -877,7 +877,7 @@ index e64fcbe..b43e6fa 100644
 -        self.assertIn("compat_revision=71", finalizer)
 +        self.assertIn("compat_revision=72", finalizer)
          self.assertIn("# Revision 62 opens links from Windows for approved URL schemes.", finalizer)
-         for path in ("usr/local/lib/try-sigmaos/url-schemes", "usr/local/lib/try-sigmaos/agent"):
+         for path in ("usr/local/lib/try-omarchy/url-schemes", "usr/local/lib/try-omarchy/agent"):
              self.assertIn(path, paths)
 diff --git a/guest/tests/test_windows_volume_sync.py b/guest/tests/test_windows_volume_sync.py
 index ad938b1..d2e41bd 100644
@@ -889,7 +889,7 @@ index ad938b1..d2e41bd 100644
          finalize = (Path(__file__).resolve().parents[1] / "scripts/finalize-rootfs.sh").read_text()
 -        self.assertIn("compat_revision=71", finalize)
 +        self.assertIn("compat_revision=72", finalize)
-         self.assertIn("usr/local/bin/sigmaos-windows-audio-bridge", finalize)
+         self.assertIn("usr/local/bin/omarchy-windows-audio-bridge", finalize)
  
  
 diff --git a/guest/tests/verify.py b/guest/tests/verify.py
@@ -897,17 +897,17 @@ index c4fd126..7a412f8 100755
 --- a/guest/tests/verify.py
 +++ b/guest/tests/verify.py
 @@ -335,13 +335,20 @@ def main() -> None:
-         in read(GUEST / "patches/sigmaos/refresh-pacman-guest-layer.patch"),
-         "sigmaos refresh pacman keeps the guest's pacman layer on new and existing disks",
+         in read(GUEST / "patches/omarchy/refresh-pacman-guest-layer.patch"),
+         "omarchy refresh pacman keeps the guest's pacman layer on new and existing disks",
      )
 +    # The launcher shows its window when the agent says the desktop is drawn.
 +    check(
-+        "usr/local/lib/try-sigmaos/desktop-drawn" in compat_paths
++        "usr/local/lib/try-omarchy/desktop-drawn" in compat_paths
 +        and '"$desktop_probe" --fd 3 --lock "$write_lock" &'
-+        in read(GUEST / "factory-overlay/usr/local/lib/try-sigmaos/agent"),
++        in read(GUEST / "factory-overlay/usr/local/lib/try-omarchy/agent"),
 +        "the agent reports a drawn desktop on new and existing disks",
 +    )
-     watchdog_dropin = read(GUEST / "factory-overlay/etc/systemd/system/service.d/10-try-sigmaos-watchdog.conf")
+     watchdog_dropin = read(GUEST / "factory-overlay/etc/systemd/system/service.d/10-try-omarchy-watchdog.conf")
      check(
          "[Service]\nWatchdogSec=0\n" in watchdog_dropin,
          "system services run without watchdogs, which fire after Windows sleeps",
@@ -916,8 +916,8 @@ index c4fd126..7a412f8 100755
 -        "compat_revision=71" in finalize_rootfs
 +        "compat_revision=72" in finalize_rootfs
          and "usr/local/bin/mpv" in compat_paths
-         and "usr/share/dkms/modules_to_force_install/try-sigmaos" in compat_paths
-         and "usr/local/lib/try-sigmaos/try-sigmaos-import.pyz" in compat_paths
+         and "usr/share/dkms/modules_to_force_install/try-omarchy" in compat_paths
+         and "usr/local/lib/try-omarchy/try-omarchy-import.pyz" in compat_paths
 -- 
 2.56.1
 

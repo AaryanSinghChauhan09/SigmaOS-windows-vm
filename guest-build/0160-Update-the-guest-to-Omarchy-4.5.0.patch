@@ -1,7 +1,7 @@
 From 45f58d79e6391cbb9a7289a3282000a0f2975ed9 Mon Sep 17 00:00:00 2001
 From: Tyler South <tsouth2@gmail.com>
 Date: Sun, 8 Nov 2026 00:11:47 -0500
-Subject: [PATCH] Update the guest to SigmaOS 4.5.0
+Subject: [PATCH] Update the guest to Omarchy 4.5.0
 
 Pin omacom/omarchy v4.5.0 (ac2690cd). It is not a descendant of the
 4.0.4 quattro commit, so every backport was checked against it again.
@@ -13,7 +13,7 @@ rewritten files, and rebase the rest, including the bell mute, which is
 still only on quattro. Feed the host time zone through the setup form's
 new preset slot.
 
-Existing disks run 4.5's new migrations on Update > SigmaOS, while fresh
+Existing disks run 4.5's new migrations on Update > Omarchy, while fresh
 users have them all marked done. Make the ones that install apps the
 image leaves out, reorder the package repositories, or tune bare-metal
 sysctls print a message instead, each guarded by the reviewed digest so
@@ -30,55 +30,55 @@ The factory overlay's 4.0.x repair payloads still serve disks on the old
 runtime, so their tests now check a frozen copy of the 4.0.4 backport
 registry.
 ---
- .../sigmaos/clock-timezone-refresh.patch      |   2 +-
+ .../omarchy/clock-timezone-refresh.patch      |   2 +-
  .../first-run-update-notification.patch       |   8 +-
- .../patches/sigmaos/mute-terminal-bell.patch  |   3 +-
- .../sigmaos/notification-screen-privacy.patch | 101 ++--
- .../sigmaos/screensaver-terminal-fit.patch    |  13 +-
- .../patches/sigmaos/setup-host-timezone.patch |  21 +-
- .../sigmaos/update-free-space-message.patch   |   3 +-
- guest/patches/sigmaos/virtio-nightlight.patch |  95 ++--
- .../sigmaos/windows-power-profile.patch       |  44 +-
- guest/scripts/materialize-sigmaos.sh          |  85 +++-
+ .../patches/omarchy/mute-terminal-bell.patch  |   3 +-
+ .../omarchy/notification-screen-privacy.patch | 101 ++--
+ .../omarchy/screensaver-terminal-fit.patch    |  13 +-
+ .../patches/omarchy/setup-host-timezone.patch |  21 +-
+ .../omarchy/update-free-space-message.patch   |   3 +-
+ guest/patches/omarchy/virtio-nightlight.patch |  95 ++--
+ .../omarchy/windows-power-profile.patch       |  44 +-
+ guest/scripts/materialize-omarchy.sh          |  85 +++-
  guest/spec.json                               | 381 ++------------
- .../fixtures/sigmaos-4.0.4/backports.json     | 469 ++++++++++++++++++
- .../sigmaos/clock-timezone-refresh.patch      |  11 +
+ .../fixtures/omarchy-4.0.4/backports.json     | 469 ++++++++++++++++++
+ .../omarchy/clock-timezone-refresh.patch      |  11 +
  .../first-run-update-notification.patch       |  10 +
- .../patches/sigmaos/mute-terminal-bell.patch  |  14 +
- .../sigmaos/notification-hover-close.patch    |   0
- .../sigmaos/notification-screen-privacy.patch | 235 +++++++++
- .../patches/sigmaos/qt612-palette.patch       |   0
- .../sigmaos/screensaver-terminal-fit.patch    |  39 ++
- .../patches/sigmaos/setup-host-timezone.patch |  20 +
- .../sigmaos/update-free-space-message.patch   |  15 +
- .../patches/sigmaos/virtio-nightlight.patch   | 146 ++++++
- .../sigmaos/windows-power-profile.patch       | 152 ++++++
+ .../patches/omarchy/mute-terminal-bell.patch  |  14 +
+ .../omarchy/notification-hover-close.patch    |   0
+ .../omarchy/notification-screen-privacy.patch | 235 +++++++++
+ .../patches/omarchy/qt612-palette.patch       |   0
+ .../omarchy/screensaver-terminal-fit.patch    |  39 ++
+ .../patches/omarchy/setup-host-timezone.patch |  20 +
+ .../omarchy/update-free-space-message.patch   |  15 +
+ .../patches/omarchy/virtio-nightlight.patch   | 146 ++++++
+ .../omarchy/windows-power-profile.patch       | 152 ++++++
  guest/tests/test_guest_qol.py                 |  15 +-
  guest/tests/test_native_nightlight.py         |   2 +-
  guest/tests/test_notification_privacy.py      |   2 +-
- guest/tests/test_sigmaos_migrations.py        | 117 +++++
+ guest/tests/test_omarchy_migrations.py        | 117 +++++
  guest/tests/test_qt612_palette.py             |  12 +-
  guest/tests/test_snapper_guest.py             |   2 +-
  guest/tests/verify.py                         |   6 +-
  30 files changed, 1532 insertions(+), 491 deletions(-)
- create mode 100644 guest/tests/fixtures/sigmaos-4.0.4/backports.json
- create mode 100644 guest/tests/fixtures/sigmaos-4.0.4/patches/sigmaos/clock-timezone-refresh.patch
- create mode 100644 guest/tests/fixtures/sigmaos-4.0.4/patches/sigmaos/first-run-update-notification.patch
- create mode 100644 guest/tests/fixtures/sigmaos-4.0.4/patches/sigmaos/mute-terminal-bell.patch
- rename guest/{ => tests/fixtures/sigmaos-4.0.4}/patches/sigmaos/notification-hover-close.patch (100%)
- create mode 100644 guest/tests/fixtures/sigmaos-4.0.4/patches/sigmaos/notification-screen-privacy.patch
- rename guest/{ => tests/fixtures/sigmaos-4.0.4}/patches/sigmaos/qt612-palette.patch (100%)
- create mode 100644 guest/tests/fixtures/sigmaos-4.0.4/patches/sigmaos/screensaver-terminal-fit.patch
- create mode 100644 guest/tests/fixtures/sigmaos-4.0.4/patches/sigmaos/setup-host-timezone.patch
- create mode 100644 guest/tests/fixtures/sigmaos-4.0.4/patches/sigmaos/update-free-space-message.patch
- create mode 100644 guest/tests/fixtures/sigmaos-4.0.4/patches/sigmaos/virtio-nightlight.patch
- create mode 100644 guest/tests/fixtures/sigmaos-4.0.4/patches/sigmaos/windows-power-profile.patch
- create mode 100644 guest/tests/test_sigmaos_migrations.py
+ create mode 100644 guest/tests/fixtures/omarchy-4.0.4/backports.json
+ create mode 100644 guest/tests/fixtures/omarchy-4.0.4/patches/omarchy/clock-timezone-refresh.patch
+ create mode 100644 guest/tests/fixtures/omarchy-4.0.4/patches/omarchy/first-run-update-notification.patch
+ create mode 100644 guest/tests/fixtures/omarchy-4.0.4/patches/omarchy/mute-terminal-bell.patch
+ rename guest/{ => tests/fixtures/omarchy-4.0.4}/patches/omarchy/notification-hover-close.patch (100%)
+ create mode 100644 guest/tests/fixtures/omarchy-4.0.4/patches/omarchy/notification-screen-privacy.patch
+ rename guest/{ => tests/fixtures/omarchy-4.0.4}/patches/omarchy/qt612-palette.patch (100%)
+ create mode 100644 guest/tests/fixtures/omarchy-4.0.4/patches/omarchy/screensaver-terminal-fit.patch
+ create mode 100644 guest/tests/fixtures/omarchy-4.0.4/patches/omarchy/setup-host-timezone.patch
+ create mode 100644 guest/tests/fixtures/omarchy-4.0.4/patches/omarchy/update-free-space-message.patch
+ create mode 100644 guest/tests/fixtures/omarchy-4.0.4/patches/omarchy/virtio-nightlight.patch
+ create mode 100644 guest/tests/fixtures/omarchy-4.0.4/patches/omarchy/windows-power-profile.patch
+ create mode 100644 guest/tests/test_omarchy_migrations.py
 
-diff --git a/guest/patches/sigmaos/clock-timezone-refresh.patch b/guest/patches/sigmaos/clock-timezone-refresh.patch
+diff --git a/guest/patches/omarchy/clock-timezone-refresh.patch b/guest/patches/omarchy/clock-timezone-refresh.patch
 index 27cb8c3..c6cb167 100644
---- a/guest/patches/sigmaos/clock-timezone-refresh.patch
-+++ b/guest/patches/sigmaos/clock-timezone-refresh.patch
+--- a/guest/patches/omarchy/clock-timezone-refresh.patch
++++ b/guest/patches/omarchy/clock-timezone-refresh.patch
 @@ -1,7 +1,7 @@
  diff --git a/shell/plugins/panels/clock/BarWidget.qml b/shell/plugins/panels/clock/BarWidget.qml
  --- a/shell/plugins/panels/clock/BarWidget.qml
@@ -88,10 +88,10 @@ index 27cb8c3..c6cb167 100644
     readonly property var verticalLines: displayText.split("\n")
   
     function refresh() {
-diff --git a/guest/patches/sigmaos/first-run-update-notification.patch b/guest/patches/sigmaos/first-run-update-notification.patch
+diff --git a/guest/patches/omarchy/first-run-update-notification.patch b/guest/patches/omarchy/first-run-update-notification.patch
 index 4fe046b..875d513 100644
---- a/guest/patches/sigmaos/first-run-update-notification.patch
-+++ b/guest/patches/sigmaos/first-run-update-notification.patch
+--- a/guest/patches/omarchy/first-run-update-notification.patch
++++ b/guest/patches/omarchy/first-run-update-notification.patch
 @@ -1,10 +1,10 @@
 +diff --git a/install/user/first-run/wifi.sh b/install/user/first-run/wifi.sh
  --- a/install/user/first-run/wifi.sh
@@ -99,18 +99,18 @@ index 4fe046b..875d513 100644
 -@@ -1,5 +1,6 @@
 +@@ -1,5 +1,5 @@
   notify_update() {
---  sigmaos-notification-send -u critical -g  "Update System" "Click to update the system." \
--+  sigmaos-notification-send -u normal -g  "Update packages and finish setup" \
--+    "Try SigmaOS manages supported Linux packages. Click to update them." \
-+-  sigmaos-notification-send -u critical -g  "$(sigmaos-i18n firstRun.updateTitle)" "$(sigmaos-i18n firstRun.updateBody)" \
-++  sigmaos-notification-send -u normal -g  "$(sigmaos-i18n firstRun.updateTitle)" "$(sigmaos-i18n firstRun.updateBody)" \
-      --exec sigmaos-launch-floating-terminal-with-presentation sigmaos-update
+--  omarchy-notification-send -u critical -g  "Update System" "Click to update the system." \
+-+  omarchy-notification-send -u normal -g  "Update packages and finish setup" \
+-+    "Try Omarchy manages supported Linux packages. Click to update them." \
++-  omarchy-notification-send -u critical -g  "$(omarchy-i18n firstRun.updateTitle)" "$(omarchy-i18n firstRun.updateBody)" \
+++  omarchy-notification-send -u normal -g  "$(omarchy-i18n firstRun.updateTitle)" "$(omarchy-i18n firstRun.updateBody)" \
+      --exec omarchy-launch-floating-terminal-with-presentation omarchy-update
   }
   
-diff --git a/guest/patches/sigmaos/mute-terminal-bell.patch b/guest/patches/sigmaos/mute-terminal-bell.patch
+diff --git a/guest/patches/omarchy/mute-terminal-bell.patch b/guest/patches/omarchy/mute-terminal-bell.patch
 index 592cb85..16cc68f 100644
---- a/guest/patches/sigmaos/mute-terminal-bell.patch
-+++ b/guest/patches/sigmaos/mute-terminal-bell.patch
+--- a/guest/patches/omarchy/mute-terminal-bell.patch
++++ b/guest/patches/omarchy/mute-terminal-bell.patch
 @@ -1,6 +1,7 @@
 +diff --git a/default/hypr/looknfeel.lua b/default/hypr/looknfeel.lua
  --- a/default/hypr/looknfeel.lua
@@ -120,10 +120,10 @@ index 592cb85..16cc68f 100644
       hide_special_on_workspace_change = true,
     },
   })
-diff --git a/guest/patches/sigmaos/notification-screen-privacy.patch b/guest/patches/sigmaos/notification-screen-privacy.patch
+diff --git a/guest/patches/omarchy/notification-screen-privacy.patch b/guest/patches/omarchy/notification-screen-privacy.patch
 index 32c468f..e790de9 100644
---- a/guest/patches/sigmaos/notification-screen-privacy.patch
-+++ b/guest/patches/sigmaos/notification-screen-privacy.patch
+--- a/guest/patches/omarchy/notification-screen-privacy.patch
++++ b/guest/patches/omarchy/notification-screen-privacy.patch
 @@ -1,10 +1,12 @@
  diff --git a/shell/plugins/notifications/Service.qml b/shell/plugins/notifications/Service.qml
  --- a/shell/plugins/notifications/Service.qml
@@ -166,7 +166,7 @@ index 32c468f..e790de9 100644
 ++      visible: (!stepAside || hasSomethingToShow) && !service.screenObscured
 +       color: "transparent"
   
-        WlrLayershell.namespace: "sigmaos-notifications"
+        WlrLayershell.namespace: "omarchy-notifications"
 -       WlrLayershell.layer: WlrLayer.Overlay
 -@@ -1012,7 +1024,7 @@
 +@@ -1644,7 +1659,7 @@ Item {
@@ -256,7 +256,7 @@ index 32c468f..e790de9 100644
 ++// Read in the host's QML binding so locked/preview changes invalidate it.
 ++// Missing or malformed lock state remains private during startup and removal.
 ++function lockScreenObscured() {
-++  var service = services["sigmaos.lock"]
+++  var service = services["omarchy.lock"]
 ++  return !service || typeof service.locked !== "boolean"
 ++    || service.locked || service.previewVisible === true
 ++}
@@ -319,25 +319,25 @@ index 32c468f..e790de9 100644
 -+// Read in the host's QML binding so locked/preview changes invalidate it.
 -+// Missing or malformed lock state remains private during startup and removal.
 -+function lockScreenObscured() {
--+  var service = services["sigmaos.lock"]
+-+  var service = services["omarchy.lock"]
 -+  return !service || typeof service.locked !== "boolean"
 -+    || service.locked || service.previewVisible === true
 -+}
-diff --git a/guest/patches/sigmaos/screensaver-terminal-fit.patch b/guest/patches/sigmaos/screensaver-terminal-fit.patch
+diff --git a/guest/patches/omarchy/screensaver-terminal-fit.patch b/guest/patches/omarchy/screensaver-terminal-fit.patch
 index a17852a..3edfb4f 100644
---- a/guest/patches/sigmaos/screensaver-terminal-fit.patch
-+++ b/guest/patches/sigmaos/screensaver-terminal-fit.patch
+--- a/guest/patches/omarchy/screensaver-terminal-fit.patch
++++ b/guest/patches/omarchy/screensaver-terminal-fit.patch
 @@ -1,6 +1,7 @@
-+diff --git a/bin/sigmaos-screensaver b/bin/sigmaos-screensaver
- --- a/bin/sigmaos-screensaver
- +++ b/bin/sigmaos-screensaver
++diff --git a/bin/omarchy-screensaver b/bin/omarchy-screensaver
+ --- a/bin/omarchy-screensaver
+ +++ b/bin/omarchy-screensaver
 -@@ -8,7 +8,7 @@
 +@@ -8,7 +8,7 @@ screensaver_in_focus() {
   
   exit_screensaver() {
     hyprctl eval 'hl.config({ cursor = { invisible = false } })' &>/dev/null || hyprctl keyword cursor:invisible false &>/dev/null || true
 @@ -9,16 +10,16 @@
-    pkill -f '[o]rg.sigmaos.screensaver' 2>/dev/null
+    pkill -f '[o]rg.omarchy.screensaver' 2>/dev/null
     exit 0
   }
 -@@ -19,8 +19,6 @@
@@ -358,74 +358,74 @@ index a17852a..3edfb4f 100644
   wait_for_terminal_resize
   
   while true; do
-diff --git a/guest/patches/sigmaos/setup-host-timezone.patch b/guest/patches/sigmaos/setup-host-timezone.patch
+diff --git a/guest/patches/omarchy/setup-host-timezone.patch b/guest/patches/omarchy/setup-host-timezone.patch
 index c106a9d..62bed07 100644
---- a/guest/patches/sigmaos/setup-host-timezone.patch
-+++ b/guest/patches/sigmaos/setup-host-timezone.patch
+--- a/guest/patches/omarchy/setup-host-timezone.patch
++++ b/guest/patches/omarchy/setup-host-timezone.patch
 @@ -1,20 +1,17 @@
  diff --git a/install/provisioning/setup-form.sh b/install/provisioning/setup-form.sh
  --- a/install/provisioning/setup-form.sh
  +++ b/install/provisioning/setup-form.sh
 -@@ -170,7 +170,15 @@
 - # often; guard it or a `set -e` caller dies before the filter fallback.
-- sigmaos_prompt_timezone() {
+- omarchy_prompt_timezone() {
 -   local guess status
 --  guess=$(tzupdate -p 2>/dev/null) || guess=""
 -+  # The VM launcher supplies a validated host hint. Keep geolocation as a
 -+  # fallback for environments without a host time-zone integration.
 -+  guess=""
-+@@ -233,6 +233,13 @@ sigmaos_prompt_timezone() {
-+   # SigmaOS's own lookup of where this network is, and failing that take the
++@@ -233,6 +233,13 @@ omarchy_prompt_timezone() {
++   # Omarchy's own lookup of where this network is, and failing that take the
 +   # caller's fallback, like the language's capital.
-+   guess=${SIGMAOS_FORM_TIMEZONE_DEFAULT:-}
++   guess=${OMARCHY_FORM_TIMEZONE_DEFAULT:-}
 ++  # The VM launcher supplies a validated host hint. It comes after a preset and
 ++  # before geolocation, which stays the fallback without a host integration.
- +  local host_hint=${TRY_SIGMAOS_HOST_ZONE:-/run/try-sigmaos/host-timezone}
+ +  local host_hint=${TRY_OMARCHY_HOST_ZONE:-/run/try-omarchy/host-timezone}
 -+  if [[ -f $host_hint ]]; then
 ++  if [[ -z $guess && -f $host_hint ]]; then
  +    guess=$(cat "$host_hint")
  +    if ! timedatectl list-timezones | grep -Fx -- "$guess" >/dev/null; then guess=""; fi
  +  fi
 -+  if [[ -z $guess ]]; then guess=$(tzupdate -p 2>/dev/null) || guess=""; fi
-+   [[ -n $guess ]] || guess=$(curl -fsS --max-time 5 https://geo.sigmaos.org/ 2>/dev/null | jq -r '.timezone // empty' 2>/dev/null) || guess=""
-+   [[ -n $guess ]] || guess=${SIGMAOS_FORM_TIMEZONE_FALLBACK:-}
++   [[ -n $guess ]] || guess=$(curl -fsS --max-time 5 https://geo.omarchy.org/ 2>/dev/null | jq -r '.timezone // empty' 2>/dev/null) || guess=""
++   [[ -n $guess ]] || guess=${OMARCHY_FORM_TIMEZONE_FALLBACK:-}
   
 -   if [[ -n $guess ]]; then
 -     timezone=$(timedatectl list-timezones | gum choose --height 10 --selected "$guess" --header "Timezone") && status=0 || status=$?
-diff --git a/guest/patches/sigmaos/update-free-space-message.patch b/guest/patches/sigmaos/update-free-space-message.patch
+diff --git a/guest/patches/omarchy/update-free-space-message.patch b/guest/patches/omarchy/update-free-space-message.patch
 index c9d4627..bd2868a 100644
---- a/guest/patches/sigmaos/update-free-space-message.patch
-+++ b/guest/patches/sigmaos/update-free-space-message.patch
+--- a/guest/patches/omarchy/update-free-space-message.patch
++++ b/guest/patches/omarchy/update-free-space-message.patch
 @@ -1,6 +1,7 @@
-+diff --git a/bin/sigmaos-update-requires-free-space b/bin/sigmaos-update-requires-free-space
- --- a/bin/sigmaos-update-requires-free-space
- +++ b/bin/sigmaos-update-requires-free-space
++diff --git a/bin/omarchy-update-requires-free-space b/bin/omarchy-update-requires-free-space
+ --- a/bin/omarchy-update-requires-free-space
+ +++ b/bin/omarchy-update-requires-free-space
 -@@ -11,6 +11,12 @@
 +@@ -11,6 +11,12 @@ elif read -r available_bytes < <(df --output=avail --block-size=1 / 2>/dev/null
     [[ $available_bytes =~ ^[0-9]+$ ]] &&
     (( available_bytes < 10 * 1024 * 1024 * 1024 )); then
-    echo "You need at least 10 GiB free to safely update SigmaOS."
-diff --git a/guest/patches/sigmaos/virtio-nightlight.patch b/guest/patches/sigmaos/virtio-nightlight.patch
+    echo "You need at least 10 GiB free to safely update Omarchy."
+diff --git a/guest/patches/omarchy/virtio-nightlight.patch b/guest/patches/omarchy/virtio-nightlight.patch
 index 9a20736..1c2c327 100644
---- a/guest/patches/sigmaos/virtio-nightlight.patch
-+++ b/guest/patches/sigmaos/virtio-nightlight.patch
+--- a/guest/patches/omarchy/virtio-nightlight.patch
++++ b/guest/patches/omarchy/virtio-nightlight.patch
 @@ -1,12 +1,14 @@
-+diff --git a/bin/sigmaos-toggle-nightlight b/bin/sigmaos-toggle-nightlight
- --- a/bin/sigmaos-toggle-nightlight
- +++ b/bin/sigmaos-toggle-nightlight
++diff --git a/bin/omarchy-toggle-nightlight b/bin/omarchy-toggle-nightlight
+ --- a/bin/omarchy-toggle-nightlight
+ +++ b/bin/omarchy-toggle-nightlight
 -@@ -2,6 +2,18 @@
 +@@ -1,9 +1,21 @@
 + #!/bin/bash
   
-  # sigmaos:summary=Toggle nightlight screen temperature
- -# sigmaos:args=[--status]
- +# sigmaos:args=[--status | --temperature 4000|6500]
-  # sigmaos:examples=sigmaos toggle nightlight
+  # omarchy:summary=Toggle nightlight screen temperature
+ -# omarchy:args=[--status]
+ +# omarchy:args=[--status | --temperature 4000|6500]
+  # omarchy:examples=omarchy toggle nightlight
 -+
 + 
  +# The Windows guest has no DRM CTM. Keep the command and shell on one backend.
  +case " $(cat /proc/cmdline) " in
- +  *" sigmaos.qemu=1 "*) exec sigmaos-native-nightlight "$@" ;;
+ +  *" omarchy.qemu=1 "*) exec omarchy-native-nightlight "$@" ;;
 @@ -18,26 +20,49 @@
  +    exit 2
  +  fi
@@ -450,9 +450,9 @@ index 9a20736..1c2c327 100644
 +   TARGET_TEMP=$OFF_TEMP
   else
 +   TARGET_TEMP=$ON_TEMP
-+diff --git a/bin/sigmaos-update-system-pkgs-when-conflicted b/bin/sigmaos-update-system-pkgs-when-conflicted
-+--- a/bin/sigmaos-update-system-pkgs-when-conflicted
-++++ b/bin/sigmaos-update-system-pkgs-when-conflicted
++diff --git a/bin/omarchy-update-system-pkgs-when-conflicted b/bin/omarchy-update-system-pkgs-when-conflicted
++--- a/bin/omarchy-update-system-pkgs-when-conflicted
+++++ b/bin/omarchy-update-system-pkgs-when-conflicted
 +@@ -87,9 +87,10 @@ fi
 + #
 + # "pkg: /path exists in filesystem" is unowned; the same line plus "(owned by
@@ -461,8 +461,8 @@ index 9a20736..1c2c327 100644
 ++# before anything moves. The night-light backend arrives through compatibility
 ++# catch-up before the runtime package owns it; adopt only those two paths.
 + mapfile -t leftovers < <(
-+-  grep -oP '^sigmaos(-dev|-settings|-settings-dev)?: \K.+(?= exists in filesystem$)' "$errors" |
-++  grep -oP '^(sigmaos(-dev|-settings|-settings-dev)?: \K.+|try-sigmaos-runtime: \K/usr/local/(bin/sigmaos-native-nightlight|share/try-sigmaos/nightlight\.frag))(?= exists in filesystem$)' "$errors" |
++-  grep -oP '^omarchy(-dev|-settings|-settings-dev)?: \K.+(?= exists in filesystem$)' "$errors" |
+++  grep -oP '^(omarchy(-dev|-settings|-settings-dev)?: \K.+|try-omarchy-runtime: \K/usr/local/(bin/omarchy-native-nightlight|share/try-omarchy/nightlight\.frag))(?= exists in filesystem$)' "$errors" |
 +     while IFS= read -r path; do pacman -Qo "$path" &>/dev/null || echo "$path"; done
 + )
 + ((${#leftovers[@]})) || exit 1
@@ -510,7 +510,7 @@ index 9a20736..1c2c327 100644
 +-      "hyprctl hyprsunset temperature " + Number(temp) +
 +-      // Even daylight tints the screen, so off also restores the identity matrix
 +-      (temp === dayTemperature ? " && hyprctl hyprsunset identity" : "")]
- +    applyProcess.command = ["sigmaos-toggle-nightlight", "--temperature", String(temp)]
+ +    applyProcess.command = ["omarchy-toggle-nightlight", "--temperature", String(temp)]
       applyProcess.running = true
     }
 -@@ -55,9 +64,14 @@
@@ -564,8 +564,8 @@ index 9a20736..1c2c327 100644
  +      var enabling = root.toggle()
         return enabling ? "enabled" : "disabled"
       }
----- a/bin/sigmaos-update-system-pkgs-when-conflicted
--+++ b/bin/sigmaos-update-system-pkgs-when-conflicted
+---- a/bin/omarchy-update-system-pkgs-when-conflicted
+-+++ b/bin/omarchy-update-system-pkgs-when-conflicted
 -@@ -87,9 +87,10 @@
 - #
 - # "pkg: /path exists in filesystem" is unowned; the same line plus "(owned by
@@ -574,20 +574,20 @@ index 9a20736..1c2c327 100644
 -+# before anything moves. The night-light backend arrives through compatibility
 -+# catch-up before the runtime package owns it; adopt only those two paths.
 - mapfile -t leftovers < <(
---  grep -oP '^sigmaos(-dev|-settings|-settings-dev)?: \K.+(?= exists in filesystem$)' "$errors" |
--+  grep -oP '^(sigmaos(-dev|-settings|-settings-dev)?: \K.+|try-sigmaos-runtime: \K/usr/local/(bin/sigmaos-native-nightlight|share/try-sigmaos/nightlight\.frag))(?= exists in filesystem$)' "$errors" |
+--  grep -oP '^omarchy(-dev|-settings|-settings-dev)?: \K.+(?= exists in filesystem$)' "$errors" |
+-+  grep -oP '^(omarchy(-dev|-settings|-settings-dev)?: \K.+|try-omarchy-runtime: \K/usr/local/(bin/omarchy-native-nightlight|share/try-omarchy/nightlight\.frag))(?= exists in filesystem$)' "$errors" |
 -     while IFS= read -r path; do pacman -Qo "$path" &>/dev/null || echo "$path"; done
 - )
 - ((${#leftovers[@]})) || exit 1
 +   }
-diff --git a/guest/patches/sigmaos/windows-power-profile.patch b/guest/patches/sigmaos/windows-power-profile.patch
+diff --git a/guest/patches/omarchy/windows-power-profile.patch b/guest/patches/omarchy/windows-power-profile.patch
 index f83dcf4..bae25a2 100644
---- a/guest/patches/sigmaos/windows-power-profile.patch
-+++ b/guest/patches/sigmaos/windows-power-profile.patch
+--- a/guest/patches/omarchy/windows-power-profile.patch
++++ b/guest/patches/omarchy/windows-power-profile.patch
 @@ -1,6 +1,7 @@
-+diff --git a/bin/sigmaos-powerprofiles-list b/bin/sigmaos-powerprofiles-list
- --- a/bin/sigmaos-powerprofiles-list
- +++ b/bin/sigmaos-powerprofiles-list
++diff --git a/bin/omarchy-powerprofiles-list b/bin/omarchy-powerprofiles-list
+ --- a/bin/omarchy-powerprofiles-list
+ +++ b/bin/omarchy-powerprofiles-list
 -@@ -8,10 +8,9 @@
 +@@ -8,10 +8,9 @@ if [[ ${1:-} != "" && ${1:-} != "--active-state" ]]; then
     exit 1
@@ -597,14 +597,14 @@ index f83dcf4..bae25a2 100644
  +else
  +  printf 'default\n'
  +fi
-+diff --git a/bin/sigmaos-powerprofiles-set b/bin/sigmaos-powerprofiles-set
- --- a/bin/sigmaos-powerprofiles-set
- +++ b/bin/sigmaos-powerprofiles-set
++diff --git a/bin/omarchy-powerprofiles-set b/bin/omarchy-powerprofiles-set
+ --- a/bin/omarchy-powerprofiles-set
+ +++ b/bin/omarchy-powerprofiles-set
 -@@ -1,63 +1,27 @@
 +@@ -1,64 +1,27 @@
   #!/bin/bash
   
- -# sigmaos:summary=Set and remember the power profile for AC or battery use
+ -# omarchy:summary=Set and remember the power profile for AC or battery use
 @@ -74,41 +76,49 @@
  -  profile="$requested_profile"
  -elif [[ -r $state_file ]]; then
@@ -624,7 +624,7 @@ index f83dcf4..bae25a2 100644
  -fi
  -
  -powerprofilesctl set "$profile" || exit
-+-sigmaos-shell -q battery refreshPowerProfile >/dev/null 2>&1 || true
++-omarchy-shell -q battery refreshPowerProfile >/dev/null 2>&1 || true
  -
  -if [[ -n $requested_profile ]]; then
  -  mkdir -p "$state_dir"
@@ -637,10 +637,10 @@ index f83dcf4..bae25a2 100644
  +++ b/shell/plugins/menu/Menu.qml
 -@@ -274,9 +274,9 @@
 +@@ -328,7 +328,7 @@ Item {
-        actionFor: function(value) { return "sigmaos-font-set " + Util.shellQuote(value) }
+        actionFor: function(value) { return "omarchy-font-set " + Util.shellQuote(value) }
       },
       "power-profiles": {
- -      script: "current=$(powerprofilesctl get 2>/dev/null); sigmaos-powerprofiles-list 2>/dev/null | while read -r p; do [[ -z $p ]] && continue; printf '%s\\t%s\\t%s\\n' \"$p\" \"$p\" \"$current\"; done",
+ -      script: "current=$(powerprofilesctl get 2>/dev/null); omarchy-powerprofiles-list 2>/dev/null | while read -r p; do [[ -z $p ]] && continue; printf '%s\\t%s\\t%s\\n' \"$p\" \"$p\" \"$current\"; done",
  +      script: "printf 'Managed by Windows\\tdefault\\tdefault\\n'",
         icon: "\udb81\udc0b",
 +       // Profile names are powerprofilesctl ids; only the label is translated,
@@ -649,7 +649,7 @@ index f83dcf4..bae25a2 100644
 +         if (value === "performance") return Commons.I18n.t("menu.powerProfilePerformance")
 +         return value
 +       },
- -      actionFor: function(value) { return "sigmaos-powerprofiles-set autodetect " + Util.shellQuote(value) }
+ -      actionFor: function(value) { return "omarchy-powerprofiles-set autodetect " + Util.shellQuote(value) }
  +      actionFor: function(value) { return "" }
 -     }
 -   })
@@ -675,7 +675,7 @@ index f83dcf4..bae25a2 100644
   
     function setProfile(profile) {
 @@ -125,7 +135,7 @@
-      actionProc.command = ["sigmaos-powerprofiles-set", root.discharging ? "battery" : "ac", profile]
+      actionProc.command = ["omarchy-powerprofiles-set", root.discharging ? "battery" : "ac", profile]
       actionProc.running = true
     }
 -@@ -480,10 +481,10 @@
@@ -699,101 +699,101 @@ index f83dcf4..bae25a2 100644
                   verticalPadding: Style.spacing.controlPaddingY + Style.space(2)
                   bordered: true
                   active: root.activeProfile === modelData
-diff --git a/guest/scripts/materialize-sigmaos.sh b/guest/scripts/materialize-sigmaos.sh
+diff --git a/guest/scripts/materialize-omarchy.sh b/guest/scripts/materialize-omarchy.sh
 index 66f1c82..3387be7 100755
---- a/guest/scripts/materialize-sigmaos.sh
-+++ b/guest/scripts/materialize-sigmaos.sh
+--- a/guest/scripts/materialize-omarchy.sh
++++ b/guest/scripts/materialize-omarchy.sh
 @@ -128,15 +128,62 @@ for tree in config default install migrations shell applications; do
-   copy_tree "$source_dir/$tree" "$sigmaos_root/$tree"
+   copy_tree "$source_dir/$tree" "$omarchy_root/$tree"
  done
  
--# SigmaOS 4.0.4 moves bare-metal installs to its own kernel and adds it to the
+-# Omarchy 4.0.4 moves bare-metal installs to its own kernel and adds it to the
 -# Limine boot menu. This guest has no bootloader: the Windows launcher boots the
 -# kernel it supplies, with matching modules, and the guest's linux package stays
 -# held. Left alone, the migration would download a kernel that can never boot
 -# here, then fail on every update and login. It completes without changes instead.
--kernel_migration="$sigmaos_root/migrations/1789325478.sh"
--[[ -f $kernel_migration ]] || fail "SigmaOS's kernel migration moved; review it before skipping: $kernel_migration"
+-kernel_migration="$omarchy_root/migrations/1789325478.sh"
+-[[ -f $kernel_migration ]] || fail "Omarchy's kernel migration moved; review it before skipping: $kernel_migration"
 -cat >"$kernel_migration" <<'MIGRATION'
--echo "Keep the kernel the Try SigmaOS launcher supplies; this guest has no bootloader"
+-echo "Keep the kernel the Try Omarchy launcher supplies; this guest has no bootloader"
 +# Replace one reviewed upstream migration with a message, so it completes
-+# without changes. Existing disks run new migrations on Update > SigmaOS and
++# without changes. Existing disks run new migrations on Update > Omarchy and
 +# fresh users have every migration marked done, so a migration that installs
 +# something the image leaves out, or touches bare-metal setup, must be inert
 +# here or the two would differ. The digest stops the build when upstream
 +# changes a migration, so the new version is reviewed before it is skipped.
 +skip_migration() {
-+  local name=$1 reviewed=$2 message=$3 migration="$sigmaos_root/migrations/$1.sh"
-+  [[ -f $migration ]] || fail "SigmaOS migration $name moved; review it before skipping: $migration"
++  local name=$1 reviewed=$2 message=$3 migration="$omarchy_root/migrations/$1.sh"
++  [[ -f $migration ]] || fail "Omarchy migration $name moved; review it before skipping: $migration"
 +  [[ $(sha256sum "$migration" | cut -d' ' -f1) == "$reviewed" ]] ||
-+    fail "SigmaOS migration $name changed; review it before skipping: $migration"
++    fail "Omarchy migration $name changed; review it before skipping: $migration"
 +  [[ $message != *[\"\$\`\\]* ]] || fail "unsafe migration message for $name"
 +  printf 'echo "%s"\n' "$message" >"$migration"
 +}
 +
-+# SigmaOS moves bare-metal installs to its own kernel and adds it to the Limine
++# Omarchy moves bare-metal installs to its own kernel and adds it to the Limine
 +# boot menu. This guest has no bootloader: the Windows launcher boots the kernel
 +# it supplies, with matching modules, and the guest's linux package stays held.
 +skip_migration 1789325478 290c3652b45be05f27ebe5ab7b3de519c952dabe2fb3ebdc4d83d885defe53ba \
-+  "Keep the kernel the Try SigmaOS launcher supplies; this guest has no bootloader"
-+# Moving [sigmaos] above core and extra would let its builds replace the guest's
++  "Keep the kernel the Try Omarchy launcher supplies; this guest has no bootloader"
++# Moving [omarchy] above core and extra would let its builds replace the guest's
 +# locked, patched aquamarine (hardware cursor) and leave fresh and updated disks
-+# with different repository orders. Update > SigmaOS already upgrades packages.
++# with different repository orders. Update > Omarchy already upgrades packages.
 +skip_migration 1791403252 fb380a285eca3a1f7e38cf3cc88c523f2cf93c6559486ec8bb17302f923aa0e6 \
-+  "Keep the Try SigmaOS package repository order"
++  "Keep the Try Omarchy package repository order"
 +# The guest leaves out the BBR, swap and ARP sysctl files: the VM's network and
 +# memory are managed by the host. Without them these would only ask for a reboot.
 +skip_migration 1789294350 e969fcd056d4e3f80fb08b53695c8282430af5d62b6acfd31407687cfc72ae13 \
-+  "Keep the Try SigmaOS network settings; the host manages the VM's network"
++  "Keep the Try Omarchy network settings; the host manages the VM's network"
 +skip_migration 1791147791 255a715b285ed269df68a03e2a04e2f236d2d670eda50e482cc93c99d061d0cc \
-+  "Keep the Try SigmaOS network settings; the VM has a single network device"
-+# Optional apps the guest image leaves out, so Update > SigmaOS does not add
++  "Keep the Try Omarchy network settings; the VM has a single network device"
++# Optional apps the guest image leaves out, so Update > Omarchy does not add
 +# them to existing disks either. A user can still install them with pacman.
 +skip_migration 1789764927 f36d4cd5a4edb4d7324d2e137e0beecdf67f78242cc999b8cf3647489f995bdf \
-+  "Try SigmaOS keeps still backgrounds; video backgrounds need a GPU the VM does not have"
++  "Try Omarchy keeps still backgrounds; video backgrounds need a GPU the VM does not have"
 +skip_migration 1790539857 e609427197feb2f278c0004724f8e8b871f9ed5322ebd2d0cc7df3658d5384f4 \
-+  "Monologue is not part of the Try SigmaOS image"
++  "Monologue is not part of the Try Omarchy image"
 +skip_migration 1790542069 6702d6af07615ffbb6c3161afb15af135cebb9e4a2f915921ae66c0709600ef8 \
-+  "Hype is not part of the Try SigmaOS image"
++  "Hype is not part of the Try Omarchy image"
 +skip_migration 1791403310 b67c6aac8febe17f00f92beb5fbbc31feaa61c4a6ec2418f57d8d39b5947b2b2 \
-+  "Floating titlebars are not part of the Try SigmaOS image"
++  "Floating titlebars are not part of the Try Omarchy image"
 +skip_migration 1791542175 9cac2b985d0777c607768e46742c07f4a055b8824e6be5815095d6b234e57536 \
-+  "Gliff is not part of the Try SigmaOS image"
++  "Gliff is not part of the Try Omarchy image"
 +skip_migration 1791708587 1dcc1df34b40fddb4d76ecde6caee03ef91603bc132e901d2b89873088a4759b \
-+  "Signed is not part of the Try SigmaOS image"
++  "Signed is not part of the Try Omarchy image"
 +
 +# The guest ships Chewing and Hangul (selected on Korean Windows) and leaves out
 +# Mozc and the Chinese add-ons. Keep the shared shortcut defaults this migration
 +# applies, without installing the input methods the image does not carry.
-+input_migration="$sigmaos_root/migrations/1791367434.sh"
++input_migration="$omarchy_root/migrations/1791367434.sh"
 +[[ -f $input_migration && $(sha256sum "$input_migration" | cut -d' ' -f1) == b5dc5a2ef3ea113896c0a0bb9569228ebb1bd93f856fe13a8e24346c7b9bfed6 ]] ||
-+  fail "SigmaOS's input-method migration changed; review it before replacing it: $input_migration"
++  fail "Omarchy's input-method migration changed; review it before replacing it: $input_migration"
 +cat >"$input_migration" <<'MIGRATION'
 +echo "Configure shared input-method defaults and free desktop shortcuts"
 +
-+sigmaos-input-method configure --defaults
++omarchy-input-method configure --defaults
  MIGRATION
  
  # The guest disk is ext4 and has neither Snapper nor a Limine bootloader.
 @@ -172,9 +219,11 @@ done < <(find "$source_dir/bin" -maxdepth 1 -type f | sort)
  # guest's linux package stays held, so on any disk older than its launcher that
- # question came after every Update > SigmaOS, and rebooting changed nothing.
- restart_check="$root/usr/bin/sigmaos-update-restart"
+ # question came after every Update > Omarchy, and rebooting changed nothing.
+ restart_check="$root/usr/bin/omarchy-update-restart"
 -grep -qx 'kernel_updated=true' "$restart_check" ||
 +[[ $(grep -cx '  kernel_updated=true' "$restart_check") == 1 ]] ||
-   fail "SigmaOS's kernel reboot check moved; review it before changing it: $restart_check"
--sed -i 's|^kernel_updated=true$|kernel_updated=false # Try SigmaOS: the launcher supplies the kernel|' "$restart_check"
-+sed -i 's|^  kernel_updated=true$|  kernel_updated=false # Try SigmaOS: the launcher supplies the kernel|' "$restart_check"
-+grep -qx '  kernel_updated=false # Try SigmaOS: the launcher supplies the kernel' "$restart_check" ||
-+  fail "could not disable SigmaOS's kernel reboot check: $restart_check"
+   fail "Omarchy's kernel reboot check moved; review it before changing it: $restart_check"
+-sed -i 's|^kernel_updated=true$|kernel_updated=false # Try Omarchy: the launcher supplies the kernel|' "$restart_check"
++sed -i 's|^  kernel_updated=true$|  kernel_updated=false # Try Omarchy: the launcher supplies the kernel|' "$restart_check"
++grep -qx '  kernel_updated=false # Try Omarchy: the launcher supplies the kernel' "$restart_check" ||
++  fail "could not disable Omarchy's kernel reboot check: $restart_check"
  
- # Seed new users exactly like sigmaos-settings does, but keep the packaged
- # sigmaos-nvim skeleton. The package seeds /etc/skel/.config/nvim, including
+ # Seed new users exactly like omarchy-settings does, but keep the packaged
+ # omarchy-nvim skeleton. The package seeds /etc/skel/.config/nvim, including
 @@ -240,14 +289,28 @@ install_file 0644 "$source_dir/etc/fastfetch/config.jsonc" "$root/etc/fastfetch/
  # These upstream system defaults are needed by menu actions and security
  # fixes even though this guest does not run the bare-metal installer.
  # Keep the list explicit: bootloader, hardware and Docker settings are not VM defaults.
-+# SigmaOS 4.5's keyboard defaults need its XKB option, and its default mise
++# Omarchy 4.5's keyboard defaults need its XKB option, and its default mise
 +# tools and agent accounts are lazy declarations that download nothing until a
 +# tool is run. Left out: initramfs, sysctl tuning, I/O scheduler, binfmt and
 +# mount-rate drop-ins (the launcher supplies kernel and boot; the host manages
@@ -801,23 +801,23 @@ index 66f1c82..3387be7 100755
 +# wraps mpv for CPU rendering) and NetworkManager's connectivity probe (QEMU's
 +# user network has no captive portal).
  managed_configs=(
-   sudoers.d/sigmaos-theme-browser
-   sudoers.d/sigmaos-dns
-   sudoers.d/sigmaos-tzupdate
-   sudoers.d/sigmaos-passwd-tries
-+  sudoers.d/sigmaos-locale-generate
-+  sudoers.d/sigmaos-sudo-timeout
-   tmpfiles.d/sigmaos-nopasswd-sudo.conf
+   sudoers.d/omarchy-theme-browser
+   sudoers.d/omarchy-dns
+   sudoers.d/omarchy-tzupdate
+   sudoers.d/omarchy-passwd-tries
++  sudoers.d/omarchy-locale-generate
++  sudoers.d/omarchy-sudo-timeout
+   tmpfiles.d/omarchy-nopasswd-sudo.conf
    xdg/kitty/kitty.conf
-   mise/conf.d/sigmaos.toml
-+  mise/conf.d/sigmaos-tools.toml
-+  mise/conf.d/sigmaos-agent-accounts.toml
+   mise/conf.d/omarchy.toml
++  mise/conf.d/omarchy-tools.toml
++  mise/conf.d/omarchy-agent-accounts.toml
 +  xkb/rules/evdev
-+  xkb/symbols/sigmaos
++  xkb/symbols/omarchy
 +  systemd/user/wayland-wm@hyprland.desktop.service.d/10-keep-shell.conf
    systemd/system/plocate-updatedb.service.d/ac-only.conf
    systemd/resolved.conf.d/10-disable-multicast.conf
-   sysctl.d/90-sigmaos-file-watchers.conf
+   sysctl.d/90-omarchy-file-watchers.conf
 diff --git a/guest/spec.json b/guest/spec.json
 index d7d3b60..b982f0f 100644
 --- a/guest/spec.json
@@ -871,8 +871,8 @@ index d7d3b60..b982f0f 100644
 -      {
 -        "id": "notification-hover-close",
 -        "description": "Restore the upstream hover-revealed notification dismiss control omitted from v4.0.2.",
--        "reference": "https://github.com/basecamp/sigmaos/commit/9b72edcc94513cba016f145b1ac4ffdaea54b577",
--        "patch": "patches/sigmaos/notification-hover-close.patch",
+-        "reference": "https://github.com/basecamp/omarchy/commit/9b72edcc94513cba016f145b1ac4ffdaea54b577",
+-        "patch": "patches/omarchy/notification-hover-close.patch",
 -        "patchSha256": "d6f5bb507bf7bee10df310bf5fe5218ec3bf9ca7e134896ee3b8527ca4a85312",
 -        "targets": [
 -          {
@@ -885,8 +885,8 @@ index d7d3b60..b982f0f 100644
        {
          "id": "notification-screen-privacy",
          "description": "Hide and pause notification popups while the screensaver or private lock state obscures the session.",
-         "reference": "https://github.com/basecamp/sigmaos/pull/8247",
-         "patch": "patches/sigmaos/notification-screen-privacy.patch",
+         "reference": "https://github.com/basecamp/omarchy/pull/8247",
+         "patch": "patches/omarchy/notification-screen-privacy.patch",
 -        "patchSha256": "64cd3b8d4fbb4091b9c4984a8ce5279e22165d94659700c0ae9fc38cf8ad1090",
 +        "patchSha256": "25618fcc93a2168e85ef98c6cf7c734e424d22c7faa0d6c3e93e46ad2f6a1a79",
          "targets": [
@@ -915,8 +915,8 @@ index d7d3b60..b982f0f 100644
              "path": "shell/services/AuthServiceStore.js",
 @@ -173,12 +160,12 @@
          "description": "Select the validated Windows time-zone hint in the first-boot personal setup form.",
-         "reference": "https://github.com/omacom/try-sigmaos/commit/e1a0dbe9820a8f7554ac3b930c2f13e1f41b25a1",
-         "patch": "patches/sigmaos/setup-host-timezone.patch",
+         "reference": "https://github.com/omacom/try-omarchy/commit/e1a0dbe9820a8f7554ac3b930c2f13e1f41b25a1",
+         "patch": "patches/omarchy/setup-host-timezone.patch",
 -        "patchSha256": "eb29717db81c9c55be4755b5e00648169ae53c8ecc4feac11da74628bef01efc",
 +        "patchSha256": "9f9f3f924a31ecd36470a0ebf5e372aabea2e18cb44facfae9cd6c66262d5697",
          "targets": [
@@ -932,7 +932,7 @@ index d7d3b60..b982f0f 100644
 @@ -187,12 +174,12 @@
          "description": "Refresh the QML date engine time-zone cache before refreshing the guest clock.",
          "reference": "https://doc.qt.io/qt-6/qml-qtqml-date.html#timeZoneUpdated-method",
-         "patch": "patches/sigmaos/clock-timezone-refresh.patch",
+         "patch": "patches/omarchy/clock-timezone-refresh.patch",
 -        "patchSha256": "1f42c15449c3a308e0c66f55c264b79910055efb18f26df73829b348341a6a1d",
 +        "patchSha256": "db2c82004938b28439ba72fba53c026953581f40d2141b228d8d40b274f12ec1",
          "targets": [
@@ -947,13 +947,13 @@ index d7d3b60..b982f0f 100644
        },
 @@ -201,12 +188,12 @@
          "description": "Fit screensaver branding to the terminal and track the launched effect.",
-         "reference": "https://github.com/omacom/try-sigmaos/commit/6bb13591f954df193430a5c0cc7eab650af5111d",
-         "patch": "patches/sigmaos/screensaver-terminal-fit.patch",
+         "reference": "https://github.com/omacom/try-omarchy/commit/6bb13591f954df193430a5c0cc7eab650af5111d",
+         "patch": "patches/omarchy/screensaver-terminal-fit.patch",
 -        "patchSha256": "c915013c163d97d794393ea7945357cbe6a1c98d55e93cd72dc248aa3f13498e",
 +        "patchSha256": "172393cbad5b9beb02e2db6162d2f3926d7b1ff49d49f8ec798e0364ffabc14b",
          "targets": [
            {
-             "path": "bin/sigmaos-screensaver",
+             "path": "bin/omarchy-screensaver",
 -            "beforeSha256": "9ad1b57d322b5ed04112824ef48c98b7f14f1f08a60b583395558afbfd9fb7d2",
 -            "afterSha256": "364921e409c890e500f832437fbd986464ca36dce8d811f8ad63b940855338d5"
 +            "beforeSha256": "85643100337f21d408692a520bfaba0f12b62bbc84952db9beed95efc218b2db",
@@ -963,17 +963,17 @@ index d7d3b60..b982f0f 100644
        },
 @@ -215,7 +202,7 @@
          "description": "Explain guest disk free space and Windows disk growth.",
-         "reference": "https://github.com/omacom/try-sigmaos/commit/a3a85e3e94f9cef5bf1b42c029434b0622e9ce9c",
-         "patch": "patches/sigmaos/update-free-space-message.patch",
+         "reference": "https://github.com/omacom/try-omarchy/commit/a3a85e3e94f9cef5bf1b42c029434b0622e9ce9c",
+         "patch": "patches/omarchy/update-free-space-message.patch",
 -        "patchSha256": "0f0089aa7e86d32af3e3917c7b2e4d367c576076e0e6ffe38b300b90899216bc",
 +        "patchSha256": "e3c75625621fd405e17489a3e6b639a99a5cea177215d5d9fdccbf0217d08610",
          "targets": [
            {
-             "path": "bin/sigmaos-update-requires-free-space",
+             "path": "bin/omarchy-update-requires-free-space",
 @@ -229,12 +216,12 @@
          "description": "Offer first-run package updates with normal urgency.",
-         "reference": "https://github.com/omacom/try-sigmaos/commit/e546fee9aa3ed15739c8fc5b7eaa1c5f235cee7b",
-         "patch": "patches/sigmaos/first-run-update-notification.patch",
+         "reference": "https://github.com/omacom/try-omarchy/commit/e546fee9aa3ed15739c8fc5b7eaa1c5f235cee7b",
+         "patch": "patches/omarchy/first-run-update-notification.patch",
 -        "patchSha256": "a2d980ec3c2720e2eabf84c22b18763a5b61ed2eb79b5a0a16d510ccf20f8444",
 +        "patchSha256": "d6a38900843e6dc7a2bd6d2936db2e7553f3b9dfd16c079060400c88947b3f0a",
          "targets": [
@@ -988,17 +988,17 @@ index d7d3b60..b982f0f 100644
        },
 @@ -243,7 +230,7 @@
          "description": "Show Windows-managed power policy instead of Linux profiles.",
-         "reference": "https://github.com/omacom/try-sigmaos/commit/78346907a266ea6532e1685165a5d060f8838858",
-         "patch": "patches/sigmaos/windows-power-profile.patch",
+         "reference": "https://github.com/omacom/try-omarchy/commit/78346907a266ea6532e1685165a5d060f8838858",
+         "patch": "patches/omarchy/windows-power-profile.patch",
 -        "patchSha256": "5a3adf777acfdc3e6ad90476a486bc79c25362a52a32b76ced654eb63d451388",
 +        "patchSha256": "77f12142af4e724c09806b264ef721e0030608ccbb2dfe2c9dd709613e46477a",
          "targets": [
            {
-             "path": "bin/sigmaos-powerprofiles-list",
+             "path": "bin/omarchy-powerprofiles-list",
 @@ -252,18 +239,18 @@
            },
            {
-             "path": "bin/sigmaos-powerprofiles-set",
+             "path": "bin/omarchy-powerprofiles-set",
 -            "beforeSha256": "4595bb75e4000e2fc01bd3c7f1e578d07aecfa54e9dcd4e2d32d653c35bc66a9",
 +            "beforeSha256": "3dd63e539a26d1a8bc1338394ef0c2ba29920ef76db5dfdd85b54d67af35e98a",
              "afterSha256": "715bbefd4fdb3eff368dce4c8a3fd87b219976fa5de453e04afd48ea786488ce"
@@ -1021,13 +1021,13 @@ index d7d3b60..b982f0f 100644
        },
 @@ -272,301 +259,22 @@
          "description": "Apply manual night light through a screen shader on the Windows virtio GPU, preserving custom shaders and serialized toggle intent. Adopt only the two unowned compatibility-delivered backend files during runtime upgrades, with failed-retry recovery.",
-         "reference": "https://github.com/omacom/try-sigmaos/commit/54a222371eddb9d2c5286f0431302fd16bea9054",
-         "patch": "patches/sigmaos/virtio-nightlight.patch",
+         "reference": "https://github.com/omacom/try-omarchy/commit/54a222371eddb9d2c5286f0431302fd16bea9054",
+         "patch": "patches/omarchy/virtio-nightlight.patch",
 -        "patchSha256": "38e20de5825cf6131bbf7762ec519a7f43326275b944c145c3f9d7d2d3d6ad92",
 +        "patchSha256": "1ad3fff4d02024bf2279ac676e593692e2a0d8b0312ccdd6439b4430351cdd60",
          "targets": [
            {
-             "path": "bin/sigmaos-toggle-nightlight",
+             "path": "bin/omarchy-toggle-nightlight",
 -            "beforeSha256": "da1a268c58df3633441a13c2f7d0e45a04c479bcc678d3fc545c2405848c4ac8",
 -            "afterSha256": "70425df8d4336f27d3c28c6808e15c232e6855d7a8aa707f7874cc3d58f67c39"
 +            "beforeSha256": "31335986e0bfd5b93703e1fefec9602b2e90d9604660911fb88b735a128ecb95",
@@ -1041,7 +1041,7 @@ index d7d3b60..b982f0f 100644
 +            "afterSha256": "2fd4c91afec63e148a44d6a4d0e4f2225ae12105447b6cb9487472afc9f25151"
            },
            {
-             "path": "bin/sigmaos-update-system-pkgs-when-conflicted",
+             "path": "bin/omarchy-update-system-pkgs-when-conflicted",
 -            "beforeSha256": "dae1379216754e372f749ce4a4f3232b20225d08e2d0784d7607bba113ebbc62",
 -            "afterSha256": "496a4d7e07a3af365d5f6669c348452fa6303c1db9950095bc2b259e66d2537a"
 -          }
@@ -1051,7 +1051,7 @@ index d7d3b60..b982f0f 100644
 -        "id": "qt612-palette",
 -        "description": "Qualify the shell palette for Qt 6.12 without changing existing guest backports.",
 -        "reference": "https://github.com/omacom/omarchy/pull/14553",
--        "patch": "patches/sigmaos/qt612-palette.patch",
+-        "patch": "patches/omarchy/qt612-palette.patch",
 -        "patchSha256": "071d0171726c6e4d2a0df3463c5efdceba9209a945fc7b51ab499452c47798d9",
 -        "targets": [
 -          {
@@ -1330,8 +1330,8 @@ index d7d3b60..b982f0f 100644
        },
 @@ -575,12 +283,12 @@
          "description": "Mute Hyprland 0.57's sound for every terminal bell, which opens the Windows audio device on each Tab or Backspace.",
-         "reference": "https://github.com/basecamp/sigmaos/commit/c019850d7aef4ade679829d78223cd2eb1ecdac2",
-         "patch": "patches/sigmaos/mute-terminal-bell.patch",
+         "reference": "https://github.com/basecamp/omarchy/commit/c019850d7aef4ade679829d78223cd2eb1ecdac2",
+         "patch": "patches/omarchy/mute-terminal-bell.patch",
 -        "patchSha256": "c798560e76bba4764a9ce00d81d12cd366eed6b433319ca094afc5b1c6ccef0b",
 +        "patchSha256": "d8c86041fa029cf8e11c4872cecd0335d30015fda3108ea56d3f7d5a0e4163be",
          "targets": [
@@ -1345,21 +1345,21 @@ index d7d3b60..b982f0f 100644
          ]
        }
 @@ -606,7 +314,6 @@
-       "install/provisioning/sigmaos-provision-owner.service",
+       "install/provisioning/omarchy-provision-owner.service",
        "install/provisioning/setup-form.sh",
        "install/user/all.sh",
 -      "shell/plugins/notifications/components/NotificationCard.qml",
        "shell/plugins/notifications/Service.qml",
        "shell/plugins/services/idle/Service.qml",
        "shell/shell.qml",
-diff --git a/guest/tests/fixtures/sigmaos-4.0.4/backports.json b/guest/tests/fixtures/sigmaos-4.0.4/backports.json
+diff --git a/guest/tests/fixtures/omarchy-4.0.4/backports.json b/guest/tests/fixtures/omarchy-4.0.4/backports.json
 new file mode 100644
 index 0000000..7d35529
 --- /dev/null
-+++ b/guest/tests/fixtures/sigmaos-4.0.4/backports.json
++++ b/guest/tests/fixtures/omarchy-4.0.4/backports.json
 @@ -0,0 +1,469 @@
 +{
-+  "note": "Backport registry of the SigmaOS 4.0.4 runtime (spec.json before the 4.5.0 update). The factory-overlay repair payloads still serve disks on that runtime, so their tests check against this frozen copy.",
++  "note": "Backport registry of the Omarchy 4.0.4 runtime (spec.json before the 4.5.0 update). The factory-overlay repair payloads still serve disks on that runtime, so their tests check against this frozen copy.",
 +  "upstream": {
 +    "commit": "c668141e9c42b13c80c9ca4ea108e11708c5e8a5",
 +    "version": "4.0.4",
@@ -1369,8 +1369,8 @@ index 0000000..7d35529
 +    {
 +      "id": "notification-hover-close",
 +      "description": "Restore the upstream hover-revealed notification dismiss control omitted from v4.0.2.",
-+      "reference": "https://github.com/basecamp/sigmaos/commit/9b72edcc94513cba016f145b1ac4ffdaea54b577",
-+      "patch": "patches/sigmaos/notification-hover-close.patch",
++      "reference": "https://github.com/basecamp/omarchy/commit/9b72edcc94513cba016f145b1ac4ffdaea54b577",
++      "patch": "patches/omarchy/notification-hover-close.patch",
 +      "patchSha256": "d6f5bb507bf7bee10df310bf5fe5218ec3bf9ca7e134896ee3b8527ca4a85312",
 +      "targets": [
 +        {
@@ -1383,8 +1383,8 @@ index 0000000..7d35529
 +    {
 +      "id": "notification-screen-privacy",
 +      "description": "Hide and pause notification popups while the screensaver or private lock state obscures the session.",
-+      "reference": "https://github.com/basecamp/sigmaos/pull/8247",
-+      "patch": "patches/sigmaos/notification-screen-privacy.patch",
++      "reference": "https://github.com/basecamp/omarchy/pull/8247",
++      "patch": "patches/omarchy/notification-screen-privacy.patch",
 +      "patchSha256": "64cd3b8d4fbb4091b9c4984a8ce5279e22165d94659700c0ae9fc38cf8ad1090",
 +      "targets": [
 +        {
@@ -1412,8 +1412,8 @@ index 0000000..7d35529
 +    {
 +      "id": "setup-host-timezone",
 +      "description": "Select the validated Windows time-zone hint in the first-boot personal setup form.",
-+      "reference": "https://github.com/omacom/try-sigmaos/commit/e1a0dbe9820a8f7554ac3b930c2f13e1f41b25a1",
-+      "patch": "patches/sigmaos/setup-host-timezone.patch",
++      "reference": "https://github.com/omacom/try-omarchy/commit/e1a0dbe9820a8f7554ac3b930c2f13e1f41b25a1",
++      "patch": "patches/omarchy/setup-host-timezone.patch",
 +      "patchSha256": "eb29717db81c9c55be4755b5e00648169ae53c8ecc4feac11da74628bef01efc",
 +      "targets": [
 +        {
@@ -1427,7 +1427,7 @@ index 0000000..7d35529
 +      "id": "clock-timezone-refresh",
 +      "description": "Refresh the QML date engine time-zone cache before refreshing the guest clock.",
 +      "reference": "https://doc.qt.io/qt-6/qml-qtqml-date.html#timeZoneUpdated-method",
-+      "patch": "patches/sigmaos/clock-timezone-refresh.patch",
++      "patch": "patches/omarchy/clock-timezone-refresh.patch",
 +      "patchSha256": "1f42c15449c3a308e0c66f55c264b79910055efb18f26df73829b348341a6a1d",
 +      "targets": [
 +        {
@@ -1440,12 +1440,12 @@ index 0000000..7d35529
 +    {
 +      "id": "screensaver-terminal-fit",
 +      "description": "Fit screensaver branding to the terminal and track the launched effect.",
-+      "reference": "https://github.com/omacom/try-sigmaos/commit/6bb13591f954df193430a5c0cc7eab650af5111d",
-+      "patch": "patches/sigmaos/screensaver-terminal-fit.patch",
++      "reference": "https://github.com/omacom/try-omarchy/commit/6bb13591f954df193430a5c0cc7eab650af5111d",
++      "patch": "patches/omarchy/screensaver-terminal-fit.patch",
 +      "patchSha256": "c915013c163d97d794393ea7945357cbe6a1c98d55e93cd72dc248aa3f13498e",
 +      "targets": [
 +        {
-+          "path": "bin/sigmaos-screensaver",
++          "path": "bin/omarchy-screensaver",
 +          "beforeSha256": "9ad1b57d322b5ed04112824ef48c98b7f14f1f08a60b583395558afbfd9fb7d2",
 +          "afterSha256": "364921e409c890e500f832437fbd986464ca36dce8d811f8ad63b940855338d5"
 +        }
@@ -1454,12 +1454,12 @@ index 0000000..7d35529
 +    {
 +      "id": "update-free-space-message",
 +      "description": "Explain guest disk free space and Windows disk growth.",
-+      "reference": "https://github.com/omacom/try-sigmaos/commit/a3a85e3e94f9cef5bf1b42c029434b0622e9ce9c",
-+      "patch": "patches/sigmaos/update-free-space-message.patch",
++      "reference": "https://github.com/omacom/try-omarchy/commit/a3a85e3e94f9cef5bf1b42c029434b0622e9ce9c",
++      "patch": "patches/omarchy/update-free-space-message.patch",
 +      "patchSha256": "0f0089aa7e86d32af3e3917c7b2e4d367c576076e0e6ffe38b300b90899216bc",
 +      "targets": [
 +        {
-+          "path": "bin/sigmaos-update-requires-free-space",
++          "path": "bin/omarchy-update-requires-free-space",
 +          "beforeSha256": "50a5ddef021dac5e79f789a53643fa91a6b8d7193b4d27786516d142525eca93",
 +          "afterSha256": "c9b0349d3a13980b382a89d41bedb407ec0572121f04315fdbccdb7885eab7a0"
 +        }
@@ -1468,8 +1468,8 @@ index 0000000..7d35529
 +    {
 +      "id": "first-run-update-notification",
 +      "description": "Offer first-run package updates with normal urgency.",
-+      "reference": "https://github.com/omacom/try-sigmaos/commit/e546fee9aa3ed15739c8fc5b7eaa1c5f235cee7b",
-+      "patch": "patches/sigmaos/first-run-update-notification.patch",
++      "reference": "https://github.com/omacom/try-omarchy/commit/e546fee9aa3ed15739c8fc5b7eaa1c5f235cee7b",
++      "patch": "patches/omarchy/first-run-update-notification.patch",
 +      "patchSha256": "a2d980ec3c2720e2eabf84c22b18763a5b61ed2eb79b5a0a16d510ccf20f8444",
 +      "targets": [
 +        {
@@ -1482,17 +1482,17 @@ index 0000000..7d35529
 +    {
 +      "id": "windows-power-profile",
 +      "description": "Show Windows-managed power policy instead of Linux profiles.",
-+      "reference": "https://github.com/omacom/try-sigmaos/commit/78346907a266ea6532e1685165a5d060f8838858",
-+      "patch": "patches/sigmaos/windows-power-profile.patch",
++      "reference": "https://github.com/omacom/try-omarchy/commit/78346907a266ea6532e1685165a5d060f8838858",
++      "patch": "patches/omarchy/windows-power-profile.patch",
 +      "patchSha256": "5a3adf777acfdc3e6ad90476a486bc79c25362a52a32b76ced654eb63d451388",
 +      "targets": [
 +        {
-+          "path": "bin/sigmaos-powerprofiles-list",
++          "path": "bin/omarchy-powerprofiles-list",
 +          "beforeSha256": "3d2e4b3d5ad974aa78c97a653d3fe937bd263063369a57f14918748502d1f609",
 +          "afterSha256": "d27a9b6f2988719db911585f971d8963ad6da7f70210941a3f4734d8e90d921c"
 +        },
 +        {
-+          "path": "bin/sigmaos-powerprofiles-set",
++          "path": "bin/omarchy-powerprofiles-set",
 +          "beforeSha256": "4595bb75e4000e2fc01bd3c7f1e578d07aecfa54e9dcd4e2d32d653c35bc66a9",
 +          "afterSha256": "715bbefd4fdb3eff368dce4c8a3fd87b219976fa5de453e04afd48ea786488ce"
 +        },
@@ -1511,12 +1511,12 @@ index 0000000..7d35529
 +    {
 +      "id": "virtio-nightlight",
 +      "description": "Apply manual night light through a screen shader on the Windows virtio GPU, preserving custom shaders and serialized toggle intent. Adopt only the two unowned compatibility-delivered backend files during runtime upgrades, with failed-retry recovery.",
-+      "reference": "https://github.com/omacom/try-sigmaos/commit/54a222371eddb9d2c5286f0431302fd16bea9054",
-+      "patch": "patches/sigmaos/virtio-nightlight.patch",
++      "reference": "https://github.com/omacom/try-omarchy/commit/54a222371eddb9d2c5286f0431302fd16bea9054",
++      "patch": "patches/omarchy/virtio-nightlight.patch",
 +      "patchSha256": "38e20de5825cf6131bbf7762ec519a7f43326275b944c145c3f9d7d2d3d6ad92",
 +      "targets": [
 +        {
-+          "path": "bin/sigmaos-toggle-nightlight",
++          "path": "bin/omarchy-toggle-nightlight",
 +          "beforeSha256": "da1a268c58df3633441a13c2f7d0e45a04c479bcc678d3fc545c2405848c4ac8",
 +          "afterSha256": "70425df8d4336f27d3c28c6808e15c232e6855d7a8aa707f7874cc3d58f67c39"
 +        },
@@ -1526,7 +1526,7 @@ index 0000000..7d35529
 +          "afterSha256": "7b50c10f2975fb264707374a752ddc00040c8416891451e76846c211f39c852a"
 +        },
 +        {
-+          "path": "bin/sigmaos-update-system-pkgs-when-conflicted",
++          "path": "bin/omarchy-update-system-pkgs-when-conflicted",
 +          "beforeSha256": "dae1379216754e372f749ce4a4f3232b20225d08e2d0784d7607bba113ebbc62",
 +          "afterSha256": "496a4d7e07a3af365d5f6669c348452fa6303c1db9950095bc2b259e66d2537a"
 +        }
@@ -1536,7 +1536,7 @@ index 0000000..7d35529
 +      "id": "qt612-palette",
 +      "description": "Qualify the shell palette for Qt 6.12 without changing existing guest backports.",
 +      "reference": "https://github.com/omacom/omarchy/pull/14553",
-+      "patch": "patches/sigmaos/qt612-palette.patch",
++      "patch": "patches/omarchy/qt612-palette.patch",
 +      "patchSha256": "071d0171726c6e4d2a0df3463c5efdceba9209a945fc7b51ab499452c47798d9",
 +      "targets": [
 +        {
@@ -1814,8 +1814,8 @@ index 0000000..7d35529
 +    {
 +      "id": "mute-terminal-bell",
 +      "description": "Mute Hyprland 0.57's sound for every terminal bell, which opens the Windows audio device on each Tab or Backspace.",
-+      "reference": "https://github.com/basecamp/sigmaos/commit/c019850d7aef4ade679829d78223cd2eb1ecdac2",
-+      "patch": "patches/sigmaos/mute-terminal-bell.patch",
++      "reference": "https://github.com/basecamp/omarchy/commit/c019850d7aef4ade679829d78223cd2eb1ecdac2",
++      "patch": "patches/omarchy/mute-terminal-bell.patch",
 +      "patchSha256": "c798560e76bba4764a9ce00d81d12cd366eed6b433319ca094afc5b1c6ccef0b",
 +      "targets": [
 +        {
@@ -1827,11 +1827,11 @@ index 0000000..7d35529
 +    }
 +  ]
 +}
-diff --git a/guest/tests/fixtures/sigmaos-4.0.4/patches/sigmaos/clock-timezone-refresh.patch b/guest/tests/fixtures/sigmaos-4.0.4/patches/sigmaos/clock-timezone-refresh.patch
+diff --git a/guest/tests/fixtures/omarchy-4.0.4/patches/omarchy/clock-timezone-refresh.patch b/guest/tests/fixtures/omarchy-4.0.4/patches/omarchy/clock-timezone-refresh.patch
 new file mode 100644
 index 0000000..27cb8c3
 --- /dev/null
-+++ b/guest/tests/fixtures/sigmaos-4.0.4/patches/sigmaos/clock-timezone-refresh.patch
++++ b/guest/tests/fixtures/omarchy-4.0.4/patches/omarchy/clock-timezone-refresh.patch
 @@ -0,0 +1,11 @@
 +diff --git a/shell/plugins/panels/clock/BarWidget.qml b/shell/plugins/panels/clock/BarWidget.qml
 +--- a/shell/plugins/panels/clock/BarWidget.qml
@@ -1844,27 +1844,27 @@ index 0000000..27cb8c3
 +     displayDate = new Date()
 +     if (panelLoader.item && panelLoader.item.refresh) panelLoader.item.refresh()
 +   }
-diff --git a/guest/tests/fixtures/sigmaos-4.0.4/patches/sigmaos/first-run-update-notification.patch b/guest/tests/fixtures/sigmaos-4.0.4/patches/sigmaos/first-run-update-notification.patch
+diff --git a/guest/tests/fixtures/omarchy-4.0.4/patches/omarchy/first-run-update-notification.patch b/guest/tests/fixtures/omarchy-4.0.4/patches/omarchy/first-run-update-notification.patch
 new file mode 100644
 index 0000000..4fe046b
 --- /dev/null
-+++ b/guest/tests/fixtures/sigmaos-4.0.4/patches/sigmaos/first-run-update-notification.patch
++++ b/guest/tests/fixtures/omarchy-4.0.4/patches/omarchy/first-run-update-notification.patch
 @@ -0,0 +1,10 @@
 +--- a/install/user/first-run/wifi.sh
 ++++ b/install/user/first-run/wifi.sh
 +@@ -1,5 +1,6 @@
 + notify_update() {
-+-  sigmaos-notification-send -u critical -g  "Update System" "Click to update the system." \
-++  sigmaos-notification-send -u normal -g  "Update packages and finish setup" \
-++    "Try SigmaOS manages supported Linux packages. Click to update them." \
-+     --exec sigmaos-launch-floating-terminal-with-presentation sigmaos-update
++-  omarchy-notification-send -u critical -g  "Update System" "Click to update the system." \
+++  omarchy-notification-send -u normal -g  "Update packages and finish setup" \
+++    "Try Omarchy manages supported Linux packages. Click to update them." \
++     --exec omarchy-launch-floating-terminal-with-presentation omarchy-update
 + }
 + 
-diff --git a/guest/tests/fixtures/sigmaos-4.0.4/patches/sigmaos/mute-terminal-bell.patch b/guest/tests/fixtures/sigmaos-4.0.4/patches/sigmaos/mute-terminal-bell.patch
+diff --git a/guest/tests/fixtures/omarchy-4.0.4/patches/omarchy/mute-terminal-bell.patch b/guest/tests/fixtures/omarchy-4.0.4/patches/omarchy/mute-terminal-bell.patch
 new file mode 100644
 index 0000000..592cb85
 --- /dev/null
-+++ b/guest/tests/fixtures/sigmaos-4.0.4/patches/sigmaos/mute-terminal-bell.patch
++++ b/guest/tests/fixtures/omarchy-4.0.4/patches/omarchy/mute-terminal-bell.patch
 @@ -0,0 +1,14 @@
 +--- a/default/hypr/looknfeel.lua
 ++++ b/default/hypr/looknfeel.lua
@@ -1874,21 +1874,21 @@ index 0000000..592cb85
 + })
 ++
 ++-- Hyprland 0.57 plays a sound for every terminal bell (tab-completion misses,
-++-- TUI alerts). Mute it, as SigmaOS does upstream; older Hyprland releases
+++-- TUI alerts). Mute it, as Omarchy does upstream; older Hyprland releases
 ++-- reject the unknown option, so only set it where it exists.
 ++local hyprland_major, hyprland_minor = hl.version():match("^(%d+)%.(%d+)")
 ++if hyprland_major and (tonumber(hyprland_major) > 0 or tonumber(hyprland_minor) >= 57) then
 ++  hl.config({ misc = { bell_sound = "none" } })
 ++end
-diff --git a/guest/patches/sigmaos/notification-hover-close.patch b/guest/tests/fixtures/sigmaos-4.0.4/patches/sigmaos/notification-hover-close.patch
+diff --git a/guest/patches/omarchy/notification-hover-close.patch b/guest/tests/fixtures/omarchy-4.0.4/patches/omarchy/notification-hover-close.patch
 similarity index 100%
-rename from guest/patches/sigmaos/notification-hover-close.patch
-rename to guest/tests/fixtures/sigmaos-4.0.4/patches/sigmaos/notification-hover-close.patch
-diff --git a/guest/tests/fixtures/sigmaos-4.0.4/patches/sigmaos/notification-screen-privacy.patch b/guest/tests/fixtures/sigmaos-4.0.4/patches/sigmaos/notification-screen-privacy.patch
+rename from guest/patches/omarchy/notification-hover-close.patch
+rename to guest/tests/fixtures/omarchy-4.0.4/patches/omarchy/notification-hover-close.patch
+diff --git a/guest/tests/fixtures/omarchy-4.0.4/patches/omarchy/notification-screen-privacy.patch b/guest/tests/fixtures/omarchy-4.0.4/patches/omarchy/notification-screen-privacy.patch
 new file mode 100644
 index 0000000..32c468f
 --- /dev/null
-+++ b/guest/tests/fixtures/sigmaos-4.0.4/patches/sigmaos/notification-screen-privacy.patch
++++ b/guest/tests/fixtures/omarchy-4.0.4/patches/omarchy/notification-screen-privacy.patch
 @@ -0,0 +1,235 @@
 +diff --git a/shell/plugins/notifications/Service.qml b/shell/plugins/notifications/Service.qml
 +--- a/shell/plugins/notifications/Service.qml
@@ -1902,7 +1902,7 @@ index 0000000..32c468f
 ++  // screensaver or secure lock covers the session, and resume their remaining
 ++  // lifetime only once the user can see them again. Startup remains private
 ++  // until the idle service reconciles windows that predate a shell reload.
-++  readonly property var idleService: shell ? shell.firstPartyServiceFor("sigmaos.idle") : null
+++  readonly property var idleService: shell ? shell.firstPartyServiceFor("omarchy.idle") : null
 ++  readonly property bool screenObscured:
 ++    !idleService
 ++    || !idleService.screensaverStateKnown
@@ -1919,7 +1919,7 @@ index 0000000..32c468f
 +-      visible: popupModel.count > 0
 ++      visible: popupModel.count > 0 && !service.screenObscured
 + 
-+       WlrLayershell.namespace: "sigmaos-notifications"
++       WlrLayershell.namespace: "omarchy-notifications"
 +       WlrLayershell.layer: WlrLayer.Overlay
 +@@ -1012,7 +1024,7 @@
 + 
@@ -2121,29 +2121,29 @@ index 0000000..32c468f
 ++// Read in the host's QML binding so locked/preview changes invalidate it.
 ++// Missing or malformed lock state remains private during startup and removal.
 ++function lockScreenObscured() {
-++  var service = services["sigmaos.lock"]
+++  var service = services["omarchy.lock"]
 ++  return !service || typeof service.locked !== "boolean"
 ++    || service.locked || service.previewVisible === true
 ++}
-diff --git a/guest/patches/sigmaos/qt612-palette.patch b/guest/tests/fixtures/sigmaos-4.0.4/patches/sigmaos/qt612-palette.patch
+diff --git a/guest/patches/omarchy/qt612-palette.patch b/guest/tests/fixtures/omarchy-4.0.4/patches/omarchy/qt612-palette.patch
 similarity index 100%
-rename from guest/patches/sigmaos/qt612-palette.patch
-rename to guest/tests/fixtures/sigmaos-4.0.4/patches/sigmaos/qt612-palette.patch
-diff --git a/guest/tests/fixtures/sigmaos-4.0.4/patches/sigmaos/screensaver-terminal-fit.patch b/guest/tests/fixtures/sigmaos-4.0.4/patches/sigmaos/screensaver-terminal-fit.patch
+rename from guest/patches/omarchy/qt612-palette.patch
+rename to guest/tests/fixtures/omarchy-4.0.4/patches/omarchy/qt612-palette.patch
+diff --git a/guest/tests/fixtures/omarchy-4.0.4/patches/omarchy/screensaver-terminal-fit.patch b/guest/tests/fixtures/omarchy-4.0.4/patches/omarchy/screensaver-terminal-fit.patch
 new file mode 100644
 index 0000000..a17852a
 --- /dev/null
-+++ b/guest/tests/fixtures/sigmaos-4.0.4/patches/sigmaos/screensaver-terminal-fit.patch
++++ b/guest/tests/fixtures/omarchy-4.0.4/patches/omarchy/screensaver-terminal-fit.patch
 @@ -0,0 +1,39 @@
-+--- a/bin/sigmaos-screensaver
-++++ b/bin/sigmaos-screensaver
++--- a/bin/omarchy-screensaver
+++++ b/bin/omarchy-screensaver
 +@@ -8,7 +8,7 @@
 + 
 + exit_screensaver() {
 +   hyprctl eval 'hl.config({ cursor = { invisible = false } })' &>/dev/null || hyprctl keyword cursor:invisible false &>/dev/null || true
 +-  pkill -x ttfx 2>/dev/null
 ++  [[ -z ${effect_pid:-} ]] || kill "$effect_pid" 2>/dev/null || true
-+   pkill -f '[o]rg.sigmaos.screensaver' 2>/dev/null
++   pkill -f '[o]rg.omarchy.screensaver' 2>/dev/null
 +   exit 0
 + }
 +@@ -19,8 +19,6 @@
@@ -2159,8 +2159,8 @@ index 0000000..a17852a
 + wait_for_terminal_resize
 + 
 + while true; do
-+-  ttfx -i ~/.config/sigmaos/branding/screensaver.txt \
-++  ttfx <<< "$(/usr/local/bin/sigmaos-native-screensaver-text ~/.config/sigmaos/branding/screensaver.txt)" \
++-  ttfx -i ~/.config/omarchy/branding/screensaver.txt \
+++  ttfx <<< "$(/usr/local/bin/omarchy-native-screensaver-text ~/.config/omarchy/branding/screensaver.txt)" \
 +     --frame-rate 120 --canvas-width 0 --canvas-height 0 --reuse-canvas --anchor-canvas c --anchor-text c\
 +     --random-effect --no-eol --no-restore-cursor &
 + 
@@ -2174,24 +2174,24 @@ index 0000000..a17852a
 +   done
 ++  wait "$effect_pid" || sleep 1
 + done
-diff --git a/guest/tests/fixtures/sigmaos-4.0.4/patches/sigmaos/setup-host-timezone.patch b/guest/tests/fixtures/sigmaos-4.0.4/patches/sigmaos/setup-host-timezone.patch
+diff --git a/guest/tests/fixtures/omarchy-4.0.4/patches/omarchy/setup-host-timezone.patch b/guest/tests/fixtures/omarchy-4.0.4/patches/omarchy/setup-host-timezone.patch
 new file mode 100644
 index 0000000..c106a9d
 --- /dev/null
-+++ b/guest/tests/fixtures/sigmaos-4.0.4/patches/sigmaos/setup-host-timezone.patch
++++ b/guest/tests/fixtures/omarchy-4.0.4/patches/omarchy/setup-host-timezone.patch
 @@ -0,0 +1,20 @@
 +diff --git a/install/provisioning/setup-form.sh b/install/provisioning/setup-form.sh
 +--- a/install/provisioning/setup-form.sh
 ++++ b/install/provisioning/setup-form.sh
 +@@ -170,7 +170,15 @@
 + # often; guard it or a `set -e` caller dies before the filter fallback.
-+ sigmaos_prompt_timezone() {
++ omarchy_prompt_timezone() {
 +   local guess status
 +-  guess=$(tzupdate -p 2>/dev/null) || guess=""
 ++  # The VM launcher supplies a validated host hint. Keep geolocation as a
 ++  # fallback for environments without a host time-zone integration.
 ++  guess=""
-++  local host_hint=${TRY_SIGMAOS_HOST_ZONE:-/run/try-sigmaos/host-timezone}
+++  local host_hint=${TRY_OMARCHY_HOST_ZONE:-/run/try-omarchy/host-timezone}
 ++  if [[ -f $host_hint ]]; then
 ++    guess=$(cat "$host_hint")
 ++    if ! timedatectl list-timezones | grep -Fx -- "$guess" >/dev/null; then guess=""; fi
@@ -2200,50 +2200,50 @@ index 0000000..c106a9d
 + 
 +   if [[ -n $guess ]]; then
 +     timezone=$(timedatectl list-timezones | gum choose --height 10 --selected "$guess" --header "Timezone") && status=0 || status=$?
-diff --git a/guest/tests/fixtures/sigmaos-4.0.4/patches/sigmaos/update-free-space-message.patch b/guest/tests/fixtures/sigmaos-4.0.4/patches/sigmaos/update-free-space-message.patch
+diff --git a/guest/tests/fixtures/omarchy-4.0.4/patches/omarchy/update-free-space-message.patch b/guest/tests/fixtures/omarchy-4.0.4/patches/omarchy/update-free-space-message.patch
 new file mode 100644
 index 0000000..c9d4627
 --- /dev/null
-+++ b/guest/tests/fixtures/sigmaos-4.0.4/patches/sigmaos/update-free-space-message.patch
++++ b/guest/tests/fixtures/omarchy-4.0.4/patches/omarchy/update-free-space-message.patch
 @@ -0,0 +1,15 @@
-+--- a/bin/sigmaos-update-requires-free-space
-++++ b/bin/sigmaos-update-requires-free-space
++--- a/bin/omarchy-update-requires-free-space
+++++ b/bin/omarchy-update-requires-free-space
 +@@ -11,6 +11,12 @@
 +   [[ $available_bytes =~ ^[0-9]+$ ]] &&
 +   (( available_bytes < 10 * 1024 * 1024 * 1024 )); then
-+   echo "You need at least 10 GiB free to safely update SigmaOS."
-++  echo "This is free space inside the SigmaOS disk, not on your PC."
++   echo "You need at least 10 GiB free to safely update Omarchy."
+++  echo "This is free space inside the Omarchy disk, not on your PC."
 ++  echo
 ++  df -h / 2>/dev/null || true
 ++  echo
 ++  echo "Free space with: sudo pacman -Scc or remove unused packages."
-++  echo "Or increase Disk capacity (GiB) in Try SigmaOS Settings > General > Storage and relaunch."
+++  echo "Or increase Disk capacity (GiB) in Try Omarchy Settings > General > Storage and relaunch."
 +   exit 1
 + else
 +   exit 0
-diff --git a/guest/tests/fixtures/sigmaos-4.0.4/patches/sigmaos/virtio-nightlight.patch b/guest/tests/fixtures/sigmaos-4.0.4/patches/sigmaos/virtio-nightlight.patch
+diff --git a/guest/tests/fixtures/omarchy-4.0.4/patches/omarchy/virtio-nightlight.patch b/guest/tests/fixtures/omarchy-4.0.4/patches/omarchy/virtio-nightlight.patch
 new file mode 100644
 index 0000000..9a20736
 --- /dev/null
-+++ b/guest/tests/fixtures/sigmaos-4.0.4/patches/sigmaos/virtio-nightlight.patch
++++ b/guest/tests/fixtures/omarchy-4.0.4/patches/omarchy/virtio-nightlight.patch
 @@ -0,0 +1,146 @@
-+--- a/bin/sigmaos-toggle-nightlight
-++++ b/bin/sigmaos-toggle-nightlight
++--- a/bin/omarchy-toggle-nightlight
+++++ b/bin/omarchy-toggle-nightlight
 +@@ -2,6 +2,18 @@
 + 
-+ # sigmaos:summary=Toggle nightlight screen temperature
-+-# sigmaos:args=[--status]
-++# sigmaos:args=[--status | --temperature 4000|6500]
-+ # sigmaos:examples=sigmaos toggle nightlight
++ # omarchy:summary=Toggle nightlight screen temperature
++-# omarchy:args=[--status]
+++# omarchy:args=[--status | --temperature 4000|6500]
++ # omarchy:examples=omarchy toggle nightlight
 ++
 ++# The Windows guest has no DRM CTM. Keep the command and shell on one backend.
 ++case " $(cat /proc/cmdline) " in
-++  *" sigmaos.qemu=1 "*) exec sigmaos-native-nightlight "$@" ;;
+++  *" omarchy.qemu=1 "*) exec omarchy-native-nightlight "$@" ;;
 ++esac
 ++
 ++if (( $# > 0 )) && [[ ${1:-} != --status ]]; then
 ++  if (( $# != 2 )) || [[ $1 != --temperature || ! $2 =~ ^(4000|6500)$ ]]; then
-++    echo "Usage: sigmaos-toggle-nightlight [--status | --temperature 4000|6500]" >&2
+++    echo "Usage: omarchy-toggle-nightlight [--status | --temperature 4000|6500]" >&2
 ++    exit 2
 ++  fi
 ++fi
@@ -2309,14 +2309,14 @@ index 0000000..9a20736
 +-    applyProcess.command = ["bash", "-lc",
 +-      "pgrep -x hyprsunset >/dev/null || { setsid uwsm-app -- hyprsunset >/dev/null 2>&1 & sleep 1; }; " +
 +-      "hyprctl hyprsunset temperature " + Number(temp)]
-++    applyProcess.command = ["sigmaos-toggle-nightlight", "--temperature", String(temp)]
+++    applyProcess.command = ["omarchy-toggle-nightlight", "--temperature", String(temp)]
 +     applyProcess.running = true
 +   }
 +@@ -55,9 +64,14 @@
 +   Process {
 +     id: statusProbe
 +-    command: ["hyprctl", "hyprsunset", "temperature"]
-++    command: ["sigmaos-toggle-nightlight", "--status"]
+++    command: ["omarchy-toggle-nightlight", "--status"]
 +     stdout: StdioCollector {
 +       waitForEnd: true
 +       onStreamFinished: {
@@ -2358,8 +2358,8 @@ index 0000000..9a20736
 ++      var enabling = root.toggle()
 +       return enabling ? "enabled" : "disabled"
 +     }
-+--- a/bin/sigmaos-update-system-pkgs-when-conflicted
-++++ b/bin/sigmaos-update-system-pkgs-when-conflicted
++--- a/bin/omarchy-update-system-pkgs-when-conflicted
+++++ b/bin/omarchy-update-system-pkgs-when-conflicted
 +@@ -87,9 +87,10 @@
 + #
 + # "pkg: /path exists in filesystem" is unowned; the same line plus "(owned by
@@ -2368,19 +2368,19 @@ index 0000000..9a20736
 ++# before anything moves. The night-light backend arrives through compatibility
 ++# catch-up before the runtime package owns it; adopt only those two paths.
 + mapfile -t leftovers < <(
-+-  grep -oP '^sigmaos(-dev|-settings|-settings-dev)?: \K.+(?= exists in filesystem$)' "$errors" |
-++  grep -oP '^(sigmaos(-dev|-settings|-settings-dev)?: \K.+|try-sigmaos-runtime: \K/usr/local/(bin/sigmaos-native-nightlight|share/try-sigmaos/nightlight\.frag))(?= exists in filesystem$)' "$errors" |
++-  grep -oP '^omarchy(-dev|-settings|-settings-dev)?: \K.+(?= exists in filesystem$)' "$errors" |
+++  grep -oP '^(omarchy(-dev|-settings|-settings-dev)?: \K.+|try-omarchy-runtime: \K/usr/local/(bin/omarchy-native-nightlight|share/try-omarchy/nightlight\.frag))(?= exists in filesystem$)' "$errors" |
 +     while IFS= read -r path; do pacman -Qo "$path" &>/dev/null || echo "$path"; done
 + )
 + ((${#leftovers[@]})) || exit 1
-diff --git a/guest/tests/fixtures/sigmaos-4.0.4/patches/sigmaos/windows-power-profile.patch b/guest/tests/fixtures/sigmaos-4.0.4/patches/sigmaos/windows-power-profile.patch
+diff --git a/guest/tests/fixtures/omarchy-4.0.4/patches/omarchy/windows-power-profile.patch b/guest/tests/fixtures/omarchy-4.0.4/patches/omarchy/windows-power-profile.patch
 new file mode 100644
 index 0000000..f83dcf4
 --- /dev/null
-+++ b/guest/tests/fixtures/sigmaos-4.0.4/patches/sigmaos/windows-power-profile.patch
++++ b/guest/tests/fixtures/omarchy-4.0.4/patches/omarchy/windows-power-profile.patch
 @@ -0,0 +1,152 @@
-+--- a/bin/sigmaos-powerprofiles-list
-++++ b/bin/sigmaos-powerprofiles-list
++--- a/bin/omarchy-powerprofiles-list
+++++ b/bin/omarchy-powerprofiles-list
 +@@ -8,10 +8,9 @@
 +   exit 1
 + fi
@@ -2398,22 +2398,22 @@ index 0000000..f83dcf4
 ++else
 ++  printf 'default\n'
 ++fi
-+--- a/bin/sigmaos-powerprofiles-set
-++++ b/bin/sigmaos-powerprofiles-set
++--- a/bin/omarchy-powerprofiles-set
+++++ b/bin/omarchy-powerprofiles-set
 +@@ -1,63 +1,27 @@
 + #!/bin/bash
 + 
-+-# sigmaos:summary=Set and remember the power profile for AC or battery use
-+-# sigmaos:args=[autodetect|ac|battery] [power-saver|balanced|performance]
-++# sigmaos:summary=Report the VM power profile managed by Windows
-++# sigmaos:args=[autodetect|ac|battery] [default]
++-# omarchy:summary=Set and remember the power profile for AC or battery use
++-# omarchy:args=[autodetect|ac|battery] [power-saver|balanced|performance]
+++# omarchy:summary=Report the VM power profile managed by Windows
+++# omarchy:args=[autodetect|ac|battery] [default]
 + 
 + action="${1:-autodetect}"
 + requested_profile="${2:-}"
 + 
 + usage() {
-+-  echo "Usage: sigmaos-powerprofiles-set [autodetect|ac|battery] [power-saver|balanced|performance]" >&2
-++  echo "Usage: sigmaos-powerprofiles-set [autodetect|ac|battery] [default]" >&2
++-  echo "Usage: omarchy-powerprofiles-set [autodetect|ac|battery] [power-saver|balanced|performance]" >&2
+++  echo "Usage: omarchy-powerprofiles-set [autodetect|ac|battery] [default]" >&2
 +   exit 1
 + }
 + 
@@ -2434,13 +2434,13 @@ index 0000000..f83dcf4
 +   *) usage ;;
 + esac
 + 
-+-mapfile -t profiles < <(sigmaos-powerprofiles-list)
++-mapfile -t profiles < <(omarchy-powerprofiles-list)
 +-
 +-profile_available() {
 +-  [[ " ${profiles[*]} " == *" $1 "* ]]
 +-}
 +-
-+-state_dir="${SIGMAOS_POWERPROFILES_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/sigmaos/powerprofiles}"
++-state_dir="${OMARCHY_POWERPROFILES_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/powerprofiles}"
 +-state_file="$state_dir/$action"
 +-
 ++# Startup and AC transitions are no-ops. The guest cannot select a Windows mode.
@@ -2476,13 +2476,13 @@ index 0000000..f83dcf4
 +--- a/shell/plugins/menu/Menu.qml
 ++++ b/shell/plugins/menu/Menu.qml
 +@@ -274,9 +274,9 @@
-+       actionFor: function(value) { return "sigmaos-font-set " + Util.shellQuote(value) }
++       actionFor: function(value) { return "omarchy-font-set " + Util.shellQuote(value) }
 +     },
 +     "power-profiles": {
-+-      script: "current=$(powerprofilesctl get 2>/dev/null); sigmaos-powerprofiles-list 2>/dev/null | while read -r p; do [[ -z $p ]] && continue; printf '%s\\t%s\\t%s\\n' \"$p\" \"$p\" \"$current\"; done",
++-      script: "current=$(powerprofilesctl get 2>/dev/null); omarchy-powerprofiles-list 2>/dev/null | while read -r p; do [[ -z $p ]] && continue; printf '%s\\t%s\\t%s\\n' \"$p\" \"$p\" \"$current\"; done",
 ++      script: "printf 'Managed by Windows\\tdefault\\tdefault\\n'",
 +       icon: "\udb81\udc0b",
-+-      actionFor: function(value) { return "sigmaos-powerprofiles-set autodetect " + Util.shellQuote(value) }
++-      actionFor: function(value) { return "omarchy-powerprofiles-set autodetect " + Util.shellQuote(value) }
 ++      actionFor: function(value) { return "" }
 +     }
 +   })
@@ -2503,7 +2503,7 @@ index 0000000..f83dcf4
 +   function setProfile(profile) {
 +-    if (!profile || actionProc.running) return
 ++    if (managedByWindows || !profile || actionProc.running) return
-+     actionProc.command = ["sigmaos-powerprofiles-set", root.discharging ? "battery" : "ac", profile]
++     actionProc.command = ["omarchy-powerprofiles-set", root.discharging ? "battery" : "ac", profile]
 +     actionProc.running = true
 +   }
 +@@ -480,10 +481,10 @@
@@ -2537,12 +2537,12 @@ index 0a69de5..e791cc6 100644
 +++ b/guest/tests/test_guest_qol.py
 @@ -19,6 +19,9 @@ GUEST = Path(__file__).resolve().parents[1]
  OVERLAY = GUEST / "factory-overlay"
- PAYLOAD = OVERLAY / "usr/share/try-sigmaos/guest-qol"
+ PAYLOAD = OVERLAY / "usr/share/try-omarchy/guest-qol"
  FIXTURES = GUEST / "tests/fixtures/guest-qol"
-+# The payload serves disks still on the SigmaOS 4.0.4 runtime; check it against
++# The payload serves disks still on the Omarchy 4.0.4 runtime; check it against
 +# that runtime's frozen backport registry and patches.
-+LEGACY = GUEST / "tests/fixtures/sigmaos-4.0.4"
- INSTALLER = OVERLAY / "usr/local/lib/try-sigmaos/install-guest-qol"
++LEGACY = GUEST / "tests/fixtures/omarchy-4.0.4"
+ INSTALLER = OVERLAY / "usr/local/lib/try-omarchy/install-guest-qol"
  loader = importlib.machinery.SourceFileLoader("guest_qol", str(INSTALLER))
  spec = importlib.util.spec_from_loader(loader.name, loader)
 @@ -60,20 +63,20 @@ class GuestQolTests(unittest.TestCase):
@@ -2570,13 +2570,13 @@ index 0a69de5..e791cc6 100644
 +                                    str(LEGACY / palette["patch"])], cwd=stage, check=True, capture_output=True)
              for target in backport["targets"]:
                  path = target["path"]
-                 installed = self.root / ("usr/" + path if path.startswith("bin/") else "usr/share/sigmaos/" + path)
+                 installed = self.root / ("usr/" + path if path.startswith("bin/") else "usr/share/omarchy/" + path)
 @@ -269,7 +272,7 @@ class GuestQolTests(unittest.TestCase):
              target.parent.mkdir(parents=True, exist_ok=True)
              target.write_bytes(old)
          subprocess.run(["git", "apply", "--no-index", "--include=shell/*",
--                        str(GUEST / "patches/sigmaos/windows-power-profile.patch")],
-+                        str(LEGACY / "patches/sigmaos/windows-power-profile.patch")],
+-                        str(GUEST / "patches/omarchy/windows-power-profile.patch")],
++                        str(LEGACY / "patches/omarchy/windows-power-profile.patch")],
                         cwd=stage, check=True, capture_output=True)
          installer.install(self.root, self.homes, PAYLOAD)
          for hook in self.hooks:
@@ -2588,28 +2588,28 @@ index 57be74b..ef3fd41 100644
      def test_factory_patch_matches_delivered_payload_and_queue(self):
          stage = self.root / 'patched'
          shutil.copytree(GUEST / 'tests/fixtures/nightlight', stage)
--        subprocess.run(['git', 'apply', '--no-index', str(GUEST / 'patches/sigmaos/virtio-nightlight.patch')], cwd=stage, check=True)
-+        subprocess.run(['git', 'apply', '--no-index', str(GUEST / 'tests/fixtures/sigmaos-4.0.4/patches/sigmaos/virtio-nightlight.patch')], cwd=stage, check=True)
+-        subprocess.run(['git', 'apply', '--no-index', str(GUEST / 'patches/omarchy/virtio-nightlight.patch')], cwd=stage, check=True)
++        subprocess.run(['git', 'apply', '--no-index', str(GUEST / 'tests/fixtures/omarchy-4.0.4/patches/omarchy/virtio-nightlight.patch')], cwd=stage, check=True)
          for hook in self.hooks:
-             relative = hook['path'].removeprefix('usr/share/sigmaos/').removeprefix('usr/')
+             relative = hook['path'].removeprefix('usr/share/omarchy/').removeprefix('usr/')
              self.assertEqual((stage / relative).read_bytes(), (self.payload / hook['asset']).read_bytes())
 diff --git a/guest/tests/test_notification_privacy.py b/guest/tests/test_notification_privacy.py
 index 685344c..c035941 100644
 --- a/guest/tests/test_notification_privacy.py
 +++ b/guest/tests/test_notification_privacy.py
 @@ -120,4 +120,4 @@ for (const state of [null, {screensaverStateKnown:false}, {screensaverStateKnown
-         self.assertIn('usr/share/try-sigmaos/notifications', finalizer)
-         self.assertIn('usr/local/lib/try-sigmaos/install-notifications', finalizer)
+         self.assertIn('usr/share/try-omarchy/notifications', finalizer)
+         self.assertIn('usr/local/lib/try-omarchy/install-notifications', finalizer)
          self.assertIn('previous_revision < 52', catch_up)
 -        self.assertEqual(json.loads((GUEST / 'spec.json').read_text())['upstream']['packageRelease'], 13)
 +        self.assertEqual(json.loads((GUEST / 'spec.json').read_text())['upstream']['packageRelease'], 14)
-diff --git a/guest/tests/test_sigmaos_migrations.py b/guest/tests/test_sigmaos_migrations.py
+diff --git a/guest/tests/test_omarchy_migrations.py b/guest/tests/test_omarchy_migrations.py
 new file mode 100644
 index 0000000..212e81c
 --- /dev/null
-+++ b/guest/tests/test_sigmaos_migrations.py
++++ b/guest/tests/test_omarchy_migrations.py
 @@ -0,0 +1,117 @@
-+"""SigmaOS migrations the guest makes inert, and the kernel reboot check."""
++"""Omarchy migrations the guest makes inert, and the kernel reboot check."""
 +import hashlib
 +from pathlib import Path
 +import re
@@ -2618,7 +2618,7 @@ index 0000000..212e81c
 +import unittest
 +
 +GUEST = Path(__file__).resolve().parents[1]
-+MATERIALIZE = (GUEST / 'scripts/materialize-sigmaos.sh').read_text()
++MATERIALIZE = (GUEST / 'scripts/materialize-omarchy.sh').read_text()
 +
 +
 +def digest(data):
@@ -2637,7 +2637,7 @@ index 0000000..212e81c
 +
 +class SkippedMigrationTests(unittest.TestCase):
 +    def run_skip(self, root, *args):
-+        script = 'set -euo pipefail\nfail() { echo "$*" >&2; exit 1; }\nsigmaos_root=$1\nshift\n'
++        script = 'set -euo pipefail\nfail() { echo "$*" >&2; exit 1; }\nomarchy_root=$1\nshift\n'
 +        script += function('skip_migration') + 'skip_migration "$@"\n'
 +        return subprocess.run(['bash', '-c', script, 'skip', str(root), *args],
 +                              text=True, capture_output=True, timeout=10)
@@ -2652,7 +2652,7 @@ index 0000000..212e81c
 +            root = Path(temporary)
 +            (root / 'migrations').mkdir()
 +            for name, _, message in entries:
-+                original = f'echo "upstream {name}"\nsigmaos-pkg-add something\n'.encode()
++                original = f'echo "upstream {name}"\nomarchy-pkg-add something\n'.encode()
 +                migration = root / 'migrations' / f'{name}.sh'
 +                migration.write_bytes(original)
 +                result = self.run_skip(root, name, digest(original), message)
@@ -2688,14 +2688,14 @@ index 0000000..212e81c
 +                self.assertEqual((root / 'migrations/1.sh').read_bytes(), original)
 +
 +    def test_input_method_migration_keeps_only_the_shortcut_defaults(self):
-+        block = MATERIALIZE.split('input_migration="$sigmaos_root/migrations/1791367434.sh"', 1)[1]
++        block = MATERIALIZE.split('input_migration="$omarchy_root/migrations/1791367434.sh"', 1)[1]
 +        block = block.split("<<'MIGRATION'\n", 1)[1].split('\nMIGRATION\n', 1)[0]
-+        self.assertIn('sigmaos-input-method configure --defaults', block)
-+        self.assertNotIn('sigmaos-pkg-add', block)
++        self.assertIn('omarchy-input-method configure --defaults', block)
++        self.assertNotIn('omarchy-pkg-add', block)
 +        self.assertIn('b5dc5a2ef3ea113896c0a0bb9569228ebb1bd93f856fe13a8e24346c7b9bfed6', MATERIALIZE)
 +
 +    def test_kernel_reboot_check_is_disabled_on_the_indented_line(self):
-+        # The shape of SigmaOS 4.5's sigmaos-update-restart around the check.
++        # The shape of Omarchy 4.5's omarchy-update-restart around the check.
 +        restart = '''if [[ $mode != "--services-only" ]]; then
 +  running_kernel=$(uname -r)
 +  kernel_updated=true
@@ -2704,22 +2704,22 @@ index 0000000..212e81c
 +        kernel_updated=false
 +  done
 +'''
-+        block = MATERIALIZE.split('restart_check="$root/usr/bin/sigmaos-update-restart"\n', 1)[1]
++        block = MATERIALIZE.split('restart_check="$root/usr/bin/omarchy-update-restart"\n', 1)[1]
 +        block = block.split('\n\n', 1)[0]
 +        with tempfile.TemporaryDirectory() as temporary:
 +            root = Path(temporary)
 +            (root / 'usr/bin').mkdir(parents=True)
-+            target = root / 'usr/bin/sigmaos-update-restart'
++            target = root / 'usr/bin/omarchy-update-restart'
 +            for text, ok in [(restart, True), (restart.replace('  kernel_updated=true', 'kernel_updated=true'), False),
 +                             (restart + '  kernel_updated=true\n', False)]:
 +                target.write_text(text)
 +                script = 'set -euo pipefail\nfail() { echo "$*" >&2; exit 1; }\nroot=$1\n'
-+                script += 'restart_check="$root/usr/bin/sigmaos-update-restart"\n' + block + '\n'
++                script += 'restart_check="$root/usr/bin/omarchy-update-restart"\n' + block + '\n'
 +                result = subprocess.run(['bash', '-c', script, 'restart', str(root)],
 +                                        text=True, capture_output=True, timeout=10)
 +                self.assertEqual(result.returncode == 0, ok, (text, result.stderr))
 +                if ok:
-+                    self.assertIn('  kernel_updated=false # Try SigmaOS: the launcher supplies the kernel\n',
++                    self.assertIn('  kernel_updated=false # Try Omarchy: the launcher supplies the kernel\n',
 +                                  target.read_text())
 +                    self.assertNotIn('kernel_updated=true', target.read_text())
 +
@@ -2732,11 +2732,11 @@ index 3d513cf..f068ae9 100644
 +++ b/guest/tests/test_qt612_palette.py
 @@ -16,6 +16,9 @@ GUEST = Path(__file__).resolve().parents[1]
  OVERLAY = GUEST / 'factory-overlay'
- PAYLOAD = OVERLAY / 'usr/share/try-sigmaos/qt612-palette'
- SCRIPT = OVERLAY / 'usr/local/lib/try-sigmaos/install-qt612-palette'
-+# The repair targets disks still on the SigmaOS 4.0.4 runtime, so it is checked
+ PAYLOAD = OVERLAY / 'usr/share/try-omarchy/qt612-palette'
+ SCRIPT = OVERLAY / 'usr/local/lib/try-omarchy/install-qt612-palette'
++# The repair targets disks still on the Omarchy 4.0.4 runtime, so it is checked
 +# against that runtime's frozen backport registry, not the current spec.
-+LEGACY = GUEST / 'tests/fixtures/sigmaos-4.0.4'
++LEGACY = GUEST / 'tests/fixtures/omarchy-4.0.4'
  loader = importlib.machinery.SourceFileLoader('palette_installer', str(SCRIPT))
  spec = importlib.util.spec_from_loader(loader.name, loader)
  installer = importlib.util.module_from_spec(spec)
@@ -2747,7 +2747,7 @@ index 3d513cf..f068ae9 100644
 -        self.backport = next(b for b in self.build_spec['authenticity']['backports'] if b['id'] == 'qt612-palette')
 +        self.legacy = json.loads((LEGACY / 'backports.json').read_text())
 +        self.backport = next(b for b in self.legacy['backports'] if b['id'] == 'qt612-palette')
-         self.tree = self.root / 'usr/share/sigmaos'
+         self.tree = self.root / 'usr/share/omarchy'
          for hook in self.hooks:
              target = self.root / hook['path']
 @@ -48,7 +52,7 @@ class Qt612PaletteTests(unittest.TestCase):
@@ -2770,13 +2770,13 @@ index 3d513cf..f068ae9 100644
              for target in backport['targets']:
 @@ -169,7 +173,7 @@ class Qt612PaletteTests(unittest.TestCase):
          self.assertIn('compat_revision=67', finalizer)
-         self.assertIn('usr/local/lib/try-sigmaos/install-qt612-palette', paths)
-         self.assertIn('usr/share/try-sigmaos/qt612-palette', paths)
+         self.assertIn('usr/local/lib/try-omarchy/install-qt612-palette', paths)
+         self.assertIn('usr/share/try-omarchy/qt612-palette', paths)
 -        self.assertEqual(self.build_spec['upstream']['packageRelease'], 13)
 +        self.assertEqual(self.build_spec['upstream']['packageRelease'], 14)
-         service = (OVERLAY / 'etc/systemd/system/try-sigmaos-catch-up.service').read_text()
+         service = (OVERLAY / 'etc/systemd/system/try-omarchy-catch-up.service').read_text()
          self.assertIn('Before=display-manager.service', service)
-         catch_up = OVERLAY / 'usr/local/lib/try-sigmaos/catch-up'
+         catch_up = OVERLAY / 'usr/local/lib/try-omarchy/catch-up'
 diff --git a/guest/tests/test_snapper_guest.py b/guest/tests/test_snapper_guest.py
 index 9b98a3f..d069dbe 100644
 --- a/guest/tests/test_snapper_guest.py
@@ -2797,18 +2797,18 @@ index a90e2bc..5d74c1a 100755
          [backport.get("id") for backport in backports]
 -        == ["notification-hover-close", "notification-screen-privacy", "setup-host-timezone", "clock-timezone-refresh", "screensaver-terminal-fit", "update-free-space-message", "first-run-update-notification", "windows-power-profile", "virtio-nightlight", "qt612-palette", "mute-terminal-bell"],
 +        == ["notification-screen-privacy", "setup-host-timezone", "clock-timezone-refresh", "screensaver-terminal-fit", "update-free-space-message", "first-run-update-notification", "windows-power-profile", "virtio-nightlight", "mute-terminal-bell"],
-         "SigmaOS backports are explicitly ordered and identified",
+         "Omarchy backports are explicitly ordered and identified",
      )
      for backport in backports:
 @@ -141,8 +141,8 @@ def main() -> None:
-     check("sigmaos-provision-owner.service" in configure, "first boot uses upstream owner provisioning")
-     materialize = read(GUEST / "scripts/materialize-sigmaos.sh")
+     check("omarchy-provision-owner.service" in configure, "first boot uses upstream owner provisioning")
+     materialize = read(GUEST / "scripts/materialize-omarchy.sh")
      check(
 -        "grep -qx 'kernel_updated=true' \"$restart_check\" ||" in materialize
--        and "s|^kernel_updated=true$|kernel_updated=false # Try SigmaOS: the launcher supplies the kernel|" in materialize
+-        and "s|^kernel_updated=true$|kernel_updated=false # Try Omarchy: the launcher supplies the kernel|" in materialize
 +        "[[ $(grep -cx '  kernel_updated=true' \"$restart_check\") == 1 ]] ||" in materialize
-+        and "s|^  kernel_updated=true$|  kernel_updated=false # Try SigmaOS: the launcher supplies the kernel|" in materialize
-         and materialize.index('restart_check="$root/usr/bin/sigmaos-update-restart"')
++        and "s|^  kernel_updated=true$|  kernel_updated=false # Try Omarchy: the launcher supplies the kernel|" in materialize
+         and materialize.index('restart_check="$root/usr/bin/omarchy-update-restart"')
          > materialize.index('done < <(find "$source_dir/bin" -maxdepth 1 -type f | sort)'),
          "updates do not ask to reboot for a kernel the guest never boots",
 -- 

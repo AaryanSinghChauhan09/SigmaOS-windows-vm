@@ -4,17 +4,17 @@ Date: Wed, 30 Sep 2026 11:46:35 -0400
 Subject: [PATCH] Refresh the QML time-zone cache with the guest clock
 
 ---
- .../patches/sigmaos/clock-timezone-refresh.patch | 11 +++++++++++
+ .../patches/omarchy/clock-timezone-refresh.patch | 11 +++++++++++
  guest/spec.json                                  | 16 +++++++++++++++-
  guest/tests/verify.py                            |  4 ++--
  3 files changed, 28 insertions(+), 3 deletions(-)
- create mode 100644 guest/patches/sigmaos/clock-timezone-refresh.patch
+ create mode 100644 guest/patches/omarchy/clock-timezone-refresh.patch
 
-diff --git a/guest/patches/sigmaos/clock-timezone-refresh.patch b/guest/patches/sigmaos/clock-timezone-refresh.patch
+diff --git a/guest/patches/omarchy/clock-timezone-refresh.patch b/guest/patches/omarchy/clock-timezone-refresh.patch
 new file mode 100644
 index 0000000..27cb8c3
 --- /dev/null
-+++ b/guest/patches/sigmaos/clock-timezone-refresh.patch
++++ b/guest/patches/omarchy/clock-timezone-refresh.patch
 @@ -0,0 +1,11 @@
 +diff --git a/shell/plugins/panels/clock/BarWidget.qml b/shell/plugins/panels/clock/BarWidget.qml
 +--- a/shell/plugins/panels/clock/BarWidget.qml
@@ -49,7 +49,7 @@ index bc7b01c..015c78d 100644
 +        "id": "clock-timezone-refresh",
 +        "description": "Refresh the QML date engine time-zone cache before refreshing the guest clock.",
 +        "reference": "https://doc.qt.io/qt-6/qml-qtqml-date.html#timeZoneUpdated-method",
-+        "patch": "patches/sigmaos/clock-timezone-refresh.patch",
++        "patch": "patches/omarchy/clock-timezone-refresh.patch",
 +        "patchSha256": "1f42c15449c3a308e0c66f55c264b79910055efb18f26df73829b348341a6a1d",
 +        "targets": [
 +          {
@@ -71,15 +71,15 @@ index 81a84af..b21176f 100755
          [backport.get("id") for backport in backports]
 -        == ["notification-hover-close", "notification-screen-privacy", "setup-host-timezone"],
 +        == ["notification-hover-close", "notification-screen-privacy", "setup-host-timezone", "clock-timezone-refresh"],
-         "SigmaOS backports are explicitly ordered and identified",
+         "Omarchy backports are explicitly ordered and identified",
      )
      for backport in backports:
 @@ -80,7 +80,7 @@ def main() -> None:
          )
          check(
              backport.get("reference", "").startswith(
--                ("https://github.com/basecamp/sigmaos/", "https://github.com/omacom/try-sigmaos/commit/e1a0dbe9820a8f7554ac3b930c2f13e1f41b25a1")
-+                ("https://github.com/basecamp/sigmaos/", "https://github.com/omacom/try-sigmaos/commit/e1a0dbe9820a8f7554ac3b930c2f13e1f41b25a1", "https://doc.qt.io/qt-6/qml-qtqml-date.html#timeZoneUpdated-method")
+-                ("https://github.com/basecamp/omarchy/", "https://github.com/omacom/try-omarchy/commit/e1a0dbe9820a8f7554ac3b930c2f13e1f41b25a1")
++                ("https://github.com/basecamp/omarchy/", "https://github.com/omacom/try-omarchy/commit/e1a0dbe9820a8f7554ac3b930c2f13e1f41b25a1", "https://doc.qt.io/qt-6/qml-qtqml-date.html#timeZoneUpdated-method")
              ),
              f"backport has a review reference: {backport['id']}",
          )

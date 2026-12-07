@@ -25,7 +25,7 @@ index d7134b8..8f36c1d 100755
          print(f'File clipboard: {error}', file=sys.stderr)
 +        if shutil.which('notify-send') and os.environ.get('WAYLAND_DISPLAY'):
 +            try:
-+                subprocess.run(['notify-send', '-a', 'Try SigmaOS', 'Files were not transferred', str(error)], timeout=3, check=False)
++                subprocess.run(['notify-send', '-a', 'Try Omarchy', 'Files were not transferred', str(error)], timeout=3, check=False)
 +            except (OSError, subprocess.TimeoutExpired):
 +                pass
          sys.exit(1)

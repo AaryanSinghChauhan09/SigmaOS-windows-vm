@@ -326,9 +326,9 @@ index 0000000..d7134b8
 +        if sys.argv[1] == 'pack':
 +            result = pack(data)
 +        elif sys.argv[1] == 'unpack':
-+            result = unpack(data, Path.home() / '.cache/try-sigmaos/clipboard-files')
++            result = unpack(data, Path.home() / '.cache/try-omarchy/clipboard-files')
 +        elif sys.argv[1] == 'discard':
-+            discard(data, Path.home() / '.cache/try-sigmaos/clipboard-files')
++            discard(data, Path.home() / '.cache/try-omarchy/clipboard-files')
 +            result = b''
 +        else:
 +            raise ValueError('Unknown command')
@@ -341,20 +341,20 @@ index c55ffa4..7aa9a6d 100755
 --- a/guest/scripts/finalize-rootfs.sh
 +++ b/guest/scripts/finalize-rootfs.sh
 @@ -94,6 +94,7 @@ compat_paths=(
-   etc/systemd/user/sigmaos-fcitx5.service.d/10-try-sigmaos.conf
+   etc/systemd/user/omarchy-fcitx5.service.d/10-try-omarchy.conf
    etc/systemd/user/graphical-session.target.wants/clipboard-bridge.service
    usr/local/bin/clipboard-bridge
 +  usr/local/bin/clipboard-files
-   etc/systemd/system/try-sigmaos-ready.service
-   etc/systemd/system/multi-user.target.wants/try-sigmaos-ready.service
-   etc/systemd/system/try-sigmaos-sshd.service
+   etc/systemd/system/try-omarchy-ready.service
+   etc/systemd/system/multi-user.target.wants/try-omarchy-ready.service
+   etc/systemd/system/try-omarchy-sshd.service
 @@ -126,7 +127,7 @@ kernel_release=$(find /usr/lib/modules -mindepth 1 -maxdepth 1 -type d -printf '
  }
  # Bump this revision whenever compat-overlay.tar changes in a way that must be
  # applied to persistent disks created by an earlier launcher release.
 -compat_revision=17
 +compat_revision=18
- printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-sigmaos/compat-version
+ printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-omarchy/compat-version
  
  # Never let the container host's hardware autodetection remove the virtual
 diff --git a/guest/tests/test_clipboard_files.py b/guest/tests/test_clipboard_files.py
@@ -441,7 +441,7 @@ index 0000000..942ade5
 +            uris=capture.read_bytes()
 +            push=subprocess.run(['sh',str(bridge),'--push-files'],input=uris,env=env,capture_output=True)
 +            self.assertEqual(push.returncode,0,push.stderr)  # no socat required for an echo
-+            cache=root/'.cache/try-sigmaos/clipboard-files'
++            cache=root/'.cache/try-omarchy/clipboard-files'
 +            before=set(cache.iterdir())
 +            copy.write_text('#!/bin/sh\nexit 1\n')
 +            received=subprocess.run(['sh',str(bridge),'--receive-files'],input=payload,env=env,capture_output=True)
@@ -457,9 +457,9 @@ index 44f6bcf..aeca96d 100755
      check(
 -        "compat_revision=17" in finalize_rootfs
 +        "compat_revision=18" in finalize_rootfs
-         and "usr/local/lib/try-sigmaos/catch-up" in finalize_rootfs
-         and "usr/share/try-sigmaos/skel-fragments/hypr-monitors-qemu.append.lua" in finalize_rootfs
-         and "etc/systemd/user/sigmaos-fcitx5.service.d/10-try-sigmaos.conf" in finalize_rootfs
+         and "usr/local/lib/try-omarchy/catch-up" in finalize_rootfs
+         and "usr/share/try-omarchy/skel-fragments/hypr-monitors-qemu.append.lua" in finalize_rootfs
+         and "etc/systemd/user/omarchy-fcitx5.service.d/10-try-omarchy.conf" in finalize_rootfs
 -- 
 2.55.0
 

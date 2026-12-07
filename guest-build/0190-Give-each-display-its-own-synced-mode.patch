@@ -3,22 +3,22 @@ From: Tyler South <tsouth2@gmail.com>
 Date: Fri, 20 Nov 2026 17:01:47 -0500
 Subject: [PATCH] Give each display its own synced mode
 
-Display sync applied every display's EDID mode through SigmaOS's catch-all monitor rule, one after the other, so with two displays both outputs ended at the last display's mode. The first output no longer matched its window, and QEMU recreated the window of each output whose mode changed. The launcher put the recreated window back at its own size, which changed its EDID and started the next round, so the outputs flipped between the two sizes until the start timed out on a black wallpaper.
+Display sync applied every display's EDID mode through Omarchy's catch-all monitor rule, one after the other, so with two displays both outputs ended at the last display's mode. The first output no longer matched its window, and QEMU recreated the window of each output whose mode changed. The launcher put the recreated window back at its own size, which changed its EDID and started the next round, so the outputs flipped between the two sizes until the start timed out on a black wallpaper.
 
-With several displays each output now gets its own rule. Hyprland cannot list its monitor rules, so when Hyprland starts or reloads, display sync runs the config Hyprland loads under Lua with hl.monitor recording, through the modules it requires on the search path Hyprland reports, and keeps the answer for the resizes that follow, one change at a time. Every output a rule there names, by connector or desc:, is left alone. Event handlers run once after the config, so an output they name is seen; one that changes the catch-all is unsure. The run fails closed: reading Hyprland's state, timers, a handler that uses its event or fails, commands, file writes, a config that does not end, or a catch-all value that is not plain finite data leave every output alone. SigmaOS's command checks only look for files, so they run for real.
+With several displays each output now gets its own rule. Hyprland cannot list its monitor rules, so when Hyprland starts or reloads, display sync runs the config Hyprland loads under Lua with hl.monitor recording, through the modules it requires on the search path Hyprland reports, and keeps the answer for the resizes that follow, one change at a time. Every output a rule there names, by connector or desc:, is left alone. Event handlers run once after the config, so an output they name is seen; one that changes the catch-all is unsure. The run fails closed: reading Hyprland's state, timers, a handler that uses its event or fails, commands, file writes, a config that does not end, or a catch-all value that is not plain finite data leave every output alone. Omarchy's command checks only look for files, so they run for real.
 
-A new rule for one output starts from Hyprland's defaults, so it carries every other field of the catch-all, except a mirror of that output itself. A mode or scale saved in the display panel of newer SigmaOS, in ~/.local/state/sigmaos/monitors/settings, stays. An output left with its own rule after the other displays go away follows its window with only the fields display sync set there.
+A new rule for one output starts from Hyprland's defaults, so it carries every other field of the catch-all, except a mirror of that output itself. A mode or scale saved in the display panel of newer Omarchy, in ~/.local/state/omarchy/monitors/settings, stays. An output left with its own rule after the other displays go away follows its window with only the fields display sync set there.
 
 One display keeps the catch-all rule and the recorded mode for reloads. Revision 76 delivers the script to existing disks.
 ---
- .../usr/local/bin/sigmaos-native-display-sync | 734 +++++++++++++++++-
+ .../usr/local/bin/omarchy-native-display-sync | 734 +++++++++++++++++-
  guest/scripts/finalize-rootfs.sh              |   4 +-
- .../sigmaos-4.5.0/config/hypr/autostart.lua   |   2 +
- .../sigmaos-4.5.0/config/hypr/bindings.lua    |  27 +
- .../sigmaos-4.5.0/config/hypr/hyprland.lua    |  29 +
- .../sigmaos-4.5.0/config/hypr/input.lua       |  58 ++
- .../sigmaos-4.5.0/config/hypr/looknfeel.lua   |  55 ++
- .../sigmaos-4.5.0/config/hypr/monitors.lua    |  22 +
+ .../omarchy-4.5.0/config/hypr/autostart.lua   |   2 +
+ .../omarchy-4.5.0/config/hypr/bindings.lua    |  27 +
+ .../omarchy-4.5.0/config/hypr/hyprland.lua    |  29 +
+ .../omarchy-4.5.0/config/hypr/input.lua       |  58 ++
+ .../omarchy-4.5.0/config/hypr/looknfeel.lua   |  55 ++
+ .../omarchy-4.5.0/config/hypr/monitors.lua    |  22 +
  guest/tests/test_aquamarine_contract.py       |   2 +-
  guest/tests/test_battery_details.py           |   2 +-
  guest/tests/test_clipboard_pull.py            |   2 +-
@@ -37,25 +37,25 @@ One display keeps the catch-all rule and the recorded mode for reloads. Revision
  guest/tests/test_windows_volume_sync.py       |   2 +-
  guest/tests/verify.py                         | 467 ++++++++++-
  25 files changed, 1371 insertions(+), 59 deletions(-)
- create mode 100644 guest/tests/fixtures/sigmaos-4.5.0/config/hypr/autostart.lua
- create mode 100644 guest/tests/fixtures/sigmaos-4.5.0/config/hypr/bindings.lua
- create mode 100644 guest/tests/fixtures/sigmaos-4.5.0/config/hypr/hyprland.lua
- create mode 100644 guest/tests/fixtures/sigmaos-4.5.0/config/hypr/input.lua
- create mode 100644 guest/tests/fixtures/sigmaos-4.5.0/config/hypr/looknfeel.lua
- create mode 100644 guest/tests/fixtures/sigmaos-4.5.0/config/hypr/monitors.lua
+ create mode 100644 guest/tests/fixtures/omarchy-4.5.0/config/hypr/autostart.lua
+ create mode 100644 guest/tests/fixtures/omarchy-4.5.0/config/hypr/bindings.lua
+ create mode 100644 guest/tests/fixtures/omarchy-4.5.0/config/hypr/hyprland.lua
+ create mode 100644 guest/tests/fixtures/omarchy-4.5.0/config/hypr/input.lua
+ create mode 100644 guest/tests/fixtures/omarchy-4.5.0/config/hypr/looknfeel.lua
+ create mode 100644 guest/tests/fixtures/omarchy-4.5.0/config/hypr/monitors.lua
 
-diff --git a/guest/native-overlay/usr/local/bin/sigmaos-native-display-sync b/guest/native-overlay/usr/local/bin/sigmaos-native-display-sync
+diff --git a/guest/native-overlay/usr/local/bin/omarchy-native-display-sync b/guest/native-overlay/usr/local/bin/omarchy-native-display-sync
 index dfcfe19..2c00f1c 100755
---- a/guest/native-overlay/usr/local/bin/sigmaos-native-display-sync
-+++ b/guest/native-overlay/usr/local/bin/sigmaos-native-display-sync
-@@ -6,6 +6,8 @@ drm_root=${SIGMAOS_DISPLAY_SYNC_DRM_ROOT:-/sys/class/drm}
+--- a/guest/native-overlay/usr/local/bin/omarchy-native-display-sync
++++ b/guest/native-overlay/usr/local/bin/omarchy-native-display-sync
+@@ -6,6 +6,8 @@ drm_root=${OMARCHY_DISPLAY_SYNC_DRM_ROOT:-/sys/class/drm}
  # The QEMU profile in monitors.lua reads the last applied mode from here, so a
  # config reload keeps that mode instead of falling back to "preferred".
- state_file=${SIGMAOS_DISPLAY_SYNC_STATE:-${XDG_RUNTIME_DIR:-/run/user/$UID}/try-sigmaos/display-mode}
+ state_file=${OMARCHY_DISPLAY_SYNC_STATE:-${XDG_RUNTIME_DIR:-/run/user/$UID}/try-omarchy/display-mode}
 +own_rules_file=${state_file%/*}/own-output-rules
 +rules_cache_file=${state_file%/*}/config-rules
  
- # SigmaOS's monitors.lua keeps the user's catch-all scale in a Lua variable.
+ # Omarchy's monitors.lua keeps the user's catch-all scale in a Lua variable.
  # A number there is explicit intent and outranks the scale guessed from the
 @@ -256,21 +258,572 @@ raise SystemExit(1)
  PY
@@ -66,7 +66,7 @@ index dfcfe19..2c00f1c 100755
 +# run the config the way Hyprland loads it, from the file it loads through
 +# every user module it requires, with hl.monitor recording instead of
 +# applying. Modules are found on the search path the running Hyprland uses,
-+# asked for through eval; SigmaOS's defaults are not run. Fails when the config
++# asked for through eval; Omarchy's defaults are not run. Fails when the config
 +# does something it cannot follow, and then no output gets a rule of its own.
 +configured_rules() {
 +  local entry=${HYPRLAND_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/hypr/hyprland.lua}
@@ -77,10 +77,10 @@ index dfcfe19..2c00f1c 100755
 +  if [[ $search_path == "error: "*"?.lua"* ]]; then
 +    search_path=${search_path#error: }
 +  else
-+    # As SigmaOS's bootstrap and Hyprland set it up.
++    # As Omarchy's bootstrap and Hyprland set it up.
 +    search_path="$HOME/.local/state/?.lua;$HOME/.config/?.lua;${entry%/*}/?.lua;${entry%/*}/?/init.lua"
 +  fi
-+  timeout 10 lua - "$entry" "$search_path" "${SIGMAOS_PATH:-/usr/share/sigmaos}" <<'LUA'
++  timeout 10 lua - "$entry" "$search_path" "${OMARCHY_PATH:-/usr/share/omarchy}" <<'LUA'
 +-- Run the user's Hyprland config with hl.monitor recording instead of
 +-- applying, and print the rules it makes: "named<TAB>selector" for each
 +-- output or desc: rule, "field<TAB>key<TAB>literal" for the catch-all's
@@ -91,7 +91,7 @@ index dfcfe19..2c00f1c 100755
 +-- know ends the run as unsure, even when the config catches the error, and
 +-- the caller then leaves every output alone. Registration calls that only
 +-- add binds, rules or settings are ignored.
-+local entry, search_path, sigmaos_path = arg[1], arg[2], arg[3]
++local entry, search_path, omarchy_path = arg[1], arg[2], arg[3]
 +
 +local unsure
 +local function fail(reason)
@@ -217,7 +217,7 @@ index dfcfe19..2c00f1c 100755
 +  return "'" .. tostring(value):gsub("'", "'\\''") .. "'"
 +end
 +
-+-- SigmaOS's own checks that only look for files, run for real, so a config
++-- Omarchy's own checks that only look for files, run for real, so a config
 +-- takes the branch it takes in Hyprland. One that runs a shell is unsure.
 +local function file_exists(path)
 +  return type(path) == "string" and readable(path)
@@ -239,7 +239,7 @@ index dfcfe19..2c00f1c 100755
 +  return false
 +end
 +
-+-- SigmaOS's helpers: the ones that register binds, window rules and start
++-- Omarchy's helpers: the ones that register binds, window rules and start
 +-- commands, and the launchers that build a bind's command. The ones that
 +-- check commands or settings fail.
 +local o = only("o", {
@@ -251,11 +251,11 @@ index dfcfe19..2c00f1c 100755
 +    return not cmd_present(command)
 +  end,
 +  preinstalled_bindings_enabled = function()
-+    local chosen = rawget(env, "sigmaos_preinstalled_bindings")
++    local chosen = rawget(env, "omarchy_preinstalled_bindings")
 +    if chosen ~= nil then
 +      return chosen == true
 +    end
-+    return not file_exists((os.getenv("HOME") or "") .. "/.local/state/sigmaos/preinstalls-removed")
++    return not file_exists((os.getenv("HOME") or "") .. "/.local/state/omarchy/preinstalls-removed")
 +  end,
 +  launch = inert, launch_terminal = inert, launch_webapp = inert, launch_webapp_sole = inert,
 +  launch_sole = inert,
@@ -271,8 +271,8 @@ index dfcfe19..2c00f1c 100755
 +  return chunk()
 +end
 +
-+local function sigmaos_file(path)
-+  return path:sub(1, #sigmaos_path + 1) == sigmaos_path .. "/"
++local function omarchy_file(path)
++  return path:sub(1, #omarchy_path + 1) == omarchy_path .. "/"
 +end
 +
 +local function sandbox_require(name)
@@ -282,16 +282,16 @@ index dfcfe19..2c00f1c 100755
 +  if loaded[name] ~= nil then
 +    return loaded[name]
 +  end
-+  -- SigmaOS's own defaults and the current theme are not the user's rules;
++  -- Omarchy's own defaults and the current theme are not the user's rules;
 +  -- the panel's saved settings are read from their state file instead.
-+  if name:match("^default%.") or name:match("^sigmaos%.") then
++  if name:match("^default%.") or name:match("^omarchy%.") then
 +    loaded[name] = poison("module " .. name)
 +    return loaded[name]
 +  end
 +  local relative = name:gsub("%.", "/")
 +  for template in search_path:gmatch("[^;]+") do
 +    local path = template:gsub("%?", (relative:gsub("%%", "%%%%")))
-+    if not sigmaos_file(path) and readable(path) then
++    if not omarchy_file(path) and readable(path) then
 +      loaded[name] = true
 +      local result = run(path)
 +      if result ~= nil then
@@ -306,7 +306,7 @@ index dfcfe19..2c00f1c 100755
 +end
 +
 +-- The contract tests stand in for the guest's kernel command line.
-+local cmdline = os.getenv("SIGMAOS_DISPLAY_SYNC_CMDLINE")
++local cmdline = os.getenv("OMARCHY_DISPLAY_SYNC_CMDLINE")
 +
 +local function read_only_open(path, mode)
 +  if mode == nil or mode == "r" or mode == "rb" then
@@ -344,7 +344,7 @@ index dfcfe19..2c00f1c 100755
 +  if type(path) ~= "string" then
 +    fail("dofile without a path")
 +  end
-+  if sigmaos_file(path) then
++  if omarchy_file(path) then
 +    return nil
 +  end
 +  return run(path)
@@ -395,7 +395,7 @@ index dfcfe19..2c00f1c 100755
 +-- A config that never finishes costs this run, not the display. The config
 +-- could catch an error, so the run ends here.
 +debug.sethook(function()
-+  io.stderr:write("sigmaos-native-display-sync: the config runs too long\n")
++  io.stderr:write("omarchy-native-display-sync: the config runs too long\n")
 +  os.exit(3)
 +end, "", 20000000)
 +
@@ -437,12 +437,12 @@ index dfcfe19..2c00f1c 100755
 +    end
 +    lines[#lines + 1] = "field\t" .. key .. "\t" .. text
 +  end
-+  if rawget(env, "sigmaos_monitor_panel_settings") == false then
++  if rawget(env, "omarchy_monitor_panel_settings") == false then
 +    lines[#lines + 1] = "panel\tfalse"
 +  end
 +end
 +if unsure then
-+  io.stderr:write("sigmaos-native-display-sync: ", unsure, "\n")
++  io.stderr:write("omarchy-native-display-sync: ", unsure, "\n")
 +  os.exit(3)
 +end
 +print(table.concat(lines, "\n"))
@@ -509,11 +509,11 @@ index dfcfe19..2c00f1c 100755
 +state_home = pathlib.Path(
 +    os.environ.get("XDG_STATE_HOME") or pathlib.Path.home() / ".local/state"
 +)
-+panel_dir = state_home / "sigmaos/monitors"
++panel_dir = state_home / "omarchy/monitors"
 +
 +
 +def identity(output: str) -> str:
-+    # As sigmaos-hyprland-monitor-identity: the name monitor-workspaces gave
++    # As omarchy-hyprland-monitor-identity: the name monitor-workspaces gave
 +    # the monitor on this connector, else its description, else the connector.
 +    found = ""
 +    try:
@@ -528,7 +528,7 @@ index dfcfe19..2c00f1c 100755
 +    return found.replace("\t", " ").replace("\n", " ")
 +
 +
-+# The display panel of newer SigmaOS keeps each monitor's choices here and
++# The display panel of newer Omarchy keeps each monitor's choices here and
 +# applies them as rules for its connector: mode, position, scale, transform
 +# (missing on older lines), then the identity.
 +saved = {}
@@ -554,7 +554,7 @@ index dfcfe19..2c00f1c 100755
 +for output, mode, scale in outputs:
 +    monitor = monitors.get(output)
 +    if monitor is None:
-+        print(f"sigmaos-native-display-sync: Hyprland does not list {output}; leaving it alone", file=sys.stderr)
++        print(f"omarchy-native-display-sync: Hyprland does not list {output}; leaving it alone", file=sys.stderr)
 +        continue
 +    if output in named or any(
 +        selector.startswith("desc:") and description_matches(selector, monitor)
@@ -592,17 +592,17 @@ index dfcfe19..2c00f1c 100755
 +  # 0 when Hyprland applied it, 2 when it reported an error in the rule,
 +  # which it still adds, and 1 when it did not take the rule at all.
 +  if ! response=$(hyprctl eval "$rule" 2>&1); then
-+    printf 'sigmaos-native-display-sync: failed to apply %s to %s: %s\n' \
++    printf 'omarchy-native-display-sync: failed to apply %s to %s: %s\n' \
 +      "$rule" "$output" "$response" >&2
 +    return 1
 +  elif [[ $response == ok ]]; then
 +    return 0
 +  elif [[ $response == "error:"* ]]; then
-+    printf 'sigmaos-native-display-sync: Hyprland reported an error in %s for %s: %s\n' \
++    printf 'omarchy-native-display-sync: Hyprland reported an error in %s for %s: %s\n' \
 +      "$rule" "$output" "$response" >&2
 +    return 2
 +  fi
-+  printf 'sigmaos-native-display-sync: Hyprland did not take %s for %s: %s\n' \
++  printf 'omarchy-native-display-sync: Hyprland did not take %s for %s: %s\n' \
 +    "$rule" "$output" "$response" >&2
 +  return 1
 +}
@@ -653,15 +653,15 @@ index dfcfe19..2c00f1c 100755
 -    # avoids using the stale fullscreen dimensions for Hyprland's auto scale,
 -    # unless the user set a number, which comes first. Hyprland's Lua config
 -    # parser requires eval instead of the legacy keyword command. Update
--    # SigmaOS's single-output catch-all mode and scale; its placement, color,
+-    # Omarchy's single-output catch-all mode and scale; its placement, color,
 -    # and other policy remain intact, while an explicit per-output user rule
 -    # still wins.
 -    rule="hl.monitor({ output = \"\", mode = \"$mode\", scale = \"$scale\" })"
 -    if ! response=$(hyprctl eval "$rule" 2>&1); then
--      printf 'sigmaos-native-display-sync: failed to apply %s to %s: %s\n' \
+-      printf 'omarchy-native-display-sync: failed to apply %s to %s: %s\n' \
 -        "$mode" "$output" "$response" >&2
 -    elif [[ $response != ok ]]; then
--      printf 'sigmaos-native-display-sync: Hyprland rejected %s for %s: %s\n' \
+-      printf 'omarchy-native-display-sync: Hyprland rejected %s for %s: %s\n' \
 -        "$mode" "$output" "$response" >&2
 +  # Aquamarine 0.16 still does not refresh its mode cache when an existing DRM
 +  # connector's EDID or physical size changes. A complete modeline bypasses
@@ -670,7 +670,7 @@ index dfcfe19..2c00f1c 100755
 +  # unless the user set a number, which comes first. Hyprland's Lua config
 +  # parser requires eval instead of the legacy keyword command.
 +  if (( ${#outputs[@]} == 1 )); then
-+    # One display updates the mode and scale of SigmaOS's catch-all rule; its
++    # One display updates the mode and scale of Omarchy's catch-all rule; its
 +    # placement, color, and other policy remain intact, while an explicit
 +    # per-output user rule still wins. A rule given to this output while
 +    # there were several displays outranks the catch-all, so it follows too.
@@ -688,7 +688,7 @@ index dfcfe19..2c00f1c 100755
 -  done
 -  shopt -u nullglob
 -  # The rule is a catch-all, so one recorded mode only fits a single display.
--  # With several, drop the record and let reloads use SigmaOS's own rule.
+-  # With several, drop the record and let reloads use Omarchy's own rule.
 -  if (( applied == 1 )); then
 -    record_mode "$last_mode" "$last_scale"
 +    if [[ -r $own_rules_file ]]; then
@@ -711,14 +711,14 @@ index dfcfe19..2c00f1c 100755
 +  # own size, and the EDID change that follows starts the next round. So each
 +  # output gets a rule of its own, except one the user configured. Reloads
 +  # apply the recorded mode through the catch-all rule, so drop the record and
-+  # let reloads use SigmaOS's own rule until the modes are applied again.
++  # let reloads use Omarchy's own rule until the modes are applied again.
 +  rm -f "$state_file"
 +  if ! rules=$(cached_config_rules); then
-+    printf 'sigmaos-native-display-sync: could not follow the Hyprland config; leaving the displays alone\n' >&2
++    printf 'omarchy-native-display-sync: could not follow the Hyprland config; leaving the displays alone\n' >&2
 +    return 0
 +  fi
 +  if ! plan=$(plan_output_rules "$rules" "${triples[@]}"); then
-+    printf 'sigmaos-native-display-sync: could not plan the display rules; leaving the displays alone\n' >&2
++    printf 'omarchy-native-display-sync: could not plan the display rules; leaving the displays alone\n' >&2
 +    return 0
 +  fi
 +  while IFS=$'\t' read -r output synced rule; do
@@ -855,7 +855,7 @@ diff --git a/guest/scripts/finalize-rootfs.sh b/guest/scripts/finalize-rootfs.sh
 index c70936d..1679648 100755
 --- a/guest/scripts/finalize-rootfs.sh
 +++ b/guest/scripts/finalize-rootfs.sh
-@@ -298,7 +298,9 @@ tar -C / -cf /usr/share/try-sigmaos/compat-overlay.tar "${compat_paths[@]}"
+@@ -298,7 +298,9 @@ tar -C / -cf /usr/share/try-omarchy/compat-overlay.tar "${compat_paths[@]}"
  # offers only 4.2, through a wrapper link, its D-Bus service and a pacman hook.
  # Revision 75 keeps the pointer of each display window on its own output when
  # the launcher shows more than one display.
@@ -863,36 +863,36 @@ index c70936d..1679648 100755
 +# Revision 76 gives each display its own synced mode when there are several, so
 +# a second display window keeps its size instead of taking the first one's.
 +compat_revision=76
- printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-sigmaos/compat-version
+ printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-omarchy/compat-version
  
  # Fail the build if DKMS or networking modules were not packaged for this kernel.
-diff --git a/guest/tests/fixtures/sigmaos-4.5.0/config/hypr/autostart.lua b/guest/tests/fixtures/sigmaos-4.5.0/config/hypr/autostart.lua
+diff --git a/guest/tests/fixtures/omarchy-4.5.0/config/hypr/autostart.lua b/guest/tests/fixtures/omarchy-4.5.0/config/hypr/autostart.lua
 new file mode 100644
 index 0000000..de1a69a
 --- /dev/null
-+++ b/guest/tests/fixtures/sigmaos-4.5.0/config/hypr/autostart.lua
++++ b/guest/tests/fixtures/omarchy-4.5.0/config/hypr/autostart.lua
 @@ -0,0 +1,2 @@
 +-- Extra autostart processes.
 +-- o.launch_on_start("my-service")
-diff --git a/guest/tests/fixtures/sigmaos-4.5.0/config/hypr/bindings.lua b/guest/tests/fixtures/sigmaos-4.5.0/config/hypr/bindings.lua
+diff --git a/guest/tests/fixtures/omarchy-4.5.0/config/hypr/bindings.lua b/guest/tests/fixtures/omarchy-4.5.0/config/hypr/bindings.lua
 new file mode 100644
 index 0000000..94834c0
 --- /dev/null
-+++ b/guest/tests/fixtures/sigmaos-4.5.0/config/hypr/bindings.lua
++++ b/guest/tests/fixtures/omarchy-4.5.0/config/hypr/bindings.lua
 @@ -0,0 +1,27 @@
 +-- Keep only your personal keybinding overrides here. Add new bindings with
 +-- o.bind or replace defaults with o.rebind.
 +
 +-- See current bindings and descriptions:
-+--   sigmaos menu keybindings --print
++--   omarchy menu keybindings --print
 +
-+-- To disable every SigmaOS default binding, set this in
-+-- ~/.config/hypr/hyprland.lua before require("default.hypr.sigmaos"), then add
++-- To disable every Omarchy default binding, set this in
++-- ~/.config/hypr/hyprland.lua before require("default.hypr.omarchy"), then add
 +-- only the bindings you want below:
-+--   sigmaos_default_bindings = false
++--   omarchy_default_bindings = false
 +
 +-- To disable all preinstalled app/webapp bindings, set:
-+--   sigmaos_preinstalled_bindings = false
++--   omarchy_preinstalled_bindings = false
 +
 +-- Add a new binding.
 +-- o.bind("SUPER + SHIFT + R", "SSH", "alacritty -e ssh your-server")
@@ -906,29 +906,29 @@ index 0000000..94834c0
 +
 +-- Logitech MX Keys examples:
 +-- o.bind("SUPER + H", nil, "voxtype record toggle")
-+-- o.bind("SUPER + PERIOD", nil, { panel = "sigmaos.emojis" })
-diff --git a/guest/tests/fixtures/sigmaos-4.5.0/config/hypr/hyprland.lua b/guest/tests/fixtures/sigmaos-4.5.0/config/hypr/hyprland.lua
++-- o.bind("SUPER + PERIOD", nil, { panel = "omarchy.emojis" })
+diff --git a/guest/tests/fixtures/omarchy-4.5.0/config/hypr/hyprland.lua b/guest/tests/fixtures/omarchy-4.5.0/config/hypr/hyprland.lua
 new file mode 100644
 index 0000000..45c9b66
 --- /dev/null
-+++ b/guest/tests/fixtures/sigmaos-4.5.0/config/hypr/hyprland.lua
++++ b/guest/tests/fixtures/omarchy-4.5.0/config/hypr/hyprland.lua
 @@ -0,0 +1,29 @@
 +-- Learn how to configure Hyprland: https://wiki.hypr.land/Configuring/Start/
 +
-+-- SigmaOS's bootstrap keeps path setup out of this user config.
-+dofile((os.getenv("SIGMAOS_PATH") or "/usr/share/sigmaos") .. "/default/hypr/bootstrap.lua")
++-- Omarchy's bootstrap keeps path setup out of this user config.
++dofile((os.getenv("OMARCHY_PATH") or "/usr/share/omarchy") .. "/default/hypr/bootstrap.lua")
 +
-+-- Disable all SigmaOS default bindings. Add your own in hypr/bindings.lua.
-+-- sigmaos_default_bindings = false
++-- Disable all Omarchy default bindings. Add your own in hypr/bindings.lua.
++-- omarchy_default_bindings = false
 +--
-+-- Or disable only bindings for SigmaOS's preinstalled apps/web apps while
++-- Or disable only bindings for Omarchy's preinstalled apps/web apps while
 +-- keeping core window-manager bindings:
-+-- sigmaos_preinstalled_bindings = false
++-- omarchy_preinstalled_bindings = false
 +
-+-- Load SigmaOS defaults.
-+require("default.hypr.sigmaos")
++-- Load Omarchy defaults.
++require("default.hypr.omarchy")
 +
-+-- Put your personal overrides in these files. They're loaded after SigmaOS's
++-- Put your personal overrides in these files. They're loaded after Omarchy's
 +-- defaults so package updates can improve the defaults without rewriting your
 +-- ~/.config/hypr files.
 +require("hypr.monitors")
@@ -942,14 +942,14 @@ index 0000000..45c9b66
 +
 +-- Add any other personal Hyprland configuration below.
 +-- o.window("qemu", { workspace = "5" })
-diff --git a/guest/tests/fixtures/sigmaos-4.5.0/config/hypr/input.lua b/guest/tests/fixtures/sigmaos-4.5.0/config/hypr/input.lua
+diff --git a/guest/tests/fixtures/omarchy-4.5.0/config/hypr/input.lua b/guest/tests/fixtures/omarchy-4.5.0/config/hypr/input.lua
 new file mode 100644
 index 0000000..c43ee6d
 --- /dev/null
-+++ b/guest/tests/fixtures/sigmaos-4.5.0/config/hypr/input.lua
++++ b/guest/tests/fixtures/omarchy-4.5.0/config/hypr/input.lua
 @@ -0,0 +1,58 @@
 +-- Keep only your personal input overrides here. Uncommented settings below
-+-- replace SigmaOS's defaults.
++-- replace Omarchy's defaults.
 +
 +-- Keyboard layout and options.
 +-- See https://wiki.hypr.land/Configuring/Basics/Variables/#input
@@ -957,7 +957,7 @@ index 0000000..c43ee6d
 +--   input = {
 +--     -- Use multiple keyboard layouts and switch between them with Left Alt + Right Alt.
 +--     kb_layout = "us,dk,eu",
-+--     kb_options = "sigmaos:shift_caps_compose,grp:alts_toggle",
++--     kb_options = "omarchy:shift_caps_compose,grp:alts_toggle",
 +--
 +--     -- Use a specific keyboard variant if needed (e.g. intl for international keyboards).
 +--     kb_variant = "intl",
@@ -1006,15 +1006,15 @@ index 0000000..c43ee6d
 +-- Enable touchpad gestures for moving focus (helpful on scrolling layout).
 +-- hl.gesture({ fingers = 3, direction = "left", action = function() hl.dispatch(hl.dsp.focus({ direction = "l" })) end })
 +-- hl.gesture({ fingers = 3, direction = "right", action = function() hl.dispatch(hl.dsp.focus({ direction = "r" })) end })
-diff --git a/guest/tests/fixtures/sigmaos-4.5.0/config/hypr/looknfeel.lua b/guest/tests/fixtures/sigmaos-4.5.0/config/hypr/looknfeel.lua
+diff --git a/guest/tests/fixtures/omarchy-4.5.0/config/hypr/looknfeel.lua b/guest/tests/fixtures/omarchy-4.5.0/config/hypr/looknfeel.lua
 new file mode 100644
 index 0000000..f689e04
 --- /dev/null
-+++ b/guest/tests/fixtures/sigmaos-4.5.0/config/hypr/looknfeel.lua
++++ b/guest/tests/fixtures/omarchy-4.5.0/config/hypr/looknfeel.lua
 @@ -0,0 +1,55 @@
-+-- Change the default SigmaOS look'n'feel.
++-- Change the default Omarchy look'n'feel.
 +
-+-- Opt another application in to SigmaOS's standard transparency.
++-- Opt another application in to Omarchy's standard transparency.
 +-- Find its class with: hyprctl clients
 +-- o.transparent_window("my-app")
 +-- o.transparent_window("my-app", "0.9 0.85") -- Custom active/inactive opacity.
@@ -1067,11 +1067,11 @@ index 0000000..f689e04
 +--     column_width = 0.97,
 +--   },
 +-- })
-diff --git a/guest/tests/fixtures/sigmaos-4.5.0/config/hypr/monitors.lua b/guest/tests/fixtures/sigmaos-4.5.0/config/hypr/monitors.lua
+diff --git a/guest/tests/fixtures/omarchy-4.5.0/config/hypr/monitors.lua b/guest/tests/fixtures/omarchy-4.5.0/config/hypr/monitors.lua
 new file mode 100644
 index 0000000..99d07e5
 --- /dev/null
-+++ b/guest/tests/fixtures/sigmaos-4.5.0/config/hypr/monitors.lua
++++ b/guest/tests/fixtures/omarchy-4.5.0/config/hypr/monitors.lua
 @@ -0,0 +1,22 @@
 +-- See https://wiki.hypr.land/Configuring/Basics/Monitors/
 +-- List current monitors and supported resolutions with: hyprctl monitors all
@@ -1079,8 +1079,8 @@ index 0000000..99d07e5
 +-- Monitor scale is Hyprland's scale for the output. It sizes everything
 +-- Wayland-native, accepts fractions (1.6, 1.75), and applies immediately.
 +-- "auto" lets Hyprland pick per display.
-+local sigmaos_monitor_scale = "auto"
-+hl.monitor({ output = "", mode = "preferred", position = "auto", scale = sigmaos_monitor_scale })
++local omarchy_monitor_scale = "auto"
++hl.monitor({ output = "", mode = "preferred", position = "auto", scale = omarchy_monitor_scale })
 +
 +-- Configure a specific monitor.
 +-- hl.monitor({ output = "DP-2", mode = "2560x1440@144", position = "0x0", scale = 1 })
@@ -1089,24 +1089,24 @@ index 0000000..99d07e5
 +-- hl.monitor({ output = "DP-2", mode = "preferred", position = "auto", scale = 1, transform = 1 })
 +
 +-- GDK scale is GDK_SCALE, the factor GTK draws its own UI at. It's what
-+-- sizes X11/XWayland windows, which SigmaOS leaves unscaled so they stay
++-- sizes X11/XWayland windows, which Omarchy leaves unscaled so they stay
 +-- crisp instead of being stretched by the compositor. GTK only honors whole
 +-- numbers, so use the nearest integer to the monitor scale, and restart an
 +-- app for a change to reach it.
-+local sigmaos_gdk_scale = 2
-+hl.env("GDK_SCALE", tostring(sigmaos_gdk_scale))
++local omarchy_gdk_scale = 2
++hl.env("GDK_SCALE", tostring(omarchy_gdk_scale))
 diff --git a/guest/tests/test_aquamarine_contract.py b/guest/tests/test_aquamarine_contract.py
 index 14909ff..60fb746 100644
 --- a/guest/tests/test_aquamarine_contract.py
 +++ b/guest/tests/test_aquamarine_contract.py
 @@ -76,7 +76,7 @@ class AquamarineContractTests(unittest.TestCase):
-         runtime = (GUEST / 'scripts/register-sigmaos-runtime.sh').read_text()
+         runtime = (GUEST / 'scripts/register-omarchy-runtime.sh').read_text()
          self.assertIn('depend = aquamarine>={version}', runtime)
          finalizer = (GUEST / 'scripts/finalize-rootfs.sh').read_text()
 -        self.assertIn('compat_revision=75', finalizer)
 +        self.assertIn('compat_revision=76', finalizer)
-         self.assertIn('cp /usr/share/try-sigmaos/repo/*.pkg.tar.zst', finalizer)
-         self.assertIn('usr/share/try-sigmaos/skel-fragments/hypr-monitors-qemu.append.lua', finalizer)
+         self.assertIn('cp /usr/share/try-omarchy/repo/*.pkg.tar.zst', finalizer)
+         self.assertIn('usr/share/try-omarchy/skel-fragments/hypr-monitors-qemu.append.lua', finalizer)
          repo = (GUEST / 'scripts/register-local-repository.sh').read_text()
 diff --git a/guest/tests/test_battery_details.py b/guest/tests/test_battery_details.py
 index cd1a627..9404f99 100644
@@ -1118,8 +1118,8 @@ index cd1a627..9404f99 100644
          finalize = (GUEST / "scripts/finalize-rootfs.sh").read_text()
 -        self.assertIn("compat_revision=75", finalize)
 +        self.assertIn("compat_revision=76", finalize)
-         self.assertIn("usr/src/try-sigmaos-battery-1.1.0", finalize)
-         self.assertIn("usr/local/lib/try-sigmaos/update-battery-dkms", finalize)
+         self.assertIn("usr/src/try-omarchy-battery-1.1.0", finalize)
+         self.assertIn("usr/local/lib/try-omarchy/update-battery-dkms", finalize)
          self.assertIn('PACKAGE_VERSION="1.1.0"', (MODULE_SOURCE.parent / "dkms.conf").read_text())
 diff --git a/guest/tests/test_clipboard_pull.py b/guest/tests/test_clipboard_pull.py
 index c7a532c..b53b94b 100644
@@ -1142,7 +1142,7 @@ index 94e9395..60a6ad3 100644
 -        self.assertIn('compat_revision=75', finalizer)
 +        self.assertIn('compat_revision=76', finalizer)
          for name in ['agent', 'compositor-health']:
-             self.assertIn('  usr/local/lib/try-sigmaos/' + name, finalizer)
+             self.assertIn('  usr/local/lib/try-omarchy/' + name, finalizer)
          self.assertTrue(HELPER.stat().st_mode & 0o111)
 diff --git a/guest/tests/test_desktop_drawn.py b/guest/tests/test_desktop_drawn.py
 index 86769f0..ad18e52 100644
@@ -1156,7 +1156,7 @@ index 86769f0..ad18e52 100644
 +        self.assertIn('compat_revision=76', finalizer)
          paths = finalizer.split('compat_paths=(', 1)[1].split(')', 1)[0].split()
          for name in ['agent', 'desktop-drawn']:
-             self.assertIn('usr/local/lib/try-sigmaos/' + name, paths)
+             self.assertIn('usr/local/lib/try-omarchy/' + name, paths)
 diff --git a/guest/tests/test_ghostty_gl.py b/guest/tests/test_ghostty_gl.py
 index 5d9d785..334bd56 100644
 --- a/guest/tests/test_ghostty_gl.py
@@ -1180,9 +1180,9 @@ index 7650898..d54d798 100644
          paths = finalize.split("compat_paths=(", 1)[1].split(")", 1)[0]
 -        self.assertIn("compat_revision=75", finalize)
 +        self.assertIn("compat_revision=76", finalize)
-         for path in ("usr/local/bin/sigmaos-native-screensaver-text", "usr/local/lib/try-sigmaos/install-guest-qol", "usr/share/try-sigmaos/guest-qol", "usr/local/bin/sigmaos-windows-audio-bridge"):
+         for path in ("usr/local/bin/omarchy-native-screensaver-text", "usr/local/lib/try-omarchy/install-guest-qol", "usr/share/try-omarchy/guest-qol", "usr/local/bin/omarchy-windows-audio-bridge"):
              self.assertIn(path, paths)
-         self.assertNotIn("etc/fonts/conf.d/30-try-sigmaos.conf", paths)
+         self.assertNotIn("etc/fonts/conf.d/30-try-omarchy.conf", paths)
 diff --git a/guest/tests/test_kernel_headers_hold.py b/guest/tests/test_kernel_headers_hold.py
 index e94a21d..3b8e71a 100644
 --- a/guest/tests/test_kernel_headers_hold.py
@@ -1190,7 +1190,7 @@ index e94a21d..3b8e71a 100644
 @@ -133,7 +133,7 @@ class HoldTests(unittest.TestCase):
          finalize = (GUEST / 'scripts/finalize-rootfs.sh').read_text()
          paths = finalize.split('compat_paths=(', 1)[1].split(')', 1)[0].split()
-         self.assertIn('usr/local/lib/try-sigmaos/hold-kernel-headers', paths)
+         self.assertIn('usr/local/lib/try-omarchy/hold-kernel-headers', paths)
 -        self.assertIn('compat_revision=75', finalize)
 +        self.assertIn('compat_revision=76', finalize)
          self.assertTrue(os.access(HOLD, os.X_OK))
@@ -1206,16 +1206,16 @@ index 12de409..137c55e 100644
          finalizer = (GUEST / 'scripts/finalize-rootfs.sh').read_text()
 -        self.assertIn('compat_revision=75', finalizer)
 +        self.assertIn('compat_revision=76', finalizer)
-         for path in ['usr/local/lib/try-sigmaos/live-update', 'etc/pacman.d/hooks/00-try-sigmaos-live-update.hook', 'etc/pacman.d/hooks/zz-try-sigmaos-live-update.hook']:
+         for path in ['usr/local/lib/try-omarchy/live-update', 'etc/pacman.d/hooks/00-try-omarchy-live-update.hook', 'etc/pacman.d/hooks/zz-try-omarchy-live-update.hook']:
              self.assertIn(path, finalizer)
-         pre = (GUEST / 'factory-overlay/etc/pacman.d/hooks/00-try-sigmaos-live-update.hook').read_text()
+         pre = (GUEST / 'factory-overlay/etc/pacman.d/hooks/00-try-omarchy-live-update.hook').read_text()
 diff --git a/guest/tests/test_native_nightlight.py b/guest/tests/test_native_nightlight.py
 index ea1eee9..3ddf6ed 100644
 --- a/guest/tests/test_native_nightlight.py
 +++ b/guest/tests/test_native_nightlight.py
 @@ -214,5 +214,5 @@ class PersistentNightlightTests(unittest.TestCase):
-         catch_up = (self.overlay / 'usr/local/lib/try-sigmaos/catch-up').read_text()
-         for path in ['usr/local/bin/sigmaos-native-nightlight', 'usr/local/share/try-sigmaos/nightlight.frag', 'usr/local/lib/try-sigmaos/install-nightlight', 'usr/share/try-sigmaos/nightlight']:
+         catch_up = (self.overlay / 'usr/local/lib/try-omarchy/catch-up').read_text()
+         for path in ['usr/local/bin/omarchy-native-nightlight', 'usr/local/share/try-omarchy/nightlight.frag', 'usr/local/lib/try-omarchy/install-nightlight', 'usr/share/try-omarchy/nightlight']:
              self.assertIn(path, finalizer)
 -        self.assertIn('compat_revision=75', finalizer)
 +        self.assertIn('compat_revision=76', finalizer)
@@ -1227,11 +1227,11 @@ index 2092766..faa3928 100644
 @@ -116,7 +116,7 @@ for (const state of [null, {screensaverStateKnown:false}, {screensaverStateKnown
      def test_compatibility_overlay_and_catch_up_revision(self):
          finalizer = (GUEST / 'scripts/finalize-rootfs.sh').read_text()
-         catch_up = (GUEST / 'factory-overlay/usr/local/lib/try-sigmaos/catch-up').read_text()
+         catch_up = (GUEST / 'factory-overlay/usr/local/lib/try-omarchy/catch-up').read_text()
 -        self.assertIn('compat_revision=75', finalizer)
 +        self.assertIn('compat_revision=76', finalizer)
-         self.assertIn('usr/share/try-sigmaos/notifications', finalizer)
-         self.assertIn('usr/local/lib/try-sigmaos/install-notifications', finalizer)
+         self.assertIn('usr/share/try-omarchy/notifications', finalizer)
+         self.assertIn('usr/local/lib/try-omarchy/install-notifications', finalizer)
          self.assertIn('previous_revision < 52', catch_up)
 diff --git a/guest/tests/test_qt612_palette.py b/guest/tests/test_qt612_palette.py
 index e739b15..810b766 100644
@@ -1243,22 +1243,22 @@ index e739b15..810b766 100644
          paths = finalizer.split('compat_paths=(', 1)[1].split(')', 1)[0]
 -        self.assertIn('compat_revision=75', finalizer)
 +        self.assertIn('compat_revision=76', finalizer)
-         self.assertIn('usr/local/lib/try-sigmaos/install-qt612-palette', paths)
-         self.assertIn('usr/share/try-sigmaos/qt612-palette', paths)
+         self.assertIn('usr/local/lib/try-omarchy/install-qt612-palette', paths)
+         self.assertIn('usr/share/try-omarchy/qt612-palette', paths)
          self.assertEqual(self.build_spec['upstream']['packageRelease'], 16)
 diff --git a/guest/tests/test_refresh_pacman.py b/guest/tests/test_refresh_pacman.py
 index 5a843f5..0c01492 100644
 --- a/guest/tests/test_refresh_pacman.py
 +++ b/guest/tests/test_refresh_pacman.py
 @@ -157,7 +157,7 @@ class BackportTests(unittest.TestCase):
-         copies = finalize.index('install -D -m 0644 "/usr/bin/$command" "/usr/share/try-sigmaos/refresh-pacman/$command"')
-         self.assertLess(copies, finalize.index('tar -C / -cf /usr/share/try-sigmaos/compat-overlay.tar'))
-         self.assertIn('for command in sigmaos-refresh-pacman sigmaos-reinstall-pkgs; do', finalize)
+         copies = finalize.index('install -D -m 0644 "/usr/bin/$command" "/usr/share/try-omarchy/refresh-pacman/$command"')
+         self.assertLess(copies, finalize.index('tar -C / -cf /usr/share/try-omarchy/compat-overlay.tar'))
+         self.assertIn('for command in omarchy-refresh-pacman omarchy-reinstall-pkgs; do', finalize)
 -        self.assertIn('compat_revision=75', finalize)
 +        self.assertIn('compat_revision=76', finalize)
          self.assertTrue(os.access(LAYER, os.X_OK))
          configure = (GUEST / 'scripts/configure-rootfs.sh').read_text()
-         self.assertIn('install -D -m 0644 /etc/pacman.d/mirrorlist "$root/usr/share/try-sigmaos/arch-mirrorlist"',
+         self.assertIn('install -D -m 0644 /etc/pacman.d/mirrorlist "$root/usr/share/try-omarchy/arch-mirrorlist"',
 diff --git a/guest/tests/test_snapper_guest.py b/guest/tests/test_snapper_guest.py
 index 95ca90d..db07c1e 100644
 --- a/guest/tests/test_snapper_guest.py
@@ -1281,7 +1281,7 @@ index 9f91b01..4a81d8e 100644
 -        self.assertIn("compat_revision=75", finalizer)
 +        self.assertIn("compat_revision=76", finalizer)
          self.assertIn("# Revision 62 opens links from Windows for approved URL schemes.", finalizer)
-         for path in ("usr/local/lib/try-sigmaos/url-schemes", "usr/local/lib/try-sigmaos/agent"):
+         for path in ("usr/local/lib/try-omarchy/url-schemes", "usr/local/lib/try-omarchy/agent"):
              self.assertIn(path, paths)
 diff --git a/guest/tests/test_windows_volume_sync.py b/guest/tests/test_windows_volume_sync.py
 index 2dff410..d1a9057 100644
@@ -1293,7 +1293,7 @@ index 2dff410..d1a9057 100644
          finalize = (Path(__file__).resolve().parents[1] / "scripts/finalize-rootfs.sh").read_text()
 -        self.assertIn("compat_revision=75", finalize)
 +        self.assertIn("compat_revision=76", finalize)
-         self.assertIn("usr/local/bin/sigmaos-windows-audio-bridge", finalize)
+         self.assertIn("usr/local/bin/omarchy-windows-audio-bridge", finalize)
  
  
 diff --git a/guest/tests/verify.py b/guest/tests/verify.py
@@ -1325,8 +1325,8 @@ index 2a2cc9c..1207753 100755
 -        "compat_revision=75" in finalize_rootfs
 +        "compat_revision=76" in finalize_rootfs
          and "usr/local/bin/mpv" in compat_paths
-         and "usr/share/dkms/modules_to_force_install/try-sigmaos" in compat_paths
-         and "usr/local/lib/try-sigmaos/try-sigmaos-import.pyz" in compat_paths
+         and "usr/share/dkms/modules_to_force_install/try-omarchy" in compat_paths
+         and "usr/local/lib/try-omarchy/try-omarchy-import.pyz" in compat_paths
 @@ -620,9 +624,48 @@ def main() -> None:
          )
          legacy_edid[127] = (-sum(legacy_edid[:127])) & 0xFF
@@ -1356,7 +1356,7 @@ index 2a2cc9c..1207753 100755
 +            "  exit 0\n"
 +            "fi\n"
 +            # Display sync asks for Hyprland's module search path; without
-+            # an answer it uses the one SigmaOS's bootstrap sets up.
++            # an answer it uses the one Omarchy's bootstrap sets up.
 +            # Hyprland answers eval with an error carrying the value.
 +            'if [[ $* == "eval error(package.path, 0)" ]]; then\n'
 +            '  if [[ -n ${HYPRCTL_PACKAGE_PATH:-} ]]; then printf "error: %s\\n" "$HYPRCTL_PACKAGE_PATH"; else printf "ok\\n"; fi\n'
@@ -1378,36 +1378,36 @@ index 2a2cc9c..1207753 100755
          )
          fake_hyprctl.chmod(0o755)
 @@ -651,6 +694,36 @@ HOTPLUG=1
-         environment["SIGMAOS_DISPLAY_SYNC_STATE"] = str(state_file)
+         environment["OMARCHY_DISPLAY_SYNC_STATE"] = str(state_file)
          # Keep the checks below off the monitors.lua of whoever runs them.
-         environment["SIGMAOS_DISPLAY_SYNC_CONFIG"] = str(temporary_path / "no-monitors.lua")
+         environment["OMARCHY_DISPLAY_SYNC_CONFIG"] = str(temporary_path / "no-monitors.lua")
 +        # The user's Hyprland config is read from HOME and the display panel's
 +        # saved settings from XDG_STATE_HOME.
 +        hyprland_lua = (
-+            'dofile((os.getenv("SIGMAOS_PATH") or "/usr/share/sigmaos") .. "/default/hypr/bootstrap.lua")\n'
-+            'require("default.hypr.sigmaos")\n'
++            'dofile((os.getenv("OMARCHY_PATH") or "/usr/share/omarchy") .. "/default/hypr/bootstrap.lua")\n'
++            'require("default.hypr.omarchy")\n'
 +            'require("hypr.monitors")\n'
 +            'require("hypr.input")\n'
 +            'require("default.hypr.toggles")\n'
 +        )
-+        sigmaos_monitors = (
-+            'local sigmaos_monitor_scale = "auto"\n'
-+            'hl.monitor({ output = "", mode = "preferred", position = "auto", scale = sigmaos_monitor_scale })\n'
++        omarchy_monitors = (
++            'local omarchy_monitor_scale = "auto"\n'
++            'hl.monitor({ output = "", mode = "preferred", position = "auto", scale = omarchy_monitor_scale })\n'
 +        )
 +        empty_home = temporary_path / "home"
 +        (empty_home / ".config/hypr").mkdir(parents=True)
 +        (empty_home / ".config/hypr/hyprland.lua").write_text(hyprland_lua, encoding="utf-8")
-+        (empty_home / ".config/hypr/monitors.lua").write_text(sigmaos_monitors, encoding="utf-8")
++        (empty_home / ".config/hypr/monitors.lua").write_text(omarchy_monitors, encoding="utf-8")
 +        (empty_home / ".config/hypr/input.lua").write_text("", encoding="utf-8")
 +        environment.pop("HYPRLAND_CONFIG", None)
 +        environment["HOME"] = str(empty_home)
 +        environment["XDG_CONFIG_HOME"] = str(empty_home / ".config")
 +        environment["XDG_STATE_HOME"] = str(empty_home / ".local/state")
-+        environment["SIGMAOS_PATH"] = str(temporary_path / "sigmaos")
++        environment["OMARCHY_PATH"] = str(temporary_path / "omarchy")
 +        environment["HYPRCTL_MONITORS"] = json.dumps(
 +            [
-+                {"name": f"Virtual-{head}", "description": f"Red Hat Inc. SigmaOS {head}",
-+                 "make": "Red Hat, Inc.", "model": f"SigmaOS {head}", "serial": ""}
++                {"name": f"Virtual-{head}", "description": f"Red Hat Inc. Omarchy {head}",
++                 "make": "Red Hat, Inc.", "model": f"Omarchy {head}", "serial": ""}
 +                for head in (1, 2)
 +            ]
 +        )
@@ -1445,20 +1445,20 @@ index 2a2cc9c..1207753 100755
 +            hypr = config / "hypr"
 +            hypr.mkdir(parents=True)
 +            if stock:
-+                # The guest's own config: SigmaOS 4.5.0's files with the QEMU
++                # The guest's own config: Omarchy 4.5.0's files with the QEMU
 +                # profile and the pinch input appended, as the image makes it.
-+                stock_dir = GUEST / "tests/fixtures/sigmaos-4.5.0/config/hypr"
++                stock_dir = GUEST / "tests/fixtures/omarchy-4.5.0/config/hypr"
 +                base = {path.name: path.read_text(encoding="utf-8") for path in stock_dir.glob("*.lua")}
 +                base["monitors.lua"] += read(GUEST / "fragments/hypr-monitors-qemu.append.lua")
 +                base["input.lua"] += read(GUEST / "fragments/hypr-input-pinch.append.lua")
 +            else:
-+                base = {"hyprland.lua": hyprland_lua, "monitors.lua": sigmaos_monitors, "input.lua": ""}
++                base = {"hyprland.lua": hyprland_lua, "monitors.lua": omarchy_monitors, "input.lua": ""}
 +            files = {**base, **files}
 +            for relative, text in files.items():
 +                (hypr / relative).parent.mkdir(parents=True, exist_ok=True)
 +                (hypr / relative).write_text(text, encoding="utf-8")
 +            if panel is not None:
-+                panel_dir = home / ".local/state/sigmaos/monitors"
++                panel_dir = home / ".local/state/omarchy/monitors"
 +                panel_dir.mkdir(parents=True)
 +                (panel_dir / "settings").write_text(panel, encoding="utf-8")
 +            log = temporary_path / f"reloads-{name}"
@@ -1469,8 +1469,8 @@ index 2a2cc9c..1207753 100755
 +                XDG_CONFIG_HOME=str(config),
 +                XDG_STATE_HOME=str(home / ".local/state"),
 +                HYPRCTL_LOG=str(log),
-+                SIGMAOS_DISPLAY_SYNC_STATE=str(home / "runtime/try-sigmaos/display-mode"),
-+                SIGMAOS_DISPLAY_SYNC_CONFIG=str(hypr / "monitors.lua"),
++                OMARCHY_DISPLAY_SYNC_STATE=str(home / "runtime/try-omarchy/display-mode"),
++                OMARCHY_DISPLAY_SYNC_CONFIG=str(hypr / "monitors.lua"),
 +                **(extra or {}),
 +            )
 +
@@ -1510,7 +1510,7 @@ index 2a2cc9c..1207753 100755
 +            sync_with(
 +                "named",
 +                {
-+                    "monitors.lua": sigmaos_monitors
++                    "monitors.lua": omarchy_monitors
 +                    + '--[[\nhl.monitor({ output = "Virtual-1", mode = "preferred" })\n]]\n'
 +                    + 'local n = "a-b"; hl.monitor({ output = \'Virtual-2\', mode = "1920x1080@60" })\n',
 +                },
@@ -1522,7 +1522,7 @@ index 2a2cc9c..1207753 100755
 +            sync_with(
 +                "required",
 +                {
-+                    "monitors.lua": sigmaos_monitors + 'require("hypr.screens.left")\n',
++                    "monitors.lua": omarchy_monitors + 'require("hypr.screens.left")\n',
 +                    "screens/left.lua": 'local head = 1\nhl.monitor({ output = "Virtual-" .. head, transform = 1 })\n',
 +                },
 +            )
@@ -1532,13 +1532,13 @@ index 2a2cc9c..1207753 100755
 +        check(
 +            sync_with(
 +                "desc",
-+                {"input.lua": 'hl.monitor({ output = "desc:Red Hat Inc. SigmaOS 2", scale = 2 })\n'},
++                {"input.lua": 'hl.monitor({ output = "desc:Red Hat Inc. Omarchy 2", scale = 2 })\n'},
 +            )
 +            == [own_1],
 +            "native display sync leaves an output a desc: rule matches alone",
 +        )
 +        check(
-+            sync_with("unknown", {"monitors.lua": sigmaos_monitors + "hl.monitor(nil)\n"}) == [],
++            sync_with("unknown", {"monitors.lua": omarchy_monitors + "hl.monitor(nil)\n"}) == [],
 +            "native display sync leaves every output alone when it cannot follow the config",
 +        )
 +        # A rule for one output starts from Hyprland's defaults, not from the
@@ -1547,9 +1547,9 @@ index 2a2cc9c..1207753 100755
 +            sync_with(
 +                "catch-all",
 +                {
-+                    "monitors.lua": 'local sigmaos_monitor_scale = "auto"\n'
++                    "monitors.lua": 'local omarchy_monitor_scale = "auto"\n'
 +                    'local rotation = 1\n'
-+                    'hl.monitor({ output = "", mode = "preferred", position = "auto", scale = sigmaos_monitor_scale,'
++                    'hl.monitor({ output = "", mode = "preferred", position = "auto", scale = omarchy_monitor_scale,'
 +                    ' transform = rotation, vrr = 1, bitdepth = 10, cm = "srgb" })\n',
 +                },
 +            )
@@ -1559,11 +1559,11 @@ index 2a2cc9c..1207753 100755
 +            ],
 +            "native display sync carries the catch-all's transform, vrr, bitdepth and color into each output's rule",
 +        )
-+        # Newer SigmaOS's display panel saves each monitor's choices by its
++        # Newer Omarchy's display panel saves each monitor's choices by its
 +        # identity and applies them as a rule for its connector. A scale or
 +        # mode chosen there stays; only what the panel left open follows the
 +        # window, merged into the panel's rule.
-+        panel = "\t\t1.5\t\tRed Hat Inc. SigmaOS 2\n" "1920x1080@60\t0x0\t2\t1\tRed Hat Inc. SigmaOS 1\n"
++        panel = "\t\t1.5\t\tRed Hat Inc. Omarchy 2\n" "1920x1080@60\t0x0\t2\t1\tRed Hat Inc. Omarchy 1\n"
 +        check(
 +            sync_with("panel", {}, panel=panel)
 +            == [f'eval hl.monitor({{ output = "Virtual-2", mode = "{mode_2}" }})'],
@@ -1572,7 +1572,7 @@ index 2a2cc9c..1207753 100755
 +        check(
 +            sync_with(
 +                "panel-off",
-+                {"monitors.lua": sigmaos_monitors + "sigmaos_monitor_panel_settings = false\n"},
++                {"monitors.lua": omarchy_monitors + "omarchy_monitor_panel_settings = false\n"},
 +                panel=panel,
 +            )
 +            == [own_1, own_2],
@@ -1596,7 +1596,7 @@ index 2a2cc9c..1207753 100755
 +        check(
 +            sync_with(
 +                "xdg",
-+                {"hyprland.lua": sigmaos_monitors + 'hl.monitor({ output = "Virtual-1", scale = 2 })\n'},
++                {"hyprland.lua": omarchy_monitors + 'hl.monitor({ output = "Virtual-1", scale = 2 })\n'},
 +                config_home="elsewhere",
 +            )
 +            == [own_2],
@@ -1609,7 +1609,7 @@ index 2a2cc9c..1207753 100755
 +        check(
 +            sync_with(
 +                "search-path",
-+                {"monitors.lua": sigmaos_monitors + 'require("screens.right")\n'},
++                {"monitors.lua": omarchy_monitors + 'require("screens.right")\n'},
 +                extra={
 +                    "HYPRCTL_PACKAGE_PATH": f"{temporary_path}/home-search-path/.config/?.lua;{reported}/?.lua"
 +                },
@@ -1619,9 +1619,9 @@ index 2a2cc9c..1207753 100755
 +        )
 +        # The guest's stock config runs clean: both outputs get their rule.
 +        cmdline = temporary_path / "cmdline"
-+        cmdline.write_text("root=/dev/vda rw sigmaos.qemu=1 trysigmaos.render=cpu\n", encoding="utf-8")
++        cmdline.write_text("root=/dev/vda rw omarchy.qemu=1 tryomarchy.render=cpu\n", encoding="utf-8")
 +        check(
-+            sync_with("stock", {}, stock=True, extra={"SIGMAOS_DISPLAY_SYNC_CMDLINE": str(cmdline)})
++            sync_with("stock", {}, stock=True, extra={"OMARCHY_DISPLAY_SYNC_CMDLINE": str(cmdline)})
 +            == [own_1, own_2],
 +            "native display sync follows the guest's stock config with the QEMU profile",
 +        )
@@ -1643,27 +1643,27 @@ index 2a2cc9c..1207753 100755
 +            "default-module": 'local d = require("default.hypr.helpers")\nif d.flag then hl.monitor({ output = "Virtual-2" }) end\n',
 +        }.items():
 +            check(
-+                sync_with(f"state-{case}", {"monitors.lua": sigmaos_monitors + config}) == [],
++                sync_with(f"state-{case}", {"monitors.lua": omarchy_monitors + config}) == [],
 +                f"native display sync leaves the displays alone for a config that uses Hyprland's state ({case})",
 +            )
 +        # Common harmless patterns still follow the windows: an autostart
 +        # handler, an optional module that is not there, and a check for a
 +        # command, which runs for real since it only looks for a file.
-+        (fake_bin / "trysigmaos-present").write_text("#!/bin/sh\n", encoding="utf-8")
++        (fake_bin / "tryomarchy-present").write_text("#!/bin/sh\n", encoding="utf-8")
 +        for case, config in {
 +            "autostart": 'hl.on("hyprland.start", function() hl.exec_cmd("waybar") end)\n',
 +            "optional-module": 'pcall(require, "hypr.local")\n',
-+            "command-check": 'if o.cmd_present("trysigmaos-absent") then hl.monitor({ output = "Virtual-1", scale = 2 }) end\n',
++            "command-check": 'if o.cmd_present("tryomarchy-absent") then hl.monitor({ output = "Virtual-1", scale = 2 }) end\n',
 +        }.items():
 +            check(
-+                sync_with(f"harmless-{case}", {"monitors.lua": sigmaos_monitors + config}) == [own_1, own_2],
++                sync_with(f"harmless-{case}", {"monitors.lua": omarchy_monitors + config}) == [own_1, own_2],
 +                f"native display sync still follows the windows for a harmless config ({case})",
 +            )
 +        check(
 +            sync_with(
 +                "command-present",
-+                {"monitors.lua": sigmaos_monitors
-+                 + 'if o.cmd_present("trysigmaos-present") then hl.monitor({ output = "Virtual-2", scale = 2 }) end\n'},
++                {"monitors.lua": omarchy_monitors
++                 + 'if o.cmd_present("tryomarchy-present") then hl.monitor({ output = "Virtual-2", scale = 2 }) end\n'},
 +            )
 +            == [own_1],
 +            "native display sync takes the branch a command check takes",
@@ -1671,7 +1671,7 @@ index 2a2cc9c..1207753 100755
 +        check(
 +            sync_with(
 +                "handler-rule",
-+                {"monitors.lua": sigmaos_monitors
++                {"monitors.lua": omarchy_monitors
 +                 + 'hl.on("monitor.added", function() hl.monitor({ output = "Virtual-2", scale = 2 }) end)\n'},
 +            )
 +            == [own_1],
@@ -1685,7 +1685,7 @@ index 2a2cc9c..1207753 100755
 +            "write": f'io.open("{marker}", "w")\n',
 +        }.items():
 +            check(
-+                sync_with(f"refuse-{case}", {"monitors.lua": sigmaos_monitors + config}) == [] and not marker.exists(),
++                sync_with(f"refuse-{case}", {"monitors.lua": omarchy_monitors + config}) == [] and not marker.exists(),
 +                f"native display sync runs no command and writes no file from the config ({case})",
 +            )
 +        # A config that never ends stops early, and a resize after it uses
@@ -1694,7 +1694,7 @@ index 2a2cc9c..1207753 100755
 +        started = time.monotonic()
 +        hang = sync_with(
 +            "hang",
-+            {"monitors.lua": sigmaos_monitors + "while true do pcall(function() while true do end end) end\n"},
++            {"monitors.lua": omarchy_monitors + "while true do pcall(function() while true do end end) end\n"},
 +            extra={"LUA_RUNS": str(lua_runs)},
 +            then=[lambda home: None],
 +        )
@@ -1706,7 +1706,7 @@ index 2a2cc9c..1207753 100755
 +        # A resize waits while the reload watcher reads the config again, so
 +        # it applies the new answer rather than the old one.
 +        def resize_waits_for_reload(home):
-+            state = home / "runtime/try-sigmaos"
++            state = home / "runtime/try-omarchy"
 +            state.mkdir(parents=True, exist_ok=True)
 +            with open(state / "display-sync.lock", "a") as lock:
 +                fcntl.flock(lock, fcntl.LOCK_EX)
@@ -1718,8 +1718,8 @@ index 2a2cc9c..1207753 100755
 +                    env={**environment, "HOME": str(home), "XDG_CONFIG_HOME": str(home / ".config"),
 +                         "XDG_STATE_HOME": str(home / ".local/state"),
 +                         "HYPRCTL_LOG": str(temporary_path / "waited-rules"),
-+                         "SIGMAOS_DISPLAY_SYNC_STATE": str(state / "display-mode"),
-+                         "SIGMAOS_DISPLAY_SYNC_CONFIG": str(home / ".config/hypr/monitors.lua")},
++                         "OMARCHY_DISPLAY_SYNC_STATE": str(state / "display-mode"),
++                         "OMARCHY_DISPLAY_SYNC_CONFIG": str(home / ".config/hypr/monitors.lua")},
 +                )
 +                waiting.stdin.write("ACTION=change\nSUBSYSTEM=drm\nHOTPLUG=1\n")
 +                waiting.stdin.close()
@@ -1790,9 +1790,9 @@ index 2a2cc9c..1207753 100755
 +        # own claim on that output, so one display left does not lay the
 +        # synced fields over the panel's choice.
 +        def panel_chooses_both(home):
-+            panel_dir = home / ".local/state/sigmaos/monitors"
++            panel_dir = home / ".local/state/omarchy/monitors"
 +            panel_dir.mkdir(parents=True, exist_ok=True)
-+            (panel_dir / "settings").write_text("1920x1080@60\t\t1.5\t\tRed Hat Inc. SigmaOS 2\n", encoding="utf-8")
++            (panel_dir / "settings").write_text("1920x1080@60\t\t1.5\t\tRed Hat Inc. Omarchy 2\n", encoding="utf-8")
 +
 +        check(
 +            sync_with("panel-later", {}, then=[panel_chooses_both], alone=2)
@@ -1818,7 +1818,7 @@ index 2a2cc9c..1207753 100755
 +        )
          monitor_config = temporary_path / "monitors.lua"
          monitor_config.write_text(
-             'local sigmaos_monitor_scale = 3\n'
+             'local omarchy_monitor_scale = 3\n'
 -- 
 2.53.0
 

@@ -4,17 +4,17 @@ Date: Sat, 3 Oct 2026 07:51:05 -0400
 Subject: [PATCH] Deliver guest defaults through compatibility revision 47
 
 ---
- .../usr/local/lib/try-sigmaos/catch-up        |    7 +
- .../local/lib/try-sigmaos/install-guest-qol   |  107 ++
- .../guest-qol/bin_sigmaos-powerprofiles-list  |   16 +
- .../guest-qol/bin_sigmaos-powerprofiles-set   |   27 +
- .../guest-qol/bin_sigmaos-screensaver         |   49 +
- .../bin_sigmaos-update-requires-free-space    |   23 +
- .../try-sigmaos/guest-qol/chromium-flags      |    6 +
- .../try-sigmaos/guest-qol/fcitx5-profile      |   19 +
- .../share/try-sigmaos/guest-qol/fontconfig    |   84 +
+ .../usr/local/lib/try-omarchy/catch-up        |    7 +
+ .../local/lib/try-omarchy/install-guest-qol   |  107 ++
+ .../guest-qol/bin_omarchy-powerprofiles-list  |   16 +
+ .../guest-qol/bin_omarchy-powerprofiles-set   |   27 +
+ .../guest-qol/bin_omarchy-screensaver         |   49 +
+ .../bin_omarchy-update-requires-free-space    |   23 +
+ .../try-omarchy/guest-qol/chromium-flags      |    6 +
+ .../try-omarchy/guest-qol/fcitx5-profile      |   19 +
+ .../share/try-omarchy/guest-qol/fontconfig    |   84 +
  .../guest-qol/install_user_first-run_wifi.sh  |   31 +
- .../share/try-sigmaos/guest-qol/manifest.json |  109 ++
+ .../share/try-omarchy/guest-qol/manifest.json |  109 ++
  .../guest-qol/shell_plugins_menu_Menu.qml     | 1427 +++++++++++++++++
  .../shell_plugins_menu_Menu.qml_4.0.1         | 1420 ++++++++++++++++
  .../shell_plugins_panels_power_Panel.qml      |  539 +++++++
@@ -22,10 +22,10 @@ Subject: [PATCH] Deliver guest defaults through compatibility revision 47
  guest/scripts/finalize-rootfs.sh              |    7 +-
  .../4.0.1/shell/plugins/menu/Menu.qml         | 1420 ++++++++++++++++
  .../shell/plugins/panels/power/Panel.qml      |  531 ++++++
- .../guest-qol/bin/sigmaos-powerprofiles-list  |   17 +
- .../guest-qol/bin/sigmaos-powerprofiles-set   |   63 +
- .../guest-qol/bin/sigmaos-screensaver         |   48 +
- .../bin/sigmaos-update-requires-free-space    |   17 +
+ .../guest-qol/bin/omarchy-powerprofiles-list  |   17 +
+ .../guest-qol/bin/omarchy-powerprofiles-set   |   63 +
+ .../guest-qol/bin/omarchy-screensaver         |   48 +
+ .../bin/omarchy-update-requires-free-space    |   17 +
  .../fixtures/guest-qol/chromium-flags.conf    |    5 +
  .../guest-qol/install/user/first-run/wifi.sh  |   30 +
  .../guest-qol/shell/plugins/menu/Menu.qml     | 1427 +++++++++++++++++
@@ -33,55 +33,55 @@ Subject: [PATCH] Deliver guest defaults through compatibility revision 47
  guest/tests/test_guest_qol.py                 |  274 ++++
  guest/tests/verify.py                         |   20 +-
  28 files changed, 8788 insertions(+), 5 deletions(-)
- create mode 100755 guest/factory-overlay/usr/local/lib/try-sigmaos/install-guest-qol
- create mode 100644 guest/factory-overlay/usr/share/try-sigmaos/guest-qol/bin_sigmaos-powerprofiles-list
- create mode 100644 guest/factory-overlay/usr/share/try-sigmaos/guest-qol/bin_sigmaos-powerprofiles-set
- create mode 100644 guest/factory-overlay/usr/share/try-sigmaos/guest-qol/bin_sigmaos-screensaver
- create mode 100644 guest/factory-overlay/usr/share/try-sigmaos/guest-qol/bin_sigmaos-update-requires-free-space
- create mode 100644 guest/factory-overlay/usr/share/try-sigmaos/guest-qol/chromium-flags
- create mode 100644 guest/factory-overlay/usr/share/try-sigmaos/guest-qol/fcitx5-profile
- create mode 100644 guest/factory-overlay/usr/share/try-sigmaos/guest-qol/fontconfig
- create mode 100644 guest/factory-overlay/usr/share/try-sigmaos/guest-qol/install_user_first-run_wifi.sh
- create mode 100644 guest/factory-overlay/usr/share/try-sigmaos/guest-qol/manifest.json
- create mode 100644 guest/factory-overlay/usr/share/try-sigmaos/guest-qol/shell_plugins_menu_Menu.qml
- create mode 100644 guest/factory-overlay/usr/share/try-sigmaos/guest-qol/shell_plugins_menu_Menu.qml_4.0.1
- create mode 100644 guest/factory-overlay/usr/share/try-sigmaos/guest-qol/shell_plugins_panels_power_Panel.qml
- create mode 100644 guest/factory-overlay/usr/share/try-sigmaos/guest-qol/shell_plugins_panels_power_Panel.qml_4.0.1
+ create mode 100755 guest/factory-overlay/usr/local/lib/try-omarchy/install-guest-qol
+ create mode 100644 guest/factory-overlay/usr/share/try-omarchy/guest-qol/bin_omarchy-powerprofiles-list
+ create mode 100644 guest/factory-overlay/usr/share/try-omarchy/guest-qol/bin_omarchy-powerprofiles-set
+ create mode 100644 guest/factory-overlay/usr/share/try-omarchy/guest-qol/bin_omarchy-screensaver
+ create mode 100644 guest/factory-overlay/usr/share/try-omarchy/guest-qol/bin_omarchy-update-requires-free-space
+ create mode 100644 guest/factory-overlay/usr/share/try-omarchy/guest-qol/chromium-flags
+ create mode 100644 guest/factory-overlay/usr/share/try-omarchy/guest-qol/fcitx5-profile
+ create mode 100644 guest/factory-overlay/usr/share/try-omarchy/guest-qol/fontconfig
+ create mode 100644 guest/factory-overlay/usr/share/try-omarchy/guest-qol/install_user_first-run_wifi.sh
+ create mode 100644 guest/factory-overlay/usr/share/try-omarchy/guest-qol/manifest.json
+ create mode 100644 guest/factory-overlay/usr/share/try-omarchy/guest-qol/shell_plugins_menu_Menu.qml
+ create mode 100644 guest/factory-overlay/usr/share/try-omarchy/guest-qol/shell_plugins_menu_Menu.qml_4.0.1
+ create mode 100644 guest/factory-overlay/usr/share/try-omarchy/guest-qol/shell_plugins_panels_power_Panel.qml
+ create mode 100644 guest/factory-overlay/usr/share/try-omarchy/guest-qol/shell_plugins_panels_power_Panel.qml_4.0.1
  create mode 100644 guest/tests/fixtures/guest-qol/4.0.1/shell/plugins/menu/Menu.qml
  create mode 100644 guest/tests/fixtures/guest-qol/4.0.1/shell/plugins/panels/power/Panel.qml
- create mode 100644 guest/tests/fixtures/guest-qol/bin/sigmaos-powerprofiles-list
- create mode 100644 guest/tests/fixtures/guest-qol/bin/sigmaos-powerprofiles-set
- create mode 100644 guest/tests/fixtures/guest-qol/bin/sigmaos-screensaver
- create mode 100644 guest/tests/fixtures/guest-qol/bin/sigmaos-update-requires-free-space
+ create mode 100644 guest/tests/fixtures/guest-qol/bin/omarchy-powerprofiles-list
+ create mode 100644 guest/tests/fixtures/guest-qol/bin/omarchy-powerprofiles-set
+ create mode 100644 guest/tests/fixtures/guest-qol/bin/omarchy-screensaver
+ create mode 100644 guest/tests/fixtures/guest-qol/bin/omarchy-update-requires-free-space
  create mode 100644 guest/tests/fixtures/guest-qol/chromium-flags.conf
  create mode 100644 guest/tests/fixtures/guest-qol/install/user/first-run/wifi.sh
  create mode 100644 guest/tests/fixtures/guest-qol/shell/plugins/menu/Menu.qml
  create mode 100644 guest/tests/fixtures/guest-qol/shell/plugins/panels/power/Panel.qml
  create mode 100644 guest/tests/test_guest_qol.py
 
-diff --git a/guest/factory-overlay/usr/local/lib/try-sigmaos/catch-up b/guest/factory-overlay/usr/local/lib/try-sigmaos/catch-up
+diff --git a/guest/factory-overlay/usr/local/lib/try-omarchy/catch-up b/guest/factory-overlay/usr/local/lib/try-omarchy/catch-up
 index 90f211f..2d5c638 100755
---- a/guest/factory-overlay/usr/local/lib/try-sigmaos/catch-up
-+++ b/guest/factory-overlay/usr/local/lib/try-sigmaos/catch-up
+--- a/guest/factory-overlay/usr/local/lib/try-omarchy/catch-up
++++ b/guest/factory-overlay/usr/local/lib/try-omarchy/catch-up
 @@ -32,6 +32,13 @@ previous_revision=$(cat "$marker" 2>/dev/null || true)
  [[ "$previous_revision" != "$revision" ]] || exit 0
  mkdir -p "$state_dir"
  
 +# Install reviewed system defaults and missing input-method profiles once per
 +# revision. The installer keeps customized files and linked directories intact.
-+qol_installer=${TRY_SIGMAOS_QOL_INSTALLER:-/usr/local/lib/try-sigmaos/install-guest-qol}
++qol_installer=${TRY_OMARCHY_QOL_INSTALLER:-/usr/local/lib/try-omarchy/install-guest-qol}
 +if [[ -x $qol_installer ]] && { [[ ! $previous_revision =~ ^[0-9]+$ ]] || (( previous_revision < 47 )); }; then
 +  "$qol_installer" --homes "$homes"
 +fi
 +
  strip_profile_block() {
-   # Drop our appended block so the remainder can be compared with SigmaOS's own file.
-   sed '/^-- BEGIN SIGMAOS QEMU PROFILE$/,/^-- END SIGMAOS QEMU PROFILE$/d' "$1" | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}'
-diff --git a/guest/factory-overlay/usr/local/lib/try-sigmaos/install-guest-qol b/guest/factory-overlay/usr/local/lib/try-sigmaos/install-guest-qol
+   # Drop our appended block so the remainder can be compared with Omarchy's own file.
+   sed '/^-- BEGIN OMARCHY QEMU PROFILE$/,/^-- END OMARCHY QEMU PROFILE$/d' "$1" | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}'
+diff --git a/guest/factory-overlay/usr/local/lib/try-omarchy/install-guest-qol b/guest/factory-overlay/usr/local/lib/try-omarchy/install-guest-qol
 new file mode 100755
 index 0000000..836f7ca
 --- /dev/null
-+++ b/guest/factory-overlay/usr/local/lib/try-sigmaos/install-guest-qol
++++ b/guest/factory-overlay/usr/local/lib/try-omarchy/install-guest-qol
 @@ -0,0 +1,107 @@
 +#!/usr/bin/python3 -I
 +"""Install reviewed guest defaults once, keeping customized and linked files."""
@@ -94,12 +94,12 @@ index 0000000..836f7ca
 +import tempfile
 +
 +TARGETS = {
-+    "usr/bin/sigmaos-screensaver", "usr/bin/sigmaos-update-requires-free-space",
-+    "usr/bin/sigmaos-powerprofiles-list", "usr/bin/sigmaos-powerprofiles-set",
-+    "usr/share/sigmaos/install/user/first-run/wifi.sh",
-+    "usr/share/sigmaos/shell/plugins/panels/power/Panel.qml",
-+    "usr/share/sigmaos/shell/plugins/menu/Menu.qml",
-+    "etc/fonts/conf.d/30-try-sigmaos.conf",
++    "usr/bin/omarchy-screensaver", "usr/bin/omarchy-update-requires-free-space",
++    "usr/bin/omarchy-powerprofiles-list", "usr/bin/omarchy-powerprofiles-set",
++    "usr/share/omarchy/install/user/first-run/wifi.sh",
++    "usr/share/omarchy/shell/plugins/panels/power/Panel.qml",
++    "usr/share/omarchy/shell/plugins/menu/Menu.qml",
++    "etc/fonts/conf.d/30-try-omarchy.conf",
 +    ".config/fcitx5/profile", ".config/chromium-flags.conf",
 +}
 +
@@ -187,22 +187,22 @@ index 0000000..836f7ca
 +    parser = argparse.ArgumentParser()
 +    parser.add_argument("--root", type=Path, default=Path("/"))
 +    parser.add_argument("--homes", type=Path, default=Path("/home"))
-+    parser.add_argument("--payload", type=Path, default=Path("/usr/share/try-sigmaos/guest-qol"))
++    parser.add_argument("--payload", type=Path, default=Path("/usr/share/try-omarchy/guest-qol"))
 +    args = parser.parse_args()
 +    install(args.root, args.homes, args.payload)
-diff --git a/guest/factory-overlay/usr/share/try-sigmaos/guest-qol/bin_sigmaos-powerprofiles-list b/guest/factory-overlay/usr/share/try-sigmaos/guest-qol/bin_sigmaos-powerprofiles-list
+diff --git a/guest/factory-overlay/usr/share/try-omarchy/guest-qol/bin_omarchy-powerprofiles-list b/guest/factory-overlay/usr/share/try-omarchy/guest-qol/bin_omarchy-powerprofiles-list
 new file mode 100644
 index 0000000..3aa74a6
 --- /dev/null
-+++ b/guest/factory-overlay/usr/share/try-sigmaos/guest-qol/bin_sigmaos-powerprofiles-list
++++ b/guest/factory-overlay/usr/share/try-omarchy/guest-qol/bin_omarchy-powerprofiles-list
 @@ -0,0 +1,16 @@
 +#!/bin/bash
 +
-+# sigmaos:summary=Returns a list of all the available power profiles on the system.
-+# sigmaos:args=[--active-state]
++# omarchy:summary=Returns a list of all the available power profiles on the system.
++# omarchy:args=[--active-state]
 +
 +if [[ ${1:-} != "" && ${1:-} != "--active-state" ]]; then
-+  echo "Usage: sigmaos-powerprofiles-list [--active-state]" >&2
++  echo "Usage: omarchy-powerprofiles-list [--active-state]" >&2
 +  exit 1
 +fi
 +
@@ -212,22 +212,22 @@ index 0000000..3aa74a6
 +else
 +  printf 'default\n'
 +fi
-diff --git a/guest/factory-overlay/usr/share/try-sigmaos/guest-qol/bin_sigmaos-powerprofiles-set b/guest/factory-overlay/usr/share/try-sigmaos/guest-qol/bin_sigmaos-powerprofiles-set
+diff --git a/guest/factory-overlay/usr/share/try-omarchy/guest-qol/bin_omarchy-powerprofiles-set b/guest/factory-overlay/usr/share/try-omarchy/guest-qol/bin_omarchy-powerprofiles-set
 new file mode 100644
 index 0000000..39f8eb6
 --- /dev/null
-+++ b/guest/factory-overlay/usr/share/try-sigmaos/guest-qol/bin_sigmaos-powerprofiles-set
++++ b/guest/factory-overlay/usr/share/try-omarchy/guest-qol/bin_omarchy-powerprofiles-set
 @@ -0,0 +1,27 @@
 +#!/bin/bash
 +
-+# sigmaos:summary=Report the VM power profile managed by Windows
-+# sigmaos:args=[autodetect|ac|battery] [default]
++# omarchy:summary=Report the VM power profile managed by Windows
++# omarchy:args=[autodetect|ac|battery] [default]
 +
 +action="${1:-autodetect}"
 +requested_profile="${2:-}"
 +
 +usage() {
-+  echo "Usage: sigmaos-powerprofiles-set [autodetect|ac|battery] [default]" >&2
++  echo "Usage: omarchy-powerprofiles-set [autodetect|ac|battery] [default]" >&2
 +  exit 1
 +}
 +
@@ -245,24 +245,24 @@ index 0000000..39f8eb6
 +  fi
 +  echo "Managed by Windows"
 +fi
-diff --git a/guest/factory-overlay/usr/share/try-sigmaos/guest-qol/bin_sigmaos-screensaver b/guest/factory-overlay/usr/share/try-sigmaos/guest-qol/bin_sigmaos-screensaver
+diff --git a/guest/factory-overlay/usr/share/try-omarchy/guest-qol/bin_omarchy-screensaver b/guest/factory-overlay/usr/share/try-omarchy/guest-qol/bin_omarchy-screensaver
 new file mode 100644
 index 0000000..12db452
 --- /dev/null
-+++ b/guest/factory-overlay/usr/share/try-sigmaos/guest-qol/bin_sigmaos-screensaver
++++ b/guest/factory-overlay/usr/share/try-omarchy/guest-qol/bin_omarchy-screensaver
 @@ -0,0 +1,49 @@
 +#!/bin/bash
 +
-+# sigmaos:summary=Run the SigmaOS screensaver using random effects from TTE.
++# omarchy:summary=Run the Omarchy screensaver using random effects from TTE.
 +
 +screensaver_in_focus() {
-+  hyprctl activewindow -j | jq -e '.class == "org.sigmaos.screensaver"' >/dev/null 2>&1
++  hyprctl activewindow -j | jq -e '.class == "org.omarchy.screensaver"' >/dev/null 2>&1
 +}
 +
 +exit_screensaver() {
 +  hyprctl eval 'hl.config({ cursor = { invisible = false } })' &>/dev/null || hyprctl keyword cursor:invisible false &>/dev/null || true
 +  [[ -z ${effect_pid:-} ]] || kill "$effect_pid" 2>/dev/null || true
-+  pkill -f '[o]rg.sigmaos.screensaver' 2>/dev/null
++  pkill -f '[o]rg.omarchy.screensaver' 2>/dev/null
 +  exit 0
 +}
 +
@@ -287,7 +287,7 @@ index 0000000..12db452
 +wait_for_terminal_resize
 +
 +while true; do
-+  ttfx <<< "$(/usr/local/bin/sigmaos-native-screensaver-text ~/.config/sigmaos/branding/screensaver.txt)" \
++  ttfx <<< "$(/usr/local/bin/omarchy-native-screensaver-text ~/.config/omarchy/branding/screensaver.txt)" \
 +    --frame-rate 120 --canvas-width 0 --canvas-height 0 --reuse-canvas --anchor-canvas c --anchor-text c\
 +    --random-effect --no-eol --no-restore-cursor &
 +
@@ -300,52 +300,52 @@ index 0000000..12db452
 +  done
 +  wait "$effect_pid" || sleep 1
 +done
-diff --git a/guest/factory-overlay/usr/share/try-sigmaos/guest-qol/bin_sigmaos-update-requires-free-space b/guest/factory-overlay/usr/share/try-sigmaos/guest-qol/bin_sigmaos-update-requires-free-space
+diff --git a/guest/factory-overlay/usr/share/try-omarchy/guest-qol/bin_omarchy-update-requires-free-space b/guest/factory-overlay/usr/share/try-omarchy/guest-qol/bin_omarchy-update-requires-free-space
 new file mode 100644
 index 0000000..9df27b6
 --- /dev/null
-+++ b/guest/factory-overlay/usr/share/try-sigmaos/guest-qol/bin_sigmaos-update-requires-free-space
++++ b/guest/factory-overlay/usr/share/try-omarchy/guest-qol/bin_omarchy-update-requires-free-space
 @@ -0,0 +1,23 @@
 +#!/bin/bash
 +
-+# sigmaos:summary=Check free disk space required for an update
-+# sigmaos:hidden=true
++# omarchy:summary=Check free disk space required for an update
++# omarchy:hidden=true
 +
 +set -e
 +
-+if [[ ${SIGMAOS_UPDATE_FORCE:-0} == "1" ]]; then
++if [[ ${OMARCHY_UPDATE_FORCE:-0} == "1" ]]; then
 +  exit 0
 +elif read -r available_bytes < <(df --output=avail --block-size=1 / 2>/dev/null | tail -n 1) &&
 +  [[ $available_bytes =~ ^[0-9]+$ ]] &&
 +  (( available_bytes < 10 * 1024 * 1024 * 1024 )); then
-+  echo "You need at least 10 GiB free to safely update SigmaOS."
-+  echo "This is free space inside the SigmaOS disk, not on your PC."
++  echo "You need at least 10 GiB free to safely update Omarchy."
++  echo "This is free space inside the Omarchy disk, not on your PC."
 +  echo
 +  df -h / 2>/dev/null || true
 +  echo
 +  echo "Free space with: sudo pacman -Scc or remove unused packages."
-+  echo "Or increase Disk capacity (GiB) in Try SigmaOS Settings > General > Storage and relaunch."
++  echo "Or increase Disk capacity (GiB) in Try Omarchy Settings > General > Storage and relaunch."
 +  exit 1
 +else
 +  exit 0
 +fi
-diff --git a/guest/factory-overlay/usr/share/try-sigmaos/guest-qol/chromium-flags b/guest/factory-overlay/usr/share/try-sigmaos/guest-qol/chromium-flags
+diff --git a/guest/factory-overlay/usr/share/try-omarchy/guest-qol/chromium-flags b/guest/factory-overlay/usr/share/try-omarchy/guest-qol/chromium-flags
 new file mode 100644
 index 0000000..c6a11e0
 --- /dev/null
-+++ b/guest/factory-overlay/usr/share/try-sigmaos/guest-qol/chromium-flags
++++ b/guest/factory-overlay/usr/share/try-omarchy/guest-qol/chromium-flags
 @@ -0,0 +1,6 @@
 +--ozone-platform=wayland
 +--ozone-platform-hint=wayland
 +--password-store=gnome-libsecret
 +--enable-features=TouchpadOverscrollHistoryNavigation
-+--load-extension=/usr/share/sigmaos/default/chromium/extensions/copy-url,/usr/share/sigmaos/default/chromium/extensions/yt-dlp,/usr/share/sigmaos/default/chromium/extensions/whatsapp-slim
++--load-extension=/usr/share/omarchy/default/chromium/extensions/copy-url,/usr/share/omarchy/default/chromium/extensions/yt-dlp,/usr/share/omarchy/default/chromium/extensions/whatsapp-slim
 +--enable-wayland-ime
-diff --git a/guest/factory-overlay/usr/share/try-sigmaos/guest-qol/fcitx5-profile b/guest/factory-overlay/usr/share/try-sigmaos/guest-qol/fcitx5-profile
+diff --git a/guest/factory-overlay/usr/share/try-omarchy/guest-qol/fcitx5-profile b/guest/factory-overlay/usr/share/try-omarchy/guest-qol/fcitx5-profile
 new file mode 100644
 index 0000000..10694f0
 --- /dev/null
-+++ b/guest/factory-overlay/usr/share/try-sigmaos/guest-qol/fcitx5-profile
++++ b/guest/factory-overlay/usr/share/try-omarchy/guest-qol/fcitx5-profile
 @@ -0,0 +1,19 @@
 +[Groups/0]
 +Name=Default
@@ -366,11 +366,11 @@ index 0000000..10694f0
 +
 +[GroupOrder]
 +0=Default
-diff --git a/guest/factory-overlay/usr/share/try-sigmaos/guest-qol/fontconfig b/guest/factory-overlay/usr/share/try-sigmaos/guest-qol/fontconfig
+diff --git a/guest/factory-overlay/usr/share/try-omarchy/guest-qol/fontconfig b/guest/factory-overlay/usr/share/try-omarchy/guest-qol/fontconfig
 new file mode 100644
 index 0000000..534d9ca
 --- /dev/null
-+++ b/guest/factory-overlay/usr/share/try-sigmaos/guest-qol/fontconfig
++++ b/guest/factory-overlay/usr/share/try-omarchy/guest-qol/fontconfig
 @@ -0,0 +1,84 @@
 +<?xml version="1.0"?>
 +<!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
@@ -456,21 +456,21 @@ index 0000000..534d9ca
 +    </edit>
 +  </match>
 +</fontconfig>
-diff --git a/guest/factory-overlay/usr/share/try-sigmaos/guest-qol/install_user_first-run_wifi.sh b/guest/factory-overlay/usr/share/try-sigmaos/guest-qol/install_user_first-run_wifi.sh
+diff --git a/guest/factory-overlay/usr/share/try-omarchy/guest-qol/install_user_first-run_wifi.sh b/guest/factory-overlay/usr/share/try-omarchy/guest-qol/install_user_first-run_wifi.sh
 new file mode 100644
 index 0000000..f02f0ed
 --- /dev/null
-+++ b/guest/factory-overlay/usr/share/try-sigmaos/guest-qol/install_user_first-run_wifi.sh
++++ b/guest/factory-overlay/usr/share/try-omarchy/guest-qol/install_user_first-run_wifi.sh
 @@ -0,0 +1,31 @@
 +notify_update() {
-+  sigmaos-notification-send -u normal -g  "Update packages and finish setup" \
-+    "Try SigmaOS manages supported Linux packages. Click to update them." \
-+    --exec sigmaos-launch-floating-terminal-with-presentation sigmaos-update
++  omarchy-notification-send -u normal -g  "Update packages and finish setup" \
++    "Try Omarchy manages supported Linux packages. Click to update them." \
++    --exec omarchy-launch-floating-terminal-with-presentation omarchy-update
 +}
 +
 +notify_wifi() {
-+  sigmaos-notification-send -u critical -g 󰖩 "Setup Wi-Fi" "Click to configure the wireless network." \
-+    --exec sigmaos-shell shell toggle sigmaos.network
++  omarchy-notification-send -u critical -g 󰖩 "Setup Wi-Fi" "Click to configure the wireless network." \
++    --exec omarchy-shell shell toggle omarchy.network
 +}
 +
 +announce_network() {
@@ -493,16 +493,16 @@ index 0000000..f02f0ed
 +
 +# Detached, so a slow or absent connection never holds up the rest of first run.
 +announce_network &
-diff --git a/guest/factory-overlay/usr/share/try-sigmaos/guest-qol/manifest.json b/guest/factory-overlay/usr/share/try-sigmaos/guest-qol/manifest.json
+diff --git a/guest/factory-overlay/usr/share/try-omarchy/guest-qol/manifest.json b/guest/factory-overlay/usr/share/try-omarchy/guest-qol/manifest.json
 new file mode 100644
 index 0000000..d4c69b7
 --- /dev/null
-+++ b/guest/factory-overlay/usr/share/try-sigmaos/guest-qol/manifest.json
++++ b/guest/factory-overlay/usr/share/try-omarchy/guest-qol/manifest.json
 @@ -0,0 +1,109 @@
 +[
 +  {
-+    "path": "usr/bin/sigmaos-screensaver",
-+    "asset": "bin_sigmaos-screensaver",
++    "path": "usr/bin/omarchy-screensaver",
++    "asset": "bin_omarchy-screensaver",
 +    "beforeSha256": [
 +      "9ad1b57d322b5ed04112824ef48c98b7f14f1f08a60b583395558afbfd9fb7d2"
 +    ],
@@ -510,8 +510,8 @@ index 0000000..d4c69b7
 +    "mode": 493
 +  },
 +  {
-+    "path": "usr/bin/sigmaos-update-requires-free-space",
-+    "asset": "bin_sigmaos-update-requires-free-space",
++    "path": "usr/bin/omarchy-update-requires-free-space",
++    "asset": "bin_omarchy-update-requires-free-space",
 +    "beforeSha256": [
 +      "50a5ddef021dac5e79f789a53643fa91a6b8d7193b4d27786516d142525eca93"
 +    ],
@@ -519,7 +519,7 @@ index 0000000..d4c69b7
 +    "mode": 493
 +  },
 +  {
-+    "path": "usr/share/sigmaos/install/user/first-run/wifi.sh",
++    "path": "usr/share/omarchy/install/user/first-run/wifi.sh",
 +    "asset": "install_user_first-run_wifi.sh",
 +    "beforeSha256": [
 +      "4cc2621157be1efe6d449d1daa7b28d588e4a8e46127de493da03749af1ae5a7"
@@ -528,8 +528,8 @@ index 0000000..d4c69b7
 +    "mode": 420
 +  },
 +  {
-+    "path": "usr/bin/sigmaos-powerprofiles-list",
-+    "asset": "bin_sigmaos-powerprofiles-list",
++    "path": "usr/bin/omarchy-powerprofiles-list",
++    "asset": "bin_omarchy-powerprofiles-list",
 +    "beforeSha256": [
 +      "3d2e4b3d5ad974aa78c97a653d3fe937bd263063369a57f14918748502d1f609"
 +    ],
@@ -537,8 +537,8 @@ index 0000000..d4c69b7
 +    "mode": 493
 +  },
 +  {
-+    "path": "usr/bin/sigmaos-powerprofiles-set",
-+    "asset": "bin_sigmaos-powerprofiles-set",
++    "path": "usr/bin/omarchy-powerprofiles-set",
++    "asset": "bin_omarchy-powerprofiles-set",
 +    "beforeSha256": [
 +      "4595bb75e4000e2fc01bd3c7f1e578d07aecfa54e9dcd4e2d32d653c35bc66a9"
 +    ],
@@ -546,7 +546,7 @@ index 0000000..d4c69b7
 +    "mode": 493
 +  },
 +  {
-+    "path": "usr/share/sigmaos/shell/plugins/menu/Menu.qml",
++    "path": "usr/share/omarchy/shell/plugins/menu/Menu.qml",
 +    "asset": "shell_plugins_menu_Menu.qml",
 +    "beforeSha256": [
 +      "0154d0ec3855fbb48aa06eaa724a19f3c07c377494d4a3de65daed2d7d9100e3"
@@ -564,7 +564,7 @@ index 0000000..d4c69b7
 +    ]
 +  },
 +  {
-+    "path": "usr/share/sigmaos/shell/plugins/panels/power/Panel.qml",
++    "path": "usr/share/omarchy/shell/plugins/panels/power/Panel.qml",
 +    "asset": "shell_plugins_panels_power_Panel.qml",
 +    "beforeSha256": [
 +      "560e17a5144d3e2ea1e0ad36c2aec563909b535551e1e66e061f5fb25f1d4ec0"
@@ -582,7 +582,7 @@ index 0000000..d4c69b7
 +    ]
 +  },
 +  {
-+    "path": "etc/fonts/conf.d/30-try-sigmaos.conf",
++    "path": "etc/fonts/conf.d/30-try-omarchy.conf",
 +    "asset": "fontconfig",
 +    "beforeSha256": [],
 +    "afterSha256": "2d36e2297db2fec80b97b0c2332fa6b6061091d21246a29bccd3cec3c91aa2c3",
@@ -608,11 +608,11 @@ index 0000000..d4c69b7
 +    "create": false
 +  }
 +]
-diff --git a/guest/factory-overlay/usr/share/try-sigmaos/guest-qol/shell_plugins_menu_Menu.qml b/guest/factory-overlay/usr/share/try-sigmaos/guest-qol/shell_plugins_menu_Menu.qml
+diff --git a/guest/factory-overlay/usr/share/try-omarchy/guest-qol/shell_plugins_menu_Menu.qml b/guest/factory-overlay/usr/share/try-omarchy/guest-qol/shell_plugins_menu_Menu.qml
 new file mode 100644
 index 0000000..026967f
 --- /dev/null
-+++ b/guest/factory-overlay/usr/share/try-sigmaos/guest-qol/shell_plugins_menu_Menu.qml
++++ b/guest/factory-overlay/usr/share/try-omarchy/guest-qol/shell_plugins_menu_Menu.qml
 @@ -0,0 +1,1427 @@
 +import Quickshell
 +import Quickshell.Io
@@ -625,13 +625,13 @@ index 0000000..026967f
 +Item {
 +  id: root
 +
-+  // Injected by sigmaos-shell when this plugin is summoned.
-+  property string sigmaosPath: Quickshell.env("SIGMAOS_PATH")
++  // Injected by omarchy-shell when this plugin is summoned.
++  property string omarchyPath: Quickshell.env("OMARCHY_PATH")
 +  property var shell: null
 +  property var manifest: null
 +
 +  // Plugin lifecycle hooks. The host calls open(payloadJson) after
-+  // `sigmaos-shell shell summon sigmaos.menu ...` and close() when hidden.
++  // `omarchy-shell shell summon omarchy.menu ...` and close() when hidden.
 +  property string pendingInitialMenu: "root"
 +
 +  function open(payloadJson) {
@@ -663,8 +663,8 @@ index 0000000..026967f
 +  // JSONC menu definitions. The shell parses both at startup and merges
 +  // the user file on top of the defaults, so the keybind → IPC → visible
 +  // path doesn't have to shell out to bash + jq on every open.
-+  property string defaultMenuPath: sigmaosPath + "/default/sigmaos/sigmaos-menu.jsonc"
-+  property string userMenuPath: Quickshell.env("HOME") + "/.config/sigmaos/extensions/sigmaos-menu.jsonc"
++  property string defaultMenuPath: omarchyPath + "/default/omarchy/sigmaos-menu.jsonc"
++  property string userMenuPath: Quickshell.env("HOME") + "/.config/omarchy/extensions/sigmaos-menu.jsonc"
 +  property var defaultMenuItems: []
 +  property var userMenuItems: []
 +  property bool opened: false
@@ -884,10 +884,10 @@ index 0000000..026967f
 +  // shell started shows up without restarting it.
 +  readonly property var providers: ({
 +    "fonts": {
-+      script: "current=$(sigmaos-font-current 2>/dev/null); sigmaos-font-list 2>/dev/null | while read -r f; do [[ -z $f ]] && continue; printf '%s\\t%s\\t%s\\n' \"$f\" \"$f\" \"$current\"; done",
++      script: "current=$(omarchy-font-current 2>/dev/null); omarchy-font-list 2>/dev/null | while read -r f; do [[ -z $f ]] && continue; printf '%s\\t%s\\t%s\\n' \"$f\" \"$f\" \"$current\"; done",
 +      icon: "",
 +      volatile: true,
-+      actionFor: function(value) { return "sigmaos-font-set " + Util.shellQuote(value) }
++      actionFor: function(value) { return "omarchy-font-set " + Util.shellQuote(value) }
 +    },
 +    "power-profiles": {
 +      script: "printf 'Managed by Windows\\tdefault\\tdefault\\n'",
@@ -1458,7 +1458,7 @@ index 0000000..026967f
 +  // ----------------------------------------------------------- route surface
 +  //
 +  // The menu is opened through the standard plugin lifecycle:
-+  // `sigmaos-shell shell summon sigmaos.menu '{"menu":"system"}'`.
++  // `omarchy-shell shell summon omarchy.menu '{"menu":"system"}'`.
 +  // Callers may pass a real id (`system`, `setup.power`) or an alias declared
 +  // in JSONC (`power`, `reminder-set`). Unknown strings fall through to the
 +  // id-as-route behavior so misspellings still attempt to open the literal id.
@@ -1470,7 +1470,7 @@ index 0000000..026967f
 +    var id = root.resolveRoute(initialMenu)
 +    var entry = root.items[id]
 +    // If the resolved id is an action (i.e. the user invoked an alias for
-+    // a leaf, e.g. `sigmaos menu summon screenrecord-stop`), run it directly
++    // a leaf, e.g. `omarchy menu summon screenrecord-stop`), run it directly
 +    // instead of opening an action with no children.
 +    if (entry && entry.kind === "action" && entry.action) {
 +      root.cancel()
@@ -1533,7 +1533,7 @@ index 0000000..026967f
 +  }
 +
 +  // The JSONC sources are watched so live edits to the default file (or the
-+  // user extension at ~/.config/sigmaos/extensions/sigmaos-menu.jsonc) take
++  // user extension at ~/.config/omarchy/extensions/sigmaos-menu.jsonc) take
 +  // effect without restarting the shell.
 +  FileView {
 +    id: defaultMenuFile
@@ -2041,11 +2041,11 @@ index 0000000..026967f
 +    }
 +  }
 +}
-diff --git a/guest/factory-overlay/usr/share/try-sigmaos/guest-qol/shell_plugins_menu_Menu.qml_4.0.1 b/guest/factory-overlay/usr/share/try-sigmaos/guest-qol/shell_plugins_menu_Menu.qml_4.0.1
+diff --git a/guest/factory-overlay/usr/share/try-omarchy/guest-qol/shell_plugins_menu_Menu.qml_4.0.1 b/guest/factory-overlay/usr/share/try-omarchy/guest-qol/shell_plugins_menu_Menu.qml_4.0.1
 new file mode 100644
 index 0000000..67db16e
 --- /dev/null
-+++ b/guest/factory-overlay/usr/share/try-sigmaos/guest-qol/shell_plugins_menu_Menu.qml_4.0.1
++++ b/guest/factory-overlay/usr/share/try-omarchy/guest-qol/shell_plugins_menu_Menu.qml_4.0.1
 @@ -0,0 +1,1420 @@
 +import Quickshell
 +import Quickshell.Io
@@ -2058,13 +2058,13 @@ index 0000000..67db16e
 +Item {
 +  id: root
 +
-+  // Injected by sigmaos-shell when this plugin is summoned.
-+  property string sigmaosPath: Quickshell.env("SIGMAOS_PATH")
++  // Injected by omarchy-shell when this plugin is summoned.
++  property string omarchyPath: Quickshell.env("OMARCHY_PATH")
 +  property var shell: null
 +  property var manifest: null
 +
 +  // Plugin lifecycle hooks. The host calls open(payloadJson) after
-+  // `sigmaos-shell shell summon sigmaos.menu ...` and close() when hidden.
++  // `omarchy-shell shell summon omarchy.menu ...` and close() when hidden.
 +  property string pendingInitialMenu: "root"
 +
 +  function open(payloadJson) {
@@ -2096,8 +2096,8 @@ index 0000000..67db16e
 +  // JSONC menu definitions. The shell parses both at startup and merges
 +  // the user file on top of the defaults, so the keybind → IPC → visible
 +  // path doesn't have to shell out to bash + jq on every open.
-+  property string defaultMenuPath: sigmaosPath + "/default/sigmaos/sigmaos-menu.jsonc"
-+  property string userMenuPath: Quickshell.env("HOME") + "/.config/sigmaos/extensions/sigmaos-menu.jsonc"
++  property string defaultMenuPath: omarchyPath + "/default/omarchy/sigmaos-menu.jsonc"
++  property string userMenuPath: Quickshell.env("HOME") + "/.config/omarchy/extensions/sigmaos-menu.jsonc"
 +  property var defaultMenuItems: []
 +  property var userMenuItems: []
 +  property bool opened: false
@@ -2317,10 +2317,10 @@ index 0000000..67db16e
 +  // shell started shows up without restarting it.
 +  readonly property var providers: ({
 +    "fonts": {
-+      script: "current=$(sigmaos-font-current 2>/dev/null); sigmaos-font-list 2>/dev/null | while read -r f; do [[ -z $f ]] && continue; printf '%s\\t%s\\t%s\\n' \"$f\" \"$f\" \"$current\"; done",
++      script: "current=$(omarchy-font-current 2>/dev/null); omarchy-font-list 2>/dev/null | while read -r f; do [[ -z $f ]] && continue; printf '%s\\t%s\\t%s\\n' \"$f\" \"$f\" \"$current\"; done",
 +      icon: "",
 +      volatile: true,
-+      actionFor: function(value) { return "sigmaos-font-set " + Util.shellQuote(value) }
++      actionFor: function(value) { return "omarchy-font-set " + Util.shellQuote(value) }
 +    },
 +    "power-profiles": {
 +      script: "printf 'Managed by Windows\\tdefault\\tdefault\\n'",
@@ -2891,7 +2891,7 @@ index 0000000..67db16e
 +  // ----------------------------------------------------------- route surface
 +  //
 +  // The menu is opened through the standard plugin lifecycle:
-+  // `sigmaos-shell shell summon sigmaos.menu '{"menu":"system"}'`.
++  // `omarchy-shell shell summon omarchy.menu '{"menu":"system"}'`.
 +  // Callers may pass a real id (`system`, `setup.power`) or an alias declared
 +  // in JSONC (`power`, `reminder-set`). Unknown strings fall through to the
 +  // id-as-route behavior so misspellings still attempt to open the literal id.
@@ -2903,7 +2903,7 @@ index 0000000..67db16e
 +    var id = root.resolveRoute(initialMenu)
 +    var entry = root.items[id]
 +    // If the resolved id is an action (i.e. the user invoked an alias for
-+    // a leaf, e.g. `sigmaos menu summon screenrecord-stop`), run it directly
++    // a leaf, e.g. `omarchy menu summon screenrecord-stop`), run it directly
 +    // instead of opening an action with no children.
 +    if (entry && entry.kind === "action" && entry.action) {
 +      root.cancel()
@@ -2966,7 +2966,7 @@ index 0000000..67db16e
 +  }
 +
 +  // The JSONC sources are watched so live edits to the default file (or the
-+  // user extension at ~/.config/sigmaos/extensions/sigmaos-menu.jsonc) take
++  // user extension at ~/.config/omarchy/extensions/sigmaos-menu.jsonc) take
 +  // effect without restarting the shell.
 +  FileView {
 +    id: defaultMenuFile
@@ -3467,11 +3467,11 @@ index 0000000..67db16e
 +    }
 +  }
 +}
-diff --git a/guest/factory-overlay/usr/share/try-sigmaos/guest-qol/shell_plugins_panels_power_Panel.qml b/guest/factory-overlay/usr/share/try-sigmaos/guest-qol/shell_plugins_panels_power_Panel.qml
+diff --git a/guest/factory-overlay/usr/share/try-omarchy/guest-qol/shell_plugins_panels_power_Panel.qml b/guest/factory-overlay/usr/share/try-omarchy/guest-qol/shell_plugins_panels_power_Panel.qml
 new file mode 100644
 index 0000000..d53942c
 --- /dev/null
-+++ b/guest/factory-overlay/usr/share/try-sigmaos/guest-qol/shell_plugins_panels_power_Panel.qml
++++ b/guest/factory-overlay/usr/share/try-omarchy/guest-qol/shell_plugins_panels_power_Panel.qml
 @@ -0,0 +1,539 @@
 +import QtQuick
 +import Quickshell
@@ -3483,8 +3483,8 @@ index 0000000..d53942c
 +
 +Panel {
 +  id: root
-+  moduleName: "sigmaos.power"
-+  ipcTarget: "sigmaos.power"
++  moduleName: "omarchy.power"
++  ipcTarget: "omarchy.power"
 +  // manageIpc: false so this panel can own the single IpcHandler the target
 +  // permits — needed for the togglePercentage method below.
 +  manageIpc: false
@@ -3641,7 +3641,7 @@ index 0000000..d53942c
 +
 +  function setProfile(profile) {
 +    if (managedByWindows || !profile || actionProc.running) return
-+    actionProc.command = ["sigmaos-powerprofiles-set", root.discharging ? "battery" : "ac", profile]
++    actionProc.command = ["omarchy-powerprofiles-set", root.discharging ? "battery" : "ac", profile]
 +    actionProc.running = true
 +  }
 +
@@ -3651,7 +3651,7 @@ index 0000000..d53942c
 +  }
 +
 +  IpcHandler {
-+    target: "sigmaos.power"
++    target: "omarchy.power"
 +
 +    function open() { root.open() }
 +    function close() { root.close() }
@@ -3683,19 +3683,19 @@ index 0000000..d53942c
 +
 +  Process {
 +    id: batteryProc
-+    command: ["sigmaos-battery-status", "--shell"]
++    command: ["omarchy-battery-status", "--shell"]
 +    stdout: StdioCollector { waitForEnd: true; onStreamFinished: root.updateKeyValue(text, "battery") }
 +  }
 +
 +  Process {
 +    id: profilesProc
-+    command: ["sigmaos-powerprofiles-list", "--active-state"]
++    command: ["omarchy-powerprofiles-list", "--active-state"]
 +    stdout: StdioCollector { waitForEnd: true; onStreamFinished: root.updateProfiles(text) }
 +  }
 +
 +  Process {
 +    id: systemProc
-+    command: ["sigmaos-system-stats"]
++    command: ["omarchy-system-stats"]
 +    stdout: StdioCollector { waitForEnd: true; onStreamFinished: root.updateKeyValue(text, "system") }
 +  }
 +
@@ -4012,11 +4012,11 @@ index 0000000..d53942c
 +    font.pixelSize: Style.font.bodySmall
 +  }
 +}
-diff --git a/guest/factory-overlay/usr/share/try-sigmaos/guest-qol/shell_plugins_panels_power_Panel.qml_4.0.1 b/guest/factory-overlay/usr/share/try-sigmaos/guest-qol/shell_plugins_panels_power_Panel.qml_4.0.1
+diff --git a/guest/factory-overlay/usr/share/try-omarchy/guest-qol/shell_plugins_panels_power_Panel.qml_4.0.1 b/guest/factory-overlay/usr/share/try-omarchy/guest-qol/shell_plugins_panels_power_Panel.qml_4.0.1
 new file mode 100644
 index 0000000..48921d5
 --- /dev/null
-+++ b/guest/factory-overlay/usr/share/try-sigmaos/guest-qol/shell_plugins_panels_power_Panel.qml_4.0.1
++++ b/guest/factory-overlay/usr/share/try-omarchy/guest-qol/shell_plugins_panels_power_Panel.qml_4.0.1
 @@ -0,0 +1,534 @@
 +import QtQuick
 +import Quickshell
@@ -4028,8 +4028,8 @@ index 0000000..48921d5
 +
 +Panel {
 +  id: root
-+  moduleName: "sigmaos.power"
-+  ipcTarget: "sigmaos.power"
++  moduleName: "omarchy.power"
++  ipcTarget: "omarchy.power"
 +  // manageIpc: false so this panel can own the single IpcHandler the target
 +  // permits — needed for the togglePercentage method below.
 +  manageIpc: false
@@ -4186,7 +4186,7 @@ index 0000000..48921d5
 +
 +  function setProfile(profile) {
 +    if (managedByWindows || !profile || actionProc.running) return
-+    actionProc.command = ["sigmaos-powerprofiles-set", root.discharging ? "battery" : "ac", profile]
++    actionProc.command = ["omarchy-powerprofiles-set", root.discharging ? "battery" : "ac", profile]
 +    actionProc.running = true
 +  }
 +
@@ -4196,7 +4196,7 @@ index 0000000..48921d5
 +  }
 +
 +  IpcHandler {
-+    target: "sigmaos.power"
++    target: "omarchy.power"
 +
 +    function open() { root.open() }
 +    function close() { root.close() }
@@ -4228,19 +4228,19 @@ index 0000000..48921d5
 +
 +  Process {
 +    id: batteryProc
-+    command: ["sigmaos-battery-status", "--shell"]
++    command: ["omarchy-battery-status", "--shell"]
 +    stdout: StdioCollector { waitForEnd: true; onStreamFinished: root.updateKeyValue(text, "battery") }
 +  }
 +
 +  Process {
 +    id: profilesProc
-+    command: ["sigmaos-powerprofiles-list", "--active-state"]
++    command: ["omarchy-powerprofiles-list", "--active-state"]
 +    stdout: StdioCollector { waitForEnd: true; onStreamFinished: root.updateProfiles(text) }
 +  }
 +
 +  Process {
 +    id: systemProc
-+    command: ["sigmaos-system-stats"]
++    command: ["omarchy-system-stats"]
 +    stdout: StdioCollector { waitForEnd: true; onStreamFinished: root.updateKeyValue(text, "system") }
 +  }
 +
@@ -4556,25 +4556,25 @@ diff --git a/guest/scripts/finalize-rootfs.sh b/guest/scripts/finalize-rootfs.sh
 index 18179df..89e1962 100755
 --- a/guest/scripts/finalize-rootfs.sh
 +++ b/guest/scripts/finalize-rootfs.sh
-@@ -73,6 +73,9 @@ version = subprocess.check_output(["pacman", "-Q", "try-sigmaos-runtime"], text=
+@@ -73,6 +73,9 @@ version = subprocess.check_output(["pacman", "-Q", "try-omarchy-runtime"], text=
  UPDATE_MANIFEST
  
  compat_paths=(
-+  usr/local/bin/sigmaos-native-screensaver-text
-+  usr/local/lib/try-sigmaos/install-guest-qol
-+  usr/share/try-sigmaos/guest-qol
-   usr/local/bin/try-sigmaos-timezone
-   usr/share/applications/try-sigmaos-follow-timezone.desktop
-   etc/systemd/system/try-sigmaos-timezone.service
-@@ -215,7 +218,9 @@ tar -C / -cf /usr/share/try-sigmaos/compat-overlay.tar "${compat_paths[@]}"
- # Revision 44 moves try-sigmaos-export onto the Try SigmaOS importer.
++  usr/local/bin/omarchy-native-screensaver-text
++  usr/local/lib/try-omarchy/install-guest-qol
++  usr/share/try-omarchy/guest-qol
+   usr/local/bin/try-omarchy-timezone
+   usr/share/applications/try-omarchy-follow-timezone.desktop
+   etc/systemd/system/try-omarchy-timezone.service
+@@ -215,7 +218,9 @@ tar -C / -cf /usr/share/try-omarchy/compat-overlay.tar "${compat_paths[@]}"
+ # Revision 44 moves try-omarchy-export onto the Try Omarchy importer.
  # Revision 45 lets DKMS take over the camera and battery modules the launcher
  # delivered, so installing matching headers no longer prints install errors.
 -compat_revision=46
 +# Revision 46 keeps the guest audio transport at unity volume.
 +# Revision 47 brings guest quality-of-life fixes to matching defaults only.
 +compat_revision=47
- printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-sigmaos/compat-version
+ printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-omarchy/compat-version
  
  # Fail the build if DKMS or networking modules were not packaged for this kernel.
 diff --git a/guest/tests/fixtures/guest-qol/4.0.1/shell/plugins/menu/Menu.qml b/guest/tests/fixtures/guest-qol/4.0.1/shell/plugins/menu/Menu.qml
@@ -4594,13 +4594,13 @@ index 0000000..044d4bb
 +Item {
 +  id: root
 +
-+  // Injected by sigmaos-shell when this plugin is summoned.
-+  property string sigmaosPath: Quickshell.env("SIGMAOS_PATH")
++  // Injected by omarchy-shell when this plugin is summoned.
++  property string omarchyPath: Quickshell.env("OMARCHY_PATH")
 +  property var shell: null
 +  property var manifest: null
 +
 +  // Plugin lifecycle hooks. The host calls open(payloadJson) after
-+  // `sigmaos-shell shell summon sigmaos.menu ...` and close() when hidden.
++  // `omarchy-shell shell summon omarchy.menu ...` and close() when hidden.
 +  property string pendingInitialMenu: "root"
 +
 +  function open(payloadJson) {
@@ -4632,8 +4632,8 @@ index 0000000..044d4bb
 +  // JSONC menu definitions. The shell parses both at startup and merges
 +  // the user file on top of the defaults, so the keybind → IPC → visible
 +  // path doesn't have to shell out to bash + jq on every open.
-+  property string defaultMenuPath: sigmaosPath + "/default/sigmaos/sigmaos-menu.jsonc"
-+  property string userMenuPath: Quickshell.env("HOME") + "/.config/sigmaos/extensions/sigmaos-menu.jsonc"
++  property string defaultMenuPath: omarchyPath + "/default/omarchy/sigmaos-menu.jsonc"
++  property string userMenuPath: Quickshell.env("HOME") + "/.config/omarchy/extensions/sigmaos-menu.jsonc"
 +  property var defaultMenuItems: []
 +  property var userMenuItems: []
 +  property bool opened: false
@@ -4853,15 +4853,15 @@ index 0000000..044d4bb
 +  // shell started shows up without restarting it.
 +  readonly property var providers: ({
 +    "fonts": {
-+      script: "current=$(sigmaos-font-current 2>/dev/null); sigmaos-font-list 2>/dev/null | while read -r f; do [[ -z $f ]] && continue; printf '%s\\t%s\\t%s\\n' \"$f\" \"$f\" \"$current\"; done",
++      script: "current=$(omarchy-font-current 2>/dev/null); omarchy-font-list 2>/dev/null | while read -r f; do [[ -z $f ]] && continue; printf '%s\\t%s\\t%s\\n' \"$f\" \"$f\" \"$current\"; done",
 +      icon: "",
 +      volatile: true,
-+      actionFor: function(value) { return "sigmaos-font-set " + Util.shellQuote(value) }
++      actionFor: function(value) { return "omarchy-font-set " + Util.shellQuote(value) }
 +    },
 +    "power-profiles": {
-+      script: "current=$(powerprofilesctl get 2>/dev/null); sigmaos-powerprofiles-list 2>/dev/null | while read -r p; do [[ -z $p ]] && continue; printf '%s\\t%s\\t%s\\n' \"$p\" \"$p\" \"$current\"; done",
++      script: "current=$(powerprofilesctl get 2>/dev/null); omarchy-powerprofiles-list 2>/dev/null | while read -r p; do [[ -z $p ]] && continue; printf '%s\\t%s\\t%s\\n' \"$p\" \"$p\" \"$current\"; done",
 +      icon: "\udb81\udc0b",
-+      actionFor: function(value) { return "sigmaos-powerprofiles-set autodetect " + Util.shellQuote(value) }
++      actionFor: function(value) { return "omarchy-powerprofiles-set autodetect " + Util.shellQuote(value) }
 +    }
 +  })
 +
@@ -5427,7 +5427,7 @@ index 0000000..044d4bb
 +  // ----------------------------------------------------------- route surface
 +  //
 +  // The menu is opened through the standard plugin lifecycle:
-+  // `sigmaos-shell shell summon sigmaos.menu '{"menu":"system"}'`.
++  // `omarchy-shell shell summon omarchy.menu '{"menu":"system"}'`.
 +  // Callers may pass a real id (`system`, `setup.power`) or an alias declared
 +  // in JSONC (`power`, `reminder-set`). Unknown strings fall through to the
 +  // id-as-route behavior so misspellings still attempt to open the literal id.
@@ -5439,7 +5439,7 @@ index 0000000..044d4bb
 +    var id = root.resolveRoute(initialMenu)
 +    var entry = root.items[id]
 +    // If the resolved id is an action (i.e. the user invoked an alias for
-+    // a leaf, e.g. `sigmaos menu summon screenrecord-stop`), run it directly
++    // a leaf, e.g. `omarchy menu summon screenrecord-stop`), run it directly
 +    // instead of opening an action with no children.
 +    if (entry && entry.kind === "action" && entry.action) {
 +      root.cancel()
@@ -5502,7 +5502,7 @@ index 0000000..044d4bb
 +  }
 +
 +  // The JSONC sources are watched so live edits to the default file (or the
-+  // user extension at ~/.config/sigmaos/extensions/sigmaos-menu.jsonc) take
++  // user extension at ~/.config/omarchy/extensions/sigmaos-menu.jsonc) take
 +  // effect without restarting the shell.
 +  FileView {
 +    id: defaultMenuFile
@@ -6019,8 +6019,8 @@ index 0000000..871ee2f
 +
 +Panel {
 +  id: root
-+  moduleName: "sigmaos.power"
-+  ipcTarget: "sigmaos.power"
++  moduleName: "omarchy.power"
++  ipcTarget: "omarchy.power"
 +  // manageIpc: false so this panel can own the single IpcHandler the target
 +  // permits — needed for the togglePercentage method below.
 +  manageIpc: false
@@ -6176,7 +6176,7 @@ index 0000000..871ee2f
 +
 +  function setProfile(profile) {
 +    if (!profile || actionProc.running) return
-+    actionProc.command = ["sigmaos-powerprofiles-set", root.discharging ? "battery" : "ac", profile]
++    actionProc.command = ["omarchy-powerprofiles-set", root.discharging ? "battery" : "ac", profile]
 +    actionProc.running = true
 +  }
 +
@@ -6186,7 +6186,7 @@ index 0000000..871ee2f
 +  }
 +
 +  IpcHandler {
-+    target: "sigmaos.power"
++    target: "omarchy.power"
 +
 +    function open() { root.open() }
 +    function close() { root.close() }
@@ -6218,19 +6218,19 @@ index 0000000..871ee2f
 +
 +  Process {
 +    id: batteryProc
-+    command: ["sigmaos-battery-status", "--shell"]
++    command: ["omarchy-battery-status", "--shell"]
 +    stdout: StdioCollector { waitForEnd: true; onStreamFinished: root.updateKeyValue(text, "battery") }
 +  }
 +
 +  Process {
 +    id: profilesProc
-+    command: ["sigmaos-powerprofiles-list", "--active-state"]
++    command: ["omarchy-powerprofiles-list", "--active-state"]
 +    stdout: StdioCollector { waitForEnd: true; onStreamFinished: root.updateProfiles(text) }
 +  }
 +
 +  Process {
 +    id: systemProc
-+    command: ["sigmaos-system-stats"]
++    command: ["omarchy-system-stats"]
 +    stdout: StdioCollector { waitForEnd: true; onStreamFinished: root.updateKeyValue(text, "system") }
 +  }
 +
@@ -6540,19 +6540,19 @@ index 0000000..871ee2f
 +    font.pixelSize: Style.font.bodySmall
 +  }
 +}
-diff --git a/guest/tests/fixtures/guest-qol/bin/sigmaos-powerprofiles-list b/guest/tests/fixtures/guest-qol/bin/sigmaos-powerprofiles-list
+diff --git a/guest/tests/fixtures/guest-qol/bin/omarchy-powerprofiles-list b/guest/tests/fixtures/guest-qol/bin/omarchy-powerprofiles-list
 new file mode 100644
 index 0000000..a00caa7
 --- /dev/null
-+++ b/guest/tests/fixtures/guest-qol/bin/sigmaos-powerprofiles-list
++++ b/guest/tests/fixtures/guest-qol/bin/omarchy-powerprofiles-list
 @@ -0,0 +1,17 @@
 +#!/bin/bash
 +
-+# sigmaos:summary=Returns a list of all the available power profiles on the system.
-+# sigmaos:args=[--active-state]
++# omarchy:summary=Returns a list of all the available power profiles on the system.
++# omarchy:args=[--active-state]
 +
 +if [[ ${1:-} != "" && ${1:-} != "--active-state" ]]; then
-+  echo "Usage: sigmaos-powerprofiles-list [--active-state]" >&2
++  echo "Usage: omarchy-powerprofiles-list [--active-state]" >&2
 +  exit 1
 +fi
 +
@@ -6563,22 +6563,22 @@ index 0000000..a00caa7
 +    print $0 (with_state ? "\t" active : "")
 +  }' |
 +  tac
-diff --git a/guest/tests/fixtures/guest-qol/bin/sigmaos-powerprofiles-set b/guest/tests/fixtures/guest-qol/bin/sigmaos-powerprofiles-set
+diff --git a/guest/tests/fixtures/guest-qol/bin/omarchy-powerprofiles-set b/guest/tests/fixtures/guest-qol/bin/omarchy-powerprofiles-set
 new file mode 100644
 index 0000000..1135e4d
 --- /dev/null
-+++ b/guest/tests/fixtures/guest-qol/bin/sigmaos-powerprofiles-set
++++ b/guest/tests/fixtures/guest-qol/bin/omarchy-powerprofiles-set
 @@ -0,0 +1,63 @@
 +#!/bin/bash
 +
-+# sigmaos:summary=Set and remember the power profile for AC or battery use
-+# sigmaos:args=[autodetect|ac|battery] [power-saver|balanced|performance]
++# omarchy:summary=Set and remember the power profile for AC or battery use
++# omarchy:args=[autodetect|ac|battery] [power-saver|balanced|performance]
 +
 +action="${1:-autodetect}"
 +requested_profile="${2:-}"
 +
 +usage() {
-+  echo "Usage: sigmaos-powerprofiles-set [autodetect|ac|battery] [power-saver|balanced|performance]" >&2
++  echo "Usage: omarchy-powerprofiles-set [autodetect|ac|battery] [power-saver|balanced|performance]" >&2
 +  exit 1
 +}
 +
@@ -6598,13 +6598,13 @@ index 0000000..1135e4d
 +  *) usage ;;
 +esac
 +
-+mapfile -t profiles < <(sigmaos-powerprofiles-list)
++mapfile -t profiles < <(omarchy-powerprofiles-list)
 +
 +profile_available() {
 +  [[ " ${profiles[*]} " == *" $1 "* ]]
 +}
 +
-+state_dir="${SIGMAOS_POWERPROFILES_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/sigmaos/powerprofiles}"
++state_dir="${OMARCHY_POWERPROFILES_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/powerprofiles}"
 +state_file="$state_dir/$action"
 +
 +if [[ -n $requested_profile ]]; then
@@ -6632,24 +6632,24 @@ index 0000000..1135e4d
 +  mkdir -p "$state_dir"
 +  printf '%s\n' "$requested_profile" >"$state_file"
 +fi
-diff --git a/guest/tests/fixtures/guest-qol/bin/sigmaos-screensaver b/guest/tests/fixtures/guest-qol/bin/sigmaos-screensaver
+diff --git a/guest/tests/fixtures/guest-qol/bin/omarchy-screensaver b/guest/tests/fixtures/guest-qol/bin/omarchy-screensaver
 new file mode 100644
 index 0000000..acd3868
 --- /dev/null
-+++ b/guest/tests/fixtures/guest-qol/bin/sigmaos-screensaver
++++ b/guest/tests/fixtures/guest-qol/bin/omarchy-screensaver
 @@ -0,0 +1,48 @@
 +#!/bin/bash
 +
-+# sigmaos:summary=Run the SigmaOS screensaver using random effects from TTE.
++# omarchy:summary=Run the Omarchy screensaver using random effects from TTE.
 +
 +screensaver_in_focus() {
-+  hyprctl activewindow -j | jq -e '.class == "org.sigmaos.screensaver"' >/dev/null 2>&1
++  hyprctl activewindow -j | jq -e '.class == "org.omarchy.screensaver"' >/dev/null 2>&1
 +}
 +
 +exit_screensaver() {
 +  hyprctl eval 'hl.config({ cursor = { invisible = false } })' &>/dev/null || hyprctl keyword cursor:invisible false &>/dev/null || true
 +  pkill -x ttfx 2>/dev/null
-+  pkill -f '[o]rg.sigmaos.screensaver' 2>/dev/null
++  pkill -f '[o]rg.omarchy.screensaver' 2>/dev/null
 +  exit 0
 +}
 +
@@ -6676,7 +6676,7 @@ index 0000000..acd3868
 +wait_for_terminal_resize
 +
 +while true; do
-+  ttfx -i ~/.config/sigmaos/branding/screensaver.txt \
++  ttfx -i ~/.config/omarchy/branding/screensaver.txt \
 +    --frame-rate 120 --canvas-width 0 --canvas-height 0 --reuse-canvas --anchor-canvas c --anchor-text c\
 +    --random-effect --no-eol --no-restore-cursor &
 +
@@ -6686,25 +6686,25 @@ index 0000000..acd3868
 +    fi
 +  done
 +done
-diff --git a/guest/tests/fixtures/guest-qol/bin/sigmaos-update-requires-free-space b/guest/tests/fixtures/guest-qol/bin/sigmaos-update-requires-free-space
+diff --git a/guest/tests/fixtures/guest-qol/bin/omarchy-update-requires-free-space b/guest/tests/fixtures/guest-qol/bin/omarchy-update-requires-free-space
 new file mode 100644
 index 0000000..07523eb
 --- /dev/null
-+++ b/guest/tests/fixtures/guest-qol/bin/sigmaos-update-requires-free-space
++++ b/guest/tests/fixtures/guest-qol/bin/omarchy-update-requires-free-space
 @@ -0,0 +1,17 @@
 +#!/bin/bash
 +
-+# sigmaos:summary=Check free disk space required for an update
-+# sigmaos:hidden=true
++# omarchy:summary=Check free disk space required for an update
++# omarchy:hidden=true
 +
 +set -e
 +
-+if [[ ${SIGMAOS_UPDATE_FORCE:-0} == "1" ]]; then
++if [[ ${OMARCHY_UPDATE_FORCE:-0} == "1" ]]; then
 +  exit 0
 +elif read -r available_bytes < <(df --output=avail --block-size=1 / 2>/dev/null | tail -n 1) &&
 +  [[ $available_bytes =~ ^[0-9]+$ ]] &&
 +  (( available_bytes < 10 * 1024 * 1024 * 1024 )); then
-+  echo "You need at least 10 GiB free to safely update SigmaOS."
++  echo "You need at least 10 GiB free to safely update Omarchy."
 +  exit 1
 +else
 +  exit 0
@@ -6719,7 +6719,7 @@ index 0000000..1fe0871
 +--ozone-platform-hint=wayland
 +--password-store=gnome-libsecret
 +--enable-features=TouchpadOverscrollHistoryNavigation
-+--load-extension=/usr/share/sigmaos/default/chromium/extensions/copy-url,/usr/share/sigmaos/default/chromium/extensions/yt-dlp,/usr/share/sigmaos/default/chromium/extensions/whatsapp-slim
++--load-extension=/usr/share/omarchy/default/chromium/extensions/copy-url,/usr/share/omarchy/default/chromium/extensions/yt-dlp,/usr/share/omarchy/default/chromium/extensions/whatsapp-slim
 diff --git a/guest/tests/fixtures/guest-qol/install/user/first-run/wifi.sh b/guest/tests/fixtures/guest-qol/install/user/first-run/wifi.sh
 new file mode 100644
 index 0000000..3b2af23
@@ -6727,13 +6727,13 @@ index 0000000..3b2af23
 +++ b/guest/tests/fixtures/guest-qol/install/user/first-run/wifi.sh
 @@ -0,0 +1,30 @@
 +notify_update() {
-+  sigmaos-notification-send -u critical -g  "Update System" "Click to update the system." \
-+    --exec sigmaos-launch-floating-terminal-with-presentation sigmaos-update
++  omarchy-notification-send -u critical -g  "Update System" "Click to update the system." \
++    --exec omarchy-launch-floating-terminal-with-presentation omarchy-update
 +}
 +
 +notify_wifi() {
-+  sigmaos-notification-send -u critical -g 󰖩 "Setup Wi-Fi" "Click to configure the wireless network." \
-+    --exec sigmaos-shell shell toggle sigmaos.network
++  omarchy-notification-send -u critical -g 󰖩 "Setup Wi-Fi" "Click to configure the wireless network." \
++    --exec omarchy-shell shell toggle omarchy.network
 +}
 +
 +announce_network() {
@@ -6773,13 +6773,13 @@ index 0000000..1d62027
 +Item {
 +  id: root
 +
-+  // Injected by sigmaos-shell when this plugin is summoned.
-+  property string sigmaosPath: Quickshell.env("SIGMAOS_PATH")
++  // Injected by omarchy-shell when this plugin is summoned.
++  property string omarchyPath: Quickshell.env("OMARCHY_PATH")
 +  property var shell: null
 +  property var manifest: null
 +
 +  // Plugin lifecycle hooks. The host calls open(payloadJson) after
-+  // `sigmaos-shell shell summon sigmaos.menu ...` and close() when hidden.
++  // `omarchy-shell shell summon omarchy.menu ...` and close() when hidden.
 +  property string pendingInitialMenu: "root"
 +
 +  function open(payloadJson) {
@@ -6811,8 +6811,8 @@ index 0000000..1d62027
 +  // JSONC menu definitions. The shell parses both at startup and merges
 +  // the user file on top of the defaults, so the keybind → IPC → visible
 +  // path doesn't have to shell out to bash + jq on every open.
-+  property string defaultMenuPath: sigmaosPath + "/default/sigmaos/sigmaos-menu.jsonc"
-+  property string userMenuPath: Quickshell.env("HOME") + "/.config/sigmaos/extensions/sigmaos-menu.jsonc"
++  property string defaultMenuPath: omarchyPath + "/default/omarchy/sigmaos-menu.jsonc"
++  property string userMenuPath: Quickshell.env("HOME") + "/.config/omarchy/extensions/sigmaos-menu.jsonc"
 +  property var defaultMenuItems: []
 +  property var userMenuItems: []
 +  property bool opened: false
@@ -7032,15 +7032,15 @@ index 0000000..1d62027
 +  // shell started shows up without restarting it.
 +  readonly property var providers: ({
 +    "fonts": {
-+      script: "current=$(sigmaos-font-current 2>/dev/null); sigmaos-font-list 2>/dev/null | while read -r f; do [[ -z $f ]] && continue; printf '%s\\t%s\\t%s\\n' \"$f\" \"$f\" \"$current\"; done",
++      script: "current=$(omarchy-font-current 2>/dev/null); omarchy-font-list 2>/dev/null | while read -r f; do [[ -z $f ]] && continue; printf '%s\\t%s\\t%s\\n' \"$f\" \"$f\" \"$current\"; done",
 +      icon: "",
 +      volatile: true,
-+      actionFor: function(value) { return "sigmaos-font-set " + Util.shellQuote(value) }
++      actionFor: function(value) { return "omarchy-font-set " + Util.shellQuote(value) }
 +    },
 +    "power-profiles": {
-+      script: "current=$(powerprofilesctl get 2>/dev/null); sigmaos-powerprofiles-list 2>/dev/null | while read -r p; do [[ -z $p ]] && continue; printf '%s\\t%s\\t%s\\n' \"$p\" \"$p\" \"$current\"; done",
++      script: "current=$(powerprofilesctl get 2>/dev/null); omarchy-powerprofiles-list 2>/dev/null | while read -r p; do [[ -z $p ]] && continue; printf '%s\\t%s\\t%s\\n' \"$p\" \"$p\" \"$current\"; done",
 +      icon: "\udb81\udc0b",
-+      actionFor: function(value) { return "sigmaos-powerprofiles-set autodetect " + Util.shellQuote(value) }
++      actionFor: function(value) { return "omarchy-powerprofiles-set autodetect " + Util.shellQuote(value) }
 +    }
 +  })
 +
@@ -7606,7 +7606,7 @@ index 0000000..1d62027
 +  // ----------------------------------------------------------- route surface
 +  //
 +  // The menu is opened through the standard plugin lifecycle:
-+  // `sigmaos-shell shell summon sigmaos.menu '{"menu":"system"}'`.
++  // `omarchy-shell shell summon omarchy.menu '{"menu":"system"}'`.
 +  // Callers may pass a real id (`system`, `setup.power`) or an alias declared
 +  // in JSONC (`power`, `reminder-set`). Unknown strings fall through to the
 +  // id-as-route behavior so misspellings still attempt to open the literal id.
@@ -7618,7 +7618,7 @@ index 0000000..1d62027
 +    var id = root.resolveRoute(initialMenu)
 +    var entry = root.items[id]
 +    // If the resolved id is an action (i.e. the user invoked an alias for
-+    // a leaf, e.g. `sigmaos menu summon screenrecord-stop`), run it directly
++    // a leaf, e.g. `omarchy menu summon screenrecord-stop`), run it directly
 +    // instead of opening an action with no children.
 +    if (entry && entry.kind === "action" && entry.action) {
 +      root.cancel()
@@ -7681,7 +7681,7 @@ index 0000000..1d62027
 +  }
 +
 +  // The JSONC sources are watched so live edits to the default file (or the
-+  // user extension at ~/.config/sigmaos/extensions/sigmaos-menu.jsonc) take
++  // user extension at ~/.config/omarchy/extensions/sigmaos-menu.jsonc) take
 +  // effect without restarting the shell.
 +  FileView {
 +    id: defaultMenuFile
@@ -8205,8 +8205,8 @@ index 0000000..b1c34da
 +
 +Panel {
 +  id: root
-+  moduleName: "sigmaos.power"
-+  ipcTarget: "sigmaos.power"
++  moduleName: "omarchy.power"
++  ipcTarget: "omarchy.power"
 +  // manageIpc: false so this panel can own the single IpcHandler the target
 +  // permits — needed for the togglePercentage method below.
 +  manageIpc: false
@@ -8362,7 +8362,7 @@ index 0000000..b1c34da
 +
 +  function setProfile(profile) {
 +    if (!profile || actionProc.running) return
-+    actionProc.command = ["sigmaos-powerprofiles-set", root.discharging ? "battery" : "ac", profile]
++    actionProc.command = ["omarchy-powerprofiles-set", root.discharging ? "battery" : "ac", profile]
 +    actionProc.running = true
 +  }
 +
@@ -8372,7 +8372,7 @@ index 0000000..b1c34da
 +  }
 +
 +  IpcHandler {
-+    target: "sigmaos.power"
++    target: "omarchy.power"
 +
 +    function open() { root.open() }
 +    function close() { root.close() }
@@ -8404,19 +8404,19 @@ index 0000000..b1c34da
 +
 +  Process {
 +    id: batteryProc
-+    command: ["sigmaos-battery-status", "--shell"]
++    command: ["omarchy-battery-status", "--shell"]
 +    stdout: StdioCollector { waitForEnd: true; onStreamFinished: root.updateKeyValue(text, "battery") }
 +  }
 +
 +  Process {
 +    id: profilesProc
-+    command: ["sigmaos-powerprofiles-list", "--active-state"]
++    command: ["omarchy-powerprofiles-list", "--active-state"]
 +    stdout: StdioCollector { waitForEnd: true; onStreamFinished: root.updateProfiles(text) }
 +  }
 +
 +  Process {
 +    id: systemProc
-+    command: ["sigmaos-system-stats"]
++    command: ["omarchy-system-stats"]
 +    stdout: StdioCollector { waitForEnd: true; onStreamFinished: root.updateKeyValue(text, "system") }
 +  }
 +
@@ -8756,9 +8756,9 @@ index 0000000..0dd74f4
 +
 +GUEST = Path(__file__).resolve().parents[1]
 +OVERLAY = GUEST / "factory-overlay"
-+PAYLOAD = OVERLAY / "usr/share/try-sigmaos/guest-qol"
++PAYLOAD = OVERLAY / "usr/share/try-omarchy/guest-qol"
 +FIXTURES = GUEST / "tests/fixtures/guest-qol"
-+INSTALLER = OVERLAY / "usr/local/lib/try-sigmaos/install-guest-qol"
++INSTALLER = OVERLAY / "usr/local/lib/try-omarchy/install-guest-qol"
 +loader = importlib.machinery.SourceFileLoader("guest_qol", str(INSTALLER))
 +spec = importlib.util.spec_from_loader(loader.name, loader)
 +installer = importlib.util.module_from_spec(spec)
@@ -8776,7 +8776,7 @@ index 0000000..0dd74f4
 +        self.hooks = json.loads((PAYLOAD / "manifest.json").read_text())
 +        for hook in self.hooks:
 +            if hook["path"].startswith("usr/"):
-+                rel = hook["path"].removeprefix("usr/share/sigmaos/").removeprefix("usr/")
++                rel = hook["path"].removeprefix("usr/share/omarchy/").removeprefix("usr/")
 +                target = self.root / hook["path"]
 +                target.parent.mkdir(parents=True, exist_ok=True)
 +                target.write_bytes((FIXTURES / rel).read_bytes())
@@ -8810,7 +8810,7 @@ index 0000000..0dd74f4
 +                           cwd=stage, check=True, capture_output=True)
 +            for target in backport["targets"]:
 +                path = target["path"]
-+                installed = self.root / ("usr/" + path if path.startswith("bin/") else "usr/share/sigmaos/" + path)
++                installed = self.root / ("usr/" + path if path.startswith("bin/") else "usr/share/omarchy/" + path)
 +                self.assertEqual(installed.read_bytes(), (stage / path).read_bytes())
 +                self.assertEqual(hashlib.sha256(installed.read_bytes()).hexdigest(), target["afterSha256"])
 +
@@ -8857,41 +8857,41 @@ index 0000000..0dd74f4
 +
 +    def test_disk_space_message_explains_growth_and_shows_root_usage(self):
 +        self.fake("df", 'if [[ $1 == -h ]]; then echo "guest root usage"; else printf "Avail\\n1\\n"; fi')
-+        result = self.command("sigmaos-update-requires-free-space")
++        result = self.command("omarchy-update-requires-free-space")
 +        self.assertEqual(result.returncode, 1)
-+        for text in ("10 GiB", "inside the SigmaOS disk, not on your PC", "guest root usage",
++        for text in ("10 GiB", "inside the Omarchy disk, not on your PC", "guest root usage",
 +                     "sudo pacman -Scc", "Disk capacity (GiB)", "Settings > General > Storage"):
 +            self.assertIn(text, result.stdout)
 +        self.fake("df", 'printf "Avail\\n10737418240\\n"')
-+        result = self.command("sigmaos-update-requires-free-space")
++        result = self.command("omarchy-update-requires-free-space")
 +        self.assertEqual((result.returncode, result.stdout), (0, ""))
 +
 +    def test_first_run_update_is_normal_and_keeps_update_action(self):
-+        script = (self.root / "usr/share/sigmaos/install/user/first-run/wifi.sh").read_text()
-+        self.fake("sigmaos-notification-send", 'printf "%s\\n" "$@"')
++        script = (self.root / "usr/share/omarchy/install/user/first-run/wifi.sh").read_text()
++        self.fake("omarchy-notification-send", 'printf "%s\\n" "$@"')
 +        result = subprocess.run(["bash", "-c", script.split("notify_wifi()", 1)[0] + "notify_update"],
 +                                env=self.env, text=True, capture_output=True, check=True)
 +        self.assertIn("normal\n", result.stdout)
 +        self.assertNotIn("critical", result.stdout)
-+        self.assertIn("Update packages and finish setup\nTry SigmaOS manages supported Linux packages. Click to update them.\n", result.stdout)
-+        self.assertIn("sigmaos-update", result.stdout)
++        self.assertIn("Update packages and finish setup\nTry Omarchy manages supported Linux packages. Click to update them.\n", result.stdout)
++        self.assertIn("omarchy-update", result.stdout)
 +
 +    def test_power_profiles_are_informational_without_linux_daemon(self):
 +        for name in ("powerprofilesctl", "busctl"):
 +            self.fake(name, 'echo unexpected >&2; exit 99')
-+        self.assertEqual(self.command("sigmaos-powerprofiles-list").stdout, "default\n")
-+        self.assertEqual(self.command("sigmaos-powerprofiles-list", "--active-state").stdout, "default\t1\n")
++        self.assertEqual(self.command("omarchy-powerprofiles-list").stdout, "default\n")
++        self.assertEqual(self.command("omarchy-powerprofiles-list", "--active-state").stdout, "default\t1\n")
 +        for action in ("autodetect", "ac", "battery"):
-+            result = self.command("sigmaos-powerprofiles-set", action)
++            result = self.command("omarchy-powerprofiles-set", action)
 +            self.assertEqual((result.returncode, result.stdout, result.stderr), (0, "", ""))
-+            self.assertEqual(self.command("sigmaos-powerprofiles-set", action, "default").stdout, "Managed by Windows\n")
-+            self.assertNotEqual(self.command("sigmaos-powerprofiles-set", action, "performance").returncode, 0)
-+        self.assertNotEqual(self.command("sigmaos-powerprofiles-list", "--unknown").returncode, 0)
-+        panel = (self.root / "usr/share/sigmaos/shell/plugins/panels/power/Panel.qml").read_text()
++            self.assertEqual(self.command("omarchy-powerprofiles-set", action, "default").stdout, "Managed by Windows\n")
++            self.assertNotEqual(self.command("omarchy-powerprofiles-set", action, "performance").returncode, 0)
++        self.assertNotEqual(self.command("omarchy-powerprofiles-list", "--unknown").returncode, 0)
++        panel = (self.root / "usr/share/omarchy/shell/plugins/panels/power/Panel.qml").read_text()
 +        self.assertIn('"Managed by Windows"', panel)
 +        self.assertIn("enabled: !root.managedByWindows", panel)
 +        self.assertIn("if (managedByWindows ||", panel)
-+        menu = (self.root / "usr/share/sigmaos/shell/plugins/menu/Menu.qml").read_text()
++        menu = (self.root / "usr/share/omarchy/shell/plugins/menu/Menu.qml").read_text()
 +        provider = menu.split('"power-profiles": {', 1)[1].split("\n    }", 1)[0]
 +        script = json.loads(provider.split('script: ', 1)[1].split('\n', 1)[0].rstrip(','))
 +        result = subprocess.run(["bash", "-c", script], env=self.env, text=True, capture_output=True)
@@ -8903,7 +8903,7 @@ index 0000000..0dd74f4
 +        profile = (self.home / ".config/fcitx5/profile").read_text()
 +        self.assertIn("[Groups/0/Items/0]\nName=keyboard-us", profile)
 +        self.assertIn("[Groups/0/Items/1]\nName=chewing", profile)
-+        config = ET.parse(self.root / "etc/fonts/conf.d/30-try-sigmaos.conf")
++        config = ET.parse(self.root / "etc/fonts/conf.d/30-try-omarchy.conf")
 +        matches = config.getroot().findall("match")
 +        self.assertEqual(len(matches), 6)
 +        for match in matches:
@@ -8915,14 +8915,14 @@ index 0000000..0dd74f4
 +        self.assertIn("man-db", build_spec["upstream"]["integrationDepends"])
 +
 +    def test_screensaver_text_fits_live_terminal(self):
-+        helper = OVERLAY / "usr/local/bin/sigmaos-native-screensaver-text"
++        helper = OVERLAY / "usr/local/bin/omarchy-native-screensaver-text"
 +        master, slave = pty.openpty()
 +        self.addCleanup(os.close, master)
 +        self.addCleanup(os.close, slave)
 +        text = self.root / "branding.txt"
 +        for rows, cols, content, expected in [(10, 20, "hello\n", "hello\n"),
-+                (2, 20, "a\nb\nc\n", "SigmaOS\n"), (10, 3, "wide\n", "Oma\n"),
-+                (10, 7, "中文中文\n", "SigmaOS\n"), (10, 20, " \n", "SigmaOS\n"),
++                (2, 20, "a\nb\nc\n", "Omarchy\n"), (10, 3, "wide\n", "Oma\n"),
++                (10, 7, "中文中文\n", "Omarchy\n"), (10, 20, " \n", "Omarchy\n"),
 +                (10, 1, "wide\n", "O\n")]:
 +            fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", rows, cols, 0, 0))
 +            text.write_text(content)
@@ -8932,15 +8932,15 @@ index 0000000..0dd74f4
 +        self.assertEqual(result.stdout, "O\n")
 +
 +    def test_screensaver_tracks_preparation_and_effect_pid(self):
-+        script = (self.bin / "sigmaos-screensaver").read_text()
++        script = (self.bin / "omarchy-screensaver").read_text()
 +        helper = self.root / "text-helper"
-+        helper.write_text('#!/bin/bash\nsleep .1\necho SigmaOS\n')
++        helper.write_text('#!/bin/bash\nsleep .1\necho Omarchy\n')
 +        helper.chmod(0o755)
 +        completed = self.root / "completed"
 +        calls = self.root / "calls"
 +        self.fake("ttfx", f'echo effect >>"{calls}"; cat >/dev/null; sleep .2; touch "{completed}"')
 +        loop = script.split("wait_for_terminal_resize\n\n", 1)[1]
-+        loop = loop.replace("/usr/local/bin/sigmaos-native-screensaver-text", str(helper))
++        loop = loop.replace("/usr/local/bin/omarchy-native-screensaver-text", str(helper))
 +        harness = f'''read() {{ sleep .03; return 1; }}
 +        screensaver_in_focus() {{ [[ ! -e {completed} ]]; }}
 +        exit_screensaver() {{ kill "$effect_pid" 2>/dev/null || true; exit 0; }}
@@ -8955,11 +8955,11 @@ index 0000000..0dd74f4
 +        finalize = (GUEST / "scripts/finalize-rootfs.sh").read_text()
 +        paths = finalize.split("compat_paths=(", 1)[1].split(")", 1)[0]
 +        self.assertIn("compat_revision=47", finalize)
-+        for path in ("usr/local/bin/sigmaos-native-screensaver-text", "usr/local/lib/try-sigmaos/install-guest-qol", "usr/share/try-sigmaos/guest-qol", "usr/local/bin/sigmaos-windows-audio-bridge"):
++        for path in ("usr/local/bin/omarchy-native-screensaver-text", "usr/local/lib/try-omarchy/install-guest-qol", "usr/share/try-omarchy/guest-qol", "usr/local/bin/omarchy-windows-audio-bridge"):
 +            self.assertIn(path, paths)
-+        self.assertNotIn("etc/fonts/conf.d/30-try-sigmaos.conf", paths)
-+        self.assertNotIn("usr/bin/sigmaos-screensaver", paths)
-+        catchup = OVERLAY / "usr/local/lib/try-sigmaos/catch-up"
++        self.assertNotIn("etc/fonts/conf.d/30-try-omarchy.conf", paths)
++        self.assertNotIn("usr/bin/omarchy-screensaver", paths)
++        catchup = OVERLAY / "usr/local/lib/try-omarchy/catch-up"
 +        fake = self.root / "qol-installer"
 +        fake.write_text('#!/bin/bash\necho called >>"' + str(self.root / 'invocations') + '"\n')
 +        fake.chmod(0o755)
@@ -8968,14 +8968,14 @@ index 0000000..0dd74f4
 +        state = self.root / "state"
 +        state.mkdir()
 +        (state / "catch-up-revision").write_text("46\n")
-+        env = dict(self.env, TRY_SIGMAOS_QOL_INSTALLER=str(fake), TRY_SIGMAOS_COMPAT_VERSION=str(version),
-+                   TRY_SIGMAOS_STATE_DIR=str(self.root / "state"), TRY_SIGMAOS_HOMES=str(self.homes))
++        env = dict(self.env, TRY_OMARCHY_QOL_INSTALLER=str(fake), TRY_OMARCHY_COMPAT_VERSION=str(version),
++                   TRY_OMARCHY_STATE_DIR=str(self.root / "state"), TRY_OMARCHY_HOMES=str(self.homes))
 +        for _ in range(2):
 +            subprocess.run([str(catchup)], env=env, check=True, capture_output=True)
 +        self.assertEqual((self.root / "invocations").read_text(), "called\n")
 +
 +    def test_later_revisions_keep_removed_qol_defaults_removed(self):
-+        catchup = OVERLAY / "usr/local/lib/try-sigmaos/catch-up"
++        catchup = OVERLAY / "usr/local/lib/try-omarchy/catch-up"
 +        fake = self.root / "qol-installer"
 +        fake.write_text('#!/bin/bash\necho called >>"' + str(self.root / 'invocations') + '"\n')
 +        fake.chmod(0o755)
@@ -8984,8 +8984,8 @@ index 0000000..0dd74f4
 +        (state / "catch-up-revision").write_text("47\n")
 +        version = self.root / "version"
 +        version.write_text("48:kernel\n")
-+        env = dict(self.env, TRY_SIGMAOS_QOL_INSTALLER=str(fake), TRY_SIGMAOS_COMPAT_VERSION=str(version),
-+                   TRY_SIGMAOS_STATE_DIR=str(state), TRY_SIGMAOS_HOMES=str(self.homes))
++        env = dict(self.env, TRY_OMARCHY_QOL_INSTALLER=str(fake), TRY_OMARCHY_COMPAT_VERSION=str(version),
++                   TRY_OMARCHY_STATE_DIR=str(state), TRY_OMARCHY_HOMES=str(self.homes))
 +        subprocess.run([str(catchup)], env=env, check=True, capture_output=True)
 +        self.assertFalse((self.root / "invocations").exists())
 +
@@ -8994,19 +8994,19 @@ index 0000000..0dd74f4
 +        for hook in self.hooks:
 +            if not hook.get("previousVersions"):
 +                continue
-+            rel = hook["path"].removeprefix("usr/share/sigmaos/")
++            rel = hook["path"].removeprefix("usr/share/omarchy/")
 +            old = (FIXTURES / "4.0.1" / rel).read_bytes()
 +            (self.root / hook["path"]).write_bytes(old)
 +            target = stage / rel
 +            target.parent.mkdir(parents=True, exist_ok=True)
 +            target.write_bytes(old)
 +        subprocess.run(["git", "apply", "--no-index", "--include=shell/*",
-+                        str(GUEST / "patches/sigmaos/windows-power-profile.patch")],
++                        str(GUEST / "patches/omarchy/windows-power-profile.patch")],
 +                       cwd=stage, check=True, capture_output=True)
 +        installer.install(self.root, self.homes, PAYLOAD)
 +        for hook in self.hooks:
 +            if hook.get("previousVersions"):
-+                rel = hook["path"].removeprefix("usr/share/sigmaos/")
++                rel = hook["path"].removeprefix("usr/share/omarchy/")
 +                self.assertEqual((self.root / hook["path"]).read_bytes(), (stage / rel).read_bytes())
 +                inode = (self.root / hook["path"]).stat().st_ino
 +                installer.install(self.root, self.homes, PAYLOAD)
@@ -9030,15 +9030,15 @@ index 02783e5..d884569 100755
          [backport.get("id") for backport in backports]
 -        == ["notification-hover-close", "notification-screen-privacy", "setup-host-timezone", "clock-timezone-refresh"],
 +        == ["notification-hover-close", "notification-screen-privacy", "setup-host-timezone", "clock-timezone-refresh", "screensaver-terminal-fit", "update-free-space-message", "first-run-update-notification", "windows-power-profile"],
-         "SigmaOS backports are explicitly ordered and identified",
+         "Omarchy backports are explicitly ordered and identified",
      )
      for backport in backports:
 @@ -80,7 +80,7 @@ def main() -> None:
          )
          check(
              backport.get("reference", "").startswith(
--                ("https://github.com/basecamp/sigmaos/", "https://github.com/omacom/try-sigmaos/commit/e1a0dbe9820a8f7554ac3b930c2f13e1f41b25a1", "https://doc.qt.io/qt-6/qml-qtqml-date.html#timeZoneUpdated-method")
-+                ("https://github.com/basecamp/sigmaos/", "https://github.com/omacom/try-sigmaos/commit/", "https://doc.qt.io/qt-6/qml-qtqml-date.html#timeZoneUpdated-method")
+-                ("https://github.com/basecamp/omarchy/", "https://github.com/omacom/try-omarchy/commit/e1a0dbe9820a8f7554ac3b930c2f13e1f41b25a1", "https://doc.qt.io/qt-6/qml-qtqml-date.html#timeZoneUpdated-method")
++                ("https://github.com/basecamp/omarchy/", "https://github.com/omacom/try-omarchy/commit/", "https://doc.qt.io/qt-6/qml-qtqml-date.html#timeZoneUpdated-method")
              ),
              f"backport has a review reference: {backport['id']}",
          )
@@ -9067,9 +9067,9 @@ index 02783e5..d884569 100755
      check(
 -        "compat_revision=46" in finalize_rootfs
 +        "compat_revision=47" in finalize_rootfs
-         and "usr/share/dkms/modules_to_force_install/try-sigmaos" in compat_paths
-         and "usr/local/lib/try-sigmaos/try-sigmaos-import.pyz" in compat_paths
-         and "usr/local/bin/try-sigmaos-timezone" in compat_paths
+         and "usr/share/dkms/modules_to_force_install/try-omarchy" in compat_paths
+         and "usr/local/lib/try-omarchy/try-omarchy-import.pyz" in compat_paths
+         and "usr/local/bin/try-omarchy-timezone" in compat_paths
 -- 
 2.56.0
 

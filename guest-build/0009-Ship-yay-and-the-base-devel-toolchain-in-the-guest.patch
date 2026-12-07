@@ -3,10 +3,10 @@ From: Tyler South <tsouth2@gmail.com>
 Date: Wed, 2 Sep 2026 01:02:53 -0400
 Subject: [PATCH 09/10] Ship yay and the base-devel toolchain in the guest
 
-Upstream SigmaOS's AUR entry points (sigmaos-pkg-aur-add, sigmaos-pkg-aur-install,
-sigmaos-update-aur-pkgs) hard-code yay, and the trimmed factory transaction
+Upstream Omarchy's AUR entry points (omarchy-pkg-aur-add, omarchy-pkg-aur-install,
+omarchy-update-aur-pkgs) hard-code yay, and the trimmed factory transaction
 never included it or base-devel, so a stock-looking desktop failed with
-'yay: command not found' and had no 'which' either. Pull yay from the SigmaOS
+'yay: command not found' and had no 'which' either. Pull yay from the Omarchy
 repository the guest already trusts, the same source upstream's own package
 list uses, and add base-devel so AUR builds have their toolchain.
 ---

@@ -1,7 +1,7 @@
 From 02637bf4a84d883d946c21efce7da1f8cdb1d4e2 Mon Sep 17 00:00:00 2001
 From: Tyler South <tsouth2@gmail.com>
 Date: Wed, 2 Sep 2026 20:54:30 -0400
-Subject: [PATCH] Lock SigmaOS's Neovim setup and clang
+Subject: [PATCH] Lock Omarchy's Neovim setup and clang
 
 ---
  guest/packages.lock.json | 5 ++++-
@@ -23,8 +23,8 @@ index b4b9ae1..edbd273 100644
 @@ -459,6 +461,7 @@
      "omacalc": "0.2.2-1",
      "omacut": "0.4.0-1",
-     "sigmaos-keyring": "20251027-1",
-+    "sigmaos-nvim": "2026.8.13-1",
+     "omarchy-keyring": "20251027-1",
++    "omarchy-nvim": "2026.8.13-1",
      "omawrite": "0.5.0-1",
      "onetbb": "2023.1.0-1",
      "oniguruma": "6.9.10-1",

@@ -4,7 +4,7 @@ Date: Sun, 4 Oct 2026 17:49:18 -0400
 Subject: [PATCH] Sync guest volume with the Windows playback endpoint
 
 ---
- .../local/bin/sigmaos-windows-audio-bridge    | 282 ++++++++++++++---
+ .../local/bin/omarchy-windows-audio-bridge    | 282 ++++++++++++++---
  guest/scripts/finalize-rootfs.sh              |   3 +-
  guest/tests/test_battery_details.py           |   2 +-
  guest/tests/test_guest_qol.py                 |   2 +-
@@ -13,10 +13,10 @@ Subject: [PATCH] Sync guest volume with the Windows playback endpoint
  6 files changed, 537 insertions(+), 41 deletions(-)
  create mode 100644 guest/tests/test_windows_volume_sync.py
 
-diff --git a/guest/factory-overlay/usr/local/bin/sigmaos-windows-audio-bridge b/guest/factory-overlay/usr/local/bin/sigmaos-windows-audio-bridge
+diff --git a/guest/factory-overlay/usr/local/bin/omarchy-windows-audio-bridge b/guest/factory-overlay/usr/local/bin/omarchy-windows-audio-bridge
 index 198f7b9..6bbbb86 100755
---- a/guest/factory-overlay/usr/local/bin/sigmaos-windows-audio-bridge
-+++ b/guest/factory-overlay/usr/local/bin/sigmaos-windows-audio-bridge
+--- a/guest/factory-overlay/usr/local/bin/omarchy-windows-audio-bridge
++++ b/guest/factory-overlay/usr/local/bin/omarchy-windows-audio-bridge
 @@ -5,6 +5,7 @@ from __future__ import annotations
  
  import hashlib
@@ -112,7 +112,7 @@ index 198f7b9..6bbbb86 100755
 +                self._load("module-null-sink", f"sink_name={name}",
 +                           "channels=2", "channel_map=front-left,front-right",
 +                           pulse_module_proplist("sink_properties", properties))
-+                feed = f"try_sigmaos_volume_feed_{hashlib.sha256(name.encode()).hexdigest()[:16]}"
++                feed = f"try_omarchy_volume_feed_{hashlib.sha256(name.encode()).hexdigest()[:16]}"
 +                self._load("module-loopback", f"source={name}.monitor", f"sink={transport_sink}",
 +                           "source_dont_move=true", "sink_dont_move=true",
 +                           pulse_module_proplist("source_output_properties", "node.passive=true"),
@@ -276,7 +276,7 @@ index 198f7b9..6bbbb86 100755
 +    def show_osd(value: tuple[float, bool]) -> None:
 +        # Show the existing OSD without invoking another volume adjustment.
 +        try:
-+            subprocess.run(["sigmaos-osd", "-i", "volume-muted" if value[1] or value[0] == 0 else "volume-high",
++            subprocess.run(["omarchy-osd", "-i", "volume-muted" if value[1] or value[0] == 0 else "volume-high",
 +                            "-p", str(round(value[0] * 100))], stdin=subprocess.DEVNULL,
 +                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=1, check=False)
 +        except (OSError, subprocess.TimeoutExpired):
@@ -394,14 +394,14 @@ diff --git a/guest/scripts/finalize-rootfs.sh b/guest/scripts/finalize-rootfs.sh
 index cda101a..7eb0055 100755
 --- a/guest/scripts/finalize-rootfs.sh
 +++ b/guest/scripts/finalize-rootfs.sh
-@@ -224,7 +224,8 @@ tar -C / -cf /usr/share/try-sigmaos/compat-overlay.tar "${compat_paths[@]}"
+@@ -224,7 +224,8 @@ tar -C / -cf /usr/share/try-omarchy/compat-overlay.tar "${compat_paths[@]}"
  # Revision 47 brings guest quality-of-life fixes to matching defaults only.
  # Revision 48 delivers physical battery details and the updated DKMS source.
  # Revision 49 allows Media Player software rendering in CPU mode.
 -compat_revision=49
 +# Revision 50 synchronizes guest volume/mute with the Windows default endpoint.
 +compat_revision=50
- printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-sigmaos/compat-version
+ printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-omarchy/compat-version
  
  # Fail the build if DKMS or networking modules were not packaged for this kernel.
 diff --git a/guest/tests/test_battery_details.py b/guest/tests/test_battery_details.py
@@ -414,8 +414,8 @@ index e52a1e0..7c2a9f5 100644
          finalize = (GUEST / "scripts/finalize-rootfs.sh").read_text()
 -        self.assertIn("compat_revision=49", finalize)
 +        self.assertIn("compat_revision=50", finalize)
-         self.assertIn("usr/src/try-sigmaos-battery-1.1.0", finalize)
-         self.assertIn("usr/local/lib/try-sigmaos/update-battery-dkms", finalize)
+         self.assertIn("usr/src/try-omarchy-battery-1.1.0", finalize)
+         self.assertIn("usr/local/lib/try-omarchy/update-battery-dkms", finalize)
          self.assertIn('PACKAGE_VERSION="1.1.0"', (MODULE_SOURCE.parent / "dkms.conf").read_text())
 diff --git a/guest/tests/test_guest_qol.py b/guest/tests/test_guest_qol.py
 index 2a5acab..9cb119a 100644
@@ -427,9 +427,9 @@ index 2a5acab..9cb119a 100644
          paths = finalize.split("compat_paths=(", 1)[1].split(")", 1)[0]
 -        self.assertIn("compat_revision=49", finalize)
 +        self.assertIn("compat_revision=50", finalize)
-         for path in ("usr/local/bin/sigmaos-native-screensaver-text", "usr/local/lib/try-sigmaos/install-guest-qol", "usr/share/try-sigmaos/guest-qol", "usr/local/bin/sigmaos-windows-audio-bridge"):
+         for path in ("usr/local/bin/omarchy-native-screensaver-text", "usr/local/lib/try-omarchy/install-guest-qol", "usr/share/try-omarchy/guest-qol", "usr/local/bin/omarchy-windows-audio-bridge"):
              self.assertIn(path, paths)
-         self.assertNotIn("etc/fonts/conf.d/30-try-sigmaos.conf", paths)
+         self.assertNotIn("etc/fonts/conf.d/30-try-omarchy.conf", paths)
 diff --git a/guest/tests/test_windows_volume_sync.py b/guest/tests/test_windows_volume_sync.py
 new file mode 100644
 index 0000000..8b79448
@@ -515,9 +515,9 @@ index 0000000..8b79448
 +            self.assertIn("monitor.passthrough=true", " ".join(call))
 +        for call in feeds:
 +            self.assertIn(f"sink={self.pactl.transport_sink}", call)
-+            # SigmaOS's DSP resolver follows a stream whose node.name starts
++            # Omarchy's DSP resolver follows a stream whose node.name starts
 +            # with the sink name. Feeds must NOT make it bypass our controls.
-+            self.assertIn("node.name=try_sigmaos_volume_feed_", " ".join(call))
++            self.assertIn("node.name=try_omarchy_volume_feed_", " ".join(call))
 +        self.assertEqual(self.pactl.volumes, [65536, 65536])
 +        self.assertFalse(self.pactl.transport_muted)
 +        self.assertEqual(self.pactl.routes[self.default], (32768, False))
@@ -718,7 +718,7 @@ index 0000000..8b79448
 +    def test_revision_delivers_bridge_to_existing_disks(self):
 +        finalize = (Path(__file__).resolve().parents[1] / "scripts/finalize-rootfs.sh").read_text()
 +        self.assertIn("compat_revision=50", finalize)
-+        self.assertIn("usr/local/bin/sigmaos-windows-audio-bridge", finalize)
++        self.assertIn("usr/local/bin/omarchy-windows-audio-bridge", finalize)
 +
 +
 +if __name__ == "__main__":
@@ -734,8 +734,8 @@ index b3fb72a..406708c 100755
 -        "compat_revision=49" in finalize_rootfs
 +        "compat_revision=50" in finalize_rootfs
          and "usr/local/bin/mpv" in compat_paths
-         and "usr/share/dkms/modules_to_force_install/try-sigmaos" in compat_paths
-         and "usr/local/lib/try-sigmaos/try-sigmaos-import.pyz" in compat_paths
+         and "usr/share/dkms/modules_to_force_install/try-omarchy" in compat_paths
+         and "usr/local/lib/try-omarchy/try-omarchy-import.pyz" in compat_paths
 -- 
 2.56.0
 

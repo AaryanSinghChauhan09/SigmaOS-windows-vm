@@ -4,9 +4,9 @@ Date: Sun, 4 Oct 2026 23:38:14 -0400
 Subject: [PATCH] Report compositor health to the launcher
 
 ---
- .../usr/local/lib/try-sigmaos/agent           | 14 +++++-
- .../local/lib/try-sigmaos/compositor-health   | 35 +++++++++++++++
- .../usr/local/lib/try-sigmaos/reboot-notify   |  5 ++-
+ .../usr/local/lib/try-omarchy/agent           | 14 +++++-
+ .../local/lib/try-omarchy/compositor-health   | 35 +++++++++++++++
+ .../usr/local/lib/try-omarchy/reboot-notify   |  5 ++-
  guest/scripts/finalize-rootfs.sh              |  4 +-
  guest/tests/test_battery_details.py           |  2 +-
  guest/tests/test_compositor_health.py         | 43 +++++++++++++++++++
@@ -16,21 +16,21 @@ Subject: [PATCH] Report compositor health to the launcher
  guest/tests/test_windows_volume_sync.py       |  2 +-
  guest/tests/verify.py                         |  2 +-
  11 files changed, 103 insertions(+), 10 deletions(-)
- create mode 100755 guest/factory-overlay/usr/local/lib/try-sigmaos/compositor-health
+ create mode 100755 guest/factory-overlay/usr/local/lib/try-omarchy/compositor-health
  create mode 100644 guest/tests/test_compositor_health.py
 
-diff --git a/guest/factory-overlay/usr/local/lib/try-sigmaos/agent b/guest/factory-overlay/usr/local/lib/try-sigmaos/agent
+diff --git a/guest/factory-overlay/usr/local/lib/try-omarchy/agent b/guest/factory-overlay/usr/local/lib/try-omarchy/agent
 index 3d897fa..127e893 100755
---- a/guest/factory-overlay/usr/local/lib/try-sigmaos/agent
-+++ b/guest/factory-overlay/usr/local/lib/try-sigmaos/agent
-@@ -11,7 +11,8 @@ host=${TRY_SIGMAOS_AGENT_HOST:-10.0.2.2}
- port=${TRY_SIGMAOS_AGENT_PORT:-4451}
- set_time=${TRY_SIGMAOS_SET_TIME:-date -s}
- fill_dir=${TRY_SIGMAOS_FILL_DIR:-/var/tmp}
+--- a/guest/factory-overlay/usr/local/lib/try-omarchy/agent
++++ b/guest/factory-overlay/usr/local/lib/try-omarchy/agent
+@@ -11,7 +11,8 @@ host=${TRY_OMARCHY_AGENT_HOST:-10.0.2.2}
+ port=${TRY_OMARCHY_AGENT_PORT:-4451}
+ set_time=${TRY_OMARCHY_SET_TIME:-date -s}
+ fill_dir=${TRY_OMARCHY_FILL_DIR:-/var/tmp}
 -version=4
 +version=5
-+health_probe=${TRY_SIGMAOS_HEALTH_PROBE:-/usr/local/lib/try-sigmaos/compositor-health}
- app_sync=${TRY_SIGMAOS_APP_SYNC:-/usr/local/lib/try-sigmaos/approved-apps-sync}
++health_probe=${TRY_OMARCHY_HEALTH_PROBE:-/usr/local/lib/try-omarchy/compositor-health}
+ app_sync=${TRY_OMARCHY_APP_SYNC:-/usr/local/lib/try-omarchy/approved-apps-sync}
  max_drift=2
  # Space left free while zero-filling, so running programs keep working.
 @@ -105,9 +106,20 @@ fi
@@ -51,14 +51,14 @@ index 3d897fa..127e893 100755
    done
 +  kill "$health_pid" 2>/dev/null || true
 +  wait "$health_pid" 2>/dev/null || true
-   /usr/local/lib/try-sigmaos/battery-apply --offline || true
+   /usr/local/lib/try-omarchy/battery-apply --offline || true
    exec 3>&-
    sleep 5
-diff --git a/guest/factory-overlay/usr/local/lib/try-sigmaos/compositor-health b/guest/factory-overlay/usr/local/lib/try-sigmaos/compositor-health
+diff --git a/guest/factory-overlay/usr/local/lib/try-omarchy/compositor-health b/guest/factory-overlay/usr/local/lib/try-omarchy/compositor-health
 new file mode 100755
 index 0000000..e38adfc
 --- /dev/null
-+++ b/guest/factory-overlay/usr/local/lib/try-sigmaos/compositor-health
++++ b/guest/factory-overlay/usr/local/lib/try-omarchy/compositor-health
 @@ -0,0 +1,35 @@
 +#!/usr/bin/env python3
 +"""Report compositor IPC health, never claiming that pixels were presented."""
@@ -95,10 +95,10 @@ index 0000000..e38adfc
 +
 +if __name__ == "__main__":
 +    print("compositor " + probe())
-diff --git a/guest/factory-overlay/usr/local/lib/try-sigmaos/reboot-notify b/guest/factory-overlay/usr/local/lib/try-sigmaos/reboot-notify
+diff --git a/guest/factory-overlay/usr/local/lib/try-omarchy/reboot-notify b/guest/factory-overlay/usr/local/lib/try-omarchy/reboot-notify
 index 3a206e9..9f0962f 100755
---- a/guest/factory-overlay/usr/local/lib/try-sigmaos/reboot-notify
-+++ b/guest/factory-overlay/usr/local/lib/try-sigmaos/reboot-notify
+--- a/guest/factory-overlay/usr/local/lib/try-omarchy/reboot-notify
++++ b/guest/factory-overlay/usr/local/lib/try-omarchy/reboot-notify
 @@ -3,6 +3,7 @@
  # guest is REBOOTING (not powering off), tell the host shell on the lifecycle
  # port so it relaunches QEMU - a QEMU wedged during guest reset under stock
@@ -114,21 +114,21 @@ index 0e08610..aebeca9 100755
 --- a/guest/scripts/finalize-rootfs.sh
 +++ b/guest/scripts/finalize-rootfs.sh
 @@ -172,6 +172,7 @@ compat_paths=(
-   usr/local/bin/try-sigmaos-export
-   usr/local/lib/try-sigmaos/try-sigmaos-import.pyz
-   usr/local/lib/try-sigmaos/agent
-+  usr/local/lib/try-sigmaos/compositor-health
-   usr/local/lib/try-sigmaos/update-battery-dkms
-   usr/local/lib/try-sigmaos/battery-apply
-   usr/local/lib/try-sigmaos/apply-host-locale
-@@ -233,7 +234,8 @@ tar -C / -cf /usr/share/try-sigmaos/compat-overlay.tar "${compat_paths[@]}"
+   usr/local/bin/try-omarchy-export
+   usr/local/lib/try-omarchy/try-omarchy-import.pyz
+   usr/local/lib/try-omarchy/agent
++  usr/local/lib/try-omarchy/compositor-health
+   usr/local/lib/try-omarchy/update-battery-dkms
+   usr/local/lib/try-omarchy/battery-apply
+   usr/local/lib/try-omarchy/apply-host-locale
+@@ -233,7 +234,8 @@ tar -C / -cf /usr/share/try-omarchy/compat-overlay.tar "${compat_paths[@]}"
  # Revision 50 synchronizes guest volume/mute with the Windows default endpoint.
  # Revision 51 delivers the VM night-light shader and guarded defaults.
  # Revision 52 repairs popup privacy using the private authentication state.
 -compat_revision=52
 +# Revision 53 delivers bounded compositor health probes through the agent.
 +compat_revision=53
- printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-sigmaos/compat-version
+ printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-omarchy/compat-version
  
  # Fail the build if DKMS or networking modules were not packaged for this kernel.
 diff --git a/guest/tests/test_battery_details.py b/guest/tests/test_battery_details.py
@@ -141,8 +141,8 @@ index 64887d3..b4beb68 100644
          finalize = (GUEST / "scripts/finalize-rootfs.sh").read_text()
 -        self.assertIn("compat_revision=52", finalize)
 +        self.assertIn("compat_revision=53", finalize)
-         self.assertIn("usr/src/try-sigmaos-battery-1.1.0", finalize)
-         self.assertIn("usr/local/lib/try-sigmaos/update-battery-dkms", finalize)
+         self.assertIn("usr/src/try-omarchy-battery-1.1.0", finalize)
+         self.assertIn("usr/local/lib/try-omarchy/update-battery-dkms", finalize)
          self.assertIn('PACKAGE_VERSION="1.1.0"', (MODULE_SOURCE.parent / "dkms.conf").read_text())
 diff --git a/guest/tests/test_compositor_health.py b/guest/tests/test_compositor_health.py
 new file mode 100644
@@ -160,7 +160,7 @@ index 0000000..3c1411a
 +from unittest.mock import patch
 +
 +GUEST = Path(__file__).resolve().parents[1]
-+HELPER = GUEST / 'factory-overlay/usr/local/lib/try-sigmaos/compositor-health'
++HELPER = GUEST / 'factory-overlay/usr/local/lib/try-omarchy/compositor-health'
 +health = importlib.machinery.SourceFileLoader('compositor_health', str(HELPER)).load_module()
 +
 +class CompositorHealthTests(unittest.TestCase):
@@ -188,7 +188,7 @@ index 0000000..3c1411a
 +        finalizer = (GUEST / 'scripts/finalize-rootfs.sh').read_text()
 +        self.assertIn('compat_revision=53', finalizer)
 +        for name in ['agent', 'compositor-health']:
-+            self.assertIn('  usr/local/lib/try-sigmaos/' + name, finalizer)
++            self.assertIn('  usr/local/lib/try-omarchy/' + name, finalizer)
 +        self.assertTrue(HELPER.stat().st_mode & 0o111)
 +        agent = (HELPER.parent / 'agent').read_text()
 +        self.assertIn('health_pid=$!', agent)
@@ -203,16 +203,16 @@ index b9f55a4..f6bbe85 100644
          paths = finalize.split("compat_paths=(", 1)[1].split(")", 1)[0]
 -        self.assertIn("compat_revision=52", finalize)
 +        self.assertIn("compat_revision=53", finalize)
-         for path in ("usr/local/bin/sigmaos-native-screensaver-text", "usr/local/lib/try-sigmaos/install-guest-qol", "usr/share/try-sigmaos/guest-qol", "usr/local/bin/sigmaos-windows-audio-bridge"):
+         for path in ("usr/local/bin/omarchy-native-screensaver-text", "usr/local/lib/try-omarchy/install-guest-qol", "usr/share/try-omarchy/guest-qol", "usr/local/bin/omarchy-windows-audio-bridge"):
              self.assertIn(path, paths)
-         self.assertNotIn("etc/fonts/conf.d/30-try-sigmaos.conf", paths)
+         self.assertNotIn("etc/fonts/conf.d/30-try-omarchy.conf", paths)
 diff --git a/guest/tests/test_native_nightlight.py b/guest/tests/test_native_nightlight.py
 index 8d46f3f..f9fd719 100644
 --- a/guest/tests/test_native_nightlight.py
 +++ b/guest/tests/test_native_nightlight.py
 @@ -214,5 +214,5 @@ class PersistentNightlightTests(unittest.TestCase):
-         catch_up = (self.overlay / 'usr/local/lib/try-sigmaos/catch-up').read_text()
-         for path in ['usr/local/bin/sigmaos-native-nightlight', 'usr/local/share/try-sigmaos/nightlight.frag', 'usr/local/lib/try-sigmaos/install-nightlight', 'usr/share/try-sigmaos/nightlight']:
+         catch_up = (self.overlay / 'usr/local/lib/try-omarchy/catch-up').read_text()
+         for path in ['usr/local/bin/omarchy-native-nightlight', 'usr/local/share/try-omarchy/nightlight.frag', 'usr/local/lib/try-omarchy/install-nightlight', 'usr/share/try-omarchy/nightlight']:
              self.assertIn(path, finalizer)
 -        self.assertIn('compat_revision=52', finalizer)
 +        self.assertIn('compat_revision=53', finalizer)
@@ -224,11 +224,11 @@ index 8722dc9..a167e07 100644
 @@ -116,7 +116,7 @@ for (const state of [null, {screensaverStateKnown:false}, {screensaverStateKnown
      def test_compatibility_overlay_and_catch_up_revision(self):
          finalizer = (GUEST / 'scripts/finalize-rootfs.sh').read_text()
-         catch_up = (GUEST / 'factory-overlay/usr/local/lib/try-sigmaos/catch-up').read_text()
+         catch_up = (GUEST / 'factory-overlay/usr/local/lib/try-omarchy/catch-up').read_text()
 -        self.assertIn('compat_revision=52', finalizer)
 +        self.assertIn('compat_revision=53', finalizer)
-         self.assertIn('usr/share/try-sigmaos/notifications', finalizer)
-         self.assertIn('usr/local/lib/try-sigmaos/install-notifications', finalizer)
+         self.assertIn('usr/share/try-omarchy/notifications', finalizer)
+         self.assertIn('usr/local/lib/try-omarchy/install-notifications', finalizer)
          self.assertIn('previous_revision < 52', catch_up)
 diff --git a/guest/tests/test_windows_volume_sync.py b/guest/tests/test_windows_volume_sync.py
 index 73f6769..6358861 100644
@@ -240,7 +240,7 @@ index 73f6769..6358861 100644
          finalize = (Path(__file__).resolve().parents[1] / "scripts/finalize-rootfs.sh").read_text()
 -        self.assertIn("compat_revision=52", finalize)
 +        self.assertIn("compat_revision=53", finalize)
-         self.assertIn("usr/local/bin/sigmaos-windows-audio-bridge", finalize)
+         self.assertIn("usr/local/bin/omarchy-windows-audio-bridge", finalize)
  
  
 diff --git a/guest/tests/verify.py b/guest/tests/verify.py
@@ -254,8 +254,8 @@ index e3d4145..7893229 100755
 -        "compat_revision=52" in finalize_rootfs
 +        "compat_revision=53" in finalize_rootfs
          and "usr/local/bin/mpv" in compat_paths
-         and "usr/share/dkms/modules_to_force_install/try-sigmaos" in compat_paths
-         and "usr/local/lib/try-sigmaos/try-sigmaos-import.pyz" in compat_paths
+         and "usr/share/dkms/modules_to_force_install/try-omarchy" in compat_paths
+         and "usr/local/lib/try-omarchy/try-omarchy-import.pyz" in compat_paths
 -- 
 2.43.0
 

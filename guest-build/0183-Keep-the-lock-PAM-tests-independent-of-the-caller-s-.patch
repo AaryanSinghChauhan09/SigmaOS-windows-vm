@@ -21,7 +21,7 @@ index cd3376c..8635ea4 100644
 +        # modes /etc and /etc/pam.d have instead of inheriting it.
 +        for directory in (self.root / 'etc', self.parent):
 +            directory.chmod(0o755)
-         self.target = self.parent / 'sigmaos-lock-password'
+         self.target = self.parent / 'omarchy-lock-password'
  
      def test_missing_profile_installed_completely_and_idempotently(self):
 @@ -50,8 +55,10 @@ class LockPamTests(unittest.TestCase):

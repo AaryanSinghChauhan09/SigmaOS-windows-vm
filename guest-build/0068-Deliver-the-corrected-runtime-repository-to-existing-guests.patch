@@ -1,5 +1,5 @@
 From 82a9dbff9fed29f9ef17f9fef048a690a032a83f Mon Sep 17 00:00:00 2001
-From: Try SigmaOS <test@localhost>
+From: Try Omarchy <test@localhost>
 Date: Mon, 14 Sep 2026 18:26:48 -0400
 Subject: [PATCH] Deliver the corrected runtime repository to existing guests
 
@@ -19,7 +19,7 @@ index 1a1e4cd..18feef4 100755
  # applied to persistent disks created by an earlier launcher release.
 -compat_revision=20
 +compat_revision=21
- printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-sigmaos/compat-version
+ printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-omarchy/compat-version
  
  # Never let the container host's hardware autodetection remove the virtual
 diff --git a/guest/tests/verify.py b/guest/tests/verify.py
@@ -32,9 +32,9 @@ index cd7fbc0..4a0003b 100755
      check(
 -        "compat_revision=20" in finalize_rootfs
 +        "compat_revision=21" in finalize_rootfs
-         and "usr/local/lib/try-sigmaos/catch-up" in finalize_rootfs
-         and "usr/share/try-sigmaos/skel-fragments/hypr-monitors-qemu.append.lua" in finalize_rootfs
-         and "etc/systemd/user/sigmaos-fcitx5.service.d/10-try-sigmaos.conf" in finalize_rootfs
+         and "usr/local/lib/try-omarchy/catch-up" in finalize_rootfs
+         and "usr/share/try-omarchy/skel-fragments/hypr-monitors-qemu.append.lua" in finalize_rootfs
+         and "etc/systemd/user/omarchy-fcitx5.service.d/10-try-omarchy.conf" in finalize_rootfs
 -- 
 2.55.0
 

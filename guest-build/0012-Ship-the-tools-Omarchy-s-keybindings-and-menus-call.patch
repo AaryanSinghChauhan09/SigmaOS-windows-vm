@@ -1,7 +1,7 @@
 From 4ff058d48aa37b3921620b5eba57769c5c946463 Mon Sep 17 00:00:00 2001
 From: Tyler South <tsouth2@gmail.com>
 Date: Wed, 2 Sep 2026 13:39:49 -0400
-Subject: [PATCH 12/13] Ship the tools SigmaOS's keybindings and menus call
+Subject: [PATCH 12/13] Ship the tools Omarchy's keybindings and menus call
 
 Screen recording (ALT+PRINT, issue #28) failed because gpu-screen-recorder
 was never in the trimmed transaction, and the same trim left the screenshot
@@ -48,7 +48,7 @@ index fce0715..741b3b5 100644
  noto-fonts-emoji
 +omacalc
 +omacut
- sigmaos-keyring
+ omarchy-keyring
 +omawrite
  pacman-contrib
  pipewire

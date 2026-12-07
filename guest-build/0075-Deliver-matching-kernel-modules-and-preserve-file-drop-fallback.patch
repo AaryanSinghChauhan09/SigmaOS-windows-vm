@@ -1,39 +1,39 @@
 From af8f60e2e833fc7c74183fec8e13b27a50283b52 Mon Sep 17 00:00:00 2001
-From: Try SigmaOS <actions@users.noreply.github.com>
+From: Try Omarchy <actions@users.noreply.github.com>
 Date: Sat, 19 Sep 2026 13:54:54 -0400
 Subject: [PATCH] Deliver matching kernel modules and preserve file-drop
  fallback
 
 ---
- .../etc/initcpio/hooks/trysigmaos_compat      | 20 ++--
- .../etc/initcpio/install/trysigmaos_compat    | 17 ++++
- .../sigmaos-windows-camera-bridge.service     |  1 -
- .../sigmaos-windows-camera-bridge.service     |  1 +
- ...mera.rules => 70-try-sigmaos-camera.rules} |  4 +-
- .../sigmaos-windows-camera-bridge.service     |  4 +-
+ .../etc/initcpio/hooks/tryomarchy_compat      | 20 ++--
+ .../etc/initcpio/install/tryomarchy_compat    | 17 ++++
+ .../omarchy-windows-camera-bridge.service     |  1 -
+ .../omarchy-windows-camera-bridge.service     |  1 +
+ ...mera.rules => 70-try-omarchy-camera.rules} |  4 +-
+ .../omarchy-windows-camera-bridge.service     |  4 +-
  .../usr/local/bin/file-transfer               |  5 +-
  .../usr/local/bin/file-transfer-window        | 28 +++---
- .../usr/local/bin/try-sigmaos-drop            | 56 ++++++++++--
+ .../usr/local/bin/try-omarchy-drop            | 56 ++++++++++--
  guest/scripts/finalize-rootfs.sh              | 13 ++-
  guest/tests/test_camera_bridge.py             |  9 +-
  guest/tests/test_file_drop_target.py          | 24 +++++
  guest/tests/test_kernel_module_delivery.py    | 91 +++++++++++++++++++
  guest/tests/verify.py                         |  6 +-
  14 files changed, 239 insertions(+), 40 deletions(-)
- delete mode 120000 guest/factory-overlay/etc/systemd/user/default.target.wants/sigmaos-windows-camera-bridge.service
- create mode 120000 guest/factory-overlay/etc/systemd/user/graphical-session.target.wants/sigmaos-windows-camera-bridge.service
- rename guest/factory-overlay/etc/udev/rules.d/{94-try-sigmaos-camera.rules => 70-try-sigmaos-camera.rules} (57%)
+ delete mode 120000 guest/factory-overlay/etc/systemd/user/default.target.wants/omarchy-windows-camera-bridge.service
+ create mode 120000 guest/factory-overlay/etc/systemd/user/graphical-session.target.wants/omarchy-windows-camera-bridge.service
+ rename guest/factory-overlay/etc/udev/rules.d/{94-try-omarchy-camera.rules => 70-try-omarchy-camera.rules} (57%)
  create mode 100644 guest/tests/test_kernel_module_delivery.py
 
-diff --git a/guest/factory-overlay/etc/initcpio/hooks/trysigmaos_compat b/guest/factory-overlay/etc/initcpio/hooks/trysigmaos_compat
+diff --git a/guest/factory-overlay/etc/initcpio/hooks/tryomarchy_compat b/guest/factory-overlay/etc/initcpio/hooks/tryomarchy_compat
 index 9ba0de3..6ce51a3 100755
---- a/guest/factory-overlay/etc/initcpio/hooks/trysigmaos_compat
-+++ b/guest/factory-overlay/etc/initcpio/hooks/trysigmaos_compat
+--- a/guest/factory-overlay/etc/initcpio/hooks/tryomarchy_compat
++++ b/guest/factory-overlay/etc/initcpio/hooks/tryomarchy_compat
 @@ -5,9 +5,10 @@ run_latehook() {
-     marker="$root/usr/share/try-sigmaos/compat-version"
-     version=$(cat /trysigmaos-compat-version 2>/dev/null) || return 0
+     marker="$root/usr/share/try-omarchy/compat-version"
+     version=$(cat /tryomarchy-compat-version 2>/dev/null) || return 0
      kernel=$(uname -r)
-+    modules_marker="$root/usr/lib/modules/$kernel/.trysigmaos-complete"
++    modules_marker="$root/usr/lib/modules/$kernel/.tryomarchy-complete"
      [ -d "$root" ] || return 0
      if [ "$(cat "$marker" 2>/dev/null)" = "$version" ] &&
 -       [ -f "$root/usr/lib/modules/$kernel/modules.dep.bin" ]; then
@@ -44,23 +44,23 @@ index 9ba0de3..6ce51a3 100755
 @@ -20,16 +21,21 @@ run_latehook() {
      # cannot express deletion, so remove the obsolete early-start link after
      # its replacement has been extracted successfully.
-     rm -f "$root/etc/systemd/user/default.target.wants/try-sigmaos-share-link.service"
+     rm -f "$root/etc/systemd/user/default.target.wants/try-omarchy-share-link.service"
 -    # The launcher boots the release's external kernel. Persistent disks can
 -    # still contain an older linux package, so carry this initramfs's matching
 -    # module tree across before switch_root. A failed copy is retried next boot.
 -    if [ ! -f "$root/usr/lib/modules/$kernel/modules.dep.bin" ]; then
 +    # Replace the camera's old broken link and grant the active desktop access
 +    # before systemd's seat-late udev rule applies ACLs.
-+    rm -f "$root/etc/systemd/user/default.target.wants/sigmaos-windows-camera-bridge.service"
-+    rm -f "$root/etc/udev/rules.d/94-try-sigmaos-camera.rules"
++    rm -f "$root/etc/systemd/user/default.target.wants/omarchy-windows-camera-bridge.service"
++    rm -f "$root/etc/udev/rules.d/94-try-omarchy-camera.rules"
 +    # Merge the complete matching tree, including into an older partial tree.
 +    # Preserve existing files on failure and leave the completion marker stale,
 +    # so an interrupted or disk-full extraction is retried on the next boot.
 +    if [ "$(cat "$modules_marker" 2>/dev/null)" != "$version" ]; then
          if ! mkdir -p "$root/usr/lib/modules" ||
 -           ! cp -a "/usr/lib/modules/$kernel" "$root/usr/lib/modules/"; then
-+           ! tar -xf /trysigmaos-kernel-modules.tar -C "$root/usr/lib/modules"; then
-             echo "ERROR: Try SigmaOS could not install modules for $kernel" >&2
++           ! tar -xf /tryomarchy-kernel-modules.tar -C "$root/usr/lib/modules"; then
+             echo "ERROR: Try Omarchy could not install modules for $kernel" >&2
 -            rm -rf "$root/usr/lib/modules/$kernel"
              return 1
          fi
@@ -69,14 +69,14 @@ index 9ba0de3..6ce51a3 100755
      fi
      mkdir -p "$(dirname "$marker")"
      printf '%s\n' "$version" >"$marker"
-diff --git a/guest/factory-overlay/etc/initcpio/install/trysigmaos_compat b/guest/factory-overlay/etc/initcpio/install/trysigmaos_compat
+diff --git a/guest/factory-overlay/etc/initcpio/install/tryomarchy_compat b/guest/factory-overlay/etc/initcpio/install/tryomarchy_compat
 index 45414b3..71cd997 100755
---- a/guest/factory-overlay/etc/initcpio/install/trysigmaos_compat
-+++ b/guest/factory-overlay/etc/initcpio/install/trysigmaos_compat
+--- a/guest/factory-overlay/etc/initcpio/install/tryomarchy_compat
++++ b/guest/factory-overlay/etc/initcpio/install/tryomarchy_compat
 @@ -3,6 +3,23 @@
  build() {
-     add_file /usr/share/try-sigmaos/compat-overlay.tar /trysigmaos-compat-overlay.tar
-     add_file /usr/share/try-sigmaos/compat-version /trysigmaos-compat-version
+     add_file /usr/share/try-omarchy/compat-overlay.tar /tryomarchy-compat-overlay.tar
+     add_file /usr/share/try-omarchy/compat-version /tryomarchy-compat-version
 +    # The external kernel needs its complete module tree after switch_root,
 +    # including TUN and the DKMS camera module, not just early-boot drivers.
 +    # Keep build headers out of the initramfs and avoid a duplicate archive in
@@ -89,7 +89,7 @@ index 45414b3..71cd997 100755
 +        rm -f "$modules_archive"
 +        return 1
 +    fi
-+    add_file "$modules_archive" /trysigmaos-kernel-modules.tar || {
++    add_file "$modules_archive" /tryomarchy-kernel-modules.tar || {
 +        rm -f "$modules_archive"
 +        return 1
 +    }
@@ -97,46 +97,46 @@ index 45414b3..71cd997 100755
      add_runscript
  }
  
-diff --git a/guest/factory-overlay/etc/systemd/user/default.target.wants/sigmaos-windows-camera-bridge.service b/guest/factory-overlay/etc/systemd/user/default.target.wants/sigmaos-windows-camera-bridge.service
+diff --git a/guest/factory-overlay/etc/systemd/user/default.target.wants/omarchy-windows-camera-bridge.service b/guest/factory-overlay/etc/systemd/user/default.target.wants/omarchy-windows-camera-bridge.service
 deleted file mode 120000
 index 381859b..0000000
---- a/guest/factory-overlay/etc/systemd/user/default.target.wants/sigmaos-windows-camera-bridge.service
+--- a/guest/factory-overlay/etc/systemd/user/default.target.wants/omarchy-windows-camera-bridge.service
 +++ /dev/null
 @@ -1 +0,0 @@
--../sigmaos-windows-camera-bridge.service
+-../omarchy-windows-camera-bridge.service
 \ No newline at end of file
-diff --git a/guest/factory-overlay/etc/systemd/user/graphical-session.target.wants/sigmaos-windows-camera-bridge.service b/guest/factory-overlay/etc/systemd/user/graphical-session.target.wants/sigmaos-windows-camera-bridge.service
+diff --git a/guest/factory-overlay/etc/systemd/user/graphical-session.target.wants/omarchy-windows-camera-bridge.service b/guest/factory-overlay/etc/systemd/user/graphical-session.target.wants/omarchy-windows-camera-bridge.service
 new file mode 120000
 index 0000000..46a2905
 --- /dev/null
-+++ b/guest/factory-overlay/etc/systemd/user/graphical-session.target.wants/sigmaos-windows-camera-bridge.service
++++ b/guest/factory-overlay/etc/systemd/user/graphical-session.target.wants/omarchy-windows-camera-bridge.service
 @@ -0,0 +1 @@
-+/usr/lib/systemd/user/sigmaos-windows-camera-bridge.service
++/usr/lib/systemd/user/omarchy-windows-camera-bridge.service
 \ No newline at end of file
-diff --git a/guest/factory-overlay/etc/udev/rules.d/94-try-sigmaos-camera.rules b/guest/factory-overlay/etc/udev/rules.d/70-try-sigmaos-camera.rules
+diff --git a/guest/factory-overlay/etc/udev/rules.d/94-try-omarchy-camera.rules b/guest/factory-overlay/etc/udev/rules.d/70-try-omarchy-camera.rules
 similarity index 57%
-rename from guest/factory-overlay/etc/udev/rules.d/94-try-sigmaos-camera.rules
-rename to guest/factory-overlay/etc/udev/rules.d/70-try-sigmaos-camera.rules
+rename from guest/factory-overlay/etc/udev/rules.d/94-try-omarchy-camera.rules
+rename to guest/factory-overlay/etc/udev/rules.d/70-try-omarchy-camera.rules
 index 151209a..c2a0dfb 100644
---- a/guest/factory-overlay/etc/udev/rules.d/94-try-sigmaos-camera.rules
-+++ b/guest/factory-overlay/etc/udev/rules.d/70-try-sigmaos-camera.rules
+--- a/guest/factory-overlay/etc/udev/rules.d/94-try-omarchy-camera.rules
++++ b/guest/factory-overlay/etc/udev/rules.d/70-try-omarchy-camera.rules
 @@ -1,2 +1,2 @@
--SUBSYSTEM=="virtio-ports", ATTR{name}=="dev.trysigmaos.camera", GROUP="video", MODE="0660"
+-SUBSYSTEM=="virtio-ports", ATTR{name}=="dev.tryomarchy.camera", GROUP="video", MODE="0660"
 -KERNEL=="video42", SUBSYSTEM=="video4linux", GROUP="video", MODE="0660"
-+SUBSYSTEM=="virtio-ports", ATTR{name}=="dev.trysigmaos.camera", GROUP="video", MODE="0660", TAG+="uaccess", TAG+="seat"
++SUBSYSTEM=="virtio-ports", ATTR{name}=="dev.tryomarchy.camera", GROUP="video", MODE="0660", TAG+="uaccess", TAG+="seat"
 +KERNEL=="video42", SUBSYSTEM=="video4linux", GROUP="video", MODE="0660", TAG+="uaccess", TAG+="seat"
-diff --git a/guest/factory-overlay/usr/lib/systemd/user/sigmaos-windows-camera-bridge.service b/guest/factory-overlay/usr/lib/systemd/user/sigmaos-windows-camera-bridge.service
+diff --git a/guest/factory-overlay/usr/lib/systemd/user/omarchy-windows-camera-bridge.service b/guest/factory-overlay/usr/lib/systemd/user/omarchy-windows-camera-bridge.service
 index a17f18e..3660d11 100644
---- a/guest/factory-overlay/usr/lib/systemd/user/sigmaos-windows-camera-bridge.service
-+++ b/guest/factory-overlay/usr/lib/systemd/user/sigmaos-windows-camera-bridge.service
+--- a/guest/factory-overlay/usr/lib/systemd/user/omarchy-windows-camera-bridge.service
++++ b/guest/factory-overlay/usr/lib/systemd/user/omarchy-windows-camera-bridge.service
 @@ -1,5 +1,7 @@
  [Unit]
- Description=Expose the Windows camera to SigmaOS over the virtio camera port
+ Description=Expose the Windows camera to Omarchy over the virtio camera port
 +PartOf=graphical-session.target
 +After=graphical-session-pre.target
  
  [Service]
- ExecStart=/usr/local/bin/sigmaos-windows-camera-bridge
+ ExecStart=/usr/local/bin/omarchy-windows-camera-bridge
 @@ -7,4 +9,4 @@ Restart=always
  RestartSec=1
  
@@ -260,10 +260,10 @@ index cc069eb..5f85550 100755
              ticket.unlink(missing_ok=True)
          self.pending.clear()
          self.window = None
-diff --git a/guest/factory-overlay/usr/local/bin/try-sigmaos-drop b/guest/factory-overlay/usr/local/bin/try-sigmaos-drop
+diff --git a/guest/factory-overlay/usr/local/bin/try-omarchy-drop b/guest/factory-overlay/usr/local/bin/try-omarchy-drop
 index 9dbc3e7..e0e6a3c 100755
---- a/guest/factory-overlay/usr/local/bin/try-sigmaos-drop
-+++ b/guest/factory-overlay/usr/local/bin/try-sigmaos-drop
+--- a/guest/factory-overlay/usr/local/bin/try-omarchy-drop
++++ b/guest/factory-overlay/usr/local/bin/try-omarchy-drop
 @@ -4,7 +4,8 @@
  The Windows launcher transfers the files first, then asks the guest (through
  the agent) to deliver them here. Direct drops only work when the window under
@@ -295,13 +295,13 @@ index 9dbc3e7..e0e6a3c 100755
 +def deliver(x: int, y: int, paths: list[str], run=subprocess.run, target=None) -> int:
      for path in paths:
          if not Path(path).is_absolute():
-             print("try-sigmaos-drop: paths must be absolute", file=sys.stderr)
+             print("try-omarchy-drop: paths must be absolute", file=sys.stderr)
              return 2
 -    target = candidate(clients(), x, y)
 +    if target is None:
 +        target = candidate(clients(), x, y)
      if target is None:
-         print("try-sigmaos-drop: no application window under the drop point", file=sys.stderr)
+         print("try-omarchy-drop: no application window under the drop point", file=sys.stderr)
          return 1
 @@ -79,10 +94,20 @@ def deliver(x: int, y: int, paths: list[str], run=subprocess.run) -> int:
  
@@ -330,7 +330,7 @@ index 9dbc3e7..e0e6a3c 100755
  def main(argv: list[str]) -> int:
 @@ -102,7 +127,22 @@ def main(argv: list[str]) -> int:
          ):
-             print("try-sigmaos-drop: invalid request", file=sys.stderr)
+             print("try-omarchy-drop: invalid request", file=sys.stderr)
              return 2
 -        return deliver(request["x"], request["y"], request["paths"])
 +        try:
@@ -350,23 +350,23 @@ index 9dbc3e7..e0e6a3c 100755
 +        except (OSError, subprocess.SubprocessError, ValueError, TypeError, KeyError):
 +            return 1
      if len(argv) < 4:
-         print("usage: try-sigmaos-drop X Y FILE... | --json '{\"x\":..,\"y\":..,\"paths\":[..]}'", file=sys.stderr)
+         print("usage: try-omarchy-drop X Y FILE... | --json '{\"x\":..,\"y\":..,\"paths\":[..]}'", file=sys.stderr)
          return 2
 diff --git a/guest/scripts/finalize-rootfs.sh b/guest/scripts/finalize-rootfs.sh
 index af3440b..227bd2f 100755
 --- a/guest/scripts/finalize-rootfs.sh
 +++ b/guest/scripts/finalize-rootfs.sh
 @@ -98,8 +98,8 @@ compat_paths=(
-   etc/systemd/system/sysinit.target.wants/try-sigmaos-pacman-lock.service
-   usr/local/bin/sigmaos-windows-camera-bridge
-   usr/lib/systemd/user/sigmaos-windows-camera-bridge.service
--  etc/systemd/user/default.target.wants/sigmaos-windows-camera-bridge.service
--  etc/udev/rules.d/94-try-sigmaos-camera.rules
-+  etc/systemd/user/graphical-session.target.wants/sigmaos-windows-camera-bridge.service
-+  etc/udev/rules.d/70-try-sigmaos-camera.rules
-   etc/modules-load.d/90-try-sigmaos-camera.conf
-   etc/modprobe.d/90-try-sigmaos-camera.conf
-   usr/local/bin/try-sigmaos-drop
+   etc/systemd/system/sysinit.target.wants/try-omarchy-pacman-lock.service
+   usr/local/bin/omarchy-windows-camera-bridge
+   usr/lib/systemd/user/omarchy-windows-camera-bridge.service
+-  etc/systemd/user/default.target.wants/omarchy-windows-camera-bridge.service
+-  etc/udev/rules.d/94-try-omarchy-camera.rules
++  etc/systemd/user/graphical-session.target.wants/omarchy-windows-camera-bridge.service
++  etc/udev/rules.d/70-try-omarchy-camera.rules
+   etc/modules-load.d/90-try-omarchy-camera.conf
+   etc/modprobe.d/90-try-omarchy-camera.conf
+   usr/local/bin/try-omarchy-drop
 @@ -150,9 +150,16 @@ kernel_release=$(find /usr/lib/modules -mindepth 1 -maxdepth 1 -type d -printf '
  # bridge and its v4l2loopback wiring. Revision 25 carries the direct
  # file-drop helper. Revision 26 delivers dropped files straight into the
@@ -375,7 +375,7 @@ index af3440b..227bd2f 100755
 +# Revision 27 delivers the complete matching kernel modules and preserves
 +# the transfer fallback when a direct paste cannot be confirmed.
 +compat_revision=27
- printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-sigmaos/compat-version
+ printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-omarchy/compat-version
  
 +# Fail the build if DKMS or networking modules were not packaged for this kernel.
 +modinfo -k "$kernel_release" tun >/dev/null
@@ -394,22 +394,22 @@ index 29e29a3..39a2587 100644
  
  class WindowsCameraBridgeTests(unittest.TestCase):
 +    def test_camera_service_is_enabled_at_the_installed_unit(self):
-+        link = OVERLAY / "etc/systemd/user/graphical-session.target.wants/sigmaos-windows-camera-bridge.service"
-+        self.assertEqual(str(link.readlink()), "/usr/lib/systemd/user/sigmaos-windows-camera-bridge.service")
++        link = OVERLAY / "etc/systemd/user/graphical-session.target.wants/omarchy-windows-camera-bridge.service"
++        self.assertEqual(str(link.readlink()), "/usr/lib/systemd/user/omarchy-windows-camera-bridge.service")
 +        self.assertTrue((OVERLAY / str(link.readlink()).lstrip('/')).is_file())
-+        rules = (OVERLAY / 'etc/udev/rules.d/70-try-sigmaos-camera.rules').read_text()
++        rules = (OVERLAY / 'etc/udev/rules.d/70-try-omarchy-camera.rules').read_text()
 +        self.assertEqual(rules.count('TAG+="uaccess"'), 2)
 +
      def message(self, kind: int, payload: bytes, sequence: int = 0) -> bytes:
          return bridge.HEADER.pack(
              bridge.MAGIC,
 @@ -138,7 +145,7 @@ class WindowsCameraBridgeTests(unittest.TestCase):
-             (OVERLAY / "etc/modules-load.d/90-try-sigmaos-camera.conf").read_text().strip(),
+             (OVERLAY / "etc/modules-load.d/90-try-omarchy-camera.conf").read_text().strip(),
              "v4l2loopback",
          )
--        rules = (OVERLAY / "etc/udev/rules.d/94-try-sigmaos-camera.rules").read_text()
-+        rules = (OVERLAY / "etc/udev/rules.d/70-try-sigmaos-camera.rules").read_text()
-         self.assertIn('ATTR{name}=="dev.trysigmaos.camera"', rules)
+-        rules = (OVERLAY / "etc/udev/rules.d/94-try-omarchy-camera.rules").read_text()
++        rules = (OVERLAY / "etc/udev/rules.d/70-try-omarchy-camera.rules").read_text()
+         self.assertIn('ATTR{name}=="dev.tryomarchy.camera"', rules)
          self.assertIn('KERNEL=="video42"', rules)
          self.assertTrue(
 diff --git a/guest/tests/test_file_drop_target.py b/guest/tests/test_file_drop_target.py
@@ -486,7 +486,7 @@ index 0000000..1c5e34d
 +        (self.modules / 'keep-user-file').write_text('retained')
 +        self.version = '27:test-kernel'
 +        (self.root / 'version').write_text(self.version + '\n')
-+        self.archive('overlay.tar', {'usr/share/try-sigmaos/new-helper': 'helper'})
++        self.archive('overlay.tar', {'usr/share/try-omarchy/new-helper': 'helper'})
 +        self.archive('modules.tar', {
 +            self.kernel + '/modules.dep.bin': 'complete metadata',
 +            self.kernel + '/modules.order': 'order',
@@ -495,9 +495,9 @@ index 0000000..1c5e34d
 +            self.kernel + '/kernel/drivers/net/tun.ko': 'tun',
 +            self.kernel + '/updates/dkms/v4l2loopback.ko': 'camera',
 +        })
-+        script = (HOOKS / 'hooks/trysigmaos_compat').read_text()
++        script = (HOOKS / 'hooks/tryomarchy_compat').read_text()
 +        script = script.replace('root=/new_root', 'root=' + str(self.guest))
-+        for before, after in [('trysigmaos-compat-version', 'version'), ('trysigmaos-compat-overlay.tar', 'overlay.tar'), ('trysigmaos-kernel-modules.tar', 'modules.tar')]:
++        for before, after in [('tryomarchy-compat-version', 'version'), ('tryomarchy-compat-overlay.tar', 'overlay.tar'), ('tryomarchy-kernel-modules.tar', 'modules.tar')]:
 +            script = script.replace('/' + before, str(self.root / after))
 +        script = script.replace('kernel=$(uname -r)', 'kernel=' + self.kernel)
 +        self.script = script
@@ -519,7 +519,7 @@ index 0000000..1c5e34d
 +        self.assertEqual((self.modules / 'kernel/drivers/net/tun.ko').read_text(), 'tun')
 +        self.assertEqual((self.modules / 'updates/dkms/v4l2loopback.ko').read_text(), 'camera')
 +        self.assertEqual((self.modules / 'keep-user-file').read_text(), 'retained')
-+        self.assertEqual((self.modules / '.trysigmaos-complete').read_text().strip(), self.version)
++        self.assertEqual((self.modules / '.tryomarchy-complete').read_text().strip(), self.version)
 +        (self.root / 'modules.tar').unlink()
 +        self.assertEqual(self.run_hook().returncode, 0)
 +
@@ -529,8 +529,8 @@ index 0000000..1c5e34d
 +command tar "$@"
 +}'''
 +        self.assertNotEqual(self.run_hook(prefix).returncode, 0)
-+        self.assertFalse((self.modules / '.trysigmaos-complete').exists())
-+        self.assertFalse((self.guest / 'usr/share/try-sigmaos/compat-version').exists())
++        self.assertFalse((self.modules / '.tryomarchy-complete').exists())
++        self.assertFalse((self.guest / 'usr/share/try-omarchy/compat-version').exists())
 +        self.assertEqual((self.modules / 'keep-user-file').read_text(), 'retained')
 +        self.assertEqual(self.run_hook().returncode, 0)
 +
@@ -540,10 +540,10 @@ index 0000000..1c5e34d
 +            file = source / self.kernel / name
 +            file.parent.mkdir(parents=True, exist_ok=True)
 +            file.write_text(name)
-+        install = (HOOKS / 'install/trysigmaos_compat').read_text().replace('/usr/lib/modules', str(source))
++        install = (HOOKS / 'install/tryomarchy_compat').read_text().replace('/usr/lib/modules', str(source))
 +        output = self.root / 'captured.tar'
 +        prefix = 'KERNELVERSION=test-kernel\nadd_runscript() { :; }\n'
-+        prefix += 'add_file() { if [[ $2 == /trysigmaos-kernel-modules.tar ]]; then cp "$1" ' + str(output) + '; fi; }\n'
++        prefix += 'add_file() { if [[ $2 == /tryomarchy-kernel-modules.tar ]]; then cp "$1" ' + str(output) + '; fi; }\n'
 +        result = subprocess.run(['bash', '-c', prefix + install + '\nbuild'], text=True, capture_output=True)
 +        self.assertEqual(result.returncode, 0, result.stderr)
 +        with tarfile.open(output) as archive:
@@ -561,8 +561,8 @@ index 2a6a8bd..23749e2 100755
      check(
 -        "compat_revision=26" in finalize_rootfs
 +        "compat_revision=27" in finalize_rootfs
-         and "usr/local/lib/try-sigmaos/catch-up" in compat_paths
-         and "usr/share/try-sigmaos/skel-fragments/hypr-monitors-qemu.append.lua" in compat_paths
+         and "usr/local/lib/try-omarchy/catch-up" in compat_paths
+         and "usr/share/try-omarchy/skel-fragments/hypr-monitors-qemu.append.lua" in compat_paths
          and "etc/skel/.config/nvim/lua/plugins/theme.lua" in compat_paths
 @@ -335,8 +335,8 @@ def main() -> None:
      )
@@ -570,11 +570,11 @@ index 2a6a8bd..23749e2 100755
          'kernel=$(uname -r)' in read(compat_hook)
 -        and 'modules.dep.bin" ]; then' in read(compat_hook)
 -        and 'cp -a "/usr/lib/modules/$kernel" "$root/usr/lib/modules/"' in read(compat_hook),
-+        and '.trysigmaos-complete' in read(compat_hook)
-+        and 'tar -xf /trysigmaos-kernel-modules.tar' in read(compat_hook),
++        and '.tryomarchy-complete' in read(compat_hook)
++        and 'tar -xf /tryomarchy-kernel-modules.tar' in read(compat_hook),
          "persistent older disks receive modules matching the external release kernel",
      )
-     update_notice = read(GUEST / "factory-overlay/usr/local/lib/try-sigmaos/show-factory-update-notice")
+     update_notice = read(GUEST / "factory-overlay/usr/local/lib/try-omarchy/show-factory-update-notice")
 -- 
 2.55.0
 

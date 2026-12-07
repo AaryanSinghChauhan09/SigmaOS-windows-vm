@@ -24,19 +24,19 @@ which gets a drop-in reading that file after the probe unit. Everything else
 (xdg-terminal-exec, the screensaver, typing ghostty, the unit's own
 ExecStart) runs a bare ghostty, so /usr/local/bin/ghostty links to a wrapper
 that applies the file and execs /usr/bin/ghostty. A pacman hook keeps the link
-only while Ghostty is installed, so SigmaOS still sees it as missing until it
+only while Ghostty is installed, so Omarchy still sees it as missing until it
 is, and catch-up sets it at every boot for disks that installed Ghostty before
 the hook. None of it is a file the package owns.
 
 Compatibility revision 74 delivers it to existing disks.
 ---
- .../hooks/try-sigmaos-ghostty-gl.hook         |  11 +
- .../10-try-sigmaos-gl.conf                    |   9 +
- .../user/try-sigmaos-ghostty-gl.service       |   9 +
- .../usr/local/lib/try-sigmaos/catch-up        |  15 +-
- .../usr/local/lib/try-sigmaos/ghostty         |  22 ++
- .../usr/local/lib/try-sigmaos/ghostty-gl      | 102 ++++++
- .../local/lib/try-sigmaos/ghostty-gl-probe    |  76 ++++
+ .../hooks/try-omarchy-ghostty-gl.hook         |  11 +
+ .../10-try-omarchy-gl.conf                    |   9 +
+ .../user/try-omarchy-ghostty-gl.service       |   9 +
+ .../usr/local/lib/try-omarchy/catch-up        |  15 +-
+ .../usr/local/lib/try-omarchy/ghostty         |  22 ++
+ .../usr/local/lib/try-omarchy/ghostty-gl      | 102 ++++++
+ .../local/lib/try-omarchy/ghostty-gl-probe    |  76 ++++
  guest/scripts/finalize-rootfs.sh              |  10 +-
  .../app-com.mitchellh.ghostty.service         |  14 +
  .../com.mitchellh.ghostty.desktop             |  26 ++
@@ -59,22 +59,22 @@ Compatibility revision 74 delivers it to existing disks.
  guest/tests/test_windows_volume_sync.py       |   2 +-
  guest/tests/verify.py                         |  10 +-
  28 files changed, 658 insertions(+), 25 deletions(-)
- create mode 100644 guest/factory-overlay/etc/pacman.d/hooks/try-sigmaos-ghostty-gl.hook
- create mode 100644 guest/factory-overlay/etc/systemd/user/app-com.mitchellh.ghostty.service.d/10-try-sigmaos-gl.conf
- create mode 100644 guest/factory-overlay/usr/lib/systemd/user/try-sigmaos-ghostty-gl.service
- create mode 100755 guest/factory-overlay/usr/local/lib/try-sigmaos/ghostty
- create mode 100755 guest/factory-overlay/usr/local/lib/try-sigmaos/ghostty-gl
- create mode 100755 guest/factory-overlay/usr/local/lib/try-sigmaos/ghostty-gl-probe
+ create mode 100644 guest/factory-overlay/etc/pacman.d/hooks/try-omarchy-ghostty-gl.hook
+ create mode 100644 guest/factory-overlay/etc/systemd/user/app-com.mitchellh.ghostty.service.d/10-try-omarchy-gl.conf
+ create mode 100644 guest/factory-overlay/usr/lib/systemd/user/try-omarchy-ghostty-gl.service
+ create mode 100755 guest/factory-overlay/usr/local/lib/try-omarchy/ghostty
+ create mode 100755 guest/factory-overlay/usr/local/lib/try-omarchy/ghostty-gl
+ create mode 100755 guest/factory-overlay/usr/local/lib/try-omarchy/ghostty-gl-probe
  create mode 100644 guest/tests/fixtures/ghostty-1.4.0-1/app-com.mitchellh.ghostty.service
  create mode 100644 guest/tests/fixtures/ghostty-1.4.0-1/com.mitchellh.ghostty.desktop
  create mode 100644 guest/tests/fixtures/ghostty-1.4.0-1/dbus-com.mitchellh.ghostty.service
  create mode 100644 guest/tests/test_ghostty_gl.py
 
-diff --git a/guest/factory-overlay/etc/pacman.d/hooks/try-sigmaos-ghostty-gl.hook b/guest/factory-overlay/etc/pacman.d/hooks/try-sigmaos-ghostty-gl.hook
+diff --git a/guest/factory-overlay/etc/pacman.d/hooks/try-omarchy-ghostty-gl.hook b/guest/factory-overlay/etc/pacman.d/hooks/try-omarchy-ghostty-gl.hook
 new file mode 100644
 index 0000000..1c5a4ae
 --- /dev/null
-+++ b/guest/factory-overlay/etc/pacman.d/hooks/try-sigmaos-ghostty-gl.hook
++++ b/guest/factory-overlay/etc/pacman.d/hooks/try-omarchy-ghostty-gl.hook
 @@ -0,0 +1,11 @@
 +[Trigger]
 +Operation = Install
@@ -86,27 +86,27 @@ index 0000000..1c5a4ae
 +[Action]
 +Description = Link Ghostty to its OpenGL check
 +When = PostTransaction
-+Exec = /usr/local/lib/try-sigmaos/ghostty-gl link
-diff --git a/guest/factory-overlay/etc/systemd/user/app-com.mitchellh.ghostty.service.d/10-try-sigmaos-gl.conf b/guest/factory-overlay/etc/systemd/user/app-com.mitchellh.ghostty.service.d/10-try-sigmaos-gl.conf
++Exec = /usr/local/lib/try-omarchy/ghostty-gl link
+diff --git a/guest/factory-overlay/etc/systemd/user/app-com.mitchellh.ghostty.service.d/10-try-omarchy-gl.conf b/guest/factory-overlay/etc/systemd/user/app-com.mitchellh.ghostty.service.d/10-try-omarchy-gl.conf
 new file mode 100644
 index 0000000..1362a96
 --- /dev/null
-+++ b/guest/factory-overlay/etc/systemd/user/app-com.mitchellh.ghostty.service.d/10-try-sigmaos-gl.conf
++++ b/guest/factory-overlay/etc/systemd/user/app-com.mitchellh.ghostty.service.d/10-try-omarchy-gl.conf
 @@ -0,0 +1,9 @@
 +# Launchers start Ghostty by D-Bus activation of this service. On hosts whose
 +# renderer offers only OpenGL 4.2 core, give it the 4.3 override it needs; the
 +# file holds only comments everywhere else. Harmless while Ghostty is absent.
 +[Unit]
-+Wants=try-sigmaos-ghostty-gl.service
-+After=try-sigmaos-ghostty-gl.service
++Wants=try-omarchy-ghostty-gl.service
++After=try-omarchy-ghostty-gl.service
 +
 +[Service]
-+EnvironmentFile=-%t/try-sigmaos/ghostty-gl.env
-diff --git a/guest/factory-overlay/usr/lib/systemd/user/try-sigmaos-ghostty-gl.service b/guest/factory-overlay/usr/lib/systemd/user/try-sigmaos-ghostty-gl.service
++EnvironmentFile=-%t/try-omarchy/ghostty-gl.env
+diff --git a/guest/factory-overlay/usr/lib/systemd/user/try-omarchy-ghostty-gl.service b/guest/factory-overlay/usr/lib/systemd/user/try-omarchy-ghostty-gl.service
 new file mode 100644
 index 0000000..d74cc94
 --- /dev/null
-+++ b/guest/factory-overlay/usr/lib/systemd/user/try-sigmaos-ghostty-gl.service
++++ b/guest/factory-overlay/usr/lib/systemd/user/try-omarchy-ghostty-gl.service
 @@ -0,0 +1,9 @@
 +[Unit]
 +Description=Check whether Ghostty needs the OpenGL 4.3 override
@@ -116,14 +116,14 @@ index 0000000..d74cc94
 +# start tries again. Ghostty starts either way, without the override.
 +[Service]
 +Type=oneshot
-+ExecStart=-/usr/local/lib/try-sigmaos/ghostty-gl env
-diff --git a/guest/factory-overlay/usr/local/lib/try-sigmaos/catch-up b/guest/factory-overlay/usr/local/lib/try-sigmaos/catch-up
++ExecStart=-/usr/local/lib/try-omarchy/ghostty-gl env
+diff --git a/guest/factory-overlay/usr/local/lib/try-omarchy/catch-up b/guest/factory-overlay/usr/local/lib/try-omarchy/catch-up
 index e0fc27b..76314a9 100755
---- a/guest/factory-overlay/usr/local/lib/try-sigmaos/catch-up
-+++ b/guest/factory-overlay/usr/local/lib/try-sigmaos/catch-up
+--- a/guest/factory-overlay/usr/local/lib/try-omarchy/catch-up
++++ b/guest/factory-overlay/usr/local/lib/try-omarchy/catch-up
 @@ -18,8 +18,10 @@
  #   - put back the local repository, kernel hold and Arch mirrors on a disk
- #     that a refused sigmaos refresh pacman left on SigmaOS's mirrors, and
+ #     that a refused omarchy refresh pacman left on Omarchy's mirrors, and
  #     patch that command, at every boot
 -# Runs before the display manager. Apart from the pacman layer, each step runs
 -# once per integration revision.
@@ -133,7 +133,7 @@ index e0fc27b..76314a9 100755
 +# link, each step runs once per integration revision.
  set -euo pipefail
  
- revision_file=${TRY_SIGMAOS_COMPAT_VERSION:-/usr/share/try-sigmaos/compat-version}
+ revision_file=${TRY_OMARCHY_COMPAT_VERSION:-/usr/share/try-omarchy/compat-version}
 @@ -53,6 +55,15 @@ if [[ -x $pacman_layer ]]; then
    "$pacman_layer" repair || true
  fi
@@ -142,7 +142,7 @@ index e0fc27b..76314a9 100755
 +# that gives Ghostty the OpenGL 4.3 override where virgl offers only 4.2, but a
 +# disk may have installed Ghostty before the hook arrived. Only our own link is
 +# ever removed.
-+ghostty_gl=${TRY_SIGMAOS_GHOSTTY_GL:-/usr/local/lib/try-sigmaos/ghostty-gl}
++ghostty_gl=${TRY_OMARCHY_GHOSTTY_GL:-/usr/local/lib/try-omarchy/ghostty-gl}
 +if [[ -x $ghostty_gl ]]; then
 +  "$ghostty_gl" link || true
 +fi
@@ -150,11 +150,11 @@ index e0fc27b..76314a9 100755
  [[ "$previous_revision" != "$revision" ]] || exit 0
  mkdir -p "$state_dir"
  
-diff --git a/guest/factory-overlay/usr/local/lib/try-sigmaos/ghostty b/guest/factory-overlay/usr/local/lib/try-sigmaos/ghostty
+diff --git a/guest/factory-overlay/usr/local/lib/try-omarchy/ghostty b/guest/factory-overlay/usr/local/lib/try-omarchy/ghostty
 new file mode 100755
 index 0000000..5a1e948
 --- /dev/null
-+++ b/guest/factory-overlay/usr/local/lib/try-sigmaos/ghostty
++++ b/guest/factory-overlay/usr/local/lib/try-omarchy/ghostty
 @@ -0,0 +1,22 @@
 +#!/bin/bash
 +# /usr/local/bin/ghostty links here while Ghostty is installed, so every way
@@ -162,8 +162,8 @@ index 0000000..5a1e948
 +# typing ghostty, the D-Bus service's ExecStart) picks up the OpenGL 4.3
 +# override on hosts whose renderer offers only 4.2. See ghostty-gl.
 +# A MESA_GL_VERSION_OVERRIDE that is already set wins.
-+helper=${TRY_SIGMAOS_GHOSTTY_GL:-/usr/local/lib/try-sigmaos/ghostty-gl}
-+ghostty_bin=${TRY_SIGMAOS_GHOSTTY_BIN:-/usr/bin/ghostty}
++helper=${TRY_OMARCHY_GHOSTTY_GL:-/usr/local/lib/try-omarchy/ghostty-gl}
++ghostty_bin=${TRY_OMARCHY_GHOSTTY_BIN:-/usr/bin/ghostty}
 +
 +if [[ -z ${MESA_GL_VERSION_OVERRIDE+set} ]] && env_file=$("$helper" env 2>/dev/null); then
 +  while IFS= read -r line; do
@@ -178,11 +178,11 @@ index 0000000..5a1e948
 +  exit 127
 +fi
 +exec "$ghostty_bin" "$@"
-diff --git a/guest/factory-overlay/usr/local/lib/try-sigmaos/ghostty-gl b/guest/factory-overlay/usr/local/lib/try-sigmaos/ghostty-gl
+diff --git a/guest/factory-overlay/usr/local/lib/try-omarchy/ghostty-gl b/guest/factory-overlay/usr/local/lib/try-omarchy/ghostty-gl
 new file mode 100755
 index 0000000..754e021
 --- /dev/null
-+++ b/guest/factory-overlay/usr/local/lib/try-sigmaos/ghostty-gl
++++ b/guest/factory-overlay/usr/local/lib/try-omarchy/ghostty-gl
 @@ -0,0 +1,102 @@
 +#!/bin/bash
 +# Ghostty needs an OpenGL 4.3 core context. On some hosts (Intel graphics,
@@ -192,7 +192,7 @@ index 0000000..754e021
 +# that offer 4.3 or more, or CPU rendering, are left alone.
 +#
 +#   ghostty-gl env    decide once per login from what the renderer offers,
-+#                     write $XDG_RUNTIME_DIR/try-sigmaos/ghostty-gl.env and
++#                     write $XDG_RUNTIME_DIR/try-omarchy/ghostty-gl.env and
 +#                     print its path. The file holds the two Mesa variables
 +#                     when they are needed and only comments otherwise. The
 +#                     runtime directory is cleared at logout and boot, so a
@@ -207,15 +207,15 @@ index 0000000..754e021
 +#                     left alone. The pacman hook and catch-up run this.
 +set -u
 +
-+cmdline=${TRY_SIGMAOS_CMDLINE:-/proc/cmdline}
-+probe=${TRY_SIGMAOS_GHOSTTY_GL_PROBE:-/usr/local/lib/try-sigmaos/ghostty-gl-probe}
-+ghostty_bin=${TRY_SIGMAOS_GHOSTTY_BIN:-/usr/bin/ghostty}
-+ghostty_link=${TRY_SIGMAOS_GHOSTTY_LINK:-/usr/local/bin/ghostty}
-+wrapper=${TRY_SIGMAOS_GHOSTTY_WRAPPER:-/usr/local/lib/try-sigmaos/ghostty}
-+retry_after=${TRY_SIGMAOS_GHOSTTY_GL_RETRY:-10}
++cmdline=${TRY_OMARCHY_CMDLINE:-/proc/cmdline}
++probe=${TRY_OMARCHY_GHOSTTY_GL_PROBE:-/usr/local/lib/try-omarchy/ghostty-gl-probe}
++ghostty_bin=${TRY_OMARCHY_GHOSTTY_BIN:-/usr/bin/ghostty}
++ghostty_link=${TRY_OMARCHY_GHOSTTY_LINK:-/usr/local/bin/ghostty}
++wrapper=${TRY_OMARCHY_GHOSTTY_WRAPPER:-/usr/local/lib/try-omarchy/ghostty}
++retry_after=${TRY_OMARCHY_GHOSTTY_GL_RETRY:-10}
 +
 +decide() {
-+  if [[ " $(cat "$cmdline" 2>/dev/null) " == *" trysigmaos.render=cpu "* ]]; then
++  if [[ " $(cat "$cmdline" 2>/dev/null) " == *" tryomarchy.render=cpu "* ]]; then
 +    echo "# CPU rendering offers OpenGL 4.3 or later; no override"
 +    return 0
 +  fi
@@ -235,7 +235,7 @@ index 0000000..754e021
 +env_file() {
 +  local runtime=${XDG_RUNTIME_DIR:-}
 +  [[ -n $runtime && -d $runtime && -O $runtime ]] || return 1
-+  local dir=$runtime/try-sigmaos file failed tmp lock
++  local dir=$runtime/try-omarchy file failed tmp lock
 +  file=$dir/ghostty-gl.env
 +  failed=$dir/ghostty-gl.failed
 +  if [[ ! -f $file ]]; then
@@ -286,11 +286,11 @@ index 0000000..754e021
 +    exit 2
 +    ;;
 +esac
-diff --git a/guest/factory-overlay/usr/local/lib/try-sigmaos/ghostty-gl-probe b/guest/factory-overlay/usr/local/lib/try-sigmaos/ghostty-gl-probe
+diff --git a/guest/factory-overlay/usr/local/lib/try-omarchy/ghostty-gl-probe b/guest/factory-overlay/usr/local/lib/try-omarchy/ghostty-gl-probe
 new file mode 100755
 index 0000000..d230dc9
 --- /dev/null
-+++ b/guest/factory-overlay/usr/local/lib/try-sigmaos/ghostty-gl-probe
++++ b/guest/factory-overlay/usr/local/lib/try-omarchy/ghostty-gl-probe
 @@ -0,0 +1,76 @@
 +#!/usr/bin/python3 -I
 +"""Print the highest OpenGL core profile version the guest renderer offers.
@@ -373,19 +373,19 @@ index 8a74d69..923f5df 100755
 --- a/guest/scripts/finalize-rootfs.sh
 +++ b/guest/scripts/finalize-rootfs.sh
 @@ -191,6 +191,12 @@ compat_paths=(
-   usr/local/lib/try-sigmaos/update-battery-dkms
-   usr/local/lib/try-sigmaos/hold-kernel-headers
-   usr/local/lib/try-sigmaos/pacman-layer
-+  usr/local/lib/try-sigmaos/ghostty
-+  usr/local/lib/try-sigmaos/ghostty-gl
-+  usr/local/lib/try-sigmaos/ghostty-gl-probe
-+  usr/lib/systemd/user/try-sigmaos-ghostty-gl.service
-+  etc/systemd/user/app-com.mitchellh.ghostty.service.d/10-try-sigmaos-gl.conf
-+  etc/pacman.d/hooks/try-sigmaos-ghostty-gl.hook
-   usr/share/try-sigmaos/arch-mirrorlist
-   usr/share/try-sigmaos/refresh-pacman
-   usr/local/lib/try-sigmaos/battery-apply
-@@ -285,7 +291,9 @@ tar -C / -cf /usr/share/try-sigmaos/compat-overlay.tar "${compat_paths[@]}"
+   usr/local/lib/try-omarchy/update-battery-dkms
+   usr/local/lib/try-omarchy/hold-kernel-headers
+   usr/local/lib/try-omarchy/pacman-layer
++  usr/local/lib/try-omarchy/ghostty
++  usr/local/lib/try-omarchy/ghostty-gl
++  usr/local/lib/try-omarchy/ghostty-gl-probe
++  usr/lib/systemd/user/try-omarchy-ghostty-gl.service
++  etc/systemd/user/app-com.mitchellh.ghostty.service.d/10-try-omarchy-gl.conf
++  etc/pacman.d/hooks/try-omarchy-ghostty-gl.hook
+   usr/share/try-omarchy/arch-mirrorlist
+   usr/share/try-omarchy/refresh-pacman
+   usr/local/lib/try-omarchy/battery-apply
+@@ -285,7 +291,9 @@ tar -C / -cf /usr/share/try-omarchy/compat-overlay.tar "${compat_paths[@]}"
  # an older 4.5.0 runtime, and repairs a disk an unpatched refresh rewrote at
  # every boot, not only once. It also carries the QEMU profile's updated
  # comment on the dmabuf quirk.
@@ -393,7 +393,7 @@ index 8a74d69..923f5df 100755
 +# Revision 74 gives Ghostty the OpenGL 4.3 override on hosts whose renderer
 +# offers only 4.2, through a wrapper link, its D-Bus service and a pacman hook.
 +compat_revision=74
- printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-sigmaos/compat-version
+ printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-omarchy/compat-version
  
  # Fail the build if DKMS or networking modules were not packaged for this kernel.
 diff --git a/guest/tests/fixtures/ghostty-1.4.0-1/app-com.mitchellh.ghostty.service b/guest/tests/fixtures/ghostty-1.4.0-1/app-com.mitchellh.ghostty.service
@@ -463,13 +463,13 @@ index 69ecfdb..2e15176 100644
 --- a/guest/tests/test_aquamarine_contract.py
 +++ b/guest/tests/test_aquamarine_contract.py
 @@ -76,7 +76,7 @@ class AquamarineContractTests(unittest.TestCase):
-         runtime = (GUEST / 'scripts/register-sigmaos-runtime.sh').read_text()
+         runtime = (GUEST / 'scripts/register-omarchy-runtime.sh').read_text()
          self.assertIn('depend = aquamarine>={version}', runtime)
          finalizer = (GUEST / 'scripts/finalize-rootfs.sh').read_text()
 -        self.assertIn('compat_revision=73', finalizer)
 +        self.assertIn('compat_revision=74', finalizer)
-         self.assertIn('cp /usr/share/try-sigmaos/repo/*.pkg.tar.zst', finalizer)
-         self.assertIn('usr/share/try-sigmaos/skel-fragments/hypr-monitors-qemu.append.lua', finalizer)
+         self.assertIn('cp /usr/share/try-omarchy/repo/*.pkg.tar.zst', finalizer)
+         self.assertIn('usr/share/try-omarchy/skel-fragments/hypr-monitors-qemu.append.lua', finalizer)
          repo = (GUEST / 'scripts/register-local-repository.sh').read_text()
 diff --git a/guest/tests/test_battery_details.py b/guest/tests/test_battery_details.py
 index d92b03e..fa35337 100644
@@ -481,8 +481,8 @@ index d92b03e..fa35337 100644
          finalize = (GUEST / "scripts/finalize-rootfs.sh").read_text()
 -        self.assertIn("compat_revision=73", finalize)
 +        self.assertIn("compat_revision=74", finalize)
-         self.assertIn("usr/src/try-sigmaos-battery-1.1.0", finalize)
-         self.assertIn("usr/local/lib/try-sigmaos/update-battery-dkms", finalize)
+         self.assertIn("usr/src/try-omarchy-battery-1.1.0", finalize)
+         self.assertIn("usr/local/lib/try-omarchy/update-battery-dkms", finalize)
          self.assertIn('PACKAGE_VERSION="1.1.0"', (MODULE_SOURCE.parent / "dkms.conf").read_text())
 diff --git a/guest/tests/test_clipboard_pull.py b/guest/tests/test_clipboard_pull.py
 index 7277c7a..f40d296 100644
@@ -505,7 +505,7 @@ index 995c04e..126fbb1 100644
 -        self.assertIn('compat_revision=73', finalizer)
 +        self.assertIn('compat_revision=74', finalizer)
          for name in ['agent', 'compositor-health']:
-             self.assertIn('  usr/local/lib/try-sigmaos/' + name, finalizer)
+             self.assertIn('  usr/local/lib/try-omarchy/' + name, finalizer)
          self.assertTrue(HELPER.stat().st_mode & 0o111)
 diff --git a/guest/tests/test_desktop_drawn.py b/guest/tests/test_desktop_drawn.py
 index e18e76b..d28e3ef 100644
@@ -519,7 +519,7 @@ index e18e76b..d28e3ef 100644
 +        self.assertIn('compat_revision=74', finalizer)
          paths = finalizer.split('compat_paths=(', 1)[1].split(')', 1)[0].split()
          for name in ['agent', 'desktop-drawn']:
-             self.assertIn('usr/local/lib/try-sigmaos/' + name, paths)
+             self.assertIn('usr/local/lib/try-omarchy/' + name, paths)
 diff --git a/guest/tests/test_ghostty_gl.py b/guest/tests/test_ghostty_gl.py
 new file mode 100644
 index 0000000..659d725
@@ -535,13 +535,13 @@ index 0000000..659d725
 +
 +GUEST = Path(__file__).resolve().parents[1]
 +OVERLAY = GUEST / 'factory-overlay'
-+LIB = OVERLAY / 'usr/local/lib/try-sigmaos'
++LIB = OVERLAY / 'usr/local/lib/try-omarchy'
 +HELPER = LIB / 'ghostty-gl'
 +WRAPPER = LIB / 'ghostty'
 +PROBE = LIB / 'ghostty-gl-probe'
-+DROP_IN = OVERLAY / 'etc/systemd/user/app-com.mitchellh.ghostty.service.d/10-try-sigmaos-gl.conf'
-+PROBE_UNIT = OVERLAY / 'usr/lib/systemd/user/try-sigmaos-ghostty-gl.service'
-+HOOK = OVERLAY / 'etc/pacman.d/hooks/try-sigmaos-ghostty-gl.hook'
++DROP_IN = OVERLAY / 'etc/systemd/user/app-com.mitchellh.ghostty.service.d/10-try-omarchy-gl.conf'
++PROBE_UNIT = OVERLAY / 'usr/lib/systemd/user/try-omarchy-ghostty-gl.service'
++HOOK = OVERLAY / 'etc/pacman.d/hooks/try-omarchy-ghostty-gl.hook'
 +CATCH_UP = LIB / 'catch-up'
 +# The unit, D-Bus service and desktop entry from Arch's ghostty 1.4.0-1
 +# (sha256 84774165c8fd9214d2eae42bdb730d6f9f850e87e5e70869f73795552c2da31c),
@@ -550,8 +550,8 @@ index 0000000..659d725
 +# usr/share/applications/com.mitchellh.ghostty.desktop next to usr/bin/ghostty.
 +ARCH = GUEST / 'tests/fixtures/ghostty-1.4.0-1'
 +
-+GPU = 'root=/dev/vda sigmaos.qemu=1 trysigmaos.render=gpu quiet\n'
-+CPU = 'root=/dev/vda sigmaos.qemu=1 trysigmaos.render=cpu quiet\n'
++GPU = 'root=/dev/vda omarchy.qemu=1 tryomarchy.render=gpu quiet\n'
++CPU = 'root=/dev/vda omarchy.qemu=1 tryomarchy.render=cpu quiet\n'
 +OVERRIDE = {'MESA_GL_VERSION_OVERRIDE': '4.3', 'MESA_GLSL_VERSION_OVERRIDE': '430'}
 +
 +
@@ -589,10 +589,10 @@ index 0000000..659d725
 +
 +    def env(self, **extra):
 +        env = {key: value for key, value in os.environ.items() if not key.startswith('MESA_')}
-+        env.update({'XDG_RUNTIME_DIR': str(self.runtime), 'TRY_SIGMAOS_CMDLINE': str(self.cmdline),
-+                    'TRY_SIGMAOS_GHOSTTY_GL_PROBE': str(self.probe), 'TRY_SIGMAOS_GHOSTTY_GL': str(HELPER),
-+                    'TRY_SIGMAOS_GHOSTTY_BIN': str(self.ghostty), 'TRY_SIGMAOS_GHOSTTY_LINK': str(self.link),
-+                    'TRY_SIGMAOS_GHOSTTY_WRAPPER': str(WRAPPER)})
++        env.update({'XDG_RUNTIME_DIR': str(self.runtime), 'TRY_OMARCHY_CMDLINE': str(self.cmdline),
++                    'TRY_OMARCHY_GHOSTTY_GL_PROBE': str(self.probe), 'TRY_OMARCHY_GHOSTTY_GL': str(HELPER),
++                    'TRY_OMARCHY_GHOSTTY_BIN': str(self.ghostty), 'TRY_OMARCHY_GHOSTTY_LINK': str(self.link),
++                    'TRY_OMARCHY_GHOSTTY_WRAPPER': str(WRAPPER)})
 +        env.update(extra)
 +        return env
 +
@@ -604,7 +604,7 @@ index 0000000..659d725
 +        result = self.helper('env')
 +        self.assertEqual(result.returncode, 0, result.stderr)
 +        path = Path(result.stdout.strip())
-+        self.assertEqual(path, self.runtime / 'try-sigmaos/ghostty-gl.env')
++        self.assertEqual(path, self.runtime / 'try-omarchy/ghostty-gl.env')
 +        values = {}
 +        for line in path.read_text().splitlines():
 +            if line and not line.startswith('#'):
@@ -621,16 +621,16 @@ index 0000000..659d725
 +        ]
 +        for body, expected, why in cases:
 +            with self.subTest(why):
-+                (self.runtime / 'try-sigmaos/ghostty-gl.env').unlink(missing_ok=True)
++                (self.runtime / 'try-omarchy/ghostty-gl.env').unlink(missing_ok=True)
 +                self.fake_probe(body)
 +                self.assertEqual(self.decision(), expected)
 +
 +    def test_a_failed_probe_is_not_saved(self):
-+        env_file = self.runtime / 'try-sigmaos/ghostty-gl.env'
++        env_file = self.runtime / 'try-omarchy/ghostty-gl.env'
 +        for body in ('exit 1', 'echo nonsense', 'sleep 30'):
 +            with self.subTest(body):
 +                self.fake_probe(body)
-+                result = self.helper('env', TRY_SIGMAOS_GHOSTTY_GL_RETRY='0')
++                result = self.helper('env', TRY_OMARCHY_GHOSTTY_GL_RETRY='0')
 +                self.assertNotEqual(result.returncode, 0)
 +                self.assertEqual(result.stdout, '')
 +                self.assertFalse(env_file.exists())
@@ -638,11 +638,11 @@ index 0000000..659d725
 +    def test_failure_then_success_gives_the_override_on_the_next_start(self):
 +        self.fake_ghostty()
 +        self.fake_probe('exit 1')
-+        self.assertEqual(self.wrapper(TRY_SIGMAOS_GHOSTTY_GL_RETRY='0').stdout, 'GL=unset GLSL=unset ARGS=\n')
++        self.assertEqual(self.wrapper(TRY_OMARCHY_GHOSTTY_GL_RETRY='0').stdout, 'GL=unset GLSL=unset ARGS=\n')
 +        self.fake_probe('echo 4.2')
-+        self.assertEqual(self.wrapper(TRY_SIGMAOS_GHOSTTY_GL_RETRY='0').stdout, 'GL=4.3 GLSL=430 ARGS=\n')
++        self.assertEqual(self.wrapper(TRY_OMARCHY_GHOSTTY_GL_RETRY='0').stdout, 'GL=4.3 GLSL=430 ARGS=\n')
 +        self.assertEqual(self.probe_log.read_text(), 'run\nrun\n')
-+        self.assertFalse((self.runtime / 'try-sigmaos/ghostty-gl.failed').exists())
++        self.assertFalse((self.runtime / 'try-omarchy/ghostty-gl.failed').exists())
 +
 +    def test_starts_right_after_a_failure_do_not_probe_again(self):
 +        self.fake_probe('exit 1')
@@ -651,7 +651,7 @@ index 0000000..659d725
 +        self.assertNotEqual(self.helper('env').returncode, 0)
 +        self.assertEqual(self.probe_log.read_text(), 'run\n')
 +        # Once the retry delay has passed, the next start probes again.
-+        failed = self.runtime / 'try-sigmaos/ghostty-gl.failed'
++        failed = self.runtime / 'try-omarchy/ghostty-gl.failed'
 +        os.utime(failed, (failed.stat().st_mtime - 60,) * 2)
 +        self.assertEqual(self.decision(), OVERRIDE)
 +
@@ -664,7 +664,7 @@ index 0000000..659d725
 +    def test_concurrent_starts_share_one_probe(self):
 +        self.fake_probe('sleep 1; echo 4.2')
 +        results = self.concurrent(6)
-+        env_file = str(self.runtime / 'try-sigmaos/ghostty-gl.env')
++        env_file = str(self.runtime / 'try-omarchy/ghostty-gl.env')
 +        self.assertEqual(results, [(0, env_file)] * 6)
 +        self.assertEqual(self.probe_log.read_text(), 'run\n')
 +        self.assertEqual(self.decision(), OVERRIDE)
@@ -688,7 +688,7 @@ index 0000000..659d725
 +        self.assertEqual(self.decision(), OVERRIDE)
 +        self.assertEqual(self.probe_log.read_text(), 'run\n')
 +        # A new login (or boot) starts with an empty runtime directory.
-+        (self.runtime / 'try-sigmaos/ghostty-gl.env').unlink()
++        (self.runtime / 'try-omarchy/ghostty-gl.env').unlink()
 +        self.assertEqual(self.decision(), {})
 +
 +    def test_no_runtime_directory_means_no_file(self):
@@ -705,7 +705,7 @@ index 0000000..659d725
 +        self.fake_probe('echo 4.2')
 +        result = self.wrapper('--gtk-single-instance=true', '-e', 'echo hi')
 +        self.assertEqual(result.stdout, 'GL=4.3 GLSL=430 ARGS=--gtk-single-instance=true -e echo hi\n')
-+        (self.runtime / 'try-sigmaos/ghostty-gl.env').unlink()
++        (self.runtime / 'try-omarchy/ghostty-gl.env').unlink()
 +        self.fake_probe('echo 4.3')
 +        self.assertEqual(self.wrapper('+new-window').stdout, 'GL=unset GLSL=unset ARGS=+new-window\n')
 +
@@ -719,7 +719,7 @@ index 0000000..659d725
 +
 +    def test_the_wrapper_reads_only_the_two_variables(self):
 +        self.fake_ghostty()
-+        env_file = self.runtime / 'try-sigmaos/ghostty-gl.env'
++        env_file = self.runtime / 'try-omarchy/ghostty-gl.env'
 +        env_file.parent.mkdir()
 +        env_file.write_text('LD_PRELOAD=/tmp/x.so\nMESA_GL_VERSION_OVERRIDE=$(id)\nMESA_GLSL_VERSION_OVERRIDE=430\n')
 +        self.fake_probe('exit 1')
@@ -727,7 +727,7 @@ index 0000000..659d725
 +
 +    def test_the_wrapper_still_starts_ghostty_when_the_helper_fails(self):
 +        self.fake_ghostty()
-+        result = self.wrapper(TRY_SIGMAOS_GHOSTTY_GL=str(self.root / 'missing'), XDG_RUNTIME_DIR='')
++        result = self.wrapper(TRY_OMARCHY_GHOSTTY_GL=str(self.root / 'missing'), XDG_RUNTIME_DIR='')
 +        self.assertEqual((result.returncode, result.stdout), (0, 'GL=unset GLSL=unset ARGS=\n'))
 +
 +    def test_the_wrapper_reports_a_missing_ghostty(self):
@@ -737,7 +737,7 @@ index 0000000..659d725
 +        self.assertIn('not installed', result.stderr)
 +
 +    def test_the_link_follows_the_package(self):
-+        # Not installed: nothing on PATH, so SigmaOS still offers to install it.
++        # Not installed: nothing on PATH, so Omarchy still offers to install it.
 +        self.assertEqual(self.helper('link').returncode, 0)
 +        self.assertFalse(self.link.exists() or self.link.is_symlink())
 +        self.fake_ghostty()
@@ -776,12 +776,12 @@ index 0000000..659d725
 +        helper = self.root / 'helper'
 +        helper.write_text(f'#!/bin/sh\necho "$@" >> {log}\nexit 1\n')
 +        helper.chmod(0o755)
-+        env = {**os.environ, 'TRY_SIGMAOS_COMPAT_VERSION': str(version), 'TRY_SIGMAOS_STATE_DIR': str(state),
-+               'TRY_SIGMAOS_HOMES': str(homes), 'TRY_SIGMAOS_PACMAN_LAYER': '/nonexistent',
-+               'TRY_SIGMAOS_GHOSTTY_GL': str(helper), 'TRY_SIGMAOS_HEADERS_HOLD': '/nonexistent',
-+               'TRY_SIGMAOS_SSHD_CONFIG_DIR': str(self.root / 'sshd'), 'TRY_SIGMAOS_TERMINAL_SHIM': str(self.root / 'shim')}
++        env = {**os.environ, 'TRY_OMARCHY_COMPAT_VERSION': str(version), 'TRY_OMARCHY_STATE_DIR': str(state),
++               'TRY_OMARCHY_HOMES': str(homes), 'TRY_OMARCHY_PACMAN_LAYER': '/nonexistent',
++               'TRY_OMARCHY_GHOSTTY_GL': str(helper), 'TRY_OMARCHY_HEADERS_HOLD': '/nonexistent',
++               'TRY_OMARCHY_SSHD_CONFIG_DIR': str(self.root / 'sshd'), 'TRY_OMARCHY_TERMINAL_SHIM': str(self.root / 'shim')}
 +        for name in ('QOL', 'BATTERY', 'NIGHTLIGHT', 'NOTIFICATIONS', 'PALETTE'):
-+            env[f'TRY_SIGMAOS_{name}_INSTALLER'] = '/nonexistent'
++            env[f'TRY_OMARCHY_{name}_INSTALLER'] = '/nonexistent'
 +        for _ in range(2):
 +            result = subprocess.run(['bash', str(CATCH_UP)], env=env, text=True, capture_output=True)
 +            self.assertEqual(result.returncode, 0, result.stderr)
@@ -804,8 +804,8 @@ index 0000000..659d725
 +
 +    def test_the_drop_in_reads_the_file_the_helper_writes(self):
 +        drop_in = unit(DROP_IN.read_text())
-+        self.assertEqual(drop_in['Service']['EnvironmentFile'], '-%t/try-sigmaos/ghostty-gl.env')
-+        self.assertIn('$runtime/try-sigmaos', HELPER.read_text())
++        self.assertEqual(drop_in['Service']['EnvironmentFile'], '-%t/try-omarchy/ghostty-gl.env')
++        self.assertIn('$runtime/try-omarchy', HELPER.read_text())
 +        self.assertIn('file=$dir/ghostty-gl.env', HELPER.read_text())
 +        self.assertEqual(drop_in['Unit']['Wants'], PROBE_UNIT.name)
 +        self.assertEqual(drop_in['Unit']['After'], PROBE_UNIT.name)
@@ -814,7 +814,7 @@ index 0000000..659d725
 +        # retried, and its failure never keeps Ghostty from starting.
 +        self.assertEqual(probe_unit['Service']['Type'], 'oneshot')
 +        self.assertNotIn('RemainAfterExit', probe_unit['Service'])
-+        self.assertEqual(probe_unit['Service']['ExecStart'], '-/usr/local/lib/try-sigmaos/ghostty-gl env')
++        self.assertEqual(probe_unit['Service']['ExecStart'], '-/usr/local/lib/try-omarchy/ghostty-gl env')
 +        self.assertNotIn('Requires', drop_in['Unit'])
 +
 +    def test_every_packaged_command_finds_the_wrapper_first(self):
@@ -828,16 +828,16 @@ index 0000000..659d725
 +                     desktop['Desktop Entry']['TryExec']):
 +            self.assertEqual(line.split()[0], 'ghostty', line)
 +        helper = HELPER.read_text()
-+        self.assertIn('ghostty_link=${TRY_SIGMAOS_GHOSTTY_LINK:-/usr/local/bin/ghostty}', helper)
-+        self.assertIn('ghostty_bin=${TRY_SIGMAOS_GHOSTTY_BIN:-/usr/bin/ghostty}', helper)
-+        self.assertIn('ghostty_bin=${TRY_SIGMAOS_GHOSTTY_BIN:-/usr/bin/ghostty}', WRAPPER.read_text())
++        self.assertIn('ghostty_link=${TRY_OMARCHY_GHOSTTY_LINK:-/usr/local/bin/ghostty}', helper)
++        self.assertIn('ghostty_bin=${TRY_OMARCHY_GHOSTTY_BIN:-/usr/bin/ghostty}', helper)
++        self.assertIn('ghostty_bin=${TRY_OMARCHY_GHOSTTY_BIN:-/usr/bin/ghostty}', WRAPPER.read_text())
 +
 +    def test_the_hook_follows_the_packaged_binary(self):
 +        hook = HOOK.read_text()
 +        self.assertIn('Type = Path\nTarget = usr/bin/ghostty\n', hook)
 +        for operation in ('Install', 'Upgrade', 'Remove'):
 +            self.assertIn(f'Operation = {operation}\n', hook)
-+        self.assertIn('When = PostTransaction\nExec = /usr/local/lib/try-sigmaos/ghostty-gl link\n', hook)
++        self.assertIn('When = PostTransaction\nExec = /usr/local/lib/try-omarchy/ghostty-gl link\n', hook)
 +
 +    def test_existing_disks_get_every_piece(self):
 +        finalizer = (GUEST / 'scripts/finalize-rootfs.sh').read_text()
@@ -869,9 +869,9 @@ index 7f21f75..39989ea 100644
          paths = finalize.split("compat_paths=(", 1)[1].split(")", 1)[0]
 -        self.assertIn("compat_revision=73", finalize)
 +        self.assertIn("compat_revision=74", finalize)
-         for path in ("usr/local/bin/sigmaos-native-screensaver-text", "usr/local/lib/try-sigmaos/install-guest-qol", "usr/share/try-sigmaos/guest-qol", "usr/local/bin/sigmaos-windows-audio-bridge"):
+         for path in ("usr/local/bin/omarchy-native-screensaver-text", "usr/local/lib/try-omarchy/install-guest-qol", "usr/share/try-omarchy/guest-qol", "usr/local/bin/omarchy-windows-audio-bridge"):
              self.assertIn(path, paths)
-         self.assertNotIn("etc/fonts/conf.d/30-try-sigmaos.conf", paths)
+         self.assertNotIn("etc/fonts/conf.d/30-try-omarchy.conf", paths)
 diff --git a/guest/tests/test_kernel_headers_hold.py b/guest/tests/test_kernel_headers_hold.py
 index 1a1a066..bc3e97d 100644
 --- a/guest/tests/test_kernel_headers_hold.py
@@ -879,7 +879,7 @@ index 1a1a066..bc3e97d 100644
 @@ -133,7 +133,7 @@ class HoldTests(unittest.TestCase):
          finalize = (GUEST / 'scripts/finalize-rootfs.sh').read_text()
          paths = finalize.split('compat_paths=(', 1)[1].split(')', 1)[0].split()
-         self.assertIn('usr/local/lib/try-sigmaos/hold-kernel-headers', paths)
+         self.assertIn('usr/local/lib/try-omarchy/hold-kernel-headers', paths)
 -        self.assertIn('compat_revision=73', finalize)
 +        self.assertIn('compat_revision=74', finalize)
          self.assertTrue(os.access(HOLD, os.X_OK))
@@ -895,16 +895,16 @@ index fdaeca9..1c62a49 100644
          finalizer = (GUEST / 'scripts/finalize-rootfs.sh').read_text()
 -        self.assertIn('compat_revision=73', finalizer)
 +        self.assertIn('compat_revision=74', finalizer)
-         for path in ['usr/local/lib/try-sigmaos/live-update', 'etc/pacman.d/hooks/00-try-sigmaos-live-update.hook', 'etc/pacman.d/hooks/zz-try-sigmaos-live-update.hook']:
+         for path in ['usr/local/lib/try-omarchy/live-update', 'etc/pacman.d/hooks/00-try-omarchy-live-update.hook', 'etc/pacman.d/hooks/zz-try-omarchy-live-update.hook']:
              self.assertIn(path, finalizer)
-         pre = (GUEST / 'factory-overlay/etc/pacman.d/hooks/00-try-sigmaos-live-update.hook').read_text()
+         pre = (GUEST / 'factory-overlay/etc/pacman.d/hooks/00-try-omarchy-live-update.hook').read_text()
 diff --git a/guest/tests/test_native_nightlight.py b/guest/tests/test_native_nightlight.py
 index fa23267..b74fda7 100644
 --- a/guest/tests/test_native_nightlight.py
 +++ b/guest/tests/test_native_nightlight.py
 @@ -214,5 +214,5 @@ class PersistentNightlightTests(unittest.TestCase):
-         catch_up = (self.overlay / 'usr/local/lib/try-sigmaos/catch-up').read_text()
-         for path in ['usr/local/bin/sigmaos-native-nightlight', 'usr/local/share/try-sigmaos/nightlight.frag', 'usr/local/lib/try-sigmaos/install-nightlight', 'usr/share/try-sigmaos/nightlight']:
+         catch_up = (self.overlay / 'usr/local/lib/try-omarchy/catch-up').read_text()
+         for path in ['usr/local/bin/omarchy-native-nightlight', 'usr/local/share/try-omarchy/nightlight.frag', 'usr/local/lib/try-omarchy/install-nightlight', 'usr/share/try-omarchy/nightlight']:
              self.assertIn(path, finalizer)
 -        self.assertIn('compat_revision=73', finalizer)
 +        self.assertIn('compat_revision=74', finalizer)
@@ -916,11 +916,11 @@ index 8ea6f97..71bb92e 100644
 @@ -116,7 +116,7 @@ for (const state of [null, {screensaverStateKnown:false}, {screensaverStateKnown
      def test_compatibility_overlay_and_catch_up_revision(self):
          finalizer = (GUEST / 'scripts/finalize-rootfs.sh').read_text()
-         catch_up = (GUEST / 'factory-overlay/usr/local/lib/try-sigmaos/catch-up').read_text()
+         catch_up = (GUEST / 'factory-overlay/usr/local/lib/try-omarchy/catch-up').read_text()
 -        self.assertIn('compat_revision=73', finalizer)
 +        self.assertIn('compat_revision=74', finalizer)
-         self.assertIn('usr/share/try-sigmaos/notifications', finalizer)
-         self.assertIn('usr/local/lib/try-sigmaos/install-notifications', finalizer)
+         self.assertIn('usr/share/try-omarchy/notifications', finalizer)
+         self.assertIn('usr/local/lib/try-omarchy/install-notifications', finalizer)
          self.assertIn('previous_revision < 52', catch_up)
 diff --git a/guest/tests/test_qt612_palette.py b/guest/tests/test_qt612_palette.py
 index c17b0f9..7cc9ea0 100644
@@ -932,22 +932,22 @@ index c17b0f9..7cc9ea0 100644
          paths = finalizer.split('compat_paths=(', 1)[1].split(')', 1)[0]
 -        self.assertIn('compat_revision=73', finalizer)
 +        self.assertIn('compat_revision=74', finalizer)
-         self.assertIn('usr/local/lib/try-sigmaos/install-qt612-palette', paths)
-         self.assertIn('usr/share/try-sigmaos/qt612-palette', paths)
+         self.assertIn('usr/local/lib/try-omarchy/install-qt612-palette', paths)
+         self.assertIn('usr/share/try-omarchy/qt612-palette', paths)
          self.assertEqual(self.build_spec['upstream']['packageRelease'], 16)
 diff --git a/guest/tests/test_refresh_pacman.py b/guest/tests/test_refresh_pacman.py
 index ce4056a..5600629 100644
 --- a/guest/tests/test_refresh_pacman.py
 +++ b/guest/tests/test_refresh_pacman.py
 @@ -157,7 +157,7 @@ class BackportTests(unittest.TestCase):
-         copies = finalize.index('install -D -m 0644 "/usr/bin/$command" "/usr/share/try-sigmaos/refresh-pacman/$command"')
-         self.assertLess(copies, finalize.index('tar -C / -cf /usr/share/try-sigmaos/compat-overlay.tar'))
-         self.assertIn('for command in sigmaos-refresh-pacman sigmaos-reinstall-pkgs; do', finalize)
+         copies = finalize.index('install -D -m 0644 "/usr/bin/$command" "/usr/share/try-omarchy/refresh-pacman/$command"')
+         self.assertLess(copies, finalize.index('tar -C / -cf /usr/share/try-omarchy/compat-overlay.tar'))
+         self.assertIn('for command in omarchy-refresh-pacman omarchy-reinstall-pkgs; do', finalize)
 -        self.assertIn('compat_revision=73', finalize)
 +        self.assertIn('compat_revision=74', finalize)
          self.assertTrue(os.access(LAYER, os.X_OK))
          configure = (GUEST / 'scripts/configure-rootfs.sh').read_text()
-         self.assertIn('install -D -m 0644 /etc/pacman.d/mirrorlist "$root/usr/share/try-sigmaos/arch-mirrorlist"',
+         self.assertIn('install -D -m 0644 /etc/pacman.d/mirrorlist "$root/usr/share/try-omarchy/arch-mirrorlist"',
 @@ -386,7 +386,7 @@ class LayerTests(unittest.TestCase):
      def test_catch_up_runs_the_pacman_layer_at_every_boot(self):
          state = self.root / 'state'
@@ -958,13 +958,13 @@ index ce4056a..5600629 100644
          homes.mkdir()
          log = self.root / 'repaired'
 @@ -396,13 +396,13 @@ class LayerTests(unittest.TestCase):
-         env = {**os.environ, 'TRY_SIGMAOS_COMPAT_VERSION': str(version), 'TRY_SIGMAOS_STATE_DIR': str(state),
-                'TRY_SIGMAOS_HOMES': str(homes), 'TRY_SIGMAOS_PACMAN_LAYER': str(layer),
-                'TRY_SIGMAOS_HEADERS_HOLD': '/nonexistent', 'TRY_SIGMAOS_SSHD_CONFIG_DIR': str(self.root / 'sshd'),
--               'TRY_SIGMAOS_TERMINAL_SHIM': str(self.root / 'shim')}
-+               'TRY_SIGMAOS_TERMINAL_SHIM': str(self.root / 'shim'), 'TRY_SIGMAOS_GHOSTTY_GL': '/nonexistent'}
+         env = {**os.environ, 'TRY_OMARCHY_COMPAT_VERSION': str(version), 'TRY_OMARCHY_STATE_DIR': str(state),
+                'TRY_OMARCHY_HOMES': str(homes), 'TRY_OMARCHY_PACMAN_LAYER': str(layer),
+                'TRY_OMARCHY_HEADERS_HOLD': '/nonexistent', 'TRY_OMARCHY_SSHD_CONFIG_DIR': str(self.root / 'sshd'),
+-               'TRY_OMARCHY_TERMINAL_SHIM': str(self.root / 'shim')}
++               'TRY_OMARCHY_TERMINAL_SHIM': str(self.root / 'shim'), 'TRY_OMARCHY_GHOSTTY_GL': '/nonexistent'}
          for name in ('QOL', 'BATTERY', 'NIGHTLIGHT', 'NOTIFICATIONS', 'PALETTE'):
-             env[f'TRY_SIGMAOS_{name}_INSTALLER'] = '/nonexistent'
+             env[f'TRY_OMARCHY_{name}_INSTALLER'] = '/nonexistent'
          runs = []
          # A first boot with no marker, older revisions, then the same revision
          # again (later boots), where the other steps no longer run.
@@ -1014,7 +1014,7 @@ index 1986313..883b7ca 100644
 -        self.assertIn("compat_revision=73", finalizer)
 +        self.assertIn("compat_revision=74", finalizer)
          self.assertIn("# Revision 62 opens links from Windows for approved URL schemes.", finalizer)
-         for path in ("usr/local/lib/try-sigmaos/url-schemes", "usr/local/lib/try-sigmaos/agent"):
+         for path in ("usr/local/lib/try-omarchy/url-schemes", "usr/local/lib/try-omarchy/agent"):
              self.assertIn(path, paths)
 diff --git a/guest/tests/test_windows_volume_sync.py b/guest/tests/test_windows_volume_sync.py
 index aa5893a..dfa3013 100644
@@ -1026,7 +1026,7 @@ index aa5893a..dfa3013 100644
          finalize = (Path(__file__).resolve().parents[1] / "scripts/finalize-rootfs.sh").read_text()
 -        self.assertIn("compat_revision=73", finalize)
 +        self.assertIn("compat_revision=74", finalize)
-         self.assertIn("usr/local/bin/sigmaos-windows-audio-bridge", finalize)
+         self.assertIn("usr/local/bin/omarchy-windows-audio-bridge", finalize)
  
  
 diff --git a/guest/tests/verify.py b/guest/tests/verify.py
@@ -1034,18 +1034,18 @@ index a461ed7..c1b7f8a 100755
 --- a/guest/tests/verify.py
 +++ b/guest/tests/verify.py
 @@ -352,13 +352,21 @@ def main() -> None:
-         in read(GUEST / "factory-overlay/usr/local/lib/try-sigmaos/agent"),
+         in read(GUEST / "factory-overlay/usr/local/lib/try-omarchy/agent"),
          "the agent reports a drawn desktop on new and existing disks",
      )
 +    # Ghostty needs OpenGL 4.3; where virgl offers only 4.2 it gets an override.
 +    check(
-+        "usr/local/lib/try-sigmaos/ghostty-gl" in compat_paths
-+        and "etc/systemd/user/app-com.mitchellh.ghostty.service.d/10-try-sigmaos-gl.conf" in compat_paths
-+        and "etc/pacman.d/hooks/try-sigmaos-ghostty-gl.hook" in compat_paths
++        "usr/local/lib/try-omarchy/ghostty-gl" in compat_paths
++        and "etc/systemd/user/app-com.mitchellh.ghostty.service.d/10-try-omarchy-gl.conf" in compat_paths
++        and "etc/pacman.d/hooks/try-omarchy-ghostty-gl.hook" in compat_paths
 +        and '"$ghostty_gl" link || true' in catch_up,
 +        "Ghostty gets the OpenGL 4.3 override where virgl offers only 4.2, on new and existing disks",
 +    )
-     watchdog_dropin = read(GUEST / "factory-overlay/etc/systemd/system/service.d/10-try-sigmaos-watchdog.conf")
+     watchdog_dropin = read(GUEST / "factory-overlay/etc/systemd/system/service.d/10-try-omarchy-watchdog.conf")
      check(
          "[Service]\nWatchdogSec=0\n" in watchdog_dropin,
          "system services run without watchdogs, which fire after Windows sleeps",
@@ -1054,8 +1054,8 @@ index a461ed7..c1b7f8a 100755
 -        "compat_revision=73" in finalize_rootfs
 +        "compat_revision=74" in finalize_rootfs
          and "usr/local/bin/mpv" in compat_paths
-         and "usr/share/dkms/modules_to_force_install/try-sigmaos" in compat_paths
-         and "usr/local/lib/try-sigmaos/try-sigmaos-import.pyz" in compat_paths
+         and "usr/share/dkms/modules_to_force_install/try-omarchy" in compat_paths
+         and "usr/local/lib/try-omarchy/try-omarchy-import.pyz" in compat_paths
 -- 
 2.56.1
 

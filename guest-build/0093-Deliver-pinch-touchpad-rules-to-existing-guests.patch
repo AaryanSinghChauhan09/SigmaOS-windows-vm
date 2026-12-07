@@ -3,83 +3,83 @@ From: Tyler South <tsouth2@gmail.com>
 Date: Thu, 24 Sep 2026 23:06:30 -0400
 Subject: [PATCH] Deliver pinch touchpad rules to existing guests
 
-Persistent disks created before the pinch device never received its rules file or the loader in input.lua. Revision 34 delivers the rules through the compat overlay, and catch-up appends a guarded loader to each user's input.lua once, keeping the original as input.lua.before-try-sigmaos-pinch. The loader only runs dofile when the rules file exists, so input.lua no longer breaks after try-sigmaos-export copies it to a real SigmaOS install; the unguarded line earlier images added is replaced. Symlinked files, files ending in a top-level return, and a user's own device rule are left alone.
+Persistent disks created before the pinch device never received its rules file or the loader in input.lua. Revision 34 delivers the rules through the compat overlay, and catch-up appends a guarded loader to each user's input.lua once, keeping the original as input.lua.before-try-omarchy-pinch. The loader only runs dofile when the rules file exists, so input.lua no longer breaks after try-omarchy-export copies it to a real Omarchy install; the unguarded line earlier images added is replaced. Symlinked files, files ending in a top-level return, and a user's own device rule are left alone.
 
-A udev rule makes libinput ignore the device until try-sigmaos-pinch-ready confirms at each boot that every desktop user's Hyprland config loads the rules, so a guest that could not be migrated keeps ordinary input without stray tap clicks. The reason is written to /run/try-sigmaos/pinch-gestures.
+A udev rule makes libinput ignore the device until try-omarchy-pinch-ready confirms at each boot that every desktop user's Hyprland config loads the rules, so a guest that could not be migrated keeps ordinary input without stray tap clicks. The reason is written to /run/try-omarchy/pinch-gestures.
 ---
- .../try-sigmaos-pinch-ready.service           |   1 +
- .../system/try-sigmaos-pinch-ready.service    |  11 ++
- .../udev/rules.d/70-try-sigmaos-pinch.rules   |   4 +
- .../usr/local/lib/try-sigmaos/catch-up        |  70 +++++++
- .../usr/local/lib/try-sigmaos/pinch-ready     |  51 +++++
+ .../try-omarchy-pinch-ready.service           |   1 +
+ .../system/try-omarchy-pinch-ready.service    |  11 ++
+ .../udev/rules.d/70-try-omarchy-pinch.rules   |   4 +
+ .../usr/local/lib/try-omarchy/catch-up        |  70 +++++++
+ .../usr/local/lib/try-omarchy/pinch-ready     |  51 +++++
  .../hypr-input-pinch.append.lua               |  14 ++
  guest/fragments/hypr-input-pinch.append.lua   |  14 ++
  guest/scripts/finalize-rootfs.sh              |  10 +-
- guest/scripts/materialize-sigmaos.sh          |   6 +-
+ guest/scripts/materialize-omarchy.sh          |   6 +-
  guest/tests/test_overlay_scripts.py           | 179 +++++++++++++++++-
  guest/tests/verify.py                         |  39 +++-
  11 files changed, 391 insertions(+), 8 deletions(-)
- create mode 120000 guest/factory-overlay/etc/systemd/system/multi-user.target.wants/try-sigmaos-pinch-ready.service
- create mode 100644 guest/factory-overlay/etc/systemd/system/try-sigmaos-pinch-ready.service
- create mode 100644 guest/factory-overlay/etc/udev/rules.d/70-try-sigmaos-pinch.rules
- create mode 100755 guest/factory-overlay/usr/local/lib/try-sigmaos/pinch-ready
- create mode 100644 guest/factory-overlay/usr/share/try-sigmaos/skel-fragments/hypr-input-pinch.append.lua
+ create mode 120000 guest/factory-overlay/etc/systemd/system/multi-user.target.wants/try-omarchy-pinch-ready.service
+ create mode 100644 guest/factory-overlay/etc/systemd/system/try-omarchy-pinch-ready.service
+ create mode 100644 guest/factory-overlay/etc/udev/rules.d/70-try-omarchy-pinch.rules
+ create mode 100755 guest/factory-overlay/usr/local/lib/try-omarchy/pinch-ready
+ create mode 100644 guest/factory-overlay/usr/share/try-omarchy/skel-fragments/hypr-input-pinch.append.lua
  create mode 100644 guest/fragments/hypr-input-pinch.append.lua
 
-diff --git a/guest/factory-overlay/etc/systemd/system/multi-user.target.wants/try-sigmaos-pinch-ready.service b/guest/factory-overlay/etc/systemd/system/multi-user.target.wants/try-sigmaos-pinch-ready.service
+diff --git a/guest/factory-overlay/etc/systemd/system/multi-user.target.wants/try-omarchy-pinch-ready.service b/guest/factory-overlay/etc/systemd/system/multi-user.target.wants/try-omarchy-pinch-ready.service
 new file mode 120000
 index 0000000..7582e0d
 --- /dev/null
-+++ b/guest/factory-overlay/etc/systemd/system/multi-user.target.wants/try-sigmaos-pinch-ready.service
++++ b/guest/factory-overlay/etc/systemd/system/multi-user.target.wants/try-omarchy-pinch-ready.service
 @@ -0,0 +1 @@
-+../try-sigmaos-pinch-ready.service
++../try-omarchy-pinch-ready.service
 \ No newline at end of file
-diff --git a/guest/factory-overlay/etc/systemd/system/try-sigmaos-pinch-ready.service b/guest/factory-overlay/etc/systemd/system/try-sigmaos-pinch-ready.service
+diff --git a/guest/factory-overlay/etc/systemd/system/try-omarchy-pinch-ready.service b/guest/factory-overlay/etc/systemd/system/try-omarchy-pinch-ready.service
 new file mode 100644
 index 0000000..aac5535
 --- /dev/null
-+++ b/guest/factory-overlay/etc/systemd/system/try-sigmaos-pinch-ready.service
++++ b/guest/factory-overlay/etc/systemd/system/try-omarchy-pinch-ready.service
 @@ -0,0 +1,11 @@
 +[Unit]
-+Description=Enable Try SigmaOS pinch gestures once Hyprland applies their device rules
-+After=systemd-udev-trigger.service try-sigmaos-catch-up.service sigmaos-provision-owner.service
++Description=Enable Try Omarchy pinch gestures once Hyprland applies their device rules
++After=systemd-udev-trigger.service try-omarchy-catch-up.service omarchy-provision-owner.service
 +Before=display-manager.service
 +
 +[Service]
 +Type=oneshot
-+ExecStart=/usr/local/lib/try-sigmaos/pinch-ready
++ExecStart=/usr/local/lib/try-omarchy/pinch-ready
 +
 +[Install]
 +WantedBy=multi-user.target
-diff --git a/guest/factory-overlay/etc/udev/rules.d/70-try-sigmaos-pinch.rules b/guest/factory-overlay/etc/udev/rules.d/70-try-sigmaos-pinch.rules
+diff --git a/guest/factory-overlay/etc/udev/rules.d/70-try-omarchy-pinch.rules b/guest/factory-overlay/etc/udev/rules.d/70-try-omarchy-pinch.rules
 new file mode 100644
 index 0000000..ceeec00
 --- /dev/null
-+++ b/guest/factory-overlay/etc/udev/rules.d/70-try-sigmaos-pinch.rules
++++ b/guest/factory-overlay/etc/udev/rules.d/70-try-omarchy-pinch.rules
 @@ -0,0 +1,4 @@
-+# Try SigmaOS's virtual pinch touchpad only carries Windows pinch gestures.
-+# libinput ignores it until try-sigmaos-pinch-ready confirms that Hyprland
++# Try Omarchy's virtual pinch touchpad only carries Windows pinch gestures.
++# libinput ignores it until try-omarchy-pinch-ready confirms that Hyprland
 +# turns off tapping and disable-while-typing for it.
-+ACTION!="remove", SUBSYSTEM=="input", KERNEL=="event*", ATTRS{name}=="QEMU Virtio Pinch Touchpad", TEST!="/run/try-sigmaos/pinch-ready", ENV{LIBINPUT_IGNORE_DEVICE}="1"
-diff --git a/guest/factory-overlay/usr/local/lib/try-sigmaos/catch-up b/guest/factory-overlay/usr/local/lib/try-sigmaos/catch-up
++ACTION!="remove", SUBSYSTEM=="input", KERNEL=="event*", ATTRS{name}=="QEMU Virtio Pinch Touchpad", TEST!="/run/try-omarchy/pinch-ready", ENV{LIBINPUT_IGNORE_DEVICE}="1"
+diff --git a/guest/factory-overlay/usr/local/lib/try-omarchy/catch-up b/guest/factory-overlay/usr/local/lib/try-omarchy/catch-up
 index 54aef80..c717257 100755
---- a/guest/factory-overlay/usr/local/lib/try-sigmaos/catch-up
-+++ b/guest/factory-overlay/usr/local/lib/try-sigmaos/catch-up
+--- a/guest/factory-overlay/usr/local/lib/try-omarchy/catch-up
++++ b/guest/factory-overlay/usr/local/lib/try-omarchy/catch-up
 @@ -8,6 +8,8 @@
  #   - remove the Hyprland toggles an older image switched on by mistake, when
  #     they are still the seeded copies (same mtime as the flags placeholder)
- #   - switch on SigmaOS's suspend-off toggle, since a VM cannot suspend
+ #   - switch on Omarchy's suspend-off toggle, since a VM cannot suspend
 +#   - load the virtual pinch touchpad's device-only rules from input.lua,
 +#     once per user, keeping the original file beside it
  # Runs once per integration revision, before the display manager.
  set -euo pipefail
  
-@@ -17,6 +19,7 @@ fragment=${TRY_SIGMAOS_QEMU_FRAGMENT:-/usr/share/try-sigmaos/skel-fragments/hypr
- sigmaos_default=${TRY_SIGMAOS_SIGMAOS_MONITORS:-/usr/share/sigmaos/config/hypr/monitors.lua}
- toggle_templates=${TRY_SIGMAOS_TOGGLE_TEMPLATES:-/usr/share/sigmaos/default/hypr/toggles}
- sigmaos_version=${TRY_SIGMAOS_SIGMAOS_VERSION:-/usr/share/sigmaos/version}
-+pinch_fragment=${TRY_SIGMAOS_PINCH_FRAGMENT:-/usr/share/try-sigmaos/skel-fragments/hypr-input-pinch.append.lua}
- homes=${TRY_SIGMAOS_HOMES:-/home}
+@@ -17,6 +19,7 @@ fragment=${TRY_OMARCHY_QEMU_FRAGMENT:-/usr/share/try-omarchy/skel-fragments/hypr
+ omarchy_default=${TRY_OMARCHY_OMARCHY_MONITORS:-/usr/share/omarchy/config/hypr/monitors.lua}
+ toggle_templates=${TRY_OMARCHY_TOGGLE_TEMPLATES:-/usr/share/omarchy/default/hypr/toggles}
+ omarchy_version=${TRY_OMARCHY_OMARCHY_VERSION:-/usr/share/omarchy/version}
++pinch_fragment=${TRY_OMARCHY_PINCH_FRAGMENT:-/usr/share/try-omarchy/skel-fragments/hypr-input-pinch.append.lua}
+ homes=${TRY_OMARCHY_HOMES:-/home}
  
  revision=$(cut -d: -f1 "$revision_file" 2>/dev/null || echo 0)
 @@ -94,12 +97,79 @@ restore_nvim_theme_link() {
@@ -89,19 +89,19 @@ index 54aef80..c717257 100755
 +load_pinch_rules() {
 +  # Disks created before the pinch device never got a loader for its rules,
 +  # and images since then loaded them unguarded, which breaks input.lua after
-+  # try-sigmaos-export copies it to a real SigmaOS install. Append the current
++  # try-omarchy-export copies it to a real Omarchy install. Append the current
 +  # guarded loader once per user. A later removal is the user's choice and is
 +  # not undone. Files that cannot safely be extended are left alone;
-+  # try-sigmaos-pinch-ready then keeps the device ignored.
++  # try-omarchy-pinch-ready then keeps the device ignored.
 +  local home=$1 file=$1/.config/hypr/input.lua record=$state_dir/pinch-input/${1##*/}
-+  local backup=$1/.config/hypr/input.lua.before-try-sigmaos-pinch last tmp
++  local backup=$1/.config/hypr/input.lua.before-try-omarchy-pinch last tmp
 +  [[ -f $pinch_fragment && ! -e $record ]] || return 0
 +  # Never write through a linked config, such as a dotfiles checkout.
 +  if [[ -L $1/.config/hypr || -L $file || ! -f $file ]]; then
 +    echo "left pinch gestures off for $home: $file is linked or not a regular file"
 +    return 0
 +  fi
-+  if grep -qxF -- '-- BEGIN TRY SIGMAOS PINCH DEVICE' "$file"; then
++  if grep -qxF -- '-- BEGIN TRY OMARCHY PINCH DEVICE' "$file"; then
 +    mkdir -p "${record%/*}" && : >"$record"
 +    return 0
 +  fi
@@ -149,8 +149,8 @@ index 54aef80..c717257 100755
 +  fi
 +}
 +
-+legacy_pinch_comment="-- Try SigmaOS's host pinch device carries gestures only."
-+legacy_pinch_load='dofile("/usr/share/try-sigmaos/pinch-input.lua")'
++legacy_pinch_comment="-- Try Omarchy's host pinch device carries gestures only."
++legacy_pinch_load='dofile("/usr/share/try-omarchy/pinch-input.lua")'
 +
  for home in "$homes"/*; do
    restore_nvim_theme_link "$home" || true
@@ -162,25 +162,25 @@ index 54aef80..c717257 100755
  done
  printf '%s\n' "$revision" >"$marker"
  exit 0
-diff --git a/guest/factory-overlay/usr/local/lib/try-sigmaos/pinch-ready b/guest/factory-overlay/usr/local/lib/try-sigmaos/pinch-ready
+diff --git a/guest/factory-overlay/usr/local/lib/try-omarchy/pinch-ready b/guest/factory-overlay/usr/local/lib/try-omarchy/pinch-ready
 new file mode 100755
 index 0000000..ada6604
 --- /dev/null
-+++ b/guest/factory-overlay/usr/local/lib/try-sigmaos/pinch-ready
++++ b/guest/factory-overlay/usr/local/lib/try-omarchy/pinch-ready
 @@ -0,0 +1,51 @@
 +#!/bin/bash
-+# libinput ignores Try SigmaOS's virtual pinch touchpad until every desktop
++# libinput ignores Try Omarchy's virtual pinch touchpad until every desktop
 +# user's Hyprland config loads its device-only rules. Without them a Windows
 +# pinch can register as a two-finger tap click, and typing can suppress it.
 +# Runs every boot, after provisioning and catch-up and before the desktop, so
 +# a later edit that drops the rules turns the device off again. The reason is
-+# left in /run/try-sigmaos/pinch-gestures.
++# left in /run/try-omarchy/pinch-gestures.
 +set -uo pipefail
 +
-+rules=${TRY_SIGMAOS_PINCH_RULES:-/usr/share/try-sigmaos/pinch-input.lua}
-+homes=${TRY_SIGMAOS_HOMES:-/home}
-+run_dir=${TRY_SIGMAOS_RUN_DIR:-/run/try-sigmaos}
-+sysfs=${TRY_SIGMAOS_SYSFS:-/sys}
++rules=${TRY_OMARCHY_PINCH_RULES:-/usr/share/try-omarchy/pinch-input.lua}
++homes=${TRY_OMARCHY_HOMES:-/home}
++run_dir=${TRY_OMARCHY_RUN_DIR:-/run/try-omarchy}
++sysfs=${TRY_OMARCHY_SYSFS:-/sys}
 +device="QEMU Virtio Pinch Touchpad"
 +
 +reason=""
@@ -193,7 +193,7 @@ index 0000000..ada6604
 +  [[ -z $reason ]] || continue
 +  if ! grep -qE "^[[:space:]]*require[[:space:](]+[\"']hypr\.input[\"']" "$config/hyprland.lua" 2>/dev/null; then
 +    reason="$config/hyprland.lua does not load hypr.input"
-+  elif ! grep -qE -e '^-- BEGIN TRY SIGMAOS PINCH DEVICE$' \
++  elif ! grep -qE -e '^-- BEGIN TRY OMARCHY PINCH DEVICE$' \
 +      -e "^[[:space:]]*dofile\(\"$rules\"\)" \
 +      -e '^[^-]*qemu-virtio-pinch-touchpad' "$config/input.lua" 2>/dev/null; then
 +    reason="$config/input.lua does not load $rules"
@@ -219,26 +219,26 @@ index 0000000..ada6604
 +done
 +udevadm settle --timeout=10 || true
 +exit 0
-diff --git a/guest/factory-overlay/usr/share/try-sigmaos/skel-fragments/hypr-input-pinch.append.lua b/guest/factory-overlay/usr/share/try-sigmaos/skel-fragments/hypr-input-pinch.append.lua
+diff --git a/guest/factory-overlay/usr/share/try-omarchy/skel-fragments/hypr-input-pinch.append.lua b/guest/factory-overlay/usr/share/try-omarchy/skel-fragments/hypr-input-pinch.append.lua
 new file mode 100644
 index 0000000..18df2ce
 --- /dev/null
-+++ b/guest/factory-overlay/usr/share/try-sigmaos/skel-fragments/hypr-input-pinch.append.lua
++++ b/guest/factory-overlay/usr/share/try-omarchy/skel-fragments/hypr-input-pinch.append.lua
 @@ -0,0 +1,14 @@
 +
-+-- BEGIN TRY SIGMAOS PINCH DEVICE
-+-- Try SigmaOS's virtual pinch touchpad only carries Windows pinch gestures.
++-- BEGIN TRY OMARCHY PINCH DEVICE
++-- Try Omarchy's virtual pinch touchpad only carries Windows pinch gestures.
 +-- Its device-only rules keep those contacts from turning into tap clicks.
-+-- Other SigmaOS installs do not have the file, so nothing loads there.
++-- Other Omarchy installs do not have the file, so nothing loads there.
 +do
-+  local rules = "/usr/share/try-sigmaos/pinch-input.lua"
++  local rules = "/usr/share/try-omarchy/pinch-input.lua"
 +  local file = io.open(rules, "r")
 +  if file then
 +    file:close()
 +    dofile(rules)
 +  end
 +end
-+-- END TRY SIGMAOS PINCH DEVICE
++-- END TRY OMARCHY PINCH DEVICE
 diff --git a/guest/fragments/hypr-input-pinch.append.lua b/guest/fragments/hypr-input-pinch.append.lua
 new file mode 100644
 index 0000000..18df2ce
@@ -246,37 +246,37 @@ index 0000000..18df2ce
 +++ b/guest/fragments/hypr-input-pinch.append.lua
 @@ -0,0 +1,14 @@
 +
-+-- BEGIN TRY SIGMAOS PINCH DEVICE
-+-- Try SigmaOS's virtual pinch touchpad only carries Windows pinch gestures.
++-- BEGIN TRY OMARCHY PINCH DEVICE
++-- Try Omarchy's virtual pinch touchpad only carries Windows pinch gestures.
 +-- Its device-only rules keep those contacts from turning into tap clicks.
-+-- Other SigmaOS installs do not have the file, so nothing loads there.
++-- Other Omarchy installs do not have the file, so nothing loads there.
 +do
-+  local rules = "/usr/share/try-sigmaos/pinch-input.lua"
++  local rules = "/usr/share/try-omarchy/pinch-input.lua"
 +  local file = io.open(rules, "r")
 +  if file then
 +    file:close()
 +    dofile(rules)
 +  end
 +end
-+-- END TRY SIGMAOS PINCH DEVICE
++-- END TRY OMARCHY PINCH DEVICE
 diff --git a/guest/scripts/finalize-rootfs.sh b/guest/scripts/finalize-rootfs.sh
 index df29d42..357cabe 100755
 --- a/guest/scripts/finalize-rootfs.sh
 +++ b/guest/scripts/finalize-rootfs.sh
 @@ -133,6 +133,12 @@ compat_paths=(
-   etc/systemd/system/try-sigmaos-catch-up.service
-   etc/systemd/system/multi-user.target.wants/try-sigmaos-catch-up.service
-   usr/share/try-sigmaos/skel-fragments/hypr-monitors-qemu.append.lua
-+  usr/share/try-sigmaos/skel-fragments/hypr-input-pinch.append.lua
-+  usr/share/try-sigmaos/pinch-input.lua
-+  usr/local/lib/try-sigmaos/pinch-ready
-+  etc/systemd/system/try-sigmaos-pinch-ready.service
-+  etc/systemd/system/multi-user.target.wants/try-sigmaos-pinch-ready.service
-+  etc/udev/rules.d/70-try-sigmaos-pinch.rules
+   etc/systemd/system/try-omarchy-catch-up.service
+   etc/systemd/system/multi-user.target.wants/try-omarchy-catch-up.service
+   usr/share/try-omarchy/skel-fragments/hypr-monitors-qemu.append.lua
++  usr/share/try-omarchy/skel-fragments/hypr-input-pinch.append.lua
++  usr/share/try-omarchy/pinch-input.lua
++  usr/local/lib/try-omarchy/pinch-ready
++  etc/systemd/system/try-omarchy-pinch-ready.service
++  etc/systemd/system/multi-user.target.wants/try-omarchy-pinch-ready.service
++  etc/udev/rules.d/70-try-omarchy-pinch.rules
    etc/skel/.config/nvim/lua/plugins/theme.lua
-   etc/systemd/user/try-sigmaos-share-link.service
-   etc/systemd/user/graphical-session.target.wants/try-sigmaos-share-link.service
-@@ -175,7 +181,9 @@ tar -C / -cf /usr/share/try-sigmaos/compat-overlay.tar "${compat_paths[@]}"
+   etc/systemd/user/try-omarchy-share-link.service
+   etc/systemd/user/graphical-session.target.wants/try-omarchy-share-link.service
+@@ -175,7 +181,9 @@ tar -C / -cf /usr/share/try-omarchy/compat-overlay.tar "${compat_paths[@]}"
  # Revision 31 delivers the host battery device and its guest agent.
  # Revision 32 adds approved Windows app launcher entries and the guest request.
  # Revision 33 exposes Windows audio endpoints in the guest PipeWire picker.
@@ -284,21 +284,21 @@ index df29d42..357cabe 100755
 +# Revision 34 loads the pinch touchpad's device rules for existing users and
 +# keeps the device ignored until every user's Hyprland config applies them.
 +compat_revision=34
- printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-sigmaos/compat-version
+ printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-omarchy/compat-version
  
  # Fail the build if DKMS or networking modules were not packaged for this kernel.
-diff --git a/guest/scripts/materialize-sigmaos.sh b/guest/scripts/materialize-sigmaos.sh
+diff --git a/guest/scripts/materialize-omarchy.sh b/guest/scripts/materialize-omarchy.sh
 index cfd1d90..c81f893 100755
---- a/guest/scripts/materialize-sigmaos.sh
-+++ b/guest/scripts/materialize-sigmaos.sh
+--- a/guest/scripts/materialize-omarchy.sh
++++ b/guest/scripts/materialize-omarchy.sh
 @@ -162,11 +162,7 @@ mv "$nvim_skel" "$nvim_stash/nvim"
  rm -rf "$root/etc/skel/.config"
  copy_tree "$source_dir/config" "$root/etc/skel/.config"
  # Only the dedicated virtual pinch device is affected; normal input is unchanged.
 -cat >> "$root/etc/skel/.config/hypr/input.lua" <<'EOF'
 -
---- Try SigmaOS's host pinch device carries gestures only.
--dofile("/usr/share/try-sigmaos/pinch-input.lua")
+--- Try Omarchy's host pinch device carries gestures only.
+-dofile("/usr/share/try-omarchy/pinch-input.lua")
 -EOF
 +cat "$guest_dir/fragments/hypr-input-pinch.append.lua" >>"$root/etc/skel/.config/hypr/input.lua"
  copy_tree "$nvim_stash/nvim" "$root/etc/skel/.config/nvim"
@@ -308,28 +308,28 @@ diff --git a/guest/tests/test_overlay_scripts.py b/guest/tests/test_overlay_scri
 index 2c43821..0ca76dc 100644
 --- a/guest/tests/test_overlay_scripts.py
 +++ b/guest/tests/test_overlay_scripts.py
-@@ -27,6 +27,8 @@ APP_SYNC = OVERLAY / "usr/local/lib/try-sigmaos/approved-apps-sync"
- BATTERY_APPLY = OVERLAY / "usr/local/lib/try-sigmaos/battery-apply"
- CATCH_UP = OVERLAY / "usr/local/lib/try-sigmaos/catch-up"
- FRAGMENT = OVERLAY / "usr/share/try-sigmaos/skel-fragments/hypr-monitors-qemu.append.lua"
-+PINCH_FRAGMENT = OVERLAY / "usr/share/try-sigmaos/skel-fragments/hypr-input-pinch.append.lua"
-+PINCH_READY = OVERLAY / "usr/local/lib/try-sigmaos/pinch-ready"
- EXPORT = OVERLAY / "usr/local/bin/try-sigmaos-export"
+@@ -27,6 +27,8 @@ APP_SYNC = OVERLAY / "usr/local/lib/try-omarchy/approved-apps-sync"
+ BATTERY_APPLY = OVERLAY / "usr/local/lib/try-omarchy/battery-apply"
+ CATCH_UP = OVERLAY / "usr/local/lib/try-omarchy/catch-up"
+ FRAGMENT = OVERLAY / "usr/share/try-omarchy/skel-fragments/hypr-monitors-qemu.append.lua"
++PINCH_FRAGMENT = OVERLAY / "usr/share/try-omarchy/skel-fragments/hypr-input-pinch.append.lua"
++PINCH_READY = OVERLAY / "usr/local/lib/try-omarchy/pinch-ready"
+ EXPORT = OVERLAY / "usr/local/bin/try-omarchy-export"
  
  def generated_key(directory: Path) -> str:
 @@ -684,7 +686,8 @@ class CatchUpTests(OverlayCase):
-         return self.run_script(CATCH_UP, TRY_SIGMAOS_COMPAT_VERSION=str(self.version), TRY_SIGMAOS_STATE_DIR=str(self.state),
-                                TRY_SIGMAOS_QEMU_FRAGMENT=str(FRAGMENT), TRY_SIGMAOS_SIGMAOS_MONITORS=str(self.default),
-                                TRY_SIGMAOS_TOGGLE_TEMPLATES=str(self.templates), TRY_SIGMAOS_HOMES=str(self.homes),
--                               TRY_SIGMAOS_SIGMAOS_VERSION=str(self.sigmaos_version))
-+                               TRY_SIGMAOS_SIGMAOS_VERSION=str(self.sigmaos_version),
-+                               TRY_SIGMAOS_PINCH_FRAGMENT=str(PINCH_FRAGMENT))
+         return self.run_script(CATCH_UP, TRY_OMARCHY_COMPAT_VERSION=str(self.version), TRY_OMARCHY_STATE_DIR=str(self.state),
+                                TRY_OMARCHY_QEMU_FRAGMENT=str(FRAGMENT), TRY_OMARCHY_OMARCHY_MONITORS=str(self.default),
+                                TRY_OMARCHY_TOGGLE_TEMPLATES=str(self.templates), TRY_OMARCHY_HOMES=str(self.homes),
+-                               TRY_OMARCHY_OMARCHY_VERSION=str(self.omarchy_version))
++                               TRY_OMARCHY_OMARCHY_VERSION=str(self.omarchy_version),
++                               TRY_OMARCHY_PINCH_FRAGMENT=str(PINCH_FRAGMENT))
  
      def seed_toggles(self) -> None:
          for name in ("flags", "window-no-gaps", "single-window-aspect-ratio"):
 @@ -760,6 +763,180 @@ class CatchUpTests(OverlayCase):
          self.assertEqual(result.returncode, 0, result.stderr)
-         self.assertEqual(os.readlink(plugins / "theme.lua"), "../../../../.config/sigmaos/current/theme/neovim.lua")
+         self.assertEqual(os.readlink(plugins / "theme.lua"), "../../../../.config/omarchy/current/theme/neovim.lua")
  
 +    def next_revision(self, revision: int) -> None:
 +        self.version.write_text(f"{revision}:7.2.3-arch1\n")
@@ -343,13 +343,13 @@ index 2c43821..0ca76dc 100644
 +        self.assertEqual(result.returncode, 0, result.stderr)
 +        self.assertEqual(input_lua.read_text(), original + PINCH_FRAGMENT.read_text())
 +        self.assertEqual(input_lua.stat().st_mode & 0o777, 0o640)
-+        backup = self.user / ".config/hypr/input.lua.before-try-sigmaos-pinch"
++        backup = self.user / ".config/hypr/input.lua.before-try-omarchy-pinch"
 +        self.assertEqual(backup.read_text(), original)
 +        self.assertIn("loaded the pinch device rules", result.stdout)
 +        # Later revisions neither duplicate the loader nor replace the copy.
 +        self.next_revision(13)
 +        self.run_catch_up()
-+        self.assertEqual(input_lua.read_text().count("BEGIN TRY SIGMAOS PINCH DEVICE"), 1)
++        self.assertEqual(input_lua.read_text().count("BEGIN TRY OMARCHY PINCH DEVICE"), 1)
 +        self.assertEqual(backup.read_text(), original)
 +        # Removing the loader is the user's choice and survives upgrades.
 +        input_lua.write_text(original)
@@ -360,12 +360,12 @@ index 2c43821..0ca76dc 100644
 +    def test_the_unguarded_factory_loader_is_replaced(self) -> None:
 +        input_lua = self.user / ".config/hypr/input.lua"
 +        skeleton = "-- Keep only your personal input overrides here.\n"
-+        legacy = "\n-- Try SigmaOS's host pinch device carries gestures only.\ndofile(\"/usr/share/try-sigmaos/pinch-input.lua\")\n"
++        legacy = "\n-- Try Omarchy's host pinch device carries gestures only.\ndofile(\"/usr/share/try-omarchy/pinch-input.lua\")\n"
 +        input_lua.write_text(skeleton + legacy)
 +        result = self.run_catch_up()
 +        self.assertEqual(result.returncode, 0, result.stderr)
 +        self.assertEqual(input_lua.read_text(), skeleton + PINCH_FRAGMENT.read_text())
-+        self.assertEqual((self.user / ".config/hypr/input.lua.before-try-sigmaos-pinch").read_text(), skeleton + legacy)
++        self.assertEqual((self.user / ".config/hypr/input.lua.before-try-omarchy-pinch").read_text(), skeleton + legacy)
 +
 +    def test_a_users_own_pinch_device_rule_is_kept(self) -> None:
 +        input_lua = self.user / ".config/hypr/input.lua"
@@ -374,7 +374,7 @@ index 2c43821..0ca76dc 100644
 +        result = self.run_catch_up()
 +        self.assertEqual(result.returncode, 0, result.stderr)
 +        self.assertEqual(input_lua.read_text(), own)
-+        self.assertFalse((self.user / ".config/hypr/input.lua.before-try-sigmaos-pinch").exists())
++        self.assertFalse((self.user / ".config/hypr/input.lua.before-try-omarchy-pinch").exists())
 +
 +    def test_input_that_cannot_be_extended_safely_is_left_alone(self) -> None:
 +        input_lua = self.user / ".config/hypr/input.lua"
@@ -395,7 +395,7 @@ index 2c43821..0ca76dc 100644
 +        self.assertEqual(target.read_text(), "-- managed elsewhere\n")
 +        self.assertTrue(input_lua.is_symlink())
 +        self.assertIn("is linked or not a regular file", result.stdout)
-+        self.assertFalse((self.user / ".config/hypr/input.lua.before-try-sigmaos-pinch").exists())
++        self.assertFalse((self.user / ".config/hypr/input.lua.before-try-omarchy-pinch").exists())
 +        # Nor is a linked Hyprland directory.
 +        dotfiles = self.root / "dotfiles-hypr"
 +        shutil.move(self.user / ".config/hypr", dotfiles)
@@ -406,7 +406,7 @@ index 2c43821..0ca76dc 100644
 +        result = self.run_catch_up()
 +        self.assertEqual(result.returncode, 0, result.stderr)
 +        self.assertEqual((dotfiles / "input.lua").read_text(), "-- managed elsewhere\n")
-+        self.assertFalse((dotfiles / "input.lua.before-try-sigmaos-pinch").exists())
++        self.assertFalse((dotfiles / "input.lua.before-try-omarchy-pinch").exists())
 +
 +    def test_an_untouched_default_input_gets_the_loader(self) -> None:
 +        input_lua = self.user / ".config/hypr/input.lua"
@@ -423,7 +423,7 @@ index 2c43821..0ca76dc 100644
 +        self.homes = self.root / "homes"
 +        self.config = self.homes / "alice/.config/hypr"
 +        self.config.mkdir(parents=True)
-+        (self.config / "hyprland.lua").write_text('require("default.hypr.sigmaos")\nrequire("hypr.input")\n')
++        (self.config / "hyprland.lua").write_text('require("default.hypr.omarchy")\nrequire("hypr.input")\n')
 +        self.rules = self.root / "pinch-input.lua"
 +        self.rules.write_text("hl.device({})\n")
 +        self.run_dir = self.root / "run"
@@ -441,8 +441,8 @@ index 2c43821..0ca76dc 100644
 +        self.fake("udevadm", f'echo "udevadm $*" >>"{self.log}"')
 +
 +    def run_ready(self) -> subprocess.CompletedProcess:
-+        return self.run_script(PINCH_READY, TRY_SIGMAOS_PINCH_RULES=str(self.rules), TRY_SIGMAOS_HOMES=str(self.homes),
-+                               TRY_SIGMAOS_RUN_DIR=str(self.run_dir), TRY_SIGMAOS_SYSFS=str(self.sysfs))
++        return self.run_script(PINCH_READY, TRY_OMARCHY_PINCH_RULES=str(self.rules), TRY_OMARCHY_HOMES=str(self.homes),
++                               TRY_OMARCHY_RUN_DIR=str(self.run_dir), TRY_OMARCHY_SYSFS=str(self.sysfs))
 +
 +    def status(self) -> str:
 +        return (self.run_dir / "pinch-gestures").read_text().strip()
@@ -518,53 +518,53 @@ index 4bf91f2..51064c0 100755
      check(
 -        "compat_revision=33" in finalize_rootfs
 +        "compat_revision=34" in finalize_rootfs
-         and "usr/local/lib/try-sigmaos/catch-up" in compat_paths
-         and "usr/local/bin/sigmaos-windows-audio-bridge" in compat_paths
-         and "etc/udev/rules.d/70-try-sigmaos-audio.rules" in compat_paths
+         and "usr/local/lib/try-omarchy/catch-up" in compat_paths
+         and "usr/local/bin/omarchy-windows-audio-bridge" in compat_paths
+         and "etc/udev/rules.d/70-try-omarchy-audio.rules" in compat_paths
 @@ -318,6 +318,43 @@ def main() -> None:
          and 'restore_nvim_theme_link "$home"' in catch_up,
          "catch-up restores a missing packaged Neovim theme link without replacing a user's own file",
      )
 +    pinch_fragment = read(GUEST / "fragments/hypr-input-pinch.append.lua")
-+    pinch_rule = read(GUEST / "factory-overlay/etc/udev/rules.d/70-try-sigmaos-pinch.rules")
-+    pinch_unit = read(GUEST / "factory-overlay/etc/systemd/system/try-sigmaos-pinch-ready.service")
-+    pinch_ready = GUEST / "factory-overlay/usr/local/lib/try-sigmaos/pinch-ready"
++    pinch_rule = read(GUEST / "factory-overlay/etc/udev/rules.d/70-try-omarchy-pinch.rules")
++    pinch_unit = read(GUEST / "factory-overlay/etc/systemd/system/try-omarchy-pinch-ready.service")
++    pinch_ready = GUEST / "factory-overlay/usr/local/lib/try-omarchy/pinch-ready"
 +    check(
-+        read(GUEST / "factory-overlay/usr/share/try-sigmaos/skel-fragments/hypr-input-pinch.append.lua") == pinch_fragment
++        read(GUEST / "factory-overlay/usr/share/try-omarchy/skel-fragments/hypr-input-pinch.append.lua") == pinch_fragment
 +        and 'cat "$guest_dir/fragments/hypr-input-pinch.append.lua" >>"$root/etc/skel/.config/hypr/input.lua"' in materialize
 +        and 'io.open(rules, "r")' in pinch_fragment
-+        and 'dofile("/usr/share/try-sigmaos/pinch-input.lua")' not in pinch_fragment
++        and 'dofile("/usr/share/try-omarchy/pinch-input.lua")' not in pinch_fragment
 +        and 'load_pinch_rules "$home"' in catch_up
-+        and "input.lua.before-try-sigmaos-pinch" in catch_up,
++        and "input.lua.before-try-omarchy-pinch" in catch_up,
 +        "new and existing users load the pinch device rules only where the rules file exists",
 +    )
 +    check(
 +        'ATTRS{name}=="QEMU Virtio Pinch Touchpad"' in pinch_rule
-+        and 'TEST!="/run/try-sigmaos/pinch-ready"' in pinch_rule
++        and 'TEST!="/run/try-omarchy/pinch-ready"' in pinch_rule
 +        and 'ENV{LIBINPUT_IGNORE_DEVICE}="1"' in pinch_rule
 +        and "Before=display-manager.service" in pinch_unit
-+        and "sigmaos-provision-owner.service" in pinch_unit.split("Before=", 1)[0]
-+        and "try-sigmaos-catch-up.service" in pinch_unit.split("Before=", 1)[0]
-+        and (GUEST / "factory-overlay/etc/systemd/system/multi-user.target.wants/try-sigmaos-pinch-ready.service").is_symlink()
++        and "omarchy-provision-owner.service" in pinch_unit.split("Before=", 1)[0]
++        and "try-omarchy-catch-up.service" in pinch_unit.split("Before=", 1)[0]
++        and (GUEST / "factory-overlay/etc/systemd/system/multi-user.target.wants/try-omarchy-pinch-ready.service").is_symlink()
 +        and pinch_ready.stat().st_mode & stat.S_IXUSR != 0
 +        and 'device="QEMU Virtio Pinch Touchpad"' in read(pinch_ready)
-+        and "run_dir=${TRY_SIGMAOS_RUN_DIR:-/run/try-sigmaos}" in read(pinch_ready)
++        and "run_dir=${TRY_OMARCHY_RUN_DIR:-/run/try-omarchy}" in read(pinch_ready)
 +        and all(
 +            path in compat_paths
 +            for path in (
-+                "usr/share/try-sigmaos/pinch-input.lua",
-+                "usr/share/try-sigmaos/skel-fragments/hypr-input-pinch.append.lua",
-+                "usr/local/lib/try-sigmaos/pinch-ready",
-+                "etc/systemd/system/try-sigmaos-pinch-ready.service",
-+                "etc/systemd/system/multi-user.target.wants/try-sigmaos-pinch-ready.service",
-+                "etc/udev/rules.d/70-try-sigmaos-pinch.rules",
++                "usr/share/try-omarchy/pinch-input.lua",
++                "usr/share/try-omarchy/skel-fragments/hypr-input-pinch.append.lua",
++                "usr/local/lib/try-omarchy/pinch-ready",
++                "etc/systemd/system/try-omarchy-pinch-ready.service",
++                "etc/systemd/system/multi-user.target.wants/try-omarchy-pinch-ready.service",
++                "etc/udev/rules.d/70-try-omarchy-pinch.rules",
 +            )
 +        ),
 +        "libinput ignores the pinch touchpad on persistent disks until every user's config applies its rules",
 +    )
  
-     ready_unit = read(GUEST / "factory-overlay/etc/systemd/system/try-sigmaos-ready.service")
-     ready_script = GUEST / "factory-overlay/usr/local/lib/try-sigmaos/guest-ready"
+     ready_unit = read(GUEST / "factory-overlay/etc/systemd/system/try-omarchy-ready.service")
+     ready_script = GUEST / "factory-overlay/usr/local/lib/try-omarchy/guest-ready"
 -- 
 2.55.0
 

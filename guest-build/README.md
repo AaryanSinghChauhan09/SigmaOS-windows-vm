@@ -10,15 +10,15 @@ scripts/release/build-guest.sh --contract-only
 scripts/release/build-guest.sh --output /path/to/artifacts
 ```
 
-Patches 0160 to 0167 move the guest to SigmaOS 4.5.0 (omacom/omarchy
+Patches 0160 to 0167 move the guest to Omarchy 4.5.0 (omacom/omarchy
 `v4.5.0`, ac2690cd). It is not a descendant of the 4.0.4 quattro commit, so
 every backport was checked against it again. Hover-close and the Qt 6.12
 palette are upstream now and are dropped; notification privacy, the host time
 zone (fed through the setup form's new preset slot), first-run update urgency,
 the Windows power profile and the virtio night light are re-ported; the clock,
 screensaver, free-space message and bell mute rebase. Existing disks run 4.5's
-new migrations on **Update > SigmaOS**, while fresh users have them marked done,
-so `materialize-sigmaos.sh` makes the ones that install apps the image leaves
+new migrations on **Update > Omarchy**, while fresh users have them marked done,
+so `materialize-omarchy.sh` makes the ones that install apps the image leaves
 out or apply sysctl files the guest does not ship print a message instead. Each is guarded by its reviewed digest, so an upstream change
 stops the build. The input-method migration keeps its shortcut defaults but
 does not add Mozc or the Chinese add-ons. The kernel reboot check now matches
@@ -27,7 +27,7 @@ need it), the language and sudo-timeout sudoers rules, the mise tool and agent
 account declarations and the shell keep-alive drop-in, and replaces Osaka Jade
 with Jade Horse and Starship as upstream did. The 4.0.x repair payloads in the
 factory overlay still serve disks on the old runtime; their tests read a frozen
-copy of the 4.0.4 backport registry in `tests/fixtures/sigmaos-4.0.4`.
+copy of the 4.0.4 backport registry in `tests/fixtures/omarchy-4.0.4`.
 
 Patch 0161 leaves the 82 MiB of theme intro videos out. They play only through
 OWE, which the image does not ship, and with them the compressed disk passed
@@ -45,8 +45,8 @@ cleanup used to `rm -rf` through it. Patch 0167 raises the compatibility revisio
 to 68. Runtime `4.5.0-14` carries it all.
 
 Patches 0168 to 0171 keep fresh and updated 4.5 disks alike. Patch 0168 lists
-`[sigmaos]` ahead of the Arch repositories, as 4.5 does, and lets the reorder
-migration run. The SigmaOS repository has no aquamarine or Hyprland, so the only
+`[omarchy]` ahead of the Arch repositories, as 4.5 does, and lets the reorder
+migration run. The Omarchy repository has no aquamarine or Hyprland, so the only
 package it takes over is quickshell, whose snapshot build the 4.5 shell is made
 for. It also adds qt6-imageformats, which the shell needs to decode the .webp
 theme backgrounds, and patch 0169 refreshes the lock for both. Patch 0170 keeps 4.5's
@@ -58,10 +58,10 @@ upgrade. No package owns those files, so a runtime update alone left updated
 disks with 4.0.4's copies. A file some package owns, or a fastfetch layout an
 administrator edited, is left alone.
 
-Patch 0172 lets first-run finish. SigmaOS 4.5's first-run units step also
+Patch 0172 lets first-run finish. Omarchy 4.5's first-run units step also
 enables OWE's daemon and installs its theme-set hook, and with OWE left out both
 fail, so first-run repeated at every login and sent its welcome notifications
-again. `materialize-sigmaos.sh` drops those two lines, guarded by the reviewed
+again. `materialize-omarchy.sh` drops those two lines, guarded by the reviewed
 digests; the other units are still enabled and started, and one that fails
 still fails the step. Disks updated from 4.0.4 finished first-run before and
 never run it again. Patch 0173 refreshes the package lock, which brings in
@@ -82,8 +82,8 @@ by a full check.
 
 Patch 0176 lets Appearance > Animations turn animations back on when the
 launcher renders on the CPU. The QEMU profile still starts those sessions with
-animations off, and GPU rendering keeps SigmaOS's full look. Turning them on
-leaves SigmaOS's `animations-without-gpu` flag, as upstream does, and the
+animations off, and GPU rendering keeps Omarchy's full look. Turning them on
+leaves Omarchy's `animations-without-gpu` flag, as upstream does, and the
 profile then leaves them on in later sessions. The toggle and the menu go by
 Hyprland's real state, so a choice in `looknfeel.lua` still wins and the
 notification says what happened. Compatibility revision 69 delivers both
@@ -93,7 +93,7 @@ Patch 0177 refreshes the package lock for graphviz and hyprcursor.
 
 Patch 0178 holds `linux-headers` with `linux`. Only the kernel was held, so
 once Arch moved past the launcher's kernel (7.2.15 against 7.2.14),
-**Update > SigmaOS** upgraded the headers, the DKMS hooks removed the camera
+**Update > Omarchy** upgraded the headers, the DKMS hooks removed the camera
 and battery modules from the running kernel, and could not rebuild them for a
 kernel that is not installed. After the next boot there was no Windows camera
 and no battery mirror. Compatibility revision 70 adds the package to the
@@ -108,29 +108,29 @@ now stops and shows as failed when its device is missing, instead of waiting
 as active.
 Patch 0179 refreshes the package lock, which brings in kernel 7.2.15.
 
-Patch 0181 lets `sigmaos refresh pacman` finish (#408). Channel switches and
-package reinstalls run it too. SigmaOS copies its stable templates over
+Patch 0181 lets `omarchy refresh pacman` finish (#408). Channel switches and
+package reinstalls run it too. Omarchy copies its stable templates over
 `pacman.conf` and the mirrorlist, then runs `pacman -Syyuu`, which may
-downgrade. The templates have no `[try-sigmaos]` repository and no kernel hold,
-and they point Arch at SigmaOS's stable mirror snapshot. The transaction tried
+downgrade. The templates have no `[try-omarchy]` repository and no kernel hold,
+and they point Arch at Omarchy's stable mirror snapshot. The transaction tried
 to move the system back to that snapshot and was refused, since its aquamarine
 0.15.1 breaks the runtime's dependency, and the disk was left on the snapshot
 without the local repository or the hold. A reviewed patch to
-`sigmaos-refresh-pacman`, guarded by its digests, has the new `pacman-layer`
-helper put back the `linux linux-headers` hold, `[try-sigmaos]` after the Arch
-repositories and the Arch mirrorlist right after SigmaOS writes its templates,
+`omarchy-refresh-pacman`, guarded by its digests, has the new `pacman-layer`
+helper put back the `linux linux-headers` hold, `[try-omarchy]` after the Arch
+repositories and the Arch mirrorlist right after Omarchy writes its templates,
 before the user's `pre-refresh-pacman` hook, then syncs the package databases
 after the hook, so a hook that changes servers still applies. The mirrorlist
-is the one SigmaOS saved as `.bak` when it lists Arch mirrors, otherwise the
-image's copy in `/usr/share/try-sigmaos/arch-mirrorlist`. The guest still
-follows rolling Arch. The refresh and `sigmaos-reinstall-pkgs` pass
+is the one Omarchy saved as `.bak` when it lists Arch mirrors, otherwise the
+image's copy in `/usr/share/try-omarchy/arch-mirrorlist`. The guest still
+follows rolling Arch. The refresh and `omarchy-reinstall-pkgs` pass
 `--ignore aquamarine` to their `-uu` transactions while Arch offers the same
 version as the installed rebuild or an older one, so the patched build stays.
 A newer Arch release still replaces it, with a Hyprland that needs it.
 Compatibility revision 71 repairs disks a refused refresh already rewrote. It
 restores `pacman.conf.bak` only while `pacman.conf` is still exactly one of
-SigmaOS's templates; an edited file keeps its edits and gets the hold and
-`[try-sigmaos]` added. Runtime `4.5.0-16` carries the patched commands.
+Omarchy's templates; an edited file keeps its edits and gets the hold and
+`[try-omarchy]` added. Runtime `4.5.0-16` carries the patched commands.
 
 Patch 0182 tells the launcher when the desktop is drawn, so it shows its
 window then instead of on a timer, which with CPU rendering showed a black
@@ -159,13 +159,13 @@ Patch 0184 only rewords the QEMU profile's comment on
 stays: catch-up writes the same fragment to existing disks, and one still on
 Hyprland 0.57.0 would get the black transparent layers back on GPU rendering.
 
-Patch 0185 closes the gap patch 0181 left before **Update > SigmaOS**. The
+Patch 0185 closes the gap patch 0181 left before **Update > Omarchy**. The
 compatibility overlay reaches a disk before login, but the patched refresh
 only came with runtime `4.5.0-16`, and catch-up repaired a rewritten disk
-once. Running `sigmaos refresh pacman` again before the update broke the disk
+once. Running `omarchy refresh pacman` again before the update broke the disk
 again, and nothing put it back. Catch-up now runs `pacman-layer` at every
 boot, ahead of its revision check. Its new `commands` step puts the image's
-patched `sigmaos-refresh-pacman` and `sigmaos-reinstall-pkgs` over SigmaOS
+patched `omarchy-refresh-pacman` and `omarchy-reinstall-pkgs` over Omarchy
 4.5.0's, only when they match the reviewed originals' digests, so the first
 refresh already keeps the layer. The repair runs at every boot too, for
 runtimes that step leaves alone, such as 4.0.4. A healthy disk is read and not
@@ -187,14 +187,14 @@ start Ghostty by D-Bus activation of `app-com.mitchellh.ghostty.service`, which
 gets a drop-in that reads the answer. Every other start (xdg-terminal-exec, the
 screensaver, a typed `ghostty`, the unit's own `ExecStart`) runs a bare
 `ghostty`, so `/usr/local/bin/ghostty` links to a wrapper that applies it. A
-pacman hook keeps that link only while Ghostty is installed, so SigmaOS still
+pacman hook keeps that link only while Ghostty is installed, so Omarchy still
 offers to install it, and catch-up sets it at every boot. The override reaches
 Ghostty and the programs started in its windows, not the rest of the session.
 Compatibility revision 74 delivers it; the runtime package is unchanged.
 
 Patch 0188 keeps each display window's pointer on its own output (#424). With
 more than one display the launcher gives every window its own virtio tablet,
-bound to its head, with the serial `try-sigmaos-head-N` for the window showing
+bound to its head, with the serial `try-omarchy-head-N` for the window showing
 `Virtual-(N+1)`. QEMU reports a window's pointer as 0 to 100% of that window
 and Hyprland spreads an absolute pointer over the box around all outputs, so
 with one tablet the pointer was only on screen over half of each window.
@@ -202,7 +202,7 @@ Hyprland binds tablets and touch screens to an output but not this kind of
 pointer, so `head-tablets` gives each tablet a libinput calibration matrix that
 maps it onto its own output, found by name, with its position, mode, scale and
 rotation, as the Hyprland of the active seat0 session lays them out; a nested
-Hyprland or another account's is ignored. The udev rule imports the matrix from `/run/try-sigmaos/head-tablets`,
+Hyprland or another account's is ignored. The udev rule imports the matrix from `/run/try-omarchy/head-tablets`,
 and the helper announces a tablet again when its matrix changes, since libinput
 reads it only when a device is added. It looks again on Hyprland's monitor and
 reload events, after a GPU hotplug (a window resize) and every five seconds.
@@ -210,7 +210,7 @@ udev starts it for the first such tablet, so one display never runs it.
 Compatibility revision 75 delivers it; the runtime package is unchanged.
 
 Patch 0190 gives each display its own synced mode. Display sync applied every
-display's EDID mode through SigmaOS's catch-all monitor rule in turn, so with
+display's EDID mode through Omarchy's catch-all monitor rule in turn, so with
 two displays both outputs ended at the second one's mode. QEMU recreated the
 window of each output whose mode changed, the launcher put it back at its own
 size, and the EDID change that followed started the next round, until the
@@ -218,11 +218,11 @@ start timed out. With several displays each output now gets its own
 `hl.monitor` rule. Hyprland cannot list its monitor rules, so when Hyprland
 starts or reloads, display sync runs the config Hyprland loads under Lua with
 `hl.monitor` recording, through the modules it requires on the search path
-Hyprland reports (SigmaOS's defaults are not run), and keeps the answer for the
+Hyprland reports (Omarchy's defaults are not run), and keeps the answer for the
 resizes that follow, one change at a time. Each output a rule there names, by
 connector or `desc:`,
 is left alone. Event handlers run once after the config, so an output they
-name is seen, and SigmaOS's command checks, which only look for files, run for
+name is seen, and Omarchy's command checks, which only look for files, run for
 real. The run fails closed: reading Hyprland's state, timers, a handler that
 uses its event, fails or changes the catch-all, running a command, writing a file, a config that does not end,
 or a catch-all value that is not plain finite data all leave every output
@@ -230,8 +230,8 @@ alone; a module the config requires that is not there is an ordinary error it
 may catch. Registration calls (binds, rules, settings, devices, start commands)
 are ignored, so the stock config with the QEMU profile runs clean. A rule for one output starts from Hyprland's
 defaults, so it carries every other field of the catch-all, except a mirror of
-that output itself. The display panel of newer SigmaOS keeps its choices by
-monitor in `~/.local/state/sigmaos/monitors/settings` and applies them as rules
+that output itself. The display panel of newer Omarchy keeps its choices by
+monitor in `~/.local/state/omarchy/monitors/settings` and applies them as rules
 for the connector; a mode or scale chosen there is kept, and only what the
 panel left open follows the window. An output left with a rule of its own
 after the other displays go away keeps following its window with only the
@@ -249,27 +249,27 @@ frames. Compatibility revision 67 offers the rebuild in the local repository.
 Patch 0159 makes runtime `4.0.4-13` require Arch's `aquamarine>=0.16.0-1`
 rather than the rebuild. pacman upgrades from the first repository that has
 the package, so on a disk with the 0.15.1 rebuild a rebuild-only minimum could
-not be met once Arch moved, and Update > SigmaOS failed. Existing disks take
+not be met once Arch moved, and Update > Omarchy failed. Existing disks take
 Arch's release; getting the rebuild onto them needs an explicit install step.
 
 Patch 0156 mutes Hyprland's sound for every terminal bell (#384). Hyprland
 0.57 plays one for each bell, and Foot rings it on missed Tab completions and
 Backspace at an empty prompt. Each sound opens the Windows audio device; where
-that fails, the VM stalls. It backports SigmaOS's `bell_sound = "none"`
+that fails, the VM stalls. It backports Omarchy's `bell_sound = "none"`
 (basecamp/omarchy c019850d), set only on Hyprland 0.57 and later because 0.56
 rejects the option. `default/` is now a backported tree. Runtime `4.0.4-12`
-brings it to existing disks with their next **Update > SigmaOS**.
+brings it to existing disks with their next **Update > Omarchy**.
 
-Patch 0155 lets SigmaOS's default terminal setting choose the terminal (#385).
+Patch 0155 lets Omarchy's default terminal setting choose the terminal (#385).
 The image used to put a Foot-only `xdg-terminal-exec` in `/usr/local/bin`,
-ahead of the packaged one, so Super+Return and the SigmaOS menu always opened
-Foot. The packaged tool already starts with Foot in SigmaOS's list, and
-SigmaOS's `foot.desktop` maps the app id, title and directory arguments.
+ahead of the packaged one, so Super+Return and the Omarchy menu always opened
+Foot. The packaged tool already starts with Foot in Omarchy's list, and
+Omarchy's `foot.desktop` maps the app id, title and directory arguments.
 Catch-up removes the shim from existing disks when it is still the unchanged
 copy, delivered by compatibility revision 66.
 
 Patch 0153 offers Hangul instead of Chewing on Korean Windows. The guest ships
-fcitx5-hangul, and when the launcher passes `trysigmaos.locale=ko_KR`,
+fcitx5-hangul, and when the launcher passes `tryomarchy.locale=ko_KR`,
 `apply-host-locale` switches fcitx5 profiles that are still the image default
 to the US keyboard and Hangul. It runs at every boot before the display manager,
 so no running fcitx5 writes the old profile back on exit. Two forms count as the
@@ -279,7 +279,7 @@ gets the Hangul profile too, so the first Korean session already has it, and
 returns to the default when Windows changes to another language. Home
 directories are never switched back, and other languages change nothing. The
 trigger key is unchanged. Runtime `4.0.4-11` brings fcitx5-hangul to existing
-disks with their next **Update > SigmaOS**; until it is installed the profile
+disks with their next **Update > Omarchy**; until it is installed the profile
 is left alone, and the next boot afterwards switches it. Compatibility revision
 65 delivers the helper before login. Patch 0154 locks fcitx5-hangul and libhangul
 and refreshes the resolved package transaction, which brings in Hyprland 0.57.0.
@@ -292,10 +292,10 @@ covered the desktop in black on GPU rendering (#358). Hyprland 0.56 and CPU
 rendering were not affected. Compatibility revision 64 delivers the profile to
 existing disks whose `monitors.lua` is still the default.
 
-Patch 0147 opens links clicked in Windows inside SigmaOS, only for URL schemes
-the user approved in Try SigmaOS Settings. Agent version 6 starts every
+Patch 0147 opens links clicked in Windows inside Omarchy, only for URL schemes
+the user approved in Try Omarchy Settings. Agent version 6 starts every
 connection with links disabled. Each `url-approved` snapshot from the launcher
-is installed in `/run/try-sigmaos`. A malformed snapshot or a failed write removes
+is installed in `/run/try-omarchy`. A malformed snapshot or a failed write removes
 it. The guest then reports schemes that have a default guest handler; desktop
 files are scanned as the desktop user and checked with `xdg-mime`. `open-url` re-checks
 the URL against the shared contract, the installed snapshot and the default
@@ -312,7 +312,7 @@ Provenance keeps those intermediate digests, records the next backport as
 file against the last backport touching it. This unblocks the v0.11.0 guest
 build after the Qt 6.12 palette backport in #341.
 
-Patches 0121 and 0122 port the everyday guest fixes from Try SigmaOS for Mac:
+Patches 0121 and 0122 port the everyday guest fixes from Try Omarchy for Mac:
 screensaver text fits the terminal and tracks its effect PID; low disk space
 messages distinguish the guest disk from the PC and point to **Settings >
 General > Storage > Disk capacity (GiB)**; first-run update notifications use
@@ -329,9 +329,9 @@ have not reached revision 47.
 Patch 0123 locks Chewing and refreshes the resolved package transaction.
 Chromium flags in existing homes change only when identical to the upstream
 seed. Chewing and man-db are runtime dependencies, so existing disks receive
-missing packages with their next **Update > SigmaOS**. Lock PAM seeding,
+missing packages with their next **Update > Omarchy**. Lock PAM seeding,
 passwordless theme/DNS actions and man-db in factory images were already covered.
-The power display is informational; the current bridge opens Try SigmaOS
+The power display is informational; the current bridge opens Try Omarchy
 Settings and has no Windows power-settings action.
 
 Patch 0124 exposes the Windows battery's design and full-charge energy, cycle
@@ -351,9 +351,9 @@ from the shell's private authentication store. Lock services remain private;
 popups and their timers stay hidden and paused during startup, lock and
 screensaver activity. Compatibility revision 52 delivers the matching shell
 files to existing disks, preserving custom and linked files. Runtime `4.0.4-5`
-includes the fix for the next **Update > SigmaOS**.
+includes the fix for the next **Update > Omarchy**.
 
-Patch 0132 pauses Hyprland config autoreload while pacman replaces SigmaOS
+Patch 0132 pauses Hyprland config autoreload while pacman replaces Omarchy
 files, preventing a temporary missing-bootstrap error banner during live updates.
 Compatibility revision 54 delivers the hooks and transaction guardian to existing
 disks before login. The guardian restores each session's previous setting after
@@ -370,17 +370,17 @@ and runtime; older launchers leave the service waiting for its port.
 Patch 0093 brings the pinch touchpad's device-only rules to existing guests.
 Compatibility revision 34 delivers the rules file, and catch-up appends a
 guarded loader to each user's `input.lua` once, keeping the original as
-`input.lua.before-try-sigmaos-pinch`. libinput ignores the pinch device until
-`try-sigmaos-pinch-ready` confirms at boot that every desktop user's config
-loads the rules; `/run/try-sigmaos/pinch-gestures` says why when it does not.
+`input.lua.before-try-omarchy-pinch`. libinput ignores the pinch device until
+`try-omarchy-pinch-ready` confirms at boot that every desktop user's config
+loads the rules; `/run/try-omarchy/pinch-gestures` says why when it does not.
 
 Patch 0095 lists `virtio-pinch-pci` under `runtime.optionalDevices` in the
 build spec. The Windows launcher attaches the pinch touchpad by default only to
 guest images that declare it, so older images never receive the device.
 
-Patch 0096 keeps the display mode that `sigmaos-native-display-sync` applied
+Patch 0096 keeps the display mode that `omarchy-native-display-sync` applied
 from the window's EDID across `hyprctl reload`, which every theme switch runs.
-The script records the mode under `$XDG_RUNTIME_DIR/try-sigmaos/display-mode`
+The script records the mode under `$XDG_RUNTIME_DIR/try-omarchy/display-mode`
 and the QEMU profile in `monitors.lua` applies it on each config load, so the
 reload no longer modesets back to "preferred" and blanks the window. A
 customized `monitors.lua` keeps the older profile, so the script also applies
@@ -406,9 +406,9 @@ files reach Downloads, a small overlay drag source asks the launcher for
 virtual tablet. Compatibility revision 38 delivers the helper to existing
 guests.
 
-Patch 0101 makes `try-sigmaos-runtime` depend on the integration packages in
+Patch 0101 makes `try-omarchy-runtime` depend on the integration packages in
 the spec's `integrationDepends` and raises its package release to 5, so the
-next Update > SigmaOS installs any that a disk created by an older image lacks.
+next Update > Omarchy installs any that a disk created by an older image lacks.
 
 Patch 0102 applies fixes from an independent review of the Windows Hello
 broker, the 1Password agent, drop delivery and display sync (compatibility
@@ -416,7 +416,7 @@ revision 39).
 
 Patch 0103 keeps a monitor scale that the user set in `monitors.lua` across
 display sync and Hyprland config reloads. The script reads
-`sigmaos_monitor_scale`; a number wins over the scale guessed from the EDID,
+`omarchy_monitor_scale`; a number wins over the scale guessed from the EDID,
 and "auto" keeps the old behavior. The mode follows the window size, so the
 scale is rounded to the closest value Hyprland accepts for that mode.
 Compatibility revision 40 delivers the script and the fragment to existing
@@ -429,34 +429,34 @@ running desktop. Compatibility revision 41 delivers the drop-in to existing
 guests.
 
 Patch 0107 makes SSH accept only keys for the quick-start account, whose
-password (`sigmaos`) is public and whose sudo asks for no password. A forward
+password (`omarchy`) is public and whose sudo asks for no password. A forward
 to guest port 22 can be bound to the LAN, and Arch's default sshd config allows
-password login. A `Match User sigmaos` drop-in in `/etc/ssh/sshd_config.d`
+password login. A `Match User omarchy` drop-in in `/etc/ssh/sshd_config.d`
 turns that off for this account only. New quick-start installs get it when the
 account is created, and catch-up adds it once to existing quick-start disks.
 The first-desktop notice now says "Quick-start login" and suggests `passwd`.
 Compatibility revision 42 delivers the drop-in and scripts to existing guests.
 
-Patch 0112 moves `try-sigmaos-export` onto the Try SigmaOS importer in
+Patch 0112 moves `try-omarchy-export` onto the Try Omarchy importer in
 [`migrate/`](../migrate/README.md). The release helper builds the importer into
-`/usr/local/lib/try-sigmaos/try-sigmaos-import.pyz` after applying the patches,
+`/usr/local/lib/try-omarchy/try-omarchy-import.pyz` after applying the patches,
 so the guest, the release asset and every export carry the same code. The
-command is now a wrapper that runs `try-sigmaos-import.pyz export`. The archive
+command is now a wrapper that runs `try-omarchy-import.pyz export`. The archive
 holds only what the user changed in the groups they pick, the skeleton copies
 of those files as merge bases, and the importer with an `import.sh` that runs
 it on the new install. Keys, sign-ins and browser profiles are only included
 when picked. Compatibility revision 44 delivers the wrapper and the importer to
 existing guests.
 
-Patch 0114 updates the guest to SigmaOS 4.0.4. That release moves bare-metal
-installs to SigmaOS's own kernel through a migration that installs
-`linux-sigmaos` and adds it to the Limine boot menu. The guest has no bootloader
+Patch 0114 updates the guest to Omarchy 4.0.4. That release moves bare-metal
+installs to Omarchy's own kernel through a migration that installs
+`linux-omarchy` and adds it to the Limine boot menu. The guest has no bootloader
 and boots the kernel the launcher supplies, so the build replaces that one
 migration with a step that only prints a message. The rest of the release is
 installer and hardware files the guest does not use. The runtime package becomes
-`4.0.4-1`, so Update > SigmaOS brings existing guests to it.
+`4.0.4-1`, so Update > Omarchy brings existing guests to it.
 
-Patch 0138 skips SigmaOS's Snapper setup on the ext4 guest. Migration
+Patch 0138 skips Omarchy's Snapper setup on the ext4 guest. Migration
 `1781984677` invokes that setup when snapshot services are missing, but the guest
 has no Snapper or Limine bootloader. Compatibility revision 57 delivers the
 same no-op setup to existing disks before login, and runtime `4.0.4-8` carries
@@ -470,7 +470,7 @@ base64 into the decoder. This integration file is delivered by the compatibility
 overlay and does not require a runtime package release bump.
 
 Patch 0141 keeps volume sync working when the raw QEMU transport device is
-chosen in SigmaOS's audio panel. While the Windows endpoint mirror is active,
+chosen in Omarchy's audio panel. While the Windows endpoint mirror is active,
 the bridge switches a default sink or source that points at the raw VirtIO
 transport back to the mirror for the currently selected Windows device, and
 leaves other guest devices alone. Compatibility revision 59 delivers the bridge
@@ -481,7 +481,7 @@ package release bump.
 Patch 0116 stops the launcher's initramfs from copying `vdso/` into
 `/usr/lib/modules/<version>` on the disk. `linux-headers` owns that directory,
 and an unowned copy made pacman refuse the next `linux-headers` upgrade, which
-failed the whole Update > SigmaOS after a kernel bump. The archive already left
+failed the whole Update > Omarchy after a kernel bump. The archive already left
 out `build/` for the same reason.
 
 Patch 0117 keeps catch-up from putting the quick-start SSH rule back after the
@@ -490,18 +490,18 @@ created since revision 42 get the rule with the account and had no record, so
 the next revision would have added it again. Catch-up now skips the step on any
 disk that already ran it at revision 42 or later.
 
-Patch 0118 stops the first Update > SigmaOS after a kernel change from printing
+Patch 0118 stops the first Update > Omarchy after a kernel change from printing
 "Installation aborted" twice. The launcher delivers its kernel's camera and
 battery modules, and when matching headers arrived DKMS refused to install an
 identical module. A `modules_to_force_install` entry for just those two modules
 lets DKMS replace them, keeping the delivered copy and putting it back when the
 headers are removed. Compatibility revision 45 delivers it to existing guests.
 
-Patch 0119 stops Update > SigmaOS from asking to reboot for a new kernel on
-disks older than their launcher. SigmaOS asks whenever no installed kernel
+Patch 0119 stops Update > Omarchy from asking to reboot for a new kernel on
+disks older than their launcher. Omarchy asks whenever no installed kernel
 package matches the running kernel, but here the launcher supplies the kernel
 and the guest's `linux` package stays held, so rebooting changed nothing. The
-build turns that one check off and fails if SigmaOS moves it. The runtime
+build turns that one check off and fails if Omarchy moves it. The runtime
 package becomes `4.0.4-2` so existing guests get it.
 
 The second command needs Docker and currently takes about ten minutes. Release
@@ -526,19 +526,19 @@ Windows VM tests unless noted in the release checklist):
   only after default Vulkan playback and thread teardown pass with an upstream
   correction. See the Windows laptop acceptance report for the failure traces.
 
-- SigmaOS pin bumped to the v4.0.3 release tag, staged runtime stamped 4.0.3
+- Omarchy pin bumped to the v4.0.3 release tag, staged runtime stamped 4.0.3
   (upstream's `version` file lags its tags)
-- SigmaOS repository packages must be signed, as in upstream 4.0.2; the builder
-  trusts the vendored SigmaOS packaging key by fingerprint
+- Omarchy repository packages must be signed, as in upstream 4.0.2; the builder
+  trusts the vendored Omarchy packaging key by fingerprint
 - All 22 upstream themes included (was 6)
 - Packages: ttfx + hypridle (screensavers), vulkan-virtio (Venus ICD), plus the
-  tools behind SigmaOS's bound keys and menu entries (gpu-screen-recorder,
+  tools behind Omarchy's bound keys and menu entries (gpu-screen-recorder,
   tensaku, tesseract, zbar, qrencode, wtype, plocate, man-db, xdg-terminal-exec,
   omacalc, omawrite, omacut, herdr, hyprland-preview-share-picker)
-- yay from the SigmaOS repository plus the base-devel toolchain, so upstream's
-  AUR entry points (sigmaos-pkg-aur-add and friends) work in the guest
-- SigmaOS's LazyVim configuration and clang, matching the upstream editor setup
-- Reviewed SigmaOS fixes for notification dismissal and for keeping notification
+- yay from the Omarchy repository plus the base-devel toolchain, so upstream's
+  AUR entry points (omarchy-pkg-aur-add and friends) work in the guest
+- Omarchy's LazyVim configuration and clang, matching the upstream editor setup
+- Reviewed Omarchy fixes for notification dismissal and for keeping notification
   contents hidden while the lock screen or screensaver obscures the session
 - A fixed 4096-frame PipeWire quantum for stable playback through QEMU's
   emulated Intel HDA device
@@ -550,23 +550,23 @@ Windows VM tests unless noted in the release checklist):
   is the launcher's clipboard bridge)
 - /mnt/host automounts the launcher's `-share` folder (virtio-9p, condition-guarded
   so boots without a share stay clean)
-- An explicit `trysigmaos.instant=1` kernel flag creates and finalizes a local
+- An explicit `tryomarchy.instant=1` kernel flag creates and finalizes a local
   trial account, shows its credentials once on the first desktop, and leaves
   boots without the flag on upstream's normal setup form
-- `trysigmaos.sshd=1` (set by the launcher when a host port forwards to guest
+- `tryomarchy.sshd=1` (set by the launcher when a host port forwards to guest
   port 22) starts sshd for that boot only and authorizes the launcher-supplied
   public key; sshd config and enablement stay untouched
-- The quick-start account (`sigmaos`, whose password is public) accepts only
-  SSH keys through a `Match User sigmaos` drop-in; own accounts keep password
+- The quick-start account (`omarchy`, whose password is public) accepts only
+  SSH keys through a `Match User omarchy` drop-in; own accounts keep password
   login
-- `try-sigmaos-export` archives an allowlist of desktop configuration, the
-  theme, and added packages with a restore script for a real SigmaOS install
+- `try-omarchy-export` archives an allowlist of desktop configuration, the
+  theme, and added packages with a restore script for a real Omarchy install
   (docs/MIGRATION.md)
-- `trysigmaos.sharename=<base64>` links the `-share` folder into the home
+- `tryomarchy.sharename=<base64>` links the `-share` folder into the home
   directory under its own name at login, pins it in the Files sidebar, and
   opens each newly selected share once so users can find it immediately; it
   removes only those managed entries on launches that share nothing
-- `trysigmaos.tz=` and `trysigmaos.kb=` (set by the launcher from the Windows
+- `tryomarchy.tz=` and `tryomarchy.kb=` (set by the launcher from the Windows
   time zone and default input language) are applied at boot by a sysinit
   service when they change, so the guest clock and Hyprland's keyboard layout
   follow Windows without overriding a choice made inside the guest
@@ -584,8 +584,8 @@ Patch 0047 supplies the upstream lock PAM profile in fresh images and repairs
 only missing profiles on older guests. Existing administrator policies remain
 intact, including during runtime package upgrades.
 
-Existing guests can install the image's SigmaOS runtime through the normal
-**Update > SigmaOS** action. See [guest upgrades](../docs/GUEST-UPGRADES.md) for
+Existing guests can install the image's Omarchy runtime through the normal
+**Update > Omarchy** action. See [guest upgrades](../docs/GUEST-UPGRADES.md) for
 the delivery mechanism, recovery, and validation requirements.
 
 If Arch has moved since the lock was written, refresh it first and review the diff.
@@ -596,9 +596,9 @@ The `Refresh guest lock` workflow runs it every Monday and opens a draft pull re
 with the package changes. If GitHub policy blocks bot PRs, its run summary links
 to the generated branch for manual review; `--check` reports drift without writing a patch.
 
-The daily **Shell canary** installs current signed Arch and SigmaOS packages,
+The daily **Shell canary** installs current signed Arch and Omarchy packages,
 then loads the exact pinned and backported guest shell in a private headless
-Wayland session for about 30 seconds. It checks bar geometry, the SigmaOS menu,
+Wayland session for about 30 seconds. It checks bar geometry, the Omarchy menu,
 and the Keybindings select menu with sample rows. `hyprctl` queries use
 recorded empty compositor data and neutral night-light fixtures under Sway;
 it does not test Windows GPU
@@ -620,13 +620,13 @@ Neovim helpers when upgrading older runtime packages. Database consistency is
 checked during registration and guest smoke testing. See the
 [runtime ownership validation](../docs/evidence/RUNTIME-OWNERSHIP-2026-09-14.md).
 
-Patch 0069 retains the `sigmaos-nvim` package skeleton when materialization
+Patch 0069 retains the `omarchy-nvim` package skeleton when materialization
 replaces `/etc/skel/.config`. The package seeds `/etc/skel/.config/nvim` and a
-separate `/usr/share/sigmaos-nvim/config` copy that omits
+separate `/usr/share/omarchy-nvim/config` copy that omits
 `lua/plugins/theme.lua`, which is a relative symlink to the active theme's
 generated `neovim.lua`. Rebuilding the skeleton from the package directory alone
-dropped that symlink, so new accounts opened Neovim without the SigmaOS
-colorscheme and `pacman -Qk sigmaos-nvim` warned about a missing file. The seed
+dropped that symlink, so new accounts opened Neovim without the Omarchy
+colorscheme and `pacman -Qk omarchy-nvim` warned about a missing file. The seed
 is now stashed across the replacement. Compatibility revision 22 adds the link
 to the compat overlay for existing disks and has `catch-up` recreate it for
 users who have a packaged Neovim config but no theme link, without replacing a
@@ -652,7 +652,7 @@ the bridge disconnects or host volume state is absent for ten seconds. The curre
 guest volume and mute survive fallback; a capable host can enable sync again.
 Compatibility revision 50 delivers the updated bridge to existing disks.
 
-Patch 0129 ports the manual night-light shader from [Mac PR #251](https://github.com/omacom/try-omarchy/pull/251). The existing night-light menu and Super + Ctrl + N use the same serialized backend on `sigmaos.qemu=1`, since virtio GPU lacks DRM CTM. It refuses to replace custom screen shaders and reads status from Hyprland. A config reload clears the manual tint and refreshes the indicator. Compatibility revision 51 updates only known command and service defaults on existing disks, preserving customized or linked files. Runtime package 4.0.4-4 owns the command, helper and shader.
+Patch 0129 ports the manual night-light shader from [Mac PR #251](https://github.com/omacom/try-omarchy/pull/251). The existing night-light menu and Super + Ctrl + N use the same serialized backend on `omarchy.qemu=1`, since virtio GPU lacks DRM CTM. It refuses to replace custom screen shaders and reads status from Hyprland. A config reload clears the manual tint and refreshes the indicator. Compatibility revision 51 updates only known command and service defaults on existing disks, preserving customized or linked files. Runtime package 4.0.4-4 owns the command, helper and shader.
 
 Patch 0131 reports compositor IPC health over the guest agent channel every five
 seconds. Each probe gives Hyprland two seconds to answer. Compatibility revision
@@ -661,7 +661,7 @@ logout report an inactive compositor. Launchers without health monitoring ignore
 these messages; guests without heartbeats do not trigger compositor warnings.
 IPC health does not certify that a frame reached the physical display.
 
-Patch 0133 lets Update > SigmaOS adopt only the two unowned night-light backend
+Patch 0133 lets Update > Omarchy adopt only the two unowned night-light backend
 files delivered by compatibility catch-up. It uses the updater's existing
 move, retry and restoration path, retaining previous bytes for recovery and
 stopping on unrelated or package-owned conflicts. Compatibility revision 55
@@ -677,7 +677,7 @@ v0.9.0 guests and disks already at revision 55. Runtime `4.0.4-7` carries the
 matching package release for fresh installations and subsequent updates.
 
 Patch 0143 backports the [upstream Qt 6.12 palette fix](https://github.com/omacom/omarchy/pull/14553)
-to every affected QML file at the pinned SigmaOS commit, retaining prior guest
+to every affected QML file at the pinned Omarchy commit, retaining prior guest
 backports. Patch and target digests remain pinned in the backport registry.
 Compatibility revision 60 delivers the repair before login, after older QML
 installers, and replaces only reviewed old files. It keeps customized, missing,

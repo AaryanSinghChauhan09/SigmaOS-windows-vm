@@ -1,42 +1,42 @@
 From 28b4f94700cbe2dd702a217628653b8e21904cb3 Mon Sep 17 00:00:00 2001
 From: Tyler South <tsouth2@gmail.com>
 Date: Thu, 1 Oct 2026 18:21:14 -0400
-Subject: [PATCH] Update the guest to SigmaOS 4.0.4 without its kernel switch
+Subject: [PATCH] Update the guest to Omarchy 4.0.4 without its kernel switch
 
 ---
- guest/scripts/materialize-sigmaos.sh | 14 +++++++++++++-
+ guest/scripts/materialize-omarchy.sh | 14 +++++++++++++-
  guest/spec.json                      | 10 +++++-----
  2 files changed, 18 insertions(+), 6 deletions(-)
 
-diff --git a/guest/scripts/materialize-sigmaos.sh b/guest/scripts/materialize-sigmaos.sh
+diff --git a/guest/scripts/materialize-omarchy.sh b/guest/scripts/materialize-omarchy.sh
 index c81f893..e20ae3f 100755
---- a/guest/scripts/materialize-sigmaos.sh
-+++ b/guest/scripts/materialize-sigmaos.sh
-@@ -122,11 +122,23 @@ rm -rf "$sigmaos_root"
- mkdir -p "$sigmaos_root/bin" "$sigmaos_root/themes"
+--- a/guest/scripts/materialize-omarchy.sh
++++ b/guest/scripts/materialize-omarchy.sh
+@@ -122,11 +122,23 @@ rm -rf "$omarchy_root"
+ mkdir -p "$omarchy_root/bin" "$omarchy_root/themes"
  
  # Match the upstream package's runtime layout. Every copied byte comes from the
 -# pinned Basecamp repository; the web-only profile is applied later in /etc/skel.
 +# pinned Basecamp repository, except the one migration replaced below; the
 +# web-only profile is applied later in /etc/skel.
  for tree in config default install migrations shell applications; do
-   copy_tree "$source_dir/$tree" "$sigmaos_root/$tree"
+   copy_tree "$source_dir/$tree" "$omarchy_root/$tree"
  done
  
-+# SigmaOS 4.0.4 moves bare-metal installs to its own kernel and adds it to the
++# Omarchy 4.0.4 moves bare-metal installs to its own kernel and adds it to the
 +# Limine boot menu. This guest has no bootloader: the Windows launcher boots the
 +# kernel it supplies, with matching modules, and the guest's linux package stays
 +# held. Left alone, the migration would download a kernel that can never boot
 +# here, then fail on every update and login. It completes without changes instead.
-+kernel_migration="$sigmaos_root/migrations/1789325478.sh"
-+[[ -f $kernel_migration ]] || fail "SigmaOS's kernel migration moved; review it before skipping: $kernel_migration"
++kernel_migration="$omarchy_root/migrations/1789325478.sh"
++[[ -f $kernel_migration ]] || fail "Omarchy's kernel migration moved; review it before skipping: $kernel_migration"
 +cat >"$kernel_migration" <<'MIGRATION'
-+echo "Keep the kernel the Try SigmaOS launcher supplies; this guest has no bootloader"
++echo "Keep the kernel the Try Omarchy launcher supplies; this guest has no bootloader"
 +MIGRATION
 +
  while IFS= read -r theme; do
    [[ -n $theme ]] || continue
-   copy_tree "$source_dir/themes/$theme" "$sigmaos_root/themes/$theme"
+   copy_tree "$source_dir/themes/$theme" "$omarchy_root/themes/$theme"
 diff --git a/guest/spec.json b/guest/spec.json
 index 015c78d..1e44e42 100644
 --- a/guest/spec.json

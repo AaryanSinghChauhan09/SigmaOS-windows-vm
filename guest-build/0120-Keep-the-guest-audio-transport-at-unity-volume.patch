@@ -4,16 +4,16 @@ Date: Sat, 3 Oct 2026 07:53:54 -0400
 Subject: [PATCH] Keep the guest audio transport at unity volume
 
 ---
- .../local/bin/sigmaos-windows-audio-bridge    | 147 +++++++++++++--
+ .../local/bin/omarchy-windows-audio-bridge    | 147 +++++++++++++--
  guest/scripts/finalize-rootfs.sh              |   2 +-
  guest/tests/test_windows_audio_bridge.py      | 174 ++++++++++++++++++
  guest/tests/verify.py                         |   2 +-
  4 files changed, 311 insertions(+), 14 deletions(-)
 
-diff --git a/guest/factory-overlay/usr/local/bin/sigmaos-windows-audio-bridge b/guest/factory-overlay/usr/local/bin/sigmaos-windows-audio-bridge
+diff --git a/guest/factory-overlay/usr/local/bin/omarchy-windows-audio-bridge b/guest/factory-overlay/usr/local/bin/omarchy-windows-audio-bridge
 index 55e9833..198f7b9 100755
---- a/guest/factory-overlay/usr/local/bin/sigmaos-windows-audio-bridge
-+++ b/guest/factory-overlay/usr/local/bin/sigmaos-windows-audio-bridge
+--- a/guest/factory-overlay/usr/local/bin/omarchy-windows-audio-bridge
++++ b/guest/factory-overlay/usr/local/bin/omarchy-windows-audio-bridge
 @@ -8,6 +8,7 @@ import json
  import os
  from pathlib import Path
@@ -223,13 +223,13 @@ diff --git a/guest/scripts/finalize-rootfs.sh b/guest/scripts/finalize-rootfs.sh
 index 3da1033..18179df 100755
 --- a/guest/scripts/finalize-rootfs.sh
 +++ b/guest/scripts/finalize-rootfs.sh
-@@ -215,7 +215,7 @@ tar -C / -cf /usr/share/try-sigmaos/compat-overlay.tar "${compat_paths[@]}"
- # Revision 44 moves try-sigmaos-export onto the Try SigmaOS importer.
+@@ -215,7 +215,7 @@ tar -C / -cf /usr/share/try-omarchy/compat-overlay.tar "${compat_paths[@]}"
+ # Revision 44 moves try-omarchy-export onto the Try Omarchy importer.
  # Revision 45 lets DKMS take over the camera and battery modules the launcher
  # delivered, so installing matching headers no longer prints install errors.
 -compat_revision=45
 +compat_revision=46
- printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-sigmaos/compat-version
+ printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-omarchy/compat-version
  
  # Fail the build if DKMS or networking modules were not packaged for this kernel.
 diff --git a/guest/tests/test_windows_audio_bridge.py b/guest/tests/test_windows_audio_bridge.py
@@ -460,9 +460,9 @@ index bf7a24d..02783e5 100755
      check(
 -        "compat_revision=45" in finalize_rootfs
 +        "compat_revision=46" in finalize_rootfs
-         and "usr/share/dkms/modules_to_force_install/try-sigmaos" in compat_paths
-         and "usr/local/lib/try-sigmaos/try-sigmaos-import.pyz" in compat_paths
-         and "usr/local/bin/try-sigmaos-timezone" in compat_paths
+         and "usr/share/dkms/modules_to_force_install/try-omarchy" in compat_paths
+         and "usr/local/lib/try-omarchy/try-omarchy-import.pyz" in compat_paths
+         and "usr/local/bin/try-omarchy-timezone" in compat_paths
 -- 
 2.43.0
 

@@ -4,68 +4,68 @@ Date: Wed, 2 Sep 2026 13:56:22 -0400
 Subject: [PATCH] Request sshd per boot for forwarded SSH ports
 
 The launcher forwards loopback ports into the guest and sets
-trysigmaos.sshd=1 whenever a TCP forward targets port 22. A oneshot unit
+tryomarchy.sshd=1 whenever a TCP forward targets port 22. A oneshot unit
 gated on that kernel flag starts sshd for the boot and authorizes the
 launcher-supplied public key for the provisioned account. It never enables
 sshd across boots and never edits sshd_config; upstream's
-sigmaos-setup-security-sshd stays the way to make SSH permanent or key-only.
+omarchy-setup-security-sshd stays the way to make SSH permanent or key-only.
 ---
- .../try-sigmaos-sshd.service                  |  1 +
- .../systemd/system/try-sigmaos-sshd.service   | 14 ++++++
- .../usr/local/lib/try-sigmaos/request-sshd    | 45 +++++++++++++++++++
+ .../try-omarchy-sshd.service                  |  1 +
+ .../systemd/system/try-omarchy-sshd.service   | 14 ++++++
+ .../usr/local/lib/try-omarchy/request-sshd    | 45 +++++++++++++++++++
  guest/tests/verify.py                         | 14 ++++++
  4 files changed, 74 insertions(+)
- create mode 120000 guest/factory-overlay/etc/systemd/system/multi-user.target.wants/try-sigmaos-sshd.service
- create mode 100644 guest/factory-overlay/etc/systemd/system/try-sigmaos-sshd.service
- create mode 100755 guest/factory-overlay/usr/local/lib/try-sigmaos/request-sshd
+ create mode 120000 guest/factory-overlay/etc/systemd/system/multi-user.target.wants/try-omarchy-sshd.service
+ create mode 100644 guest/factory-overlay/etc/systemd/system/try-omarchy-sshd.service
+ create mode 100755 guest/factory-overlay/usr/local/lib/try-omarchy/request-sshd
 
-diff --git a/guest/factory-overlay/etc/systemd/system/multi-user.target.wants/try-sigmaos-sshd.service b/guest/factory-overlay/etc/systemd/system/multi-user.target.wants/try-sigmaos-sshd.service
+diff --git a/guest/factory-overlay/etc/systemd/system/multi-user.target.wants/try-omarchy-sshd.service b/guest/factory-overlay/etc/systemd/system/multi-user.target.wants/try-omarchy-sshd.service
 new file mode 120000
 index 0000000..676f513
 --- /dev/null
-+++ b/guest/factory-overlay/etc/systemd/system/multi-user.target.wants/try-sigmaos-sshd.service
++++ b/guest/factory-overlay/etc/systemd/system/multi-user.target.wants/try-omarchy-sshd.service
 @@ -0,0 +1 @@
-+../try-sigmaos-sshd.service
++../try-omarchy-sshd.service
 \ No newline at end of file
-diff --git a/guest/factory-overlay/etc/systemd/system/try-sigmaos-sshd.service b/guest/factory-overlay/etc/systemd/system/try-sigmaos-sshd.service
+diff --git a/guest/factory-overlay/etc/systemd/system/try-omarchy-sshd.service b/guest/factory-overlay/etc/systemd/system/try-omarchy-sshd.service
 new file mode 100644
 index 0000000..e80631c
 --- /dev/null
-+++ b/guest/factory-overlay/etc/systemd/system/try-sigmaos-sshd.service
++++ b/guest/factory-overlay/etc/systemd/system/try-omarchy-sshd.service
 @@ -0,0 +1,14 @@
-+# Per-boot SSH request from the Try SigmaOS launcher. Only boots whose kernel
-+# command line carries trysigmaos.sshd=1 (a host port forwarded to guest port
++# Per-boot SSH request from the Try Omarchy launcher. Only boots whose kernel
++# command line carries tryomarchy.sshd=1 (a host port forwarded to guest port
 +# 22) reach ExecStart; every other boot leaves sshd untouched and inactive.
 +[Unit]
 +Description=Start sshd for boots that forward a host port to guest port 22
-+ConditionKernelCommandLine=trysigmaos.sshd=1
-+After=network.target sigmaos-provision-owner.service
++ConditionKernelCommandLine=tryomarchy.sshd=1
++After=network.target omarchy-provision-owner.service
 +
 +[Service]
 +Type=oneshot
-+ExecStart=/usr/local/lib/try-sigmaos/request-sshd
++ExecStart=/usr/local/lib/try-omarchy/request-sshd
 +
 +[Install]
 +WantedBy=multi-user.target
-diff --git a/guest/factory-overlay/usr/local/lib/try-sigmaos/request-sshd b/guest/factory-overlay/usr/local/lib/try-sigmaos/request-sshd
+diff --git a/guest/factory-overlay/usr/local/lib/try-omarchy/request-sshd b/guest/factory-overlay/usr/local/lib/try-omarchy/request-sshd
 new file mode 100755
 index 0000000..53937e5
 --- /dev/null
-+++ b/guest/factory-overlay/usr/local/lib/try-sigmaos/request-sshd
++++ b/guest/factory-overlay/usr/local/lib/try-omarchy/request-sshd
 @@ -0,0 +1,45 @@
 +#!/bin/bash
-+# Runs only on boots whose kernel command line carries trysigmaos.sshd=1,
++# Runs only on boots whose kernel command line carries tryomarchy.sshd=1,
 +# which the launcher sets when a host port is forwarded to guest port 22.
 +# Starts sshd for this boot and, when the launcher supplied a public key,
 +# authorizes it for the provisioned account. It never enables sshd across
-+# boots and never edits sshd_config; upstream's sigmaos-setup-security-sshd
++# boots and never edits sshd_config; upstream's omarchy-setup-security-sshd
 +# remains the way to make SSH permanent or key-only.
 +set -euo pipefail
 +
 +key=""
 +for word in $(</proc/cmdline); do
 +  case $word in
-+    trysigmaos.sshkey=*) key=${word#trysigmaos.sshkey=} ;;
++    tryomarchy.sshkey=*) key=${word#tryomarchy.sshkey=} ;;
 +  esac
 +done
 +
@@ -106,11 +106,11 @@ index 0160372..a304319 100755
          "the welcome service is limited to explicit instant-mode guests",
      )
  
-+    sshd_unit = read(GUEST / "factory-overlay/etc/systemd/system/try-sigmaos-sshd.service")
-+    sshd_request = read(GUEST / "factory-overlay/usr/local/lib/try-sigmaos/request-sshd")
++    sshd_unit = read(GUEST / "factory-overlay/etc/systemd/system/try-omarchy-sshd.service")
++    sshd_request = read(GUEST / "factory-overlay/usr/local/lib/try-omarchy/request-sshd")
 +    check(
-+        "ConditionKernelCommandLine=trysigmaos.sshd=1" in sshd_unit
-+        and (GUEST / "factory-overlay/etc/systemd/system/multi-user.target.wants/try-sigmaos-sshd.service").is_symlink(),
++        "ConditionKernelCommandLine=tryomarchy.sshd=1" in sshd_unit
++        and (GUEST / "factory-overlay/etc/systemd/system/multi-user.target.wants/try-omarchy-sshd.service").is_symlink(),
 +        "sshd starts only on boots that explicitly request it",
 +    )
 +    check(

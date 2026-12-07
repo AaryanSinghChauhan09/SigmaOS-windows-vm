@@ -5,8 +5,8 @@ Subject: [PATCH 176/176] Let Appearance turn animations back on when rendering
  on the CPU
 
 The QEMU profile turns animations off when the launcher renders on the
-CPU, and SigmaOS 4.5's toggle could not lift that: it said animations
-were enabled while they stayed off. As SigmaOS does upstream, turning them
+CPU, and Omarchy 4.5's toggle could not lift that: it said animations
+were enabled while they stayed off. As Omarchy does upstream, turning them
 on in a CPU session now leaves the animations-without-gpu flag, and the
 profile keeps them on while it is there, in later sessions too. The toggle
 and the Appearance menu go by Hyprland's real state, so a choice in
@@ -16,10 +16,10 @@ compatibility revision 69 refreshes untouched QEMU profiles.
 ---
  .../hypr-monitors-qemu.append.lua             |  24 ++-
  guest/fragments/hypr-monitors-qemu.append.lua |  24 ++-
- .../sigmaos/cpu-animations-toggle.patch       |  69 ++++++
+ .../omarchy/cpu-animations-toggle.patch       |  69 ++++++
  guest/scripts/finalize-rootfs.sh              |   2 +
  guest/spec.json                               |  21 +-
- .../bin/sigmaos-toggle-animations             |  22 ++
+ .../bin/omarchy-toggle-animations             |  22 ++
  guest/tests/test_cpu_animations.py            | 201 ++++++++++++++++++
  guest/tests/test_notification_privacy.py      |   2 +-
  guest/tests/test_qt612_palette.py             |   2 +-
@@ -27,21 +27,21 @@ compatibility revision 69 refreshes untouched QEMU profiles.
  guest/tests/test_terminal_bell.py             |   4 +-
  guest/tests/verify.py                         |   2 +-
  12 files changed, 362 insertions(+), 13 deletions(-)
- create mode 100644 guest/patches/sigmaos/cpu-animations-toggle.patch
- create mode 100755 guest/tests/fixtures/sigmaos-4.5.0/bin/sigmaos-toggle-animations
+ create mode 100644 guest/patches/omarchy/cpu-animations-toggle.patch
+ create mode 100755 guest/tests/fixtures/omarchy-4.5.0/bin/omarchy-toggle-animations
  create mode 100644 guest/tests/test_cpu_animations.py
 
-diff --git a/guest/factory-overlay/usr/share/try-sigmaos/skel-fragments/hypr-monitors-qemu.append.lua b/guest/factory-overlay/usr/share/try-sigmaos/skel-fragments/hypr-monitors-qemu.append.lua
+diff --git a/guest/factory-overlay/usr/share/try-omarchy/skel-fragments/hypr-monitors-qemu.append.lua b/guest/factory-overlay/usr/share/try-omarchy/skel-fragments/hypr-monitors-qemu.append.lua
 index 2ad8475..2a6c363 100644
---- a/guest/factory-overlay/usr/share/try-sigmaos/skel-fragments/hypr-monitors-qemu.append.lua
-+++ b/guest/factory-overlay/usr/share/try-sigmaos/skel-fragments/hypr-monitors-qemu.append.lua
-@@ -110,10 +110,28 @@ if sigmaos_kernel_option_enabled("sigmaos.qemu=1") then
-   o.exec_on_start("/usr/local/bin/sigmaos-native-display-sync")
+--- a/guest/factory-overlay/usr/share/try-omarchy/skel-fragments/hypr-monitors-qemu.append.lua
++++ b/guest/factory-overlay/usr/share/try-omarchy/skel-fragments/hypr-monitors-qemu.append.lua
+@@ -110,10 +110,28 @@ if omarchy_kernel_option_enabled("omarchy.qemu=1") then
+   o.exec_on_start("/usr/local/bin/omarchy-native-display-sync")
  end
  
 +-- Appearance > Animations records turning animations on in a CPU-rendered
-+-- session with this flag, as SigmaOS does upstream (sigmaos-toggle-animations).
-+local function sigmaos_animations_without_gpu()
++-- session with this flag, as Omarchy does upstream (omarchy-toggle-animations).
++local function omarchy_animations_without_gpu()
 +  if type(os) ~= "table" or type(os.getenv) ~= "function" or type(io) ~= "table" or type(io.open) ~= "function" then
 +    return false
 +  end
@@ -49,7 +49,7 @@ index 2ad8475..2a6c363 100644
 +  if type(home) ~= "string" or home == "" then
 +    return false
 +  end
-+  local opened, flag = pcall(io.open, home .. "/.local/state/sigmaos/toggles/animations-without-gpu", "r")
++  local opened, flag = pcall(io.open, home .. "/.local/state/omarchy/toggles/animations-without-gpu", "r")
 +  if not opened or not flag then
 +    return false
 +  end
@@ -60,24 +60,24 @@ index 2ad8475..2a6c363 100644
  -- On CPU rendering (llvmpipe) every animation frame is CPU time the desktop
 --- feels. Start with animations off; looknfeel.lua loads after this file, so
 --- an explicit choice there still wins.
--if sigmaos_kernel_option_enabled("trysigmaos.render=cpu") then
+-if omarchy_kernel_option_enabled("tryomarchy.render=cpu") then
 +-- feels. Start with animations off until Appearance turns them back on;
 +-- looknfeel.lua loads after this file, so an explicit choice there still wins.
-+if sigmaos_kernel_option_enabled("trysigmaos.render=cpu") and not sigmaos_animations_without_gpu() then
++if omarchy_kernel_option_enabled("tryomarchy.render=cpu") and not omarchy_animations_without_gpu() then
    hl.config({ animations = { enabled = false } })
  end
- -- END SIGMAOS QEMU PROFILE
+ -- END OMARCHY QEMU PROFILE
 diff --git a/guest/fragments/hypr-monitors-qemu.append.lua b/guest/fragments/hypr-monitors-qemu.append.lua
 index 2ad8475..2a6c363 100644
 --- a/guest/fragments/hypr-monitors-qemu.append.lua
 +++ b/guest/fragments/hypr-monitors-qemu.append.lua
-@@ -110,10 +110,28 @@ if sigmaos_kernel_option_enabled("sigmaos.qemu=1") then
-   o.exec_on_start("/usr/local/bin/sigmaos-native-display-sync")
+@@ -110,10 +110,28 @@ if omarchy_kernel_option_enabled("omarchy.qemu=1") then
+   o.exec_on_start("/usr/local/bin/omarchy-native-display-sync")
  end
  
 +-- Appearance > Animations records turning animations on in a CPU-rendered
-+-- session with this flag, as SigmaOS does upstream (sigmaos-toggle-animations).
-+local function sigmaos_animations_without_gpu()
++-- session with this flag, as Omarchy does upstream (omarchy-toggle-animations).
++local function omarchy_animations_without_gpu()
 +  if type(os) ~= "table" or type(os.getenv) ~= "function" or type(io) ~= "table" or type(io.open) ~= "function" then
 +    return false
 +  end
@@ -85,7 +85,7 @@ index 2ad8475..2a6c363 100644
 +  if type(home) ~= "string" or home == "" then
 +    return false
 +  end
-+  local opened, flag = pcall(io.open, home .. "/.local/state/sigmaos/toggles/animations-without-gpu", "r")
++  local opened, flag = pcall(io.open, home .. "/.local/state/omarchy/toggles/animations-without-gpu", "r")
 +  if not opened or not flag then
 +    return false
 +  end
@@ -96,43 +96,43 @@ index 2ad8475..2a6c363 100644
  -- On CPU rendering (llvmpipe) every animation frame is CPU time the desktop
 --- feels. Start with animations off; looknfeel.lua loads after this file, so
 --- an explicit choice there still wins.
--if sigmaos_kernel_option_enabled("trysigmaos.render=cpu") then
+-if omarchy_kernel_option_enabled("tryomarchy.render=cpu") then
 +-- feels. Start with animations off until Appearance turns them back on;
 +-- looknfeel.lua loads after this file, so an explicit choice there still wins.
-+if sigmaos_kernel_option_enabled("trysigmaos.render=cpu") and not sigmaos_animations_without_gpu() then
++if omarchy_kernel_option_enabled("tryomarchy.render=cpu") and not omarchy_animations_without_gpu() then
    hl.config({ animations = { enabled = false } })
  end
- -- END SIGMAOS QEMU PROFILE
-diff --git a/guest/patches/sigmaos/cpu-animations-toggle.patch b/guest/patches/sigmaos/cpu-animations-toggle.patch
+ -- END OMARCHY QEMU PROFILE
+diff --git a/guest/patches/omarchy/cpu-animations-toggle.patch b/guest/patches/omarchy/cpu-animations-toggle.patch
 new file mode 100644
 index 0000000..ddcb88e
 --- /dev/null
-+++ b/guest/patches/sigmaos/cpu-animations-toggle.patch
++++ b/guest/patches/omarchy/cpu-animations-toggle.patch
 @@ -0,0 +1,69 @@
-+diff --git a/bin/sigmaos-toggle-animations b/bin/sigmaos-toggle-animations
-+--- a/bin/sigmaos-toggle-animations
-++++ b/bin/sigmaos-toggle-animations
++diff --git a/bin/omarchy-toggle-animations b/bin/omarchy-toggle-animations
++--- a/bin/omarchy-toggle-animations
+++++ b/bin/omarchy-toggle-animations
 +@@ -4,18 +4,46 @@
-+ # sigmaos:args=[toggle|on|off]
-+ # sigmaos:examples=sigmaos toggle animations | sigmaos toggle animations off | sigmaos toggle animations on
++ # omarchy:args=[toggle|on|off]
++ # omarchy:examples=omarchy toggle animations | omarchy toggle animations off | omarchy toggle animations on
 + 
 +-# The flag records animations being off, so on and off swap on the way through.
-++# Try SigmaOS starts a session that renders on the CPU (trysigmaos.render=cpu)
+++# Try Omarchy starts a session that renders on the CPU (tryomarchy.render=cpu)
 ++# with animations off, from the QEMU profile in ~/.config/hypr/monitors.lua.
 ++# Turning them on there is remembered for later sessions too, with the flag
-++# SigmaOS uses upstream, and has to be in place before the toggle reloads.
-++without_gpu="$HOME/.local/state/sigmaos/toggles/animations-without-gpu"
+++# Omarchy uses upstream, and has to be in place before the toggle reloads.
+++without_gpu="$HOME/.local/state/omarchy/toggles/animations-without-gpu"
 ++
 ++# Off by the toggle, or by that profile or the user's own looknfeel.lua.
 ++animations_off() {
-++  sigmaos-hyprland-toggle-enabled no-animations ||
+++  omarchy-hyprland-toggle-enabled no-animations ||
 ++    [[ $(hyprctl -j getoption animations:enabled 2>/dev/null | jq -r '.bool' 2>/dev/null) == "false" ]]
 ++}
 ++
 + case ${1:-toggle} in
-+-toggle) sigmaos-hyprland-toggle no-animations toggle ;;
-+-on) sigmaos-hyprland-toggle no-animations off ;;
-+-off) sigmaos-hyprland-toggle no-animations on ;;
++-toggle) omarchy-hyprland-toggle no-animations toggle ;;
++-on) omarchy-hyprland-toggle no-animations off ;;
++-off) omarchy-hyprland-toggle no-animations on ;;
 ++toggle)
 ++  if animations_off; then
 ++    animations=on
@@ -142,54 +142,54 @@ index 0000000..ddcb88e
 ++  ;;
 ++on | off) animations=$1 ;;
 + *)
-+   echo "Usage: sigmaos-toggle-animations [toggle|on|off]" >&2
++   echo "Usage: omarchy-toggle-animations [toggle|on|off]" >&2
 +   exit 1
 +   ;;
 + esac
 + 
-+-if sigmaos-hyprland-toggle-enabled no-animations; then
++-if omarchy-hyprland-toggle-enabled no-animations; then
 ++# The flag records animations being off, so on and off swap on the way through.
 ++if [[ $animations == "on" ]]; then
-++  if [[ " $(</proc/cmdline) " == *" trysigmaos.render=cpu "* ]]; then
+++  if [[ " $(</proc/cmdline) " == *" tryomarchy.render=cpu "* ]]; then
 ++    mkdir -p "${without_gpu%/*}"
 ++    touch "$without_gpu"
 ++  fi
-++  sigmaos-hyprland-toggle no-animations off
+++  omarchy-hyprland-toggle no-animations off
 ++else
 ++  rm -f "$without_gpu"
-++  sigmaos-hyprland-toggle no-animations on
+++  omarchy-hyprland-toggle no-animations on
 ++fi
 ++
 ++if animations_off; then
-+   sigmaos-notification-send -g 󰗘 "$(sigmaos-i18n animations.disabled)"
++   omarchy-notification-send -g 󰗘 "$(omarchy-i18n animations.disabled)"
 + else
-+   sigmaos-notification-send -g 󰗘 "$(sigmaos-i18n animations.enabled)"
-+diff --git a/default/sigmaos/sigmaos-menu.jsonc b/default/sigmaos/sigmaos-menu.jsonc
-+--- a/default/sigmaos/sigmaos-menu.jsonc
-++++ b/default/sigmaos/sigmaos-menu.jsonc
++   omarchy-notification-send -g 󰗘 "$(omarchy-i18n animations.enabled)"
++diff --git a/default/omarchy/sigmaos-menu.jsonc b/default/omarchy/sigmaos-menu.jsonc
++--- a/default/omarchy/sigmaos-menu.jsonc
+++++ b/default/omarchy/sigmaos-menu.jsonc
 +@@ -120,8 +120,8 @@
-+   "appearance.workspace-layout.dwindle": {"icon":"󱓻","label":"Tiling","checked":"[[ $(sigmaos-hyprland-workspace-layout-default) == \"dwindle\" ]]","action":"sigmaos-hyprland-workspace-layout-default dwindle"},
-+   "appearance.workspace-layout.scrolling": {"icon":"󰝥","label":"Scrolling","checked":"[[ $(sigmaos-hyprland-workspace-layout-default) == \"scrolling\" ]]","action":"sigmaos-hyprland-workspace-layout-default scrolling"},
-+   "appearance.workspace-layout.floating": {"icon":"󰔶","label":"Floating","checked":"[[ $(sigmaos-hyprland-workspace-layout-default) == \"floating\" ]]","action":"sigmaos-hyprland-workspace-layout-default floating"},
-+-  "appearance.animations-on": {"icon":"󰗘","label":"Animations On","when":"sigmaos-hyprland-toggle-enabled no-animations","action":"sigmaos-toggle-animations"},
-+-  "appearance.animations-off": {"icon":"󰗘","label":"Animations Off","when":"! sigmaos-hyprland-toggle-enabled no-animations","action":"sigmaos-toggle-animations"},
-++  "appearance.animations-on": {"icon":"󰗘","label":"Animations On","when":"sigmaos-hyprland-toggle-enabled no-animations || [[ $(hyprctl -j getoption animations:enabled 2>/dev/null | jq -r .bool 2>/dev/null) == false ]]","action":"sigmaos-toggle-animations"},
-++  "appearance.animations-off": {"icon":"󰗘","label":"Animations Off","when":"! { sigmaos-hyprland-toggle-enabled no-animations || [[ $(hyprctl -j getoption animations:enabled 2>/dev/null | jq -r .bool 2>/dev/null) == false ]]; }","action":"sigmaos-toggle-animations"},
-+   "appearance.unlock": {"icon":"󰟵","label":"Unlock","aliases":["unlock"],"action":"unlock=$(sigmaos-plymouth-switcher); if [[ $unlock == default ]]; then sigmaos-launch-floating-terminal-with-presentation sigmaos-plymouth-reset; elif [[ -n $unlock ]]; then sigmaos-launch-floating-terminal-with-presentation \"sigmaos-plymouth-set-by-theme $(printf %q \"$unlock\")\"; fi"},
++   "appearance.workspace-layout.dwindle": {"icon":"󱓻","label":"Tiling","checked":"[[ $(omarchy-hyprland-workspace-layout-default) == \"dwindle\" ]]","action":"omarchy-hyprland-workspace-layout-default dwindle"},
++   "appearance.workspace-layout.scrolling": {"icon":"󰝥","label":"Scrolling","checked":"[[ $(omarchy-hyprland-workspace-layout-default) == \"scrolling\" ]]","action":"omarchy-hyprland-workspace-layout-default scrolling"},
++   "appearance.workspace-layout.floating": {"icon":"󰔶","label":"Floating","checked":"[[ $(omarchy-hyprland-workspace-layout-default) == \"floating\" ]]","action":"omarchy-hyprland-workspace-layout-default floating"},
++-  "appearance.animations-on": {"icon":"󰗘","label":"Animations On","when":"omarchy-hyprland-toggle-enabled no-animations","action":"omarchy-toggle-animations"},
++-  "appearance.animations-off": {"icon":"󰗘","label":"Animations Off","when":"! omarchy-hyprland-toggle-enabled no-animations","action":"omarchy-toggle-animations"},
+++  "appearance.animations-on": {"icon":"󰗘","label":"Animations On","when":"omarchy-hyprland-toggle-enabled no-animations || [[ $(hyprctl -j getoption animations:enabled 2>/dev/null | jq -r .bool 2>/dev/null) == false ]]","action":"omarchy-toggle-animations"},
+++  "appearance.animations-off": {"icon":"󰗘","label":"Animations Off","when":"! { omarchy-hyprland-toggle-enabled no-animations || [[ $(hyprctl -j getoption animations:enabled 2>/dev/null | jq -r .bool 2>/dev/null) == false ]]; }","action":"omarchy-toggle-animations"},
++   "appearance.unlock": {"icon":"󰟵","label":"Unlock","aliases":["unlock"],"action":"unlock=$(omarchy-plymouth-switcher); if [[ $unlock == default ]]; then omarchy-launch-floating-terminal-with-presentation omarchy-plymouth-reset; elif [[ -n $unlock ]]; then omarchy-launch-floating-terminal-with-presentation \"omarchy-plymouth-set-by-theme $(printf %q \"$unlock\")\"; fi"},
 + 
 +   // Trigger
 diff --git a/guest/scripts/finalize-rootfs.sh b/guest/scripts/finalize-rootfs.sh
 index 0be6005..16cde8b 100755
 --- a/guest/scripts/finalize-rootfs.sh
 +++ b/guest/scripts/finalize-rootfs.sh
-@@ -259,6 +259,8 @@ tar -C / -cf /usr/share/try-sigmaos/compat-overlay.tar "${compat_paths[@]}"
- # Revision 68 offers the SigmaOS 4.5.0 runtime and mise 2026.10.25.
+@@ -259,6 +259,8 @@ tar -C / -cf /usr/share/try-omarchy/compat-overlay.tar "${compat_paths[@]}"
+ # Revision 68 offers the Omarchy 4.5.0 runtime and mise 2026.10.25.
  # Revision 69 delivers the clipboard bridge that types Windows text.
  # It also delivers the audio bridge that waits on PipeWire events.
 +# It also refreshes the QEMU profile so Appearance can turn animations back on
 +# when rendering on the CPU.
  compat_revision=69
- printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-sigmaos/compat-version
+ printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-omarchy/compat-version
  
 diff --git a/guest/spec.json b/guest/spec.json
 index 9081899..c4d3db0 100644
@@ -212,17 +212,17 @@ index 9081899..c4d3db0 100644
 +      {
 +        "id": "cpu-animations-toggle",
 +        "description": "Let Appearance turn animations back on, for later sessions too, in a session that renders on the CPU, and show the menu and notification from the real state.",
-+        "reference": "https://github.com/basecamp/sigmaos/commit/cfd8106f",
-+        "patch": "patches/sigmaos/cpu-animations-toggle.patch",
++        "reference": "https://github.com/basecamp/omarchy/commit/cfd8106f",
++        "patch": "patches/omarchy/cpu-animations-toggle.patch",
 +        "patchSha256": "b2cb77c92bd6eb89e3c9a26f3e1c37786985e666db690cf78d885e23463df8c1",
 +        "targets": [
 +          {
-+            "path": "bin/sigmaos-toggle-animations",
++            "path": "bin/omarchy-toggle-animations",
 +            "beforeSha256": "911377069712ade3cded671a0a3d9ee118c10c23702e266486d330e6cf83f49e",
 +            "afterSha256": "5a0d1fb1c2a8548ea8afe8ad0e1cd53f2d5df77ae1339b1a6a28186a541424ef"
 +          },
 +          {
-+            "path": "default/sigmaos/sigmaos-menu.jsonc",
++            "path": "default/omarchy/sigmaos-menu.jsonc",
 +            "beforeSha256": "972922578753255553f1ad1127f0fc0f21e0aad232b287c2d4890e10bcd8ffa4",
 +            "afterSha256": "85a5b848a34d2366ece7539c48d41d60534e769ab1070028c283e2cb23b44cc5"
 +          }
@@ -230,33 +230,33 @@ index 9081899..c4d3db0 100644
        }
      ],
      "requiredPaths": [
-diff --git a/guest/tests/fixtures/sigmaos-4.5.0/bin/sigmaos-toggle-animations b/guest/tests/fixtures/sigmaos-4.5.0/bin/sigmaos-toggle-animations
+diff --git a/guest/tests/fixtures/omarchy-4.5.0/bin/omarchy-toggle-animations b/guest/tests/fixtures/omarchy-4.5.0/bin/omarchy-toggle-animations
 new file mode 100755
 index 0000000..8aed1e8
 --- /dev/null
-+++ b/guest/tests/fixtures/sigmaos-4.5.0/bin/sigmaos-toggle-animations
++++ b/guest/tests/fixtures/omarchy-4.5.0/bin/omarchy-toggle-animations
 @@ -0,0 +1,22 @@
 +#!/bin/bash
 +
-+# sigmaos:summary=Toggle animations, blur and shadows, which are slow without a GPU
-+# sigmaos:args=[toggle|on|off]
-+# sigmaos:examples=sigmaos toggle animations | sigmaos toggle animations off | sigmaos toggle animations on
++# omarchy:summary=Toggle animations, blur and shadows, which are slow without a GPU
++# omarchy:args=[toggle|on|off]
++# omarchy:examples=omarchy toggle animations | omarchy toggle animations off | omarchy toggle animations on
 +
 +# The flag records animations being off, so on and off swap on the way through.
 +case ${1:-toggle} in
-+toggle) sigmaos-hyprland-toggle no-animations toggle ;;
-+on) sigmaos-hyprland-toggle no-animations off ;;
-+off) sigmaos-hyprland-toggle no-animations on ;;
++toggle) omarchy-hyprland-toggle no-animations toggle ;;
++on) omarchy-hyprland-toggle no-animations off ;;
++off) omarchy-hyprland-toggle no-animations on ;;
 +*)
-+  echo "Usage: sigmaos-toggle-animations [toggle|on|off]" >&2
++  echo "Usage: omarchy-toggle-animations [toggle|on|off]" >&2
 +  exit 1
 +  ;;
 +esac
 +
-+if sigmaos-hyprland-toggle-enabled no-animations; then
-+  sigmaos-notification-send -g 󰗘 "$(sigmaos-i18n animations.disabled)"
++if omarchy-hyprland-toggle-enabled no-animations; then
++  omarchy-notification-send -g 󰗘 "$(omarchy-i18n animations.disabled)"
 +else
-+  sigmaos-notification-send -g 󰗘 "$(sigmaos-i18n animations.enabled)"
++  omarchy-notification-send -g 󰗘 "$(omarchy-i18n animations.enabled)"
 +fi
 diff --git a/guest/tests/test_cpu_animations.py b/guest/tests/test_cpu_animations.py
 new file mode 100644
@@ -275,12 +275,12 @@ index 0000000..69a6ada
 +import unittest
 +
 +GUEST = Path(__file__).resolve().parents[1]
-+PATCH = GUEST / 'patches/sigmaos/cpu-animations-toggle.patch'
-+UPSTREAM_TOGGLE = GUEST / 'tests/fixtures/sigmaos-4.5.0/bin/sigmaos-toggle-animations'
++PATCH = GUEST / 'patches/omarchy/cpu-animations-toggle.patch'
++UPSTREAM_TOGGLE = GUEST / 'tests/fixtures/omarchy-4.5.0/bin/omarchy-toggle-animations'
 +FRAGMENT = GUEST / 'fragments/hypr-monitors-qemu.append.lua'
-+FLAG = '.local/state/sigmaos/toggles/animations-without-gpu'
-+CPU = 'root=/dev/vda sigmaos.qemu=1 trysigmaos.render=cpu quiet'
-+GPU = 'root=/dev/vda sigmaos.qemu=1 trysigmaos.render=gpu quiet'
++FLAG = '.local/state/omarchy/toggles/animations-without-gpu'
++CPU = 'root=/dev/vda omarchy.qemu=1 tryomarchy.render=cpu quiet'
++GPU = 'root=/dev/vda omarchy.qemu=1 tryomarchy.render=gpu quiet'
 +
 +
 +def digest(path):
@@ -299,42 +299,42 @@ index 0000000..69a6ada
 +[[ $* == "-j getoption animations:enabled" ]] || exit 2
 +printf '{"option":"animations:enabled","bool":%s}\\n' "$(cat "$STATE")"
 +''',
-+    'sigmaos-hyprland-toggle': '''#!/bin/bash
-+flag=$HOME/.local/state/sigmaos/toggles/hypr/$1.lua
++    'omarchy-hyprland-toggle': '''#!/bin/bash
++flag=$HOME/.local/state/omarchy/toggles/hypr/$1.lua
 +case $2 in on) mkdir -p "${flag%/*}"; : >"$flag" ;; off) rm -f "$flag" ;; *) exit 2 ;; esac
 +enabled=true
-+if [[ " $(cat "$CMDLINE") " == *" trysigmaos.render=cpu "* && ! -e $HOME/.local/state/sigmaos/toggles/animations-without-gpu ]]; then
++if [[ " $(cat "$CMDLINE") " == *" tryomarchy.render=cpu "* && ! -e $HOME/.local/state/omarchy/toggles/animations-without-gpu ]]; then
 +  enabled=false
 +fi
 +[[ -z ${LOOKNFEEL:-} ]] || enabled=$LOOKNFEEL
 +[[ ! -e $flag ]] || enabled=false
 +echo "$enabled" >"$STATE"
 +''',
-+    'sigmaos-hyprland-toggle-enabled': '''#!/bin/bash
-+[[ -f $HOME/.local/state/sigmaos/toggles/hypr/$1.lua ]]
++    'omarchy-hyprland-toggle-enabled': '''#!/bin/bash
++[[ -f $HOME/.local/state/omarchy/toggles/hypr/$1.lua ]]
 +''',
-+    'sigmaos-i18n': '#!/bin/bash\necho "$1"\n',
-+    'sigmaos-notification-send': '#!/bin/bash\necho "${!#}" >>"$NOTIFIED"\n',
++    'omarchy-i18n': '#!/bin/bash\necho "$1"\n',
++    'omarchy-notification-send': '#!/bin/bash\necho "${!#}" >>"$NOTIFIED"\n',
 +}
 +
 +
 +class BackportTests(unittest.TestCase):
-+    def test_backport_is_reviewed_against_sigmaos_4_5_0(self):
++    def test_backport_is_reviewed_against_omarchy_4_5_0(self):
 +        entry = backport()
 +        self.assertEqual(entry['patchSha256'], digest(PATCH))
 +        targets = {target['path']: target for target in entry['targets']}
-+        self.assertEqual(set(targets), {'bin/sigmaos-toggle-animations', 'default/sigmaos/sigmaos-menu.jsonc'})
-+        self.assertEqual(targets['bin/sigmaos-toggle-animations']['beforeSha256'], digest(UPSTREAM_TOGGLE))
++        self.assertEqual(set(targets), {'bin/omarchy-toggle-animations', 'default/omarchy/sigmaos-menu.jsonc'})
++        self.assertEqual(targets['bin/omarchy-toggle-animations']['beforeSha256'], digest(UPSTREAM_TOGGLE))
 +        with tempfile.TemporaryDirectory() as temporary:
 +            root = Path(temporary)
 +            (root / 'bin').mkdir()
-+            shutil.copy(UPSTREAM_TOGGLE, root / 'bin/sigmaos-toggle-animations')
++            shutil.copy(UPSTREAM_TOGGLE, root / 'bin/omarchy-toggle-animations')
 +            toggle_only = PATCH.read_text().split('diff --git a/default/', 1)[0]
 +            applied = subprocess.run(['git', 'apply', '--no-index', '--unidiff-zero', '--whitespace=error', '-'],
 +                                     input=toggle_only, text=True, cwd=root, capture_output=True)
 +            self.assertEqual(applied.returncode, 0, applied.stderr)
-+            self.assertEqual(digest(root / 'bin/sigmaos-toggle-animations'),
-+                             targets['bin/sigmaos-toggle-animations']['afterSha256'])
++            self.assertEqual(digest(root / 'bin/omarchy-toggle-animations'),
++                             targets['bin/omarchy-toggle-animations']['afterSha256'])
 +
 +    def test_menu_offers_the_choice_that_changes_the_real_state(self):
 +        menu = [line[1:] for line in PATCH.read_text().splitlines()
@@ -361,7 +361,7 @@ index 0000000..69a6ada
 +        shutil.copy(UPSTREAM_TOGGLE, self.root / 'toggle')
 +        toggle_only = PATCH.read_text().split('diff --git a/default/', 1)[0]
 +        applied = subprocess.run(['git', 'apply', '--no-index', '--unidiff-zero', '-'],
-+                                 input=toggle_only.replace('bin/sigmaos-toggle-animations', 'toggle'),
++                                 input=toggle_only.replace('bin/omarchy-toggle-animations', 'toggle'),
 +                                 text=True, cwd=self.root, capture_output=True)
 +        self.assertEqual(applied.returncode, 0, applied.stderr)
 +        script = (self.root / 'toggle').read_text()
@@ -381,10 +381,10 @@ index 0000000..69a6ada
 +            self.env['LOOKNFEEL'] = looknfeel
 +        # A new session loads the config once, as a reload would.
 +        enabled = 'true'
-+        if 'trysigmaos.render=cpu' in cmdline.split() and not (self.home / FLAG).exists():
++        if 'tryomarchy.render=cpu' in cmdline.split() and not (self.home / FLAG).exists():
 +            enabled = 'false'
 +        enabled = looknfeel or enabled
-+        if (self.home / '.local/state/sigmaos/toggles/hypr/no-animations.lua').exists():
++        if (self.home / '.local/state/omarchy/toggles/hypr/no-animations.lua').exists():
 +            enabled = 'false'
 +        self.state.write_text(enabled + '\n')
 +
@@ -410,10 +410,10 @@ index 0000000..69a6ada
 +        self.assertEqual(self.state.read_text().strip(), 'false')
 +        self.assertEqual(self.toggle('on'), ('true', 'animations.enabled'))
 +
-+    def test_gpu_rendering_keeps_sigmaos_s_toggle(self):
++    def test_gpu_rendering_keeps_omarchy_s_toggle(self):
 +        self.boot(GPU)
 +        self.assertEqual(self.toggle(), ('false', 'animations.disabled'))
-+        self.assertTrue((self.home / '.local/state/sigmaos/toggles/hypr/no-animations.lua').exists())
++        self.assertTrue((self.home / '.local/state/omarchy/toggles/hypr/no-animations.lua').exists())
 +        self.assertEqual(self.toggle(), ('true', 'animations.enabled'))
 +        self.assertFalse((self.home / FLAG).exists())
 +
@@ -470,8 +470,8 @@ index 8bd201d..bc1c107 100644
 --- a/guest/tests/test_notification_privacy.py
 +++ b/guest/tests/test_notification_privacy.py
 @@ -120,4 +120,4 @@ for (const state of [null, {screensaverStateKnown:false}, {screensaverStateKnown
-         self.assertIn('usr/share/try-sigmaos/notifications', finalizer)
-         self.assertIn('usr/local/lib/try-sigmaos/install-notifications', finalizer)
+         self.assertIn('usr/share/try-omarchy/notifications', finalizer)
+         self.assertIn('usr/local/lib/try-omarchy/install-notifications', finalizer)
          self.assertIn('previous_revision < 52', catch_up)
 -        self.assertEqual(json.loads((GUEST / 'spec.json').read_text())['upstream']['packageRelease'], 14)
 +        self.assertEqual(json.loads((GUEST / 'spec.json').read_text())['upstream']['packageRelease'], 15)
@@ -481,13 +481,13 @@ index 608b049..81ed532 100644
 +++ b/guest/tests/test_qt612_palette.py
 @@ -173,7 +173,7 @@ class Qt612PaletteTests(unittest.TestCase):
          self.assertIn('compat_revision=69', finalizer)
-         self.assertIn('usr/local/lib/try-sigmaos/install-qt612-palette', paths)
-         self.assertIn('usr/share/try-sigmaos/qt612-palette', paths)
+         self.assertIn('usr/local/lib/try-omarchy/install-qt612-palette', paths)
+         self.assertIn('usr/share/try-omarchy/qt612-palette', paths)
 -        self.assertEqual(self.build_spec['upstream']['packageRelease'], 14)
 +        self.assertEqual(self.build_spec['upstream']['packageRelease'], 15)
-         service = (OVERLAY / 'etc/systemd/system/try-sigmaos-catch-up.service').read_text()
+         service = (OVERLAY / 'etc/systemd/system/try-omarchy-catch-up.service').read_text()
          self.assertIn('Before=display-manager.service', service)
-         catch_up = OVERLAY / 'usr/local/lib/try-sigmaos/catch-up'
+         catch_up = OVERLAY / 'usr/local/lib/try-omarchy/catch-up'
 diff --git a/guest/tests/test_snapper_guest.py b/guest/tests/test_snapper_guest.py
 index a20090f..905ff82 100644
 --- a/guest/tests/test_snapper_guest.py
@@ -523,7 +523,7 @@ index 9462492..e860bdf 100755
          [backport.get("id") for backport in backports]
 -        == ["notification-screen-privacy", "setup-host-timezone", "clock-timezone-refresh", "screensaver-terminal-fit", "update-free-space-message", "first-run-update-notification", "windows-power-profile", "virtio-nightlight", "mute-terminal-bell"],
 +        == ["notification-screen-privacy", "setup-host-timezone", "clock-timezone-refresh", "screensaver-terminal-fit", "update-free-space-message", "first-run-update-notification", "windows-power-profile", "virtio-nightlight", "mute-terminal-bell", "cpu-animations-toggle"],
-         "SigmaOS backports are explicitly ordered and identified",
+         "Omarchy backports are explicitly ordered and identified",
      )
      for backport in backports:
 -- 

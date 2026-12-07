@@ -5,32 +5,32 @@ Subject: [PATCH] Preserve native migration settings and report incomplete
  restores
 
 ---
- .../usr/local/bin/try-sigmaos-export          | 54 +++++++++--
+ .../usr/local/bin/try-omarchy-export          | 54 +++++++++--
  guest/scripts/finalize-rootfs.sh              |  2 +-
  guest/tests/test_overlay_scripts.py           | 96 ++++++++++++++++++-
  guest/tests/verify.py                         |  2 +-
  4 files changed, 139 insertions(+), 15 deletions(-)
 
-diff --git a/guest/factory-overlay/usr/local/bin/try-sigmaos-export b/guest/factory-overlay/usr/local/bin/try-sigmaos-export
+diff --git a/guest/factory-overlay/usr/local/bin/try-omarchy-export b/guest/factory-overlay/usr/local/bin/try-omarchy-export
 index c2426e7..0fed736 100755
---- a/guest/factory-overlay/usr/local/bin/try-sigmaos-export
-+++ b/guest/factory-overlay/usr/local/bin/try-sigmaos-export
+--- a/guest/factory-overlay/usr/local/bin/try-omarchy-export
++++ b/guest/factory-overlay/usr/local/bin/try-omarchy-export
 @@ -63,7 +63,7 @@ for item in \
-   .config/hypr .config/imv .config/kitty .config/mako .config/sigmaos \
+   .config/hypr .config/imv .config/kitty .config/mako .config/omarchy \
    .config/starship.toml .config/tmux .config/uwsm .config/walker \
    .config/waybar .config/wireplumber .config/xournalpp \
--  .local/share/sigmaos .local/bin \
+-  .local/share/omarchy .local/bin \
 +  .local/bin \
    .bashrc .bash_profile .zshrc .zprofile .profile .gitconfig \
    .tmux.conf .vimrc .inputrc; do
    copy_home "$item"
 @@ -112,8 +112,9 @@ cat >"$stage/restore.sh" <<'RESTORE'
- # It backs up anything it replaces under ~/.sigmaos-restore-backup/<time>.
+ # It backs up anything it replaces under ~/.omarchy-restore-backup/<time>.
  set -euo pipefail
  here=$(cd "$(dirname "$0")" && pwd)
--backup="$HOME/.sigmaos-restore-backup/$(date +%Y%m%d-%H%M%S)"
+-backup="$HOME/.omarchy-restore-backup/$(date +%Y%m%d-%H%M%S)"
 -mkdir -p "$backup"
-+backup_root="$HOME/.sigmaos-restore-backup"
++backup_root="$HOME/.omarchy-restore-backup"
 +mkdir -p "$backup_root"
 +backup=$(mktemp -d "$backup_root/$(date +%Y%m%d-%H%M%S).XXXXXX")
  
@@ -45,8 +45,8 @@ index c2426e7..0fed736 100755
  while IFS= read -r -d '' path; do
    relative=${path#"$here/home/"}
    target="$HOME/$relative"
-+  # The destination owns its SigmaOS installation and display configuration.
-+  [[ $relative == .local/share/sigmaos ]] && continue
++  # The destination owns its Omarchy installation and display configuration.
++  [[ $relative == .local/share/omarchy ]] && continue
 +  if [[ $relative == .config/hypr && ( -L $path || -L $target ) ]]; then
 +    echo "Skipped linked Hyprland configuration; review it manually: $path" >&2
 +    incomplete=1
@@ -91,15 +91,15 @@ index c2426e7..0fed736 100755
  fi
  
  theme=$(<"$here/theme")
--if [[ -n $theme ]] && command -v sigmaos-theme-set >/dev/null; then
+-if [[ -n $theme ]] && command -v omarchy-theme-set >/dev/null; then
 -  echo "Selecting theme $theme"
--  sigmaos-theme-set "$theme" || echo "Theme $theme is not installed here; pick it from the SigmaOS menu" >&2
+-  omarchy-theme-set "$theme" || echo "Theme $theme is not installed here; pick it from the Omarchy menu" >&2
 +if [[ -n $theme ]]; then
-+  if ! command -v sigmaos-theme-set >/dev/null; then
-+    echo "Theme restore remains incomplete: sigmaos-theme-set is unavailable" >&2
++  if ! command -v omarchy-theme-set >/dev/null; then
++    echo "Theme restore remains incomplete: omarchy-theme-set is unavailable" >&2
 +    incomplete=1
-+  elif ! sigmaos-theme-set "$theme"; then
-+    echo "Theme $theme could not be selected; pick it from the SigmaOS menu" >&2
++  elif ! omarchy-theme-set "$theme"; then
++    echo "Theme $theme could not be selected; pick it from the Omarchy menu" >&2
 +    incomplete=1
 +  fi
 +fi
@@ -119,7 +119,7 @@ index 1dda839..c55ffa4 100755
  # applied to persistent disks created by an earlier launcher release.
 -compat_revision=16
 +compat_revision=17
- printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-sigmaos/compat-version
+ printf '%s:%s\n' "$compat_revision" "$kernel_release" >/usr/share/try-omarchy/compat-version
  
  # Never let the container host's hardware autodetection remove the virtual
 diff --git a/guest/tests/test_overlay_scripts.py b/guest/tests/test_overlay_scripts.py
@@ -127,12 +127,12 @@ index 91a429e..3cfbe65 100644
 --- a/guest/tests/test_overlay_scripts.py
 +++ b/guest/tests/test_overlay_scripts.py
 @@ -244,6 +244,9 @@ class ExportTests(OverlayCase):
-         self.fake("pacman", 'case "$1" in -Qqe) printf "base\\ngit\\ncowsay\\nsigmaos\\nsome-aur-tool\\n";; -Qqm) printf "some-aur-tool\\n";; *) exit 1;; esac')
+         self.fake("pacman", 'case "$1" in -Qqe) printf "base\\ngit\\ncowsay\\nomarchy\\nsome-aur-tool\\n";; -Qqm) printf "some-aur-tool\\n";; *) exit 1;; esac')
          (self.home / ".config/hypr").mkdir(parents=True)
          (self.home / ".config/hypr/monitors.conf").write_text("monitor=,preferred\n")
 +        (self.home / ".config/hypr/bindings.lua").write_text("-- personal binding\n")
 +        (self.home / ".local/share").mkdir(parents=True)
-+        (self.home / ".local/share/sigmaos").symlink_to("/usr/share/sigmaos")
++        (self.home / ".local/share/omarchy").symlink_to("/usr/share/omarchy")
          (self.home / ".config/chromium").mkdir()
          (self.home / ".config/chromium/Cookies").write_text("secret")
          (self.home / ".config/gh").mkdir()
@@ -140,7 +140,7 @@ index 91a429e..3cfbe65 100644
              member = lambda name: tar.extractfile(next(m for m in tar.getmembers() if m.name.endswith("/" + name))).read().decode()
              self.assertIn("home/.config/hypr/monitors.conf", names)
              self.assertIn("home/.bashrc", names)
-+            self.assertNotIn("home/.local/share/sigmaos", names)
++            self.assertNotIn("home/.local/share/omarchy", names)
              self.assertIn("restore.sh", names)
              self.assertNotIn("home/.ssh/id_ed25519", names)
              self.assertFalse(any(".ssh" in n for n in names), names)
@@ -150,13 +150,13 @@ index 91a429e..3cfbe65 100644
          (real / ".bashrc").write_text("old")
 +        (real / ".config/hypr/monitors.lua").write_text("-- native display\n")
 +        (real / ".local/share").mkdir(parents=True)
-+        (real / ".local/share/sigmaos").symlink_to("/opt/custom-sigmaos")
-         for tool in ("sudo", "pacman", "yay", "sigmaos-theme-set"):
++        (real / ".local/share/omarchy").symlink_to("/opt/custom-omarchy")
+         for tool in ("sudo", "pacman", "yay", "omarchy-theme-set"):
              self.fake(tool, f'echo "{tool} $*" >>"{self.log}"')
          with tarfile.open(archive) as tar:
 -            tar.extractall(real)
 +            tar.extractall(real, filter="fully_trusted")
-         restore = next(real.glob("sigmaos-export-*/restore.sh"))
+         restore = next(real.glob("omarchy-export-*/restore.sh"))
          result = subprocess.run(["bash", str(restore)], env=dict(self.env, HOME=str(real)), cwd=real,
                                  capture_output=True, text=True, timeout=60, stdin=subprocess.DEVNULL)
          self.assertEqual(result.returncode, 0, result.stderr)
@@ -165,29 +165,29 @@ index 91a429e..3cfbe65 100644
          self.assertEqual((real / ".config/keep/k").read_text(), "keepme")
 +        self.assertEqual((real / ".config/hypr/monitors.lua").read_text(), "-- native display\n")
 +        self.assertEqual((real / ".config/hypr/bindings.lua").read_text(), "-- personal binding\n")
-+        self.assertEqual(os.readlink(real / ".local/share/sigmaos"), "/opt/custom-sigmaos")
++        self.assertEqual(os.readlink(real / ".local/share/omarchy"), "/opt/custom-omarchy")
          self.assertEqual((real / ".bashrc").read_text(), "export PS1=x\n")
-         backups = sorted(p.relative_to(next((real / ".sigmaos-restore-backup").iterdir())).as_posix()
-                          for p in (real / ".sigmaos-restore-backup").rglob("*") if p.is_file())
+         backups = sorted(p.relative_to(next((real / ".omarchy-restore-backup").iterdir())).as_posix()
+                          for p in (real / ".omarchy-restore-backup").rglob("*") if p.is_file())
 -        self.assertEqual(backups, [".bashrc", ".config/hypr/monitors.conf"])
 +        self.assertEqual(backups, [".bashrc", ".config/hypr/monitors.conf", ".config/hypr/monitors.lua"])
          calls = self.log.read_text()
          self.assertIn("sudo pacman -S --needed --noconfirm -", calls)
          self.assertIn("yay -S --needed --noconfirm -", calls)
-         self.assertIn("sigmaos-theme-set tokyo-night", calls)
+         self.assertIn("omarchy-theme-set tokyo-night", calls)
  
  
 +    def test_restore_reports_incomplete_package_or_theme_work(self) -> None:
 +        archive = self.export()
-+        for index, failed in enumerate(("sudo", "yay", "sigmaos-theme-set")):
++        for index, failed in enumerate(("sudo", "yay", "omarchy-theme-set")):
 +            with self.subTest(failed=failed):
-+                for tool in ("sudo", "yay", "sigmaos-theme-set"):
++                for tool in ("sudo", "yay", "omarchy-theme-set"):
 +                    self.fake(tool, f'echo "{tool}" >>"{self.log}"; exit {1 if tool == failed else 0}')
 +                real = self.root / f"restore-failure-{index}"
 +                real.mkdir()
 +                with tarfile.open(archive) as tar:
 +                    tar.extractall(real, filter="fully_trusted")
-+                restore = next(real.glob("sigmaos-export-*/restore.sh"))
++                restore = next(real.glob("omarchy-export-*/restore.sh"))
 +                result = subprocess.run(["bash", str(restore)], env=dict(self.env, HOME=str(real)),
 +                                        capture_output=True, text=True, timeout=60)
 +                self.assertNotEqual(result.returncode, 0, result.stdout)
@@ -208,13 +208,13 @@ index 91a429e..3cfbe65 100644
 +        real.mkdir()
 +        with tarfile.open(archive) as tar:
 +            tar.extractall(real, filter="fully_trusted")
-+        restore = next(real.glob("sigmaos-export-*/restore.sh"))
++        restore = next(real.glob("omarchy-export-*/restore.sh"))
 +        result = subprocess.run(["/bin/bash", str(restore)],
 +                                env=dict(self.env, HOME=str(real), PATH=str(isolated)),
 +                                capture_output=True, text=True, timeout=60)
 +        self.assertNotEqual(result.returncode, 0, result.stdout)
 +        self.assertIn("yay", result.stderr)
-+        self.assertIn("sigmaos-theme-set", result.stderr)
++        self.assertIn("omarchy-theme-set", result.stderr)
 +        self.assertNotIn("Done.", result.stdout)
 +
 +
@@ -225,11 +225,11 @@ index 91a429e..3cfbe65 100644
 +        (real / "dotfiles/hypr").mkdir(parents=True)
 +        (real / "dotfiles/hypr/monitors.lua").write_text("native display")
 +        (real / ".config/hypr").symlink_to("../dotfiles/hypr")
-+        for tool in ("sudo", "yay", "sigmaos-theme-set"):
++        for tool in ("sudo", "yay", "omarchy-theme-set"):
 +            self.fake(tool, "exit 0")
 +        with tarfile.open(archive) as tar:
 +            tar.extractall(real, filter="fully_trusted")
-+        restore = next(real.glob("sigmaos-export-*/restore.sh"))
++        restore = next(real.glob("omarchy-export-*/restore.sh"))
 +        result = subprocess.run(["bash", str(restore)], env=dict(self.env, HOME=str(real)),
 +                                capture_output=True, text=True, timeout=60)
 +        self.assertNotEqual(result.returncode, 0)
@@ -240,18 +240,18 @@ index 91a429e..3cfbe65 100644
 +        archive = self.export()
 +        real = self.root / "repeated-restore"
 +        real.mkdir()
-+        for tool in ("sudo", "yay", "sigmaos-theme-set"):
++        for tool in ("sudo", "yay", "omarchy-theme-set"):
 +            self.fake(tool, "exit 0")
 +        self.fake("date", "echo 20260912-120000")
 +        with tarfile.open(archive) as tar:
 +            tar.extractall(real, filter="fully_trusted")
-+        restore = next(real.glob("sigmaos-export-*/restore.sh"))
++        restore = next(real.glob("omarchy-export-*/restore.sh"))
 +        for content in ("original", "later edit"):
 +            (real / ".bashrc").write_text(content)
 +            result = subprocess.run(["bash", str(restore)], env=dict(self.env, HOME=str(real)),
 +                                    capture_output=True, text=True, timeout=60)
 +            self.assertEqual(result.returncode, 0, result.stderr)
-+        backups = list((real / ".sigmaos-restore-backup").iterdir())
++        backups = list((real / ".omarchy-restore-backup").iterdir())
 +        self.assertEqual(len(backups), 2)
 +        self.assertEqual({(backup / ".bashrc").read_text() for backup in backups}, {"original", "later edit"})
 +
@@ -274,9 +274,9 @@ index 3a48be5..44f6bcf 100755
      check(
 -        "compat_revision=16" in finalize_rootfs
 +        "compat_revision=17" in finalize_rootfs
-         and "usr/local/lib/try-sigmaos/catch-up" in finalize_rootfs
-         and "usr/share/try-sigmaos/skel-fragments/hypr-monitors-qemu.append.lua" in finalize_rootfs
-         and "etc/systemd/user/sigmaos-fcitx5.service.d/10-try-sigmaos.conf" in finalize_rootfs
+         and "usr/local/lib/try-omarchy/catch-up" in finalize_rootfs
+         and "usr/share/try-omarchy/skel-fragments/hypr-monitors-qemu.append.lua" in finalize_rootfs
+         and "etc/systemd/user/omarchy-fcitx5.service.d/10-try-omarchy.conf" in finalize_rootfs
 -- 
 2.55.0
 

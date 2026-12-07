@@ -1,13 +1,13 @@
 From 4ca54db590452915b149a3d19cc4126d55a1810c Mon Sep 17 00:00:00 2001
 From: Tyler South <tsouth2@gmail.com>
 Date: Sun, 8 Nov 2026 00:11:53 -0500
-Subject: [PATCH] Ship the packages SigmaOS 4.5's desktop uses
+Subject: [PATCH] Ship the packages Omarchy 4.5's desktop uses
 
 Screenshots now open in Omasnap, Disk Usage is Disktree, and 4.5 adds vi,
 xorg-xsetroot for the XWayland root cursor and the Qt and ffmpeg pieces
-for building SigmaOS-style apps. Add them in place of Tensaku and dua-cli,
+for building Omarchy-style apps. Add them in place of Tensaku and dua-cli,
 which 4.5's migrations remove. The runtime also depends on the four new
-desktop packages, so Update > SigmaOS brings them to existing disks.
+desktop packages, so Update > Omarchy brings them to existing disks.
 
 Leave out the optional apps, OWE video backgrounds, floating titlebars,
 the extra input methods and power profiles; their migrations are inert.
@@ -39,8 +39,8 @@ index 2ed0731..cc726cc 100644
  fzf
 @@ -59,6 +60,7 @@ omacalc
  omacut
- sigmaos-keyring
- sigmaos-nvim
+ omarchy-keyring
+ omarchy-nvim
 +omasnap
  omawrite
  pacman-contrib
@@ -84,9 +84,9 @@ index 2ed0731..cc726cc 100644
  zram-generator
  zstd
  
-+# SigmaOS 4.5 base packages left out of this VM image: optional apps (hype,
++# Omarchy 4.5 base packages left out of this VM image: optional apps (hype,
 +# monologue, signed, gliff, superwhisper-bin, kdenlive, obs-studio, xournalpp),
-+# video backgrounds (owe), floating titlebars (sigmaos-hyprland-titlebars),
++# video backgrounds (owe), floating titlebars (omarchy-hyprland-titlebars),
 +# extra input methods (fcitx5-mozc, fcitx5-chinese-addons, fcitx5-table-extra)
 +# and power profiles (Windows manages power). Their migrations are inert.
 +

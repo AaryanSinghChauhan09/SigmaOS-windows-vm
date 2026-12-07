@@ -1,7 +1,7 @@
 From 0226fb2e8bd6d556cb1a13935273e47bc11d7c1c Mon Sep 17 00:00:00 2001
 From: Tyler South <tsouth2@gmail.com>
 Date: Wed, 2 Sep 2026 20:54:00 -0400
-Subject: [PATCH] Ship SigmaOS's Neovim setup and clang
+Subject: [PATCH] Ship Omarchy's Neovim setup and clang
 
 ---
  guest/packages.txt    | 2 ++
@@ -23,8 +23,8 @@ index 741b3b5..6477b80 100644
 @@ -49,6 +50,7 @@ noto-fonts-emoji
  omacalc
  omacut
- sigmaos-keyring
-+sigmaos-nvim
+ omarchy-keyring
++omarchy-nvim
  omawrite
  pacman-contrib
  pipewire
@@ -37,8 +37,8 @@ index a490e4f..538c339 100755
      packages = package_lock.get("packages")
      check(isinstance(packages, dict) and len(packages) > 100, "package transaction is fully locked")
 +    check(
-+        "clang" in packages and "sigmaos-nvim" in packages and "base-devel" in packages,
-+        "guest includes SigmaOS's Neovim configuration and native build tools",
++        "clang" in packages and "omarchy-nvim" in packages and "base-devel" in packages,
++        "guest includes Omarchy's Neovim configuration and native build tools",
 +    )
  
      container = read(GUEST / "build-container.sh")

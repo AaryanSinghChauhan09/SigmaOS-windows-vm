@@ -11,8 +11,8 @@ diff --git a/guest/scripts/pack-image.sh b/guest/scripts/pack-image.sh
 index 114e865..c41fca7 100755
 --- a/guest/scripts/pack-image.sh
 +++ b/guest/scripts/pack-image.sh
-@@ -89,7 +89,8 @@ if [[ -f $root/usr/share/try-sigmaos/packages.lock.txt ]]; then
-   install -m 0644 "$root/usr/share/try-sigmaos/packages.lock.txt" "$output/packages.lock.txt"
+@@ -89,7 +89,8 @@ if [[ -f $root/usr/share/try-omarchy/packages.lock.txt ]]; then
+   install -m 0644 "$root/usr/share/try-omarchy/packages.lock.txt" "$output/packages.lock.txt"
  fi
  
 -zstd --force --quiet -12 --threads=0 "$raw" -o "$compressed"
