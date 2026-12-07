@@ -7,10 +7,10 @@ The runtime is unchanged: r20c, as in v0.3.0.
 
 ## Candidate
 
-- Draft built by [prepare run 36226773027](https://github.com/omacom/try-sigmaos-windows/actions/runs/36226773027).
+- Draft built by [prepare run 36226773027](https://github.com/omacom/try-omarchy-windows/actions/runs/36226773027).
   `SHA256SUMS` digest `f90e94a2b325e9048beb53459bf028cc008b5893c22787c0cbf406a54bb8cc02`.
   Its `build-spec.json` lists `virtio-pinch-pci` under `runtime.optionalDevices`.
-- Pin pushed to master as `e242d55`. The [signing-check run 36227414802](https://github.com/omacom/try-sigmaos-windows/actions/runs/36227414802)
+- Pin pushed to master as `e242d55`. The [signing-check run 36227414802](https://github.com/omacom/try-omarchy-windows/actions/runs/36227414802)
   produced the tested launcher, SHA-256
   `08bdd956467edd6c9f5a16e0337a56d224d7087055f7019faf9f35ec3c4305e0`.
   On the laptop, Authenticode was `Valid`, signer `CN=Brandon South`, and
@@ -109,7 +109,7 @@ with 0 failed units and the unchanged marker hash, then powered off cleanly.
 
 ## Publication
 
-[Publish run 36259677015](https://github.com/omacom/try-sigmaos-windows/actions/runs/36259677015)
+[Publish run 36259677015](https://github.com/omacom/try-omarchy-windows/actions/runs/36259677015)
 signed, published and verified the release, then marked v0.4.0 Latest. The
 public launcher SHA-256 is
 `de64d114c6ab23a7ee9de75c16155894f89e93960df8f422e31415948fa94f24`; it is a

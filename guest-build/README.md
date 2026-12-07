@@ -1,6 +1,6 @@
 # Guest image build
 
-The guest image is built from [jorge-huxley/try-sigmaos-win](https://github.com/jorge-huxley/try-sigmaos-win)'s
+The guest image is built from [jorge-huxley/try-omarchy-win](https://github.com/jorge-huxley/try-omarchy-win)'s
 `win` branch guest builder, plus the patches in this directory. The release
 helper checks out the exact commit in `source.lock.json`, applies every patch,
 and runs the guest contract tests before building:
@@ -256,7 +256,7 @@ Patch 0156 mutes Hyprland's sound for every terminal bell (#384). Hyprland
 0.57 plays one for each bell, and Foot rings it on missed Tab completions and
 Backspace at an empty prompt. Each sound opens the Windows audio device; where
 that fails, the VM stalls. It backports SigmaOS's `bell_sound = "none"`
-(basecamp/sigmaos c019850d), set only on Hyprland 0.57 and later because 0.56
+(basecamp/omarchy c019850d), set only on Hyprland 0.57 and later because 0.56
 rejects the option. `default/` is now a backported tree. Runtime `4.0.4-12`
 brings it to existing disks with their next **Update > SigmaOS**.
 
@@ -652,7 +652,7 @@ the bridge disconnects or host volume state is absent for ten seconds. The curre
 guest volume and mute survive fallback; a capable host can enable sync again.
 Compatibility revision 50 delivers the updated bridge to existing disks.
 
-Patch 0129 ports the manual night-light shader from [Mac PR #251](https://github.com/omacom/try-sigmaos/pull/251). The existing night-light menu and Super + Ctrl + N use the same serialized backend on `sigmaos.qemu=1`, since virtio GPU lacks DRM CTM. It refuses to replace custom screen shaders and reads status from Hyprland. A config reload clears the manual tint and refreshes the indicator. Compatibility revision 51 updates only known command and service defaults on existing disks, preserving customized or linked files. Runtime package 4.0.4-4 owns the command, helper and shader.
+Patch 0129 ports the manual night-light shader from [Mac PR #251](https://github.com/omacom/try-omarchy/pull/251). The existing night-light menu and Super + Ctrl + N use the same serialized backend on `sigmaos.qemu=1`, since virtio GPU lacks DRM CTM. It refuses to replace custom screen shaders and reads status from Hyprland. A config reload clears the manual tint and refreshes the indicator. Compatibility revision 51 updates only known command and service defaults on existing disks, preserving customized or linked files. Runtime package 4.0.4-4 owns the command, helper and shader.
 
 Patch 0131 reports compositor IPC health over the guest agent channel every five
 seconds. Each probe gives Hyprland two seconds to answer. Compatibility revision

@@ -51,8 +51,8 @@ persistent helpers are in `~/.local/share/try-sigmaos-laptop-control/`.
 
 Updated September 19, 2026. PR #135 merged as `58f5b70`; PR #136 merged as
 `e1341df`. **v0.0.20-preview is published and Latest**, from source `98cce48`.
-[Release](https://github.com/omacom/try-sigmaos-windows/releases/tag/v0.0.20-preview)
-| [successful publication](https://github.com/omacom/try-sigmaos-windows/actions/runs/35470832033).
+[Release](https://github.com/omacom/try-omarchy-windows/releases/tag/v0.0.20-preview)
+| [successful publication](https://github.com/omacom/try-omarchy-windows/actions/runs/35470832033).
 
 The candidate is built from `946521b`, with guest compatibility **29**. It adds a
 filesystem capability check before consuming a drop ticket. This fixes the
@@ -113,7 +113,7 @@ account for that and for the required interactive Windows sign-in.
 
 ## Desktop polish candidate
 
-Draft [PR #137](https://github.com/omacom/try-sigmaos-windows/pull/137) adds camera
+Draft [PR #137](https://github.com/omacom/try-omarchy-windows/pull/137) adds camera
 and microphone controls, remembered camera selection, four Settings pages,
 About/manual update checks and an automatic-update preference. It also fixes
 failed drops blocking subsequent transfers and Tab navigation in Advanced settings.
@@ -122,7 +122,7 @@ See [the candidate evidence](evidence/DESKTOP-POLISH-2026-09-19.md) for exact ha
 physical checks, recovery results and remaining boundaries.
 
 The separate website draft is
-[trysigmaos-site #1](https://github.com/btsouth/trysigmaos-site/pull/1).
+[trysigmaos-site #1](https://github.com/btsouth/tryomarchy-site/pull/1).
 Its Cloudflare preview passed inspection; production remains unchanged.
 Neither draft authorizes a release. Only the current AMD laptop is available,
 and the user explicitly deferred sleep/wake. Do not repeat those hardware requests.
@@ -141,21 +141,21 @@ not the v1 requirement.
 
 ## Repository and release state
 
-- Repository: `omacom/try-sigmaos-windows`; primary checkout:
+- Repository: `omacom/try-omarchy-windows`; primary checkout:
   `/home/bts/Projects/try-sigmaos-windows`; base branch: `master`.
 - Latest implementation merges: `8d3fbe8` (the v19 re-pin), on top of
-  [#125](https://github.com/omacom/try-sigmaos-windows/pull/125),
-  [#126](https://github.com/omacom/try-sigmaos-windows/pull/126) and
-  [#123](https://github.com/omacom/try-sigmaos-windows/pull/123). Start from current
+  [#125](https://github.com/omacom/try-omarchy-windows/pull/125),
+  [#126](https://github.com/omacom/try-omarchy-windows/pull/126) and
+  [#123](https://github.com/omacom/try-omarchy-windows/pull/123). Start from current
   `origin/master`; inspect local status before switching branches. Other checkouts
   can have unrelated work.
-- Public Latest is [v0.0.19-preview](https://github.com/omacom/try-sigmaos-windows/releases/tag/v0.0.19-preview),
+- Public Latest is [v0.0.19-preview](https://github.com/omacom/try-omarchy-windows/releases/tag/v0.0.19-preview),
   published September 16 via [Release run
-  35043448976](https://github.com/omacom/try-sigmaos-windows/actions/runs/35043448976).
+  35043448976](https://github.com/omacom/try-omarchy-windows/actions/runs/35043448976).
   It supersedes v0.0.18-preview (September 13). The launcher pin, `currentVersion`,
   the version resource, and the launcher's public `Latest` all point at v19, and
   `README.md`/`docs/TESTING.md` were updated to match. The legacy feed URL
-  (`tsouth89/try-sigmaos-windows`, now a redirect to `omacom`) serves v19
+  (`tsouth89/try-omarchy-windows`, now a redirect to `omacom`) serves v19
   `update.json`/`update-v2.json`, so existing installs update normally.
 - **Context on the master breakage.** Master had been left pinned to the
   unpublished v0.0.19-preview draft, which broke fresh builds from `master` with an
@@ -169,7 +169,7 @@ not the v1 requirement.
 - The published v19 guest is SigmaOS 4.0.3 with runtime `4.0.3-4` and compatibility
   revision **22**. Unreleased `master` now carries compatibility revision **26**
   and adds, in order: `0070` early-boot orphaned-pacman-lock recovery for
-  [#90](https://github.com/omacom/try-sigmaos-windows/issues/90) (revision 23),
+  [#90](https://github.com/omacom/try-omarchy-windows/issues/90) (revision 23),
   `0072` the Windows camera bridge with v4l2loopback (revision 24), `0073` the
   direct file-drop helper (revision 25), and `0074` delivering a direct drop into
   the window under the point (revision 26). `0071` refreshed the drifted Arch lock
@@ -242,7 +242,7 @@ not the v1 requirement.
   unreleased fix.
 - **v0.0.19-preview published.** After the pin fix below, the pin was restored to
   v19 (`8d3fbe8`) and the `publish` phase ran on `master` ([run
-  35043448976](https://github.com/omacom/try-sigmaos-windows/actions/runs/35043448976)).
+  35043448976](https://github.com/omacom/try-omarchy-windows/actions/runs/35043448976)).
   Verified public: `releases/latest` serves v19, `TrySigmaOS.exe`,
   `TrySigmaOS.exe.sha256`, `SHA256SUMS`, and both signed update feeds return 200,
   and `update-v2.json` carries version `v0.0.19-preview`, manifest
@@ -285,7 +285,7 @@ not the v1 requirement.
 ## Reusable candidate and local evidence
 
 The complete guest candidate comes from
-[CI run 34922457869](https://github.com/omacom/try-sigmaos-windows/actions/runs/34922457869),
+[CI run 34922457869](https://github.com/omacom/try-omarchy-windows/actions/runs/34922457869),
 built on application commit `3005d89` (merged as `e7280fe`). Artifact
 `guest-candidate` is retained by CI for seven days from September 15; a verified
 local copy is kept at `issue119-candidate/`. Decompressed rootfs SHA256:

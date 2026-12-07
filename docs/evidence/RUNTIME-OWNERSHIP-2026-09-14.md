@@ -1,7 +1,7 @@
 # Runtime command ownership repair, September 14, 2026
 
 The candidate runtime `4.0.3-4` fixes the duplicate Neovim helper ownership in
-[#116](https://github.com/omacom/try-sigmaos-windows/issues/116). The runtime
+[#116](https://github.com/omacom/try-omarchy-windows/issues/116). The runtime
 package now takes commands from the materialized SigmaOS command directory,
 rather than collecting every `/usr/bin/sigmaos-*` file. Registration and fresh
 guest smoke checks reject an inconsistent package database. Compatibility revision
@@ -43,7 +43,7 @@ The successful run verifies:
 - Another boot with the released v18 kernel/initramfs preserves those results.
 
 The released Neovim package already reports a missing
-`/etc/skel/.config/nvim/lua/plugins/theme.lua`. Tracked separately in [#119](https://github.com/omacom/try-sigmaos-windows/issues/119).
+`/etc/skel/.config/nvim/lua/plugins/theme.lua`. Tracked separately in [#119](https://github.com/omacom/try-omarchy-windows/issues/119).
 The test requires its missing-file
 diagnostics to remain exactly unchanged; it does not claim that package is wholly
 intact. This is separate from the two helper ownership errors repaired here.
@@ -85,7 +85,7 @@ and installation of the updated runtime package inside an existing guest.
 
 ## Complete factory build and boot
 
-[CI run 34904145068](https://github.com/omacom/try-sigmaos-windows/actions/runs/34904145068)
+[CI run 34904145068](https://github.com/omacom/try-omarchy-windows/actions/runs/34904145068)
 passed on application commit `9bc4f52`, including all launcher checks, 114 guest
 contract tests and the full locked factory build and KVM boot. The smoke reports
 `runtime-package=4.0.3-4`, `package-database=clean`, `pacman-unlocked=yes`,

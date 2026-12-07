@@ -1,6 +1,6 @@
 # Missing Neovim theme link in the factory skeleton, September 14, 2026
 
-[#119](https://github.com/omacom/try-sigmaos-windows/issues/119) tracks a missing
+[#119](https://github.com/omacom/try-omarchy-windows/issues/119) tracks a missing
 file the released `sigmaos-nvim` package reports on the witness image:
 
 ```text
@@ -10,7 +10,7 @@ sigmaos-nvim: 10014 total files, 1 missing file
 
 The investigation below identifies the cause, shows the user-visible effect, and
 records the fix. It is separate from the duplicate command ownership that
-[#116](https://github.com/omacom/try-sigmaos-windows/issues/116) / #118 repaired.
+[#116](https://github.com/omacom/try-omarchy-windows/issues/116) / #118 repaired.
 
 ## Cause
 
@@ -94,7 +94,7 @@ rebuilt, so this run demonstrates detection of the defect, not the repair.
 
 ## Factory build and boot
 
-[CI run 34922457869](https://github.com/omacom/try-sigmaos-windows/actions/runs/34922457869)
+[CI run 34922457869](https://github.com/omacom/try-omarchy-windows/actions/runs/34922457869)
 passed on branch commit `3005d89`, including the launcher and guest contract
 jobs, the full locked factory build, and the headless instant-account boot. The
 smoke reports the corrected facts:

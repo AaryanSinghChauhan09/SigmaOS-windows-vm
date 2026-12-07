@@ -13,11 +13,11 @@ r20c.
 - The first prepare run failed its instant boot smoke test because the test
   still expected runtime package release 4. #211 now reads the expected version
   from `build-spec.json`, and
-  [prepare run 36298580348](https://github.com/omacom/try-sigmaos-windows/actions/runs/36298580348)
+  [prepare run 36298580348](https://github.com/omacom/try-omarchy-windows/actions/runs/36298580348)
   built the draft. `SHA256SUMS` digest
   `5630740cbaeec8e043f4f1ada8699198e2ea568ff1295538461dac6da925f427`.
 - Pin pushed to master as `6b7f38f`. The
-  [signing-check run 36299022521](https://github.com/omacom/try-sigmaos-windows/actions/runs/36299022521)
+  [signing-check run 36299022521](https://github.com/omacom/try-omarchy-windows/actions/runs/36299022521)
   produced the tested launcher, SHA-256
   `0f9d4217aa6fe9e60affe0322cc50ffa98189dc53d87e15b53854530c6cc8b84`.
   On the laptop, Authenticode was `Valid`, signer `CN=Brandon South`, and
@@ -78,7 +78,7 @@ shortcut choices; no Start menu or Desktop shortcut was created.
 
 ## Publication and public update
 
-[Publish run 36301605995](https://github.com/omacom/try-sigmaos-windows/actions/runs/36301605995)
+[Publish run 36301605995](https://github.com/omacom/try-omarchy-windows/actions/runs/36301605995)
 signed, published and verified the release, then marked v0.6.0 Latest. The
 public launcher SHA-256 is
 `631ae4dd02799a8f75926a5955294152baf9b8ba0709f2255cec175dc702f50c`; it is a

@@ -1,6 +1,6 @@
 # Packaged r18 pinch acceptance on the Windows laptop
 
-The [Runtime workflow run 35794436367](https://github.com/omacom/try-sigmaos-windows/actions/runs/35794436367) completed its source-locked Windows build, smoke checks, and archive verification. The downloaded portable and source ZIPs passed `SHA256SUMS` and `runtime-build/verify.py` locally. Portable ZIP SHA-256: `a482adf13229bb172fcf7a7ccf1d1684c518742f8c367fca63cde74c117e0198`; source ZIP SHA-256: `45d41e963af6690f25297e24280818885471670f46faba029990a515e0b7fe95`.
+The [Runtime workflow run 35794436367](https://github.com/omacom/try-omarchy-windows/actions/runs/35794436367) completed its source-locked Windows build, smoke checks, and archive verification. The downloaded portable and source ZIPs passed `SHA256SUMS` and `runtime-build/verify.py` locally. Portable ZIP SHA-256: `a482adf13229bb172fcf7a7ccf1d1684c518742f8c367fca63cde74c117e0198`; source ZIP SHA-256: `45d41e963af6690f25297e24280818885471670f46faba029990a515e0b7fe95`.
 
 The portable ZIP was copied to the physical Windows 11 Business laptop (build 26200, Ryzen 5 5625U, AMD Radeon driver 31.0.21921.1000); its Windows SHA-256 matched. The extracted runtime reported source lock `winq-emu-alpha10-source-r18`, and `qemu-system-x86_64w.exe` SHA-256 `564d900a7839c100c716fd77aa0e40c3a24524eb540ea43347832562a966718c`. The existing test guest booted under that exact executable with WHPX, GPU display, and `virtio-pinch-pci`. Linux reached its desktop.
 

@@ -1,6 +1,6 @@
 # Links from Windows in SigmaOS
 
-[Issue #348](https://github.com/omacom/try-sigmaos-windows/issues/348) is the reverse of the [approved Windows apps](WINDOWS-APP-BRIDGE.md) bridge: a link clicked in a Windows browser or messenger can open in the SigmaOS app that handles it.
+[Issue #348](https://github.com/omacom/try-omarchy-windows/issues/348) is the reverse of the [approved Windows apps](WINDOWS-APP-BRIDGE.md) bridge: a link clicked in a Windows browser or messenger can open in the SigmaOS app that handles it.
 
 In Windows **Try SigmaOS Settings → Apps**, the **Links from Windows** section lists the link types (URL schemes) that an app inside SigmaOS handles. Start SigmaOS once so the list can fill in. Select a link type, choose **Allow** and save Settings. Windows then sends links of that type to Try SigmaOS; a browser asks first, as it does for any app. Choose **Stop allowing** and save to revoke a type.
 

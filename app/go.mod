@@ -1,4 +1,4 @@
-module github.com/omacom/try-sigmaos-windows/app
+module github.com/AaryanSinghChauhan09/SigmaOS-windows-vm/app
 
 go 1.27
 

@@ -1,6 +1,6 @@
 # Shared files in Windows apps
 
-[Issue #375](https://github.com/omacom/try-sigmaos-windows/issues/375) lets SigmaOS ask Windows to open a file in the shared folder. The guest side ships separately; the Windows settings alone do not add a file-opening action inside SigmaOS.
+[Issue #375](https://github.com/omacom/try-omarchy-windows/issues/375) lets SigmaOS ask Windows to open a file in the shared folder. The guest side ships separately; the Windows settings alone do not add a file-opening action inside SigmaOS.
 
 In Windows **Try SigmaOS Settings → Apps**, the **Files in Windows** section lists allowed file types and their openers. Choose a file type and **Default Windows app**, or choose an app from **Approved Windows apps**, then choose **Add file type** and save Settings. The default uses the current Windows file association. To stop allowing a type, select its row, choose **Remove selected** and save. Removing an approved app also removes the file types assigned to it; they never switch to the default app. Opening a file reveals Windows; use the tray icon to return to SigmaOS.
 

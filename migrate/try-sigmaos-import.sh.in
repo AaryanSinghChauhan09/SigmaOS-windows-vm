@@ -1,7 +1,7 @@
 #!/bin/bash
 # Bring your Try SigmaOS trial into this SigmaOS install.
 #
-#   curl -fsSL https://github.com/omacom/try-sigmaos-windows/releases/latest/download/try-sigmaos-import.sh | bash
+#   curl -fsSL https://github.com/AaryanSinghChauhan09/SigmaOS-windows-vm/releases/latest/download/try-sigmaos-import.sh | bash
 #
 # Next to a copy of try-sigmaos-import.pyz (an extracted try-sigmaos-export),
 # it uses that copy when its checksum matches this release. Otherwise it
@@ -11,7 +11,7 @@ set -euo pipefail
 
 version=@VERSION@
 sha256=@SHA256@
-url="https://github.com/omacom/try-sigmaos-windows/releases/download/$version/try-sigmaos-import.pyz"
+url="https://github.com/AaryanSinghChauhan09/SigmaOS-windows-vm/releases/download/$version/try-sigmaos-import.pyz"
 
 if ! command -v python3 >/dev/null; then
   echo "try-sigmaos-import needs Python 3. Install it with: sudo pacman -S python" >&2

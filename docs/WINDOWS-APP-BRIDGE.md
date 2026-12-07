@@ -1,6 +1,6 @@
 # Approved Windows apps in SigmaOS
 
-The approved-app launch and return flow ships in [v0.2.0](https://github.com/omacom/try-sigmaos-windows/releases/tag/v0.2.0). [Issue #160](https://github.com/omacom/try-sigmaos-windows/issues/160) remains open for embedded Windows windows and per-app icon work.
+The approved-app launch and return flow ships in [v0.2.0](https://github.com/omacom/try-omarchy-windows/releases/tag/v0.2.0). [Issue #160](https://github.com/omacom/try-omarchy-windows/issues/160) remains open for embedded Windows windows and per-app icon work.
 
 In Windows **Try SigmaOS Settings → Apps**, choose **Add Windows app...** and select a local `.exe`. Save Settings. A **Windows: App name** entry appears in SigmaOS's launcher at startup or shortly after a running session synchronizes. Selecting the entry starts that approved program on Windows and minimizes the SigmaOS window. Double-click the Try SigmaOS tray icon, or choose **Open SigmaOS**, to return. If SigmaOS locked while Windows was in use, unlock it as usual.
 

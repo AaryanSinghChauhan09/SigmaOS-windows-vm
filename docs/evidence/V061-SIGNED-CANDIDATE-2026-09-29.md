@@ -11,12 +11,12 @@ guest image carries patches through `0106` (compatibility revision 41) and
 
 - The first prepare run failed on lock drift: Arch published librsvg 2.62.4
   about two hours after the #219 refresh. A new refresh (#221) landed and
-  [prepare run 36574864437](https://github.com/omacom/try-sigmaos-windows/actions/runs/36574864437)
+  [prepare run 36574864437](https://github.com/omacom/try-omarchy-windows/actions/runs/36574864437)
   built the draft from `4863b31`, including the headless first-boot smoke test.
   `SHA256SUMS` digest
   `ce9c1748c801633e78b39b94489f419164c1189f49bc8727014aaf6fcd958d90`.
 - Pin pushed to master as `523f625`. The
-  [signing-check run 36576032145](https://github.com/omacom/try-sigmaos-windows/actions/runs/36576032145)
+  [signing-check run 36576032145](https://github.com/omacom/try-omarchy-windows/actions/runs/36576032145)
   produced the tested launcher, SHA-256
   `9161763055b7a3aa2acd68bb84f6e62e1fa8d2603420fb243c8c2507ef9ecd36`.
   On the laptop, Authenticode was `Valid`, signer `CN=Brandon South`, and
@@ -90,7 +90,7 @@ shortcut choices; no Start menu or Desktop shortcut was created.
 
 ## Publication and public update
 
-[Publish run 36608784130](https://github.com/omacom/try-sigmaos-windows/actions/runs/36608784130)
+[Publish run 36608784130](https://github.com/omacom/try-omarchy-windows/actions/runs/36608784130)
 signed, published and verified the release, then marked v0.6.1 Latest. The
 public launcher SHA-256 is
 `02c12abdbeafbff2b71f5f126dc3fd21b0b6916533f5932420845402aef7fcb9`; it is a

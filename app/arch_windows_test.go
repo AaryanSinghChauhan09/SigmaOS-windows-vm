@@ -24,7 +24,7 @@ func TestHostArchUnsupportedReason(t *testing.T) {
 	if reason == "" {
 		return
 	}
-	for _, want := range []string{"Intel", "AMD", "https://github.com/omacom/try-sigmaos-windows"} {
+	for _, want := range []string{"Intel", "AMD", "https://github.com/AaryanSinghChauhan09/SigmaOS-windows-vm"} {
 		if !strings.Contains(reason, want) {
 			t.Errorf("message should mention %q, got: %q", want, reason)
 		}

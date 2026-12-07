@@ -48,7 +48,7 @@ Linux race tests, Linux vet, Windows cross-build and Windows vet with the projec
 `-unsafeptr=false` setting passed. The final native Windows suite passed 347
 tests with 32 environment-dependent skips. Source-reading tests were supplied
 the repository fixtures. The new stable-transition tests also passed natively. CI run
-[35476891886](https://github.com/omacom/try-sigmaos-windows/actions/runs/35476891886)
+[35476891886](https://github.com/omacom/try-omarchy-windows/actions/runs/35476891886)
 passed Launcher, Windows launcher and Guest contract on source commit `904ace6`.
 The full guest image job was not needed for this launcher-only change.
 An initial harness race attempted rollback before its helper process exited;

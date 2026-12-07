@@ -22,7 +22,7 @@ func TestNativeWindowsPACResolution(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	target, _ := url.Parse("https://github.com/omacom/try-sigmaos-windows/releases/latest/download/update-v2.json")
+	target, _ := url.Parse("https://github.com/AaryanSinghChauhan09/SigmaOS-windows-vm/releases/latest/download/update-v2.json")
 	proxy, err := windowsProxyForConfig(target, &ieProxyConfig{autoURL: pac})
 	if err != nil {
 		t.Fatal(err)

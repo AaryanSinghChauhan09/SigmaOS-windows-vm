@@ -1,10 +1,10 @@
 # Settings, battery, and live RAM candidate — September 23, 2026
 
-This is an engineering candidate on [PR #164](https://github.com/omacom/try-sigmaos-windows/pull/164), **not** the public `v0.1.0` payload. The host was an AMD Ryzen 5 5625U laptop running Windows 11 Business build 26200. Tests used an isolated copy of the older installation on its D: drive; the user's normal installation was not changed. The Intel/NVIDIA PC was left running SigmaOS as requested.
+This is an engineering candidate on [PR #164](https://github.com/omacom/try-omarchy-windows/pull/164), **not** the public `v0.1.0` payload. The host was an AMD Ryzen 5 5625U laptop running Windows 11 Business build 26200. Tests used an isolated copy of the older installation on its D: drive; the user's normal installation was not changed. The Intel/NVIDIA PC was left running SigmaOS as requested.
 
 ## Exact payloads
 
-- The [Runtime workflow run](https://github.com/omacom/try-sigmaos-windows/actions/runs/35852652612) built source and portable WINQ-EMU r19 archives. `runtime-build/verify.py` passed on the downloaded artifact.
+- The [Runtime workflow run](https://github.com/omacom/try-omarchy-windows/actions/runs/35852652612) built source and portable WINQ-EMU r19 archives. `runtime-build/verify.py` passed on the downloaded artifact.
 - Both archives and `SHA256SUMS` are attached to the draft `runtime-v1-r19` component release, targeting the workflow's exact source commit `751a845359c98f0d31af9d5deee9d3d31ac5497f`. The draft is not publicly downloadable.
 - `winq-emu-alpha10-portable.zip` SHA-256: `b417f30f01df11af64de696f9d74a95bedc918d66c3756b3210288a133bbd945`.
 - `winq-emu-alpha10-source.zip` SHA-256: `bb175babf877bf07ea3b17eea06a0eddbb3069800450d1587423368ca7b4739e`.

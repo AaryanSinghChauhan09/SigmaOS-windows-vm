@@ -1,6 +1,6 @@
 # Approved Windows app bridge candidate — September 23, 2026
 
-This is physical acceptance for the **unreleased** phase 1 of [issue #160](https://github.com/omacom/try-sigmaos-windows/issues/160). The test host was the AMD Ryzen 5 5625U Windows 11 Business laptop, build 26200. Tests used the isolated `D:\TrySigmaOS-Candidate-20260919\fresh29-signed` installation and r19 runtime. The user's normal Try SigmaOS installation was not changed. The Intel/NVIDIA PC remained in SigmaOS.
+This is physical acceptance for the **unreleased** phase 1 of [issue #160](https://github.com/omacom/try-omarchy-windows/issues/160). The test host was the AMD Ryzen 5 5625U Windows 11 Business laptop, build 26200. Tests used the isolated `D:\TrySigmaOS-Candidate-20260919\fresh29-signed` installation and r19 runtime. The user's normal Try SigmaOS installation was not changed. The Intel/NVIDIA PC remained in SigmaOS.
 
 ## Artifacts
 

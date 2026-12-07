@@ -246,7 +246,7 @@ jobs:
       AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
       AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
       AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
-      # Change this to AaryanSinghChauhan09/sigmaos-win after the bridge release is public.
+      # Change this to AaryanSinghChauhan09/SigmaOS-windows-vm after the bridge release is public.
       UPDATE_RELEASE_REPOSITORY: tsouth89/try-omarchy-windows
       TRYSIGMAOS_UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
     steps:

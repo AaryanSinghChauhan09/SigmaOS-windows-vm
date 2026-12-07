@@ -16,7 +16,7 @@ func TestVerifyBridge(t *testing.T) {
 	}
 	const version = "v0.0.12-preview"
 	base := updateManifest{Schema: 1, Version: version,
-		Release:        "https://github.com/tsouth89/try-sigmaos-windows/releases/download/" + version,
+		Release:        "https://github.com/tsouth89/try-omarchy-windows/releases/download/" + version,
 		ManifestSHA256: strings.Repeat("a", 64)}
 	base.Launcher.Name = "TrySigmaOS.exe"
 	base.Launcher.SHA256 = strings.Repeat("b", 64)

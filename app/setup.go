@@ -16,7 +16,7 @@ import (
 )
 
 // First-run machine setup: everything bootstrap.ps1 did, done by the app
-// itself so trysigmaos.com can honestly say "download one file and open it".
+// itself so the release page can honestly say "download one file and open it".
 // Two machine-wide pieces are handled here:
 //
 //   - Windows Hypervisor Platform. Checked unprivileged via WinHvPlatform.dll

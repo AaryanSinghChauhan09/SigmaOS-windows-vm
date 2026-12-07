@@ -4,7 +4,7 @@ This guide covers setup, everyday controls, storage, and advanced options. For h
 
 ## Install and update
 
-Download [TrySigmaOS.exe](https://github.com/omacom/try-sigmaos-windows/releases/latest/download/TrySigmaOS.exe) (~10 MB, [SHA256](https://github.com/omacom/try-sigmaos-windows/releases/latest/download/TrySigmaOS.exe.sha256)) and open it. First run asks where to store the virtual machine, graphics runtime, and downloads. Use the default Local AppData location or choose another local drive or folder. If Windows Hypervisor Platform is not enabled, setup asks permission to enable it and restarts once. Choose how to sign in before the downloads begin. Your own account is preselected and uses SigmaOS's setup form to pick a username and password. The quick start skips that form and signs in as `sigmaos` / `sigmaos`. The app then downloads the GPU runtime (a portable [WINQ-EMU](https://github.com/cmspam/winq-emu) tree, ~84 MB) and the SigmaOS image (~2 GB), both SHA256-verified, and starts SigmaOS. Later launches open Settings before boot unless you choose a direct-launch shortcut.
+Download [TrySigmaOS.exe](https://github.com/omacom/try-omarchy-windows/releases/latest/download/TrySigmaOS.exe) (~10 MB, [SHA256](https://github.com/omacom/try-omarchy-windows/releases/latest/download/TrySigmaOS.exe.sha256)) and open it. First run asks where to store the virtual machine, graphics runtime, and downloads. Use the default Local AppData location or choose another local drive or folder. If Windows Hypervisor Platform is not enabled, setup asks permission to enable it and restarts once. Choose how to sign in before the downloads begin. Your own account is preselected and uses SigmaOS's setup form to pick a username and password. The quick start skips that form and signs in as `sigmaos` / `sigmaos`. The app then downloads the GPU runtime (a portable [WINQ-EMU](https://github.com/cmspam/winq-emu) tree, ~84 MB) and the SigmaOS image (~2 GB), both SHA256-verified, and starts SigmaOS. Later launches open Settings before boot unless you choose a direct-launch shortcut.
 
 Setup keeps Cancel visible and supports Tab, Shift+Tab, Enter and Escape. The
 progress bar moves while a phase has no known total and shows measured progress
@@ -327,7 +327,7 @@ manifest, and machine facts (Windows build, CPU, memory). It includes no disk
 images or home-folder files. Folder paths, account, computer and display
 names, private network addresses and SSH keys are removed from every file, so
 the zip can be attached to a
-[bug report](https://github.com/omacom/try-sigmaos-windows/issues/new/choose)
+[bug report](https://github.com/omacom/try-omarchy-windows/issues/new/choose)
 as is. Include the launcher version, Windows version, GPU and driver when known, and
 what you expected to happen.
 

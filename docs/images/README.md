@@ -3,7 +3,7 @@
 `try-sigmaos-windows.gif` combines the pixel wordmark animation from
 [trysigmaos.com](https://trysigmaos.com/) with the Windows product still in
 `trysigmaos-site/images/try/windows.webp` at
-[site commit `6595502`](https://github.com/btsouth/trysigmaos-site/commit/659550234e39ebc7d6aa81102b3eb8b143f8d665).
+[site commit `6595502`](https://github.com/btsouth/tryomarchy-site/commit/659550234e39ebc7d6aa81102b3eb8b143f8d665).
 The wordmark was captured from the public page on September 26, 2026. The GIF
 is silent, 960 × 540, and about 1.4 MB.
 

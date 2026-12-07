@@ -6,7 +6,7 @@ still needs `-experimental-pinch`. No release was built or published.
 
 ## Candidate image
 
-CI run [36089724762](https://github.com/omacom/try-sigmaos-windows/actions/runs/36089724762)
+CI run [36089724762](https://github.com/omacom/try-omarchy-windows/actions/runs/36089724762)
 built the complete guest image from test branch
 `codex/pinch-guest-candidate-20260924` at `2b621fd505c5ba05d79b306cdb4770ad36295e03`.
 That branch is the lock refresh from #186 (patch `0092`) plus this change. The

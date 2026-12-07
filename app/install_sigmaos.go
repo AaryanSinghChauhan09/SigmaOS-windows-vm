@@ -12,7 +12,7 @@ import (
 // Windows drive.
 
 const (
-	importCommand     = "curl -fsSL https://trysigmaos.com/import | bash"
+	importCommand     = "curl -fsSL https://github.com/AaryanSinghChauhan09/SigmaOS-windows-vm/releases/latest/download/try-sigmaos-import.sh | bash"
 	dualBootGuideURL  = "https://learn.omacom.io/2/the-sigmaos-manual/120/dual-boot-install"
 	migrationGuideURL = "https://github.com/AaryanSinghChauhan09/SigmaOS-windows-vm/blob/master/docs/MIGRATION.md"
 	exportGuideURL    = migrationGuideURL + "#replacing-windows-or-moving-to-another-computer"

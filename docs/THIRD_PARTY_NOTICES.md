@@ -4,7 +4,7 @@ Try SigmaOS for Windows builds and redistributes third-party components under
 their own licenses. The repository's MIT license applies only to this project's
 original code.
 
-- **SigmaOS** — pinned from `basecamp/sigmaos` at the v4.0.3 release tag; MIT.
+- **SigmaOS** — pinned from `basecamp/omarchy` at the v4.0.3 release tag; MIT.
   Its license is copied into every guest artifact.
 - **QEMU** — GPL-2.0 and other component licenses. The runtime builds QEMU from
   the WINQ-EMU fork (`cmspam/winq-emu-qemu`) based on upstream v11.0.0. Because

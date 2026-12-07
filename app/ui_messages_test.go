@@ -28,9 +28,9 @@ func TestEmbeddedLauncherMessages(t *testing.T) {
 		t.Errorf("Simplified Chinese title is incorrect: %q", got)
 	}
 	message := uiTextWith("about.body", map[string]string{
-		"version": "v0.5.0", "website": "https://trysigmaos.com", "source": "https://github.com/omacom/try-sigmaos-windows",
+		"version": "v0.5.0", "website": "https://github.com/AaryanSinghChauhan09/SigmaOS-windows-vm", "source": "https://github.com/AaryanSinghChauhan09/SigmaOS-windows-vm",
 	})
-	for _, want := range []string{"Try SigmaOS v0.5.0", "https://trysigmaos.com", "https://github.com/omacom/try-sigmaos-windows"} {
+	for _, want := range []string{"Try SigmaOS v0.5.0", "https://github.com/AaryanSinghChauhan09/SigmaOS-windows-vm", "https://github.com/AaryanSinghChauhan09/SigmaOS-windows-vm"} {
 		if !strings.Contains(message, want) {
 			t.Errorf("About message is missing %q", want)
 		}

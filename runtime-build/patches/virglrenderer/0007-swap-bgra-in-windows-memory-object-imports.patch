@@ -40,7 +40,7 @@
 +       * are, so only BGRA views are swapped there. With Mesa 26.2 Venus,
 +       * vkcube and Zed on an AMD host and Zed, Tern and rex-linux on an
 +       * Intel host showed red and blue swapped without this
-+       * (omacom/try-sigmaos-windows#400). TRYSIGMAOS_BGRA_SWAP=off restores
++       * (omacom/try-omarchy-windows#400). TRYSIGMAOS_BGRA_SWAP=off restores
 +       * the old unswapped sampling (vrend_state.memobj_bgra_swap).
         */
 -      GLenum tmp = view->gl_swizzle[0];

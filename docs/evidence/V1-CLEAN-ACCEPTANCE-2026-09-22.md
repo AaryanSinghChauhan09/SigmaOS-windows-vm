@@ -36,7 +36,7 @@ The first-run shortcut choice exposed a multi-install bug: choosing Start Menu
 replaced links owned by the laptop's existing default installation. The original
 desktop link still identified that installation. Both Start Menu links were
 restored to its stable launcher and verified. Source PR
-[#154](https://github.com/omacom/try-sigmaos-windows/pull/154) now checks all
+[#154](https://github.com/omacom/try-omarchy-windows/pull/154) now checks all
 selected shortcut paths before writing any, preserves foreign links, and
 passes Windows-native regression tests. That fix is newer than this signed
 candidate, so a future signed build must include it.
@@ -51,7 +51,7 @@ restore did not make folder-local launchers or record that global shortcuts
 were already offered. To avoid overwriting the laptop's existing Start Menu
 links, the test recorded the shortcut-offer marker in the restored folder
 before boot. Source PR
-[#156](https://github.com/omacom/try-sigmaos-windows/pull/156) now applies
+[#156](https://github.com/omacom/try-omarchy-windows/pull/156) now applies
 the Settings restore flow's folder-local launcher finalization to command-line
 restore; this source fix needs a new signed build.
 

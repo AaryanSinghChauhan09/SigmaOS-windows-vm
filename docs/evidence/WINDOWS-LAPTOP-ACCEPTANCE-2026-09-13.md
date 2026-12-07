@@ -34,7 +34,7 @@ Automated fixture passes do not close those implementation requirements.
 
 ## Candidate and evidence
 
-- Repository: `omacom/try-sigmaos-windows`, branch `codex/full-feature-completion`.
+- Repository: `omacom/try-omarchy-windows`, branch `codex/full-feature-completion`.
 - Starting commit: `a566995c6c60b7b7e98289eac44023632c28c43e`.
 - Local evidence/artifacts: `C:\cssi\try-sigmaos-acceptance\2026-09-13`.
 - Runtime build: `34729022320`, artifact `winq-emu-alpha10-source-build`.
@@ -1004,11 +1004,11 @@ workflow is run `34788070204`, building the same merged application source.
 
 ## Publication complete
 
-[v0.0.18-preview](https://github.com/omacom/try-sigmaos-windows/releases/tag/v0.0.18-preview)
+[v0.0.18-preview](https://github.com/omacom/try-omarchy-windows/releases/tag/v0.0.18-preview)
 was published at 2026-09-13 22:57:58 UTC and promoted to Latest. Release workflow
 `34788070204` passed every required step, including Windows race tests and vet,
 Azure signing, authenticated update metadata, and public tagged/Latest checks
-for both `omacom/try-sigmaos-windows` and the redirected `tsouth89` repository.
+for both `omacom/try-omarchy-windows` and the redirected `tsouth89` repository.
 All 17 release assets are present. Published notes include the remaining preview
 limitations and acknowledgments for external contributors and issue reporters.
 

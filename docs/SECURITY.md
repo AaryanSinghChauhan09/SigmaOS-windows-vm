@@ -3,7 +3,7 @@
 ## Reporting a vulnerability
 
 Please report security issues privately, not as a public issue. Use GitHub's
-[private vulnerability reporting](https://github.com/omacom/try-sigmaos-windows/security/advisories/new)
+[private vulnerability reporting](https://github.com/AaryanSinghChauhan09/SigmaOS-windows-vm/security/advisories/new)
 (the repository's **Security** tab, then **Report a vulnerability**).
 
 Include the Try SigmaOS version, your Windows version and steps to reproduce.
@@ -12,7 +12,7 @@ Do not attach guest disks or backups. Reporters who want credit will be credited
 ## Supported versions
 
 Fixes ship in the latest release only. Use the newest version from the
-[releases page](https://github.com/omacom/try-sigmaos-windows/releases).
+[releases page](https://github.com/AaryanSinghChauhan09/SigmaOS-windows-vm/releases).
 
 ## Scope
 

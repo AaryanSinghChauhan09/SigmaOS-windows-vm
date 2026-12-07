@@ -6,7 +6,7 @@
 #   powershell -ExecutionPolicy Bypass -File bootstrap.ps1
 param([string]$Dir = "$env:LOCALAPPDATA\TrySigmaOS")
 $ErrorActionPreference = 'Stop'
-$release = 'https://github.com/omacom/try-sigmaos-windows/releases/download/v0.0.3-preview'
+$release = 'https://github.com/omacom/try-omarchy-windows/releases/download/v0.0.3-preview'
 
 $id = [Security.Principal.WindowsIdentity]::GetCurrent()
 $isAdmin = ([Security.Principal.WindowsPrincipal]$id).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)

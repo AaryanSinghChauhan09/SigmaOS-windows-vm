@@ -39,7 +39,7 @@ The entire form is drivable over QMP `send-key` (see `scripts/qmp.ps1` — `type
 
 ## Guest image build
 
-Built with the containerized x86_64 builder from jorge-huxley/try-sigmaos-win (`guest/build-container.sh`, Docker on Linux, ~10 min). Two operational notes:
+Built with the containerized x86_64 builder from jorge-huxley/try-omarchy-win (`guest/build-container.sh`, Docker on Linux, ~10 min). Two operational notes:
 
 - The build enforces `packages.lock.json` against live Arch repos and refuses on drift. Refresh with `guest/build-container.sh --refresh-package-lock guest/packages.lock.json`, review the diff, rebuild. Expect this routinely — Arch moves fast.
 - The build spec self-documents the graphics state: `guestRenderer: llvmpipe, hostRenderer: none`. The trimmed 79-package guest has no sshd; all in-guest automation goes through QMP keystrokes. A dev-image variant with openssh (+ QEMU `hostfwd`) would make benchmarking much nicer.

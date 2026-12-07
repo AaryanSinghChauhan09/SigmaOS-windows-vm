@@ -10,7 +10,7 @@ import (
 )
 
 const projectURL = "https://github.com/AaryanSinghChauhan09/SigmaOS-windows-vm"
-const websiteURL = "https://trysigmaos.com"
+const websiteURL = "https://github.com/AaryanSinghChauhan09/SigmaOS-windows-vm"
 
 func runAbout() {
 	message := uiTextWith("about.body", map[string]string{

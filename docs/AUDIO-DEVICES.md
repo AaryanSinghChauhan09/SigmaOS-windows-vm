@@ -163,7 +163,7 @@ saved in `desktop-preferences.json` and included in backups.
 
 This establishes and fixes a hidden transport gain in the source path, but does
 not prove that it was the reporter's saved state in
-[#277](https://github.com/omacom/try-sigmaos-windows/issues/277). Confirm actual
+[#277](https://github.com/omacom/try-omarchy-windows/issues/277). Confirm actual
 transport, route, application and host session levels on the affected laptop
 before treating that report as resolved.
 

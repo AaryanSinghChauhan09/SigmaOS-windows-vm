@@ -1,6 +1,6 @@
 # Launcher translations
 
-[Issue #127](https://github.com/omacom/try-sigmaos-windows/issues/127) tracks translation of the Windows launcher's own interface. The Linux guest already receives the Windows locale, keyboard layout, and time zone; that does not translate the launcher or SigmaOS's own menus. The [Try SigmaOS website](https://trysigmaos.com/) and its guides are separate translation work.
+[Issue #127](https://github.com/omacom/try-omarchy-windows/issues/127) tracks translation of the Windows launcher's own interface. The Linux guest already receives the Windows locale, keyboard layout, and time zone; that does not translate the launcher or SigmaOS's own menus. The [Try SigmaOS website](https://trysigmaos.com/) and its guides are separate translation work.
 
 The launcher ships English, Simplified Chinese (`zh-Hans`) and Korean (`ko`). `app/ui-locales/en.json` is the source catalog, and every window, dialog, menu, status line and message the launcher shows comes from it. A missing translation falls back to English, so a language can be finished over several pull requests. The launcher picks its language from Windows' preferred **UI languages**, which can differ from the regional-format setting.
 
@@ -76,7 +76,7 @@ These open the other windows without starting SigmaOS: `-about`, `-usb-selection
 
 Check the windows at the normal text size and at a larger one (Settings > Accessibility > Text size), and look for text that is cut off.
 
-Simplified Chinese came from a fluent contributor in [#246](https://github.com/omacom/try-sigmaos-windows/pull/246); the Settings and About windows were checked on a real Windows machine at the normal text size. Korean came from a native speaker with AI drafting help in [#256](https://github.com/omacom/try-sigmaos-windows/pull/256) and [#265](https://github.com/omacom/try-sigmaos-windows/pull/265); the General page of Settings was checked on a real Windows machine at the normal text size. AI can draft text, but ask a fluent contributor to review installation, update, backup, reset and removal messages before presenting a language as supported.
+Simplified Chinese came from a fluent contributor in [#246](https://github.com/omacom/try-omarchy-windows/pull/246); the Settings and About windows were checked on a real Windows machine at the normal text size. Korean came from a native speaker with AI drafting help in [#256](https://github.com/omacom/try-omarchy-windows/pull/256) and [#265](https://github.com/omacom/try-omarchy-windows/pull/265); the General page of Settings was checked on a real Windows machine at the normal text size. AI can draft text, but ask a fluent contributor to review installation, update, backup, reset and removal messages before presenting a language as supported.
 
 ## Moving text into the catalog
 

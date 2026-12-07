@@ -6,10 +6,10 @@ SIGKILL during a fixture package's pre-transaction hook leaves a stale lock that
 survives reboot. Controlled removal of that known stale lock allows installation
 to finish; another reboot preserves the installed fixture and user-file hash.
 
-This narrows [#90](https://github.com/omacom/try-sigmaos-windows/issues/90); it does
+This narrows [#90](https://github.com/omacom/try-omarchy-windows/issues/90); it does
 not establish the original reporter's cause or close Windows release acceptance.
 The investigation also found a separate database ownership defect,
-[#116](https://github.com/omacom/try-sigmaos-windows/issues/116).
+[#116](https://github.com/omacom/try-omarchy-windows/issues/116).
 
 ## Artifacts and host
 

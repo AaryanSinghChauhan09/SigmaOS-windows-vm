@@ -1,8 +1,8 @@
 # Contributing
 
-For a bug, describe what happened, how to reproduce it, and your Windows version, CPU, GPU, and Try SigmaOS version. The [bug form](https://github.com/omacom/try-sigmaos-windows/issues/new?template=bug_report.yml) and [testing guide](docs/TESTING.md) list useful details. Review diagnostics before uploading them; do not attach guest disks or backups.
+For a bug, describe what happened, how to reproduce it, and your Windows version, CPU, GPU, and Try SigmaOS version. The [bug form](https://github.com/AaryanSinghChauhan09/SigmaOS-windows-vm/issues/new?template=bug_report.yml) and [testing guide](docs/TESTING.md) list useful details. Review diagnostics before uploading them; do not attach guest disks or backups.
 
-For larger features, check the [open issues](https://github.com/omacom/try-sigmaos-windows/issues) and [Mac parity tracker](docs/MAC-PARITY.md) first. Keep changes focused and explain what users will notice.
+For larger features, check the [open issues](https://github.com/AaryanSinghChauhan09/SigmaOS-windows-vm/issues) and [Mac parity tracker](docs/MAC-PARITY.md) first. Keep changes focused and explain what users will notice.
 
 ## Repository layout
 

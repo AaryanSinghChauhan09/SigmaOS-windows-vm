@@ -1,5 +1,5 @@
 # Boot the built SigmaOS factory image under QEMU/WHPX inside this VM.
-# Adapted from jorge-huxley/try-sigmaos-win windows/boot-sigmaos.ps1 (their proven
+# Adapted from jorge-huxley/try-omarchy-win windows/boot-sigmaos.ps1 (their proven
 # flags: whpx + q35 + qemu64, virtio disk/net/input, sparse NTFS disk), headless
 # with QMP screendumps at intervals so the host can watch boot progress.
 $ErrorActionPreference = 'Stop'
