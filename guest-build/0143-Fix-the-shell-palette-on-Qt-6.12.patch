@@ -12388,7 +12388,7 @@ index 0000000..af4a660
 +                    { value: "Media", label: "Media", description: "Now-playing + transport" },
 +                    { value: "Workspaces", label: "Workspaces", description: "Hyprland workspace pills" },
 +                    { value: "system-tray", label: "System tray", description: "StatusNotifierItem icons" },
-+                    { value: "sigmaos-menu", label: "Omarchy menu", description: "Launcher / system menu" },
++                    { value: "omarchy-menu", label: "Omarchy menu", description: "Launcher / system menu" },
 +                    { value: "power-profiles", label: "Power profiles", description: "Performance / balanced / saver" },
 +                    { value: "hardware", label: "Hardware", description: "CPU, GPU, mem utilization" },
 +                    { value: "notifications", label: "Notifications", description: "Recent notification history" }
@@ -12729,7 +12729,7 @@ index 0000000..e841432
 +  function applySelected(emoji) {
 +    if (!emoji) return
 +    root.dismiss()
-+    Quickshell.execDetached([root.omarchyPath + "/bin/sigmaos-menu-emoji-insert", emoji])
++    Quickshell.execDetached([root.omarchyPath + "/bin/omarchy-menu-emoji-insert", emoji])
 +  }
 +
 +  ListModel { id: displayModel }
@@ -14353,8 +14353,8 @@ index 0000000..c6cce33
 +  // JSONC menu definitions. The shell parses both at startup and merges
 +  // the user file on top of the defaults, so the keybind → IPC → visible
 +  // path doesn't have to shell out to bash + jq on every open.
-+  property string defaultMenuPath: omarchyPath + "/default/omarchy/sigmaos-menu.jsonc"
-+  property string userMenuPath: Quickshell.env("HOME") + "/.config/omarchy/extensions/sigmaos-menu.jsonc"
++  property string defaultMenuPath: omarchyPath + "/default/omarchy/omarchy-menu.jsonc"
++  property string userMenuPath: Quickshell.env("HOME") + "/.config/omarchy/extensions/omarchy-menu.jsonc"
 +  property var defaultMenuItems: []
 +  property var userMenuItems: []
 +  property bool opened: false
@@ -15223,7 +15223,7 @@ index 0000000..c6cce33
 +  }
 +
 +  // The JSONC sources are watched so live edits to the default file (or the
-+  // user extension at ~/.config/omarchy/extensions/sigmaos-menu.jsonc) take
++  // user extension at ~/.config/omarchy/extensions/omarchy-menu.jsonc) take
 +  // effect without restarting the shell.
 +  FileView {
 +    id: defaultMenuFile
@@ -15325,7 +15325,7 @@ index 0000000..c6cce33
 +    visible: root.opened && root.rowsLoaded
 +    anchors { top: true; bottom: true; left: true; right: true }
 +    color: "transparent"
-+    WlrLayershell.namespace: "sigmaos-menu"
++    WlrLayershell.namespace: "omarchy-menu"
 +    WlrLayershell.layer: WlrLayer.Overlay
 +    WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 +    exclusionMode: ExclusionMode.Ignore
@@ -15787,8 +15787,8 @@ index 0000000..262e0e8
 +  // JSONC menu definitions. The shell parses both at startup and merges
 +  // the user file on top of the defaults, so the keybind → IPC → visible
 +  // path doesn't have to shell out to bash + jq on every open.
-+  property string defaultMenuPath: omarchyPath + "/default/omarchy/sigmaos-menu.jsonc"
-+  property string userMenuPath: Quickshell.env("HOME") + "/.config/omarchy/extensions/sigmaos-menu.jsonc"
++  property string defaultMenuPath: omarchyPath + "/default/omarchy/omarchy-menu.jsonc"
++  property string userMenuPath: Quickshell.env("HOME") + "/.config/omarchy/extensions/omarchy-menu.jsonc"
 +  property var defaultMenuItems: []
 +  property var userMenuItems: []
 +  property bool opened: false
@@ -16657,7 +16657,7 @@ index 0000000..262e0e8
 +  }
 +
 +  // The JSONC sources are watched so live edits to the default file (or the
-+  // user extension at ~/.config/omarchy/extensions/sigmaos-menu.jsonc) take
++  // user extension at ~/.config/omarchy/extensions/omarchy-menu.jsonc) take
 +  // effect without restarting the shell.
 +  FileView {
 +    id: defaultMenuFile
@@ -16759,7 +16759,7 @@ index 0000000..262e0e8
 +    visible: root.opened && root.rowsLoaded
 +    anchors { top: true; bottom: true; left: true; right: true }
 +    color: "transparent"
-+    WlrLayershell.namespace: "sigmaos-menu"
++    WlrLayershell.namespace: "omarchy-menu"
 +    WlrLayershell.layer: WlrLayer.Overlay
 +    WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 +    exclusionMode: ExclusionMode.Ignore
@@ -17221,8 +17221,8 @@ index 0000000..5a19899
 +  // JSONC menu definitions. The shell parses both at startup and merges
 +  // the user file on top of the defaults, so the keybind → IPC → visible
 +  // path doesn't have to shell out to bash + jq on every open.
-+  property string defaultMenuPath: omarchyPath + "/default/omarchy/sigmaos-menu.jsonc"
-+  property string userMenuPath: Quickshell.env("HOME") + "/.config/omarchy/extensions/sigmaos-menu.jsonc"
++  property string defaultMenuPath: omarchyPath + "/default/omarchy/omarchy-menu.jsonc"
++  property string userMenuPath: Quickshell.env("HOME") + "/.config/omarchy/extensions/omarchy-menu.jsonc"
 +  property var defaultMenuItems: []
 +  property var userMenuItems: []
 +  property bool opened: false
@@ -18091,7 +18091,7 @@ index 0000000..5a19899
 +  }
 +
 +  // The JSONC sources are watched so live edits to the default file (or the
-+  // user extension at ~/.config/omarchy/extensions/sigmaos-menu.jsonc) take
++  // user extension at ~/.config/omarchy/extensions/omarchy-menu.jsonc) take
 +  // effect without restarting the shell.
 +  FileView {
 +    id: defaultMenuFile
@@ -18193,7 +18193,7 @@ index 0000000..5a19899
 +    visible: root.opened && root.rowsLoaded
 +    anchors { top: true; bottom: true; left: true; right: true }
 +    color: "transparent"
-+    WlrLayershell.namespace: "sigmaos-menu"
++    WlrLayershell.namespace: "omarchy-menu"
 +    WlrLayershell.layer: WlrLayer.Overlay
 +    WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 +    exclusionMode: ExclusionMode.Ignore

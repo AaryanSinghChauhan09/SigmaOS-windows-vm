@@ -164,9 +164,9 @@ index 0000000..ddcb88e
 +   omarchy-notification-send -g 󰗘 "$(omarchy-i18n animations.disabled)"
 + else
 +   omarchy-notification-send -g 󰗘 "$(omarchy-i18n animations.enabled)"
-+diff --git a/default/omarchy/sigmaos-menu.jsonc b/default/omarchy/sigmaos-menu.jsonc
-+--- a/default/omarchy/sigmaos-menu.jsonc
-++++ b/default/omarchy/sigmaos-menu.jsonc
++diff --git a/default/omarchy/omarchy-menu.jsonc b/default/omarchy/omarchy-menu.jsonc
++--- a/default/omarchy/omarchy-menu.jsonc
+++++ b/default/omarchy/omarchy-menu.jsonc
 +@@ -120,8 +120,8 @@
 +   "appearance.workspace-layout.dwindle": {"icon":"󱓻","label":"Tiling","checked":"[[ $(omarchy-hyprland-workspace-layout-default) == \"dwindle\" ]]","action":"omarchy-hyprland-workspace-layout-default dwindle"},
 +   "appearance.workspace-layout.scrolling": {"icon":"󰝥","label":"Scrolling","checked":"[[ $(omarchy-hyprland-workspace-layout-default) == \"scrolling\" ]]","action":"omarchy-hyprland-workspace-layout-default scrolling"},
@@ -222,7 +222,7 @@ index 9081899..c4d3db0 100644
 +            "afterSha256": "5a0d1fb1c2a8548ea8afe8ad0e1cd53f2d5df77ae1339b1a6a28186a541424ef"
 +          },
 +          {
-+            "path": "default/omarchy/sigmaos-menu.jsonc",
++            "path": "default/omarchy/omarchy-menu.jsonc",
 +            "beforeSha256": "972922578753255553f1ad1127f0fc0f21e0aad232b287c2d4890e10bcd8ffa4",
 +            "afterSha256": "85a5b848a34d2366ece7539c48d41d60534e769ab1070028c283e2cb23b44cc5"
 +          }
@@ -323,7 +323,7 @@ index 0000000..69a6ada
 +        entry = backport()
 +        self.assertEqual(entry['patchSha256'], digest(PATCH))
 +        targets = {target['path']: target for target in entry['targets']}
-+        self.assertEqual(set(targets), {'bin/omarchy-toggle-animations', 'default/omarchy/sigmaos-menu.jsonc'})
++        self.assertEqual(set(targets), {'bin/omarchy-toggle-animations', 'default/omarchy/omarchy-menu.jsonc'})
 +        self.assertEqual(targets['bin/omarchy-toggle-animations']['beforeSha256'], digest(UPSTREAM_TOGGLE))
 +        with tempfile.TemporaryDirectory() as temporary:
 +            root = Path(temporary)

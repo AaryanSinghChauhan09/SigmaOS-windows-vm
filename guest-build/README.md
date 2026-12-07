@@ -10,6 +10,69 @@ scripts/release/build-guest.sh --contract-only
 scripts/release/build-guest.sh --output /path/to/artifacts
 ```
 
+Patches 0193 to 0207 move the guest to Omarchy 4.6.0 (upstream
+`v4.6.0`, `1b37ae97`), compatibility revision 83 and runtime `4.6.0-4`.
+Fresh users get Chrome with Wayland IME and machine browser policies. Existing
+users keep their browser and editor choices. The image ships Folio, Omaview,
+Plain, Omawrite, Papers, Game Vibes, the native screensaver, icon sets and
+packaged Pi. Folio's **Open in Windows** action reuses `open-in-windows`.
+The existing-disk migration caches Folio before removing Nautilus, preserves
+packages that depend on Nautilus, and removes the original Try Omarchy extension
+only after a successful switch. The guest uses SDDM and direct kernel boot.
+
+Patch 0205 keeps the desktop wallpaper visible while the window resizes, with
+compatibility revision 81 and runtime `4.6.0-2`. The lock screen is unchanged.
+Patch 0206, with compatibility revision 82 and runtime `4.6.0-3`, keeps the
+VM display scale and rotation following the window size and makes the Nautilus
+**Open in Windows** fallback recoverable.
+Patch 0207 keeps monitor recovery from reloading Hyprland during package
+replacement and waits for the new compositor if the running one was replaced.
+
+Patches 0211 and 0212, with compatibility revision 84, make the first-boot
+account form work on Omarchy 4.6. Upstream draws the form in kmscon and
+records the first login for greetd. The image now ships kmscon, and after the
+form the new account is signed in through SDDM. Disks created by the v0.17.0
+image lack kmscon, so the initramfs carries its three package archives and the
+first boot installs them offline before the form starts.
+
+Patches 0213 and 0214 pinned `hyprgraphics`, `hyprtoolkit`,
+`hyprland-guiutils` and `xdg-desktop-portal-hyprland` at the versions v0.17.0
+shipped, after Arch moved the first three past the library versions Omarchy's
+Hyprland package is built against and the package set stopped resolving.
+
+Patches 0215 to 0217, with compatibility revision 85 and runtime `4.6.0-5`,
+replace those pins with the real fix: the guest takes core, extra and multilib
+from Omarchy's stable snapshot (`stable-mirror.omarchy.org`), as a stable
+Omarchy install does, instead of rolling Arch. Patch 0215 builds and locks the
+image against the snapshot (`guest/mirrorlist-x86_64`, a verbatim copy of the
+pinned release's `mirrorlist-stable`, checked by the build), ships it as the
+guest's mirrorlist and removes `packageCachePins` and its tooling. Patch 0216
+refreshes the lock: the 28 packages the previous lock had newer than the
+snapshot go back to its versions. The kernel is `linux 7.3.6.arch1-2`, as
+v0.17.0 shipped. Patch 0217 moves
+existing disks before login: a mirrorlist that is exactly the image's two Arch
+mirrors becomes the installed Omarchy release's stable template, the Arch
+package databases are removed, and a new service downloads the snapshot's once
+the network is up. `omarchy refresh pacman` now keeps Omarchy's channel
+mirrorlist. See [GUEST-UPGRADES.md](../docs/GUEST-UPGRADES.md).
+
+`guest/migrations.review` records the decisions and digests for the pinned
+migration inventory. The build stops if an upstream migration has no matching
+review. The review distinguishes physical hardware and firmware, persistent
+guest configuration, and software migrations. This matters with `-cpu host`
+and the Windows battery mirror because host CPU or battery detection alone
+does not establish that the real hardware is present inside the VM.
+
+The guest keeps the private notification gate, now tracking the native
+screensaver's Wayland layer. The obsolete terminal screensaver and first-run
+update notification backports are retired. Upstream now mutes the Hyprland
+terminal bell. The remaining backports keep the host time zone, Windows
+power handling, VM night light, disk-space help, the Wayland clock refresh,
+CPU animation controls and the guest pacman layer. Compatibility catch-up
+still carries the reviewed 4.5.0 package-refresh payload. The package refresh
+rebuilds Aquamarine `0.16.0-1.3.1` with the Windows cursor fix and the six
+patches from Omarchy's signed `0.16.0-1.3` package.
+
 Patches 0160 to 0167 move the guest to Omarchy 4.5.0 (omacom/omarchy
 `v4.5.0`, ac2690cd). It is not a descendant of the 4.0.4 quattro commit, so
 every backport was checked against it again. Hover-close and the Qt 6.12
@@ -123,7 +186,8 @@ before the user's `pre-refresh-pacman` hook, then syncs the package databases
 after the hook, so a hook that changes servers still applies. The mirrorlist
 is the one Omarchy saved as `.bak` when it lists Arch mirrors, otherwise the
 image's copy in `/usr/share/try-omarchy/arch-mirrorlist`. The guest still
-follows rolling Arch. The refresh and `omarchy-reinstall-pkgs` pass
+followed rolling Arch; since patch 0217 the refresh keeps Omarchy's channel
+mirrorlist instead. The refresh and `omarchy-reinstall-pkgs` pass
 `--ignore aquamarine` to their `-uu` transactions while Arch offers the same
 version as the installed rebuild or an older one, so the patched build stays.
 A newer Arch release still replaces it, with a Hyprland that needs it.
@@ -232,13 +296,36 @@ are ignored, so the stock config with the QEMU profile runs clean. A rule for on
 defaults, so it carries every other field of the catch-all, except a mirror of
 that output itself. The display panel of newer Omarchy keeps its choices by
 monitor in `~/.local/state/omarchy/monitors/settings` and applies them as rules
-for the connector; a mode or scale chosen there is kept, and only what the
-panel left open follows the window. An output left with a rule of its own
+for the connector. Windows supplies the dimensions of virtual displays, and
+the panel still controls their scale, refresh, position and rotation. An output left with a rule of its own
 after the other displays go away keeps following its window with only the
 fields display sync set there. One display keeps the catch-all rule and the
 mode recorded for config reloads. The contract tests need a Lua interpreter on
 the build host, so the guest jobs install one. Compatibility
 revision 76 delivers it; the runtime package is unchanged.
+
+Patch 0192 lets Omarchy open shared files in Windows apps (#375), the guest
+side of the launcher's `open-file` request from v0.14.0. `open-in-windows FILE`
+sends the path relative to `/mnt/host`, base64-encoded UTF-8, on its own agent
+connection and reads `ok` or `unavailable`. It gives connecting 5 seconds and
+the answer 20, since the launcher answers only once Windows has started the
+app; an answer that does not come says so rather than that Omarchy is not
+running. The home directory link to the
+share resolves to it, and links and files outside the share are refused
+without a request. A nautilus-python extension in
+`/usr/share/nautilus-python/extensions` adds **Open in Windows** to Files for
+one regular file in the share whose type the launcher's `file-types` line
+allows. The agent keeps that list in `/run/try-omarchy/file-types`, drops it
+with every connection and removes it when a list is malformed; it only decides
+where the entry shows and which notification follows `unavailable`, since the
+launcher checks every request. Omarchy lists `nautilus-python` in its base
+packages but the image did not ship it, so it joins `integrationDepends` and
+runtime `4.5.0-17` brings it to existing disks on their next **Update >
+Omarchy**. With it, Files also loads Omarchy's own extensions, which the image
+already copies to `/etc/skel`, so images and videos gain Omarchy's Transcode
+entry as on a normal install. Compatibility revision 77 delivers the command, the extension and
+the agent before login. The lock gains only nautilus-python 4.2.0-1, whose
+dependencies were already locked.
 
 Patch 0157 refreshes the guest package lock, which brings in Hyprland 0.57.1,
 aquamarine 0.16.0 and kernel 7.2.14. Patch 0158 re-pins the managed aquamarine
