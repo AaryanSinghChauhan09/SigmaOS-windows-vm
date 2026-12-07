@@ -12,7 +12,7 @@
     "patches": [
       {
         "file": "patches/qemu/0001-whpx-continue-when-nested-virtualization-is-refused.patch",
-        "sha256": "8dd4e1f9a3dcf6d09e01277262493ffa99ba66f11ba704742b1cd929b4088d57"
+        "sha256": "ed78892a08711b0e2fe0dfaa6375553062f093a3aefb49c7093865cbeaf05f8a"
       },
       {
         "file": "patches/qemu/0002-restore-bounded-sdl-refresh-intervals.patch",
@@ -60,11 +60,11 @@
       },
       {
         "file": "patches/qemu/0013-select-sdl-audio-devices.patch",
-        "sha256": "7892f3acacb15b7c929af94989fc3d249e329e147b1467d31f8907f57e088be7"
+        "sha256": "4d69f7241a4e6b44f7e0e8fbe5b557c66da0b2bf0a0c79b0f2826970df7cc7d7"
       },
       {
         "file": "patches/qemu/0014-forward-windows-pinch.patch",
-        "sha256": "78ab8edc25822a0073b32ac2a99da92e7ff8b1b481c31651337ded4c169dbbd2"
+        "sha256": "559d964c2abb1c5b6b9898d5f17163a87ae88ca2518476a59b457c4e8e95b7d7"
       },
       {
         "file": "patches/qemu/0015-reclaim-free-guest-pages-on-whpx.patch",
@@ -72,7 +72,7 @@
       },
       {
         "file": "patches/qemu/0016-live-sdl-audio-routes.patch",
-        "sha256": "f7ea4393afdc6bd97604c4d2dbb015600c4ffd98cbcffc05d2bcdfd7493e6eb2"
+        "sha256": "13e01067ba3acc276ba82e45a7a18bf2a5b7fcc375a8fba29c260f7b24fb6c3f"
       },
       {
         "file": "patches/qemu/0017-defer-idle-sdl-playback-open.patch",
@@ -80,7 +80,7 @@
       },
       {
         "file": "patches/qemu/0018-preserve-precise-sdl-scroll.patch",
-        "sha256": "ef1400c2cd50f6898b33bae4676cf0aad20eca577f3b2146b956da4339f17496"
+        "sha256": "f98b41ed36ec0424d35acc82a82c92d57b1bc64de932366088b0d91e3fe698e0"
       },
       {
         "file": "patches/qemu/0019-honor-whpx-cpu-model.patch",
@@ -88,7 +88,7 @@
       },
       {
         "file": "patches/qemu/0020-allow-external-sdl-keyboard-hook.patch",
-        "sha256": "6040a630c9961a1c70c7686aa8bb943e4f1c1c4ed04f64e41d73e92882050788"
+        "sha256": "2eead377ac28bc97ff3a9cb70029291273ad3292c7df2c7dbff015ffc4d40879"
       },
       {
         "file": "patches/qemu/0021-detach-windows-ime-from-graphic-consoles.patch",
@@ -112,7 +112,7 @@
       },
       {
         "file": "patches/qemu/0026-hold-sdl-windows-for-the-launcher.patch",
-        "sha256": "3b642a54044889744f1304e40831817e5caedba2b46f034a20e7460009bc8c6a"
+        "sha256": "1c56fdc26d8fdf7e333c8044789b901689fb61b514372c21d22c5d7290a6b969"
       },
       {
         "file": "patches/qemu/0027-make-full-screen-sdl-starts-resizable.patch",
@@ -128,7 +128,7 @@
       },
       {
         "file": "patches/qemu/0030-show-held-windows-with-their-first-frame.patch",
-        "sha256": "8d52ad788eaec6e389f0939ba1e8f8d2dc54a7560b9d294446c00f58a44cb10d"
+        "sha256": "25a060b5c738812c05d9c17a0172ca67a40fa616f6ac20d24ae1c25db7410294"
       }
     ]
   },
@@ -162,15 +162,15 @@
       },
       {
         "file": "patches/virglrenderer/0006-honor-venus-row-pitch-in-windows-gl-imports.patch",
-        "sha256": "775fd221c5a02eb641f6a6004da0e850e38914d51596e3131fb50ac23eadfd9d"
+        "sha256": "69894dd12a7ed212c632ecbc076a58175fa6470342eaef6f9855ee7aa5e0d260"
       },
       {
         "file": "patches/virglrenderer/0007-swap-bgra-in-windows-memory-object-imports.patch",
-        "sha256": "916f9b653f9ed72730c9104f8e85df0ef61fd76679ce857d93b0e74da84f6bc1"
+        "sha256": "bdb1b82f40801c728c3f507940de0b089fd406ec58e8bc2728f3bf16bb6bb1a0"
       },
       {
         "file": "patches/virglrenderer/0008-compile-storage-buffer-shaders-as-glsl-430.patch",
-        "sha256": "717350fa4fa96bff69c90b8b694eab4096054a311db0ff233ed18ff5a0062bbf"
+        "sha256": "6e77dda2322201fafef6268540d2f4ba93ea140e98efa1359dcb0a2083dedd08"
       },
       {
         "file": "patches/virglrenderer/0009-join-venus-workers-without-the-workers-lock.patch",
