@@ -48,7 +48,7 @@ source_url=${source_fields[0]}
 source_commit=${source_fields[1]}
 [[ $source_commit =~ ^[0-9a-f]{40}$ ]] || { echo "Invalid guest source commit" >&2; exit 1; }
 
-work=$(mktemp -d "${RUNNER_TEMP:-/tmp}/try-sigmaos-guest-source.XXXXXX")
+work=$(mktemp -d "${RUNNER_TEMP:-/tmp}/try-omarchy-guest-source.XXXXXX")
 cleanup() {
   rm -rf -- "$work"
 }
@@ -59,7 +59,7 @@ git -C "$work" remote add origin "$source_url"
 git -C "$work" fetch --quiet --depth=1 origin "$source_commit"
 git -C "$work" checkout --quiet --detach FETCH_HEAD
 test "$(git -C "$work" rev-parse HEAD)" = "$source_commit"
-git -C "$work" config user.name "Try SigmaOS Release"
+git -C "$work" config user.name "Try Omarchy Release"
 git -C "$work" config user.email "actions@users.noreply.github.com"
 git -C "$work" am "$repo_root"/guest-build/*.patch
 
@@ -72,14 +72,15 @@ if ((source_only)); then
   exit 0
 fi
 
-# The guest carries the Try SigmaOS importer from migrate/: try-sigmaos-export
+# The guest carries the Try Omarchy importer from migrate/: try-omarchy-export
 # runs it and packs it into every export. It is built here rather than kept in
-# a patch so the guest and the release assets always ship the same code.
-python3 "$repo_root/migrate/build.py" --version "${RELEASE_TAG:-dev}" --output "$work/importer" >/dev/null
-install -Dm0755 "$work/importer/try-sigmaos-import.pyz" \
-  "$work/guest/factory-overlay/usr/local/lib/try-sigmaos/try-sigmaos-import.pyz"
+# a patch so the guest and the release assets always ship the same code. The
+# guest speaks the upstream wire names, so build.py emits its omarchy variant.
+python3 "$repo_root/migrate/build.py" --variant omarchy --version "${RELEASE_TAG:-dev}" --output "$work/importer" >/dev/null
+install -Dm0755 "$work/importer/try-omarchy-import.pyz" \
+  "$work/guest/factory-overlay/usr/local/lib/try-omarchy/try-omarchy-import.pyz"
 
-"$work/guest/test"
+python3 "$repo_root/scripts/release/run-guest-tests.py" "$work/guest"
 
 if ((contract_only)); then
   exit 0
