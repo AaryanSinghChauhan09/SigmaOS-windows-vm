@@ -1,6 +1,6 @@
 ---
 name: sigmaos-windows-vm-maintenance
-description: Maintain SigmaOS-windows-vm (sigmaos): Maintain SigmaOS-windows-vm implementation, tests, security, and SigmaOS fleet parity.
+description: "Maintain SigmaOS-windows-vm (sigmaos): Maintain SigmaOS-windows-vm implementation, tests, security, and SigmaOS fleet parity."
 ---
 
 # SigmaOS-windows-vm Maintenance & Parity Skill
