@@ -1,6 +1,6 @@
 # SigmaOS-windows-vm
 
-SigmaOS -windows-vm component.
+> Forked from SigmaOS/try-sigmaos-windows (MIT). See `SIGMAOS_FORK.md`.
 
 ## Overview
 
