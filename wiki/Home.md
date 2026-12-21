@@ -2,7 +2,7 @@
 
 ## Overview
 
-`SigmaOS-windows-vm` is a SigmaOS component repository. It follows the fleet-wide
+`SigmaOS-windows-vm` — Try SigmaOS for Windows - Windows VM guest image tooling and qualification. It follows the fleet-wide
 engineering principles: single responsibility, fail-fast errors, secure
 defaults, AAA-tested code, and SigmaOS identity only.
 
