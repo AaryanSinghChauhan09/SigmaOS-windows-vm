@@ -4,7 +4,7 @@
 
 ## 1. Current Working Status
 
-- **Description:** SigmaOS -windows-vm component
+- **Description:** Try SigmaOS for Windows - Windows VM guest image tooling and qualification
 - **Working State:** **Implemented & Tested**
 - **Component Metadata:** Name `sigmaos-windows-vm` · Version `0.1.0` · Kind `component` · Category `sigmaos`
 - **Declared Maturity:** `Unspecified` | **Active Registry (`COMPONENTS-ACTIVE.toml`):** No
