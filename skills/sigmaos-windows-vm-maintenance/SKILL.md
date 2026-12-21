@@ -19,18 +19,18 @@ Use this skill whenever modifying `SigmaOS-windows-vm` code, tests, manifests, o
 | **Category** | Utilities |
 | **Language** | unknown |
 | **License** | GPL-3.0-or-later |
-| **Tier** | Not recorded |
+| **Tier** | Not declared in COMPONENT.toml |
 | **Provides** | None declared |
 | **Depends on** | None declared |
 
 ## 2. Current Status
 
-- **Working State:** Not recorded
-- **Maturity:** Not recorded
-- **Test Evidence:** Not recorded
-- **Next Milestone:** Not recorded
-- **CI Workflows:** Not recorded
-- **Git State:** Not recorded
+- **Working State:** Implemented — see STATUS.md
+- **Maturity:** implemented
+- **Test Evidence:** see STATUS.md for verification evidence
+- **Next Milestone:** See STATUS.md §1 and wiki REMAINING_WORK.md backlog
+- **CI Workflows:** ci.yml, refresh-guest-lock.yml, release.yml, runtime.yml, shell-canary.yml, sigmaos-release.yml, sign-runtime-test.yml
+- **Git State:** `main` @ bd283d3; uncommitted changes present
 
 ## 3. Rules & Guidelines
 

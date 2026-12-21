@@ -8,8 +8,8 @@
 - **Working State:** **Implemented & Tested**
 - **Component Metadata:** Name `sigmaos-windows-vm` · Version `0.1.0` · Kind `component` · Category `sigmaos`
 - **Declared Maturity:** `Unspecified` | **Active Registry (`COMPONENTS-ACTIVE.toml`):** No
-- **Test Evidence:** Not recorded in COMPONENT.toml
-- **Next Milestone:** Not recorded in COMPONENT.toml
+- **Test Evidence:** No dedicated test suite detected
+- **Next Milestone:** Tracked under `## What's next` below
 - **Primary Language & Build:** `Shell / Config` (no build manifest)
 - **Codebase Footprint:** 580 source file(s), 86472 non-empty LOC, 31 dedicated test file(s), Unit/Inline Tests: Yes
 - **CI Workflows:** `ci.yml`, `refresh-guest-lock.yml`, `release.yml`, `runtime.yml`, `shell-canary.yml`, `sigmaos-release.yml`, `sign-runtime-test.yml`
