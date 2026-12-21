@@ -8,7 +8,7 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-windows-vm
 - **Description:** > Forked from SigmaOS/try-sigmaos-windows (MIT). See `SIGMAOS_FORK.md`
-- **Implementation:** No source files detected (meta/docs only)
+- **Implementation:** 19 shell script(s), ~1329 LOC
 - **Language:** shell · **Maturity:** unknown
 - **Tests:** no `tests/` dir · **CI workflows:** 7
 - **Last commit:** docs: fix vmtest harness link path in CONTRIBUTING (2026-12-21)
