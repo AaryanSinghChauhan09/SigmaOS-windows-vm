@@ -45,7 +45,7 @@ For Windows launcher translations, start with [LOCALIZATION.md](LOCALIZATION.md)
 
 Add a regression test for a bug when it can reproduce the failure. Use a separate data folder and copied guest for tests that change installations, updates, or recovery state. Keep the original guest and backup untouched.
 
-The [nested Windows VM harness](scripts/vmtest/README.md) is useful for launcher flows. GPU, audio devices, touchpads, Windows Hello, and monitor behavior need relevant physical hardware. Report what you tested and what remains untested. See [TESTING.md](TESTING.md) for the detailed checklist.
+The [nested Windows VM harness](../scripts/vmtest/README.md) is useful for launcher flows. GPU, audio devices, touchpads, Windows Hello, and monitor behavior need relevant physical hardware. Report what you tested and what remains untested. See [TESTING.md](TESTING.md) for the detailed checklist.
 
 ## Pull requests
 
