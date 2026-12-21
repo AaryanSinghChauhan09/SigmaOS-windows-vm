@@ -1,6 +1,6 @@
 [component]
 name = "sigmaos-windows-vm"
-description = "> Forked from SigmaOS/try-sigmaos-windows (MIT). See `SIGMAOS_FORK.md`"
+description = "SigmaOS-windows-vm — Virtualization component for SigmaOS."
 id = "sigmaos-windows-vm"
 kind = "component"
 license = "GPL-3.0-or-later"
