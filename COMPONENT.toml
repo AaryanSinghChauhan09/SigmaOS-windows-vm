@@ -1,6 +1,6 @@
 [component]
 name = "sigmaos-windows-vm"
-description = "SigmaOS-windows-vm — Virtualization component for SigmaOS."
+description = "Try SigmaOS for Windows - Windows VM guest image tooling and qualification"
 id = "sigmaos-windows-vm"
 kind = "component"
 license = "GPL-3.0-or-later"

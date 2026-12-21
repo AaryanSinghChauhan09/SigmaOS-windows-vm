@@ -7,12 +7,12 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 ## Current working status
 
 - **Component:** SigmaOS-windows-vm
-- **Description:** SigmaOS-windows-vm — Virtualization component for SigmaOS.
+- **Description:** Try SigmaOS for Windows - Windows VM guest image tooling and qualification
 - **Implementation:** 19 shell script(s), ~1329 LOC
 - **Language:** shell · **Maturity:** implemented
 - **Tests:** no `tests/` dir · **CI workflows:** 7
-- **Last commit:** docs: refresh STATUS.md what's-next + skill maturity + generated snapshots (2026-12-21)
-- **Working tree:** 2 uncommitted change(s)
+- **Last commit:** docs: normalize fork attribution + refresh README/wiki identity (2026-12-21)
+- **Working tree:** 1 uncommitted change(s)
 
 ## Connection status
 
