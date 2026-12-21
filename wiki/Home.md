@@ -1,7 +1,5 @@
 # SigmaOS-windows-vm
 
-> Forked from SigmaOS/try-sigmaos-windows (MIT). See `SIGMAOS_FORK.md`.
-
 ## Overview
 
 `SigmaOS-windows-vm` is a SigmaOS component repository. It follows the fleet-wide

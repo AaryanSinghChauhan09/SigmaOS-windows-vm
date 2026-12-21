@@ -1,6 +1,5 @@
 # fk-try-sigmaos-windows
 
-> Forked from SigmaOS/try-sigmaos-windows (MIT). See `SIGMAOS_FORK.md`.
   <img src="app/SigmaOSIcon.svg" width="88" height="88" alt="Try SigmaOS icon">
 </p>
 
