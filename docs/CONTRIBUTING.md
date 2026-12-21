@@ -1,8 +1,8 @@
 # Contributing
 
-For a bug, describe what happened, how to reproduce it, and your Windows version, CPU, GPU, and Try SigmaOS version. The [bug form](https://github.com/AaryanSinghChauhan09/SigmaOS-windows-vm/issues/new?template=bug_report.yml) and [testing guide](docs/TESTING.md) list useful details. Review diagnostics before uploading them; do not attach guest disks or backups.
+For a bug, describe what happened, how to reproduce it, and your Windows version, CPU, GPU, and Try SigmaOS version. The [bug form](https://github.com/AaryanSinghChauhan09/SigmaOS-windows-vm/issues/new?template=bug_report.yml) and [testing guide](TESTING.md) list useful details. Review diagnostics before uploading them; do not attach guest disks or backups.
 
-For larger features, check the [open issues](https://github.com/AaryanSinghChauhan09/SigmaOS-windows-vm/issues) and [Mac parity tracker](docs/MAC-PARITY.md) first. Keep changes focused and explain what users will notice.
+For larger features, check the [open issues](https://github.com/AaryanSinghChauhan09/SigmaOS-windows-vm/issues) and [Mac parity tracker](MAC-PARITY.md) first. Keep changes focused and explain what users will notice.
 
 ## Repository layout
 
@@ -35,20 +35,20 @@ python3 runtime-build/validate-lock.py
 ```
 
 For importer changes, run `python3 -m unittest discover -s migrate/tests -t migrate`
-and see [migrate/README.md](migrate/README.md).
+and see [migrate/README.md](../migrate/README.md).
 
-For guest changes, follow [guest-build/README.md](guest-build/README.md) and run `scripts/release/build-guest.sh --contract-only`. This fetches and patches the pinned guest source; a contract test is not a full VM boot.
+For guest changes, follow [guest-build/README.md](../guest-build/README.md) and run `scripts/release/build-guest.sh --contract-only`. This fetches and patches the pinned guest source; a contract test is not a full VM boot.
 
-For Windows launcher translations, start with [LOCALIZATION.md](docs/LOCALIZATION.md).
+For Windows launcher translations, start with [LOCALIZATION.md](LOCALIZATION.md).
 
 ## Validate the affected behavior
 
 Add a regression test for a bug when it can reproduce the failure. Use a separate data folder and copied guest for tests that change installations, updates, or recovery state. Keep the original guest and backup untouched.
 
-The [nested Windows VM harness](scripts/vmtest/README.md) is useful for launcher flows. GPU, audio devices, touchpads, Windows Hello, and monitor behavior need relevant physical hardware. Report what you tested and what remains untested. See [TESTING.md](docs/TESTING.md) for the detailed checklist.
+The [nested Windows VM harness](scripts/vmtest/README.md) is useful for launcher flows. GPU, audio devices, touchpads, Windows Hello, and monitor behavior need relevant physical hardware. Report what you tested and what remains untested. See [TESTING.md](TESTING.md) for the detailed checklist.
 
 ## Pull requests
 
 Describe the problem, the resulting behavior, and the checks you ran. Include screenshots for visible changes and exact versions or hashes for hardware acceptance. Keep unfinished work in a draft PR.
 
-Merging code and publishing a release are separate steps. Follow [RELEASING.md](docs/RELEASING.md) for signed candidates and release acceptance.
+Merging code and publishing a release are separate steps. Follow [RELEASING.md](RELEASING.md) for signed candidates and release acceptance.

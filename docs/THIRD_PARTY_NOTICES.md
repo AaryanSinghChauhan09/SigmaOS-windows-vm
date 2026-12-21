@@ -51,5 +51,5 @@ original code.
 See `guest-build/source.lock.json`, `guest-build/runtime.lock.json`,
 `runtime-build/sources.lock.json`, and `scripts/release/` for exact source
 identities and checksums. Before distributing a release, follow
-[docs/RELEASING.md](docs/RELEASING.md) and audit the assembled bundle's notices
+[docs/RELEASING.md](RELEASING.md) and audit the assembled bundle's notices
 and corresponding-source obligations.

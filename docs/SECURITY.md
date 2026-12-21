@@ -26,8 +26,8 @@ them exploitable; otherwise report them upstream.
 
 `TrySigmaOS.exe` is Authenticode-signed with the publisher `CN=Brandon South`.
 The launcher verifies SHA256 checksums for the graphics runtime and guest image
-before using them. The [user guide](docs/USER-GUIDE.md) explains how to check
-the signature, and [RELEASING.md](docs/RELEASING.md) describes the release
+before using them. The [user guide](USER-GUIDE.md) explains how to check
+the signature, and [RELEASING.md](RELEASING.md) describes the release
 process.
 
 ## Maintainer

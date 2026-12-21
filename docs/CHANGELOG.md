@@ -584,7 +584,7 @@ older launchers reach this version.
   accelerated saved sessions, portable lifecycle, and broader hardware coverage
   as remaining preview work.
 - Thank external contributors and community reporters in the
-  [full release notes](.github/release-notes/v0.0.18-preview.md).
+  [full release notes](../.github/release-notes/v0.0.18-preview.md).
 
 ## v0.0.17-preview
 
