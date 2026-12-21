@@ -79,7 +79,7 @@ GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-H windowsgui -s -w" -o T
 
 Try SigmaOS for Windows builds on [SigmaOS](https://github.com/AaryanSinghChauhan09/SigmaOS), Eduardo's original Try SigmaOS app, Jorge Silva's [Windows guest builder](https://github.com/jorge-huxley/try-omarchy-win), [WINQ-EMU](https://github.com/cmspam/winq-emu), and [Chainfire's Windows GPU work](https://github.com/Chainfire/sigmaos-windows-hyperv-gpu). Thanks to the [dockur/windows](https://github.com/dockur/windows) project for the Windows development environment.
 
-Scripts and documentation in this repository are [MIT licensed](LICENSE). SigmaOS and the guest image carry their own licenses; see the [third-party notices](THIRD_PARTY_NOTICES.md). The app icon uses the [official SigmaOS mark](https://sigmaos.org/brand/), which remains subject to SigmaOS's trademark rights.
+Scripts and documentation in this repository are [MIT licensed](LICENSE). SigmaOS and the guest image carry their own licenses; see the [third-party notices](docs/THIRD_PARTY_NOTICES.md). The app icon uses the [official SigmaOS mark](https://sigmaos.org/brand/), which remains subject to SigmaOS's trademark rights.
 
 Looking for the Mac version? See [Try SigmaOS for macOS](https://github.com/AaryanSinghChauhan09/SigmaOS-mac-vm).
 ## Documentation
