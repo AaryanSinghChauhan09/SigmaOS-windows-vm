@@ -1,6 +1,6 @@
 # SigmaOS-windows-vm Component Wiki
 
-SigmaOS SigmaOS-windows-vm component
+Try SigmaOS for Windows - Windows VM guest image tooling and qualification
 
 ## Overview
 
