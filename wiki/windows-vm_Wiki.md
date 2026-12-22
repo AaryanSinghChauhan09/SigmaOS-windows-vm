@@ -6,7 +6,7 @@ Try SigmaOS for Windows - Windows VM guest image tooling and qualification
 
 SigmaOS-windows-vm is a SigmaOS component. **Kind:** component · **Category:** sigmaos
 
-**Provides:** (none declared)
+**Provides:** `sigmaos-windows-vm`
 
 **Depends on:** (none)
 
