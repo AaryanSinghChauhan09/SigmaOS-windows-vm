@@ -11,8 +11,8 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 - **Implementation:** 19 shell script(s), ~1329 LOC
 - **Language:** shell · **Maturity:** implemented
 - **Tests:** no `tests/` dir · **CI workflows:** 7
-- **Last commit:** docs: normalize fork attribution + refresh README/wiki identity (2026-12-21)
-- **Working tree:** 1 uncommitted change(s)
+- **Last commit:** docs: fix See Also links to match link targets and add descriptions (2026-12-22)
+- **Working tree:** clean
 
 ## Connection status
 
