@@ -1,5 +1,5 @@
 [component]
-name = "sigmaos-windows-vm"
+name = "SigmaOS-windows-vm"
 description = "Try SigmaOS for Windows - Windows VM guest image tooling and qualification"
 id = "sigmaos-windows-vm"
 kind = "component"
