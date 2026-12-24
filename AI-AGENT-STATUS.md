@@ -11,7 +11,7 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 - **Implementation:** 19 shell script(s), ~1329 LOC
 - **Language:** python · **Maturity:** Implemented
 - **Tests:** no `tests/` dir · **CI workflows:** 7
-- **Last commit:** chore(manifest): backfill language field (2026-12-23)
+- **Last commit:** skills: add 10-distro parity benchmarks (2026-12-24)
 - **Working tree:** clean
 
 ## Connection status
