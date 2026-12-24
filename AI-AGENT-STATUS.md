@@ -9,10 +9,10 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 - **Component:** SigmaOS-windows-vm
 - **Description:** Try SigmaOS for Windows - Windows VM guest image tooling and qualification
 - **Implementation:** 19 shell script(s), ~1329 LOC
-- **Language:** shell · **Maturity:** Implemented
+- **Language:** python · **Maturity:** Implemented
 - **Tests:** no `tests/` dir · **CI workflows:** 7
-- **Last commit:** docs: sync component contract provides and agent status (2026-12-22)
-- **Working tree:** 1 uncommitted change(s)
+- **Last commit:** chore(manifest): backfill language field (2026-12-23)
+- **Working tree:** clean
 
 ## Connection status
 
@@ -26,6 +26,7 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 ## What's next
 
 - **Declared maturity:** `Implemented`
+- **Test evidence:** GitHub Actions CI workflow present
 - Harden edge cases, extend differential tests against the reference behavior, and wire the component into the ISO image / dependent suites.
 - Agent entry points: `AGENTS.md` (rules), `STATUS.md` (current state + fleet connections), `COMPONENT.toml` (contract), `wiki/` (full docs).
 
