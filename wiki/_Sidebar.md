@@ -1,6 +1,7 @@
 ## SigmaOS-windows-vm
 
 - [Home](Home.md)
+- [Development-Plan](Development-Plan.md) — SigmaOS-windows-vm — Development Plan
 - [windows-vm_Wiki](windows-vm_Wiki.md) — SigmaOS-windows-vm Component Wiki
 
 ## Fleet
